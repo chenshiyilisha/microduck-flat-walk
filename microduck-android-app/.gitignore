@@ -13,3 +13,6 @@ tools/__pycache__/
 hs_err_pid*.log
 replay_pid*.log
 
+# Kotlin 编译器会话标记（.kotlin/sessions/*.salive，本机会话产物，非源码）
+.kotlin/
+

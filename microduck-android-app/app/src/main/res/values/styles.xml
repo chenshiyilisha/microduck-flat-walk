@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      科技感冷黑主题（2026-11-20 HTML 基准稿落地）。
+      克制专业控制台主题（2026-11-23 从零重构界面）。
 
-      色板对齐 docs/active/microduck-安卓App-最优界面设计-最后一版HTML基准稿-2026-11-20.html
-      :root —— bg #090A0C / surface #14161A / surface-hover #1D2026 /
-      primary #4A8BFF / warn #FFB020 / ok #34C759 / bad #FF453A /
-      圆角 12 / 16 / 24。
+      视觉目标：深中性灰底 + 单一冷蓝强调 + 等宽数字 + 细边框 + 紧凑圆角 + 高信息密度。
+      定位：这是机器人**硬件调试控制台**，不是消费级内容 App —— 彻底去掉蓝紫渐变、大圆角、
+      悬浮卡片堆叠的「模板 AI 味」。层级靠亮度与 1px 细边框建立，不靠色相和阴影。
 
-      保留 M3 固定深色与五级 surface 角色，便于 Material 组件自动吃同一套色。
-      禁止呼吸 / 扫描动画（uiautomator 1000ms 静默窗）。门禁文案与健康页
-      3D 全息渲染器不受本色板影响。
+      🔴 只换色值与视觉基调，所有 md_* token **名称不变**（Kotlin / 各 Panel 引用
+      R.color.md_*），避免破坏功能层。禁止呼吸 / 扫描动画（uiautomator 1000ms 静默窗）。
+      门禁文案与健康页 3D 渲染器不受本色板影响。
     -->
     <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowBackground">@color/md_bg</item>
@@ -41,27 +40,27 @@
         <item name="colorOutlineVariant">@color/md_outline_variant</item>
     </style>
 
-    <!-- 冷黑阶梯（HTML bg / surface / surface-hover） -->
-    <color name="md_bg">#090A0C</color>
-    <color name="md_card">#14161A</color>
-    <color name="md_card_alt">#1D2026</color>
+    <!-- 中性深灰阶梯（控制台底 / 面板 / 悬浮），比旧冷黑略亮、更中性 -->
+    <color name="md_bg">#13161B</color>
+    <color name="md_card">#1B1F26</color>
+    <color name="md_card_alt">#242932</color>
 
-    <color name="md_text">#F2F4F8</color>
-    <color name="md_text_dim">#9BA1B0</color>
-    <color name="md_text_muted">#5E6474</color>
+    <color name="md_text">#DDE2EA</color>
+    <color name="md_text_dim">#8B93A3</color>
+    <color name="md_text_muted">#5B6474</color>
 
-    <!-- 强调蓝 + 状态色，对齐 HTML primary / warn / ok / bad -->
-    <color name="md_accent">#4A8BFF</color>
-    <color name="md_on_accent">#FFFFFF</color>
-    <color name="md_warn">#FFB020</color>
-    <color name="md_ok">#34C759</color>
-    <color name="md_bad">#FF453A</color>
+    <!-- 单一冷蓝强调 + 克制的低饱和状态色（去蓝紫渐变 / 高饱和荧光） -->
+    <color name="md_accent">#6E9BFF</color>
+    <color name="md_on_accent">#0B1020</color>
+    <color name="md_warn">#D9A441</color>
+    <color name="md_ok">#4DB6A0</color>
+    <color name="md_bad">#E5484D</color>
 
-    <color name="md_surface">#14161A</color>
-    <color name="md_surface_high">#252830</color>
-    <color name="md_surface_highest">#2C313A</color>
-    <color name="md_outline">#3A404A</color>
-    <color name="md_outline_variant">#272B32</color>
-    <color name="md_accent_container">#101724</color>
-    <color name="md_term_bg">#0D1117</color>
+    <color name="md_surface">#1B1F26</color>
+    <color name="md_surface_high">#282E38</color>
+    <color name="md_surface_highest">#313845</color>
+    <color name="md_outline">#333A46</color>
+    <color name="md_outline_variant">#262B33</color>
+    <color name="md_accent_container">#16223D</color>
+    <color name="md_term_bg">#0E1116</color>
 </resources>

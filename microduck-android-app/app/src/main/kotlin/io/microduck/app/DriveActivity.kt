@@ -165,6 +165,15 @@ class DriveActivity : AppCompatActivity() {
     private fun dp(v: Int): Int = (v * d).toInt()
     private fun c(id: Int): Int = getColor(id)
 
+    /**
+     * 2026-12-01 控制台视觉一致性：颜色只从 md_* token 派生，不再硬编码旧色板 hex。
+     * 用 Color.red/green/blue 拆通道而不是写死 ARGB，避免「幻影色值」与主题漂移。
+     */
+    private fun tokenAlpha(id: Int, alpha: Int): Int {
+        val base = c(id)
+        return Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val manual = SessionHolder.mode == ControlMode.MANUAL
@@ -196,9 +205,10 @@ class DriveActivity : AppCompatActivity() {
         rightTop = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         cells.subList(1, 6).forEach { v ->
             v.background = GradientDrawable().apply {
-                setColor(Color.argb(166, 0x14, 0x16, 0x1A))
-                cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), Color.argb(38, 255, 255, 255))
+                setColor(tokenAlpha(R.color.md_surface, 200))
+                cornerRadius = dp(CORNER_LARGE_DP).toFloat()
+                // 控制台风：1px 中性描边，不用白色高光（那是消费 App 的悬浮观感）。
+                setStroke(dp(1), tokenAlpha(R.color.md_outline, 210))
             }
             v.setPadding(dp(10), dp(6), dp(10), dp(6))
             rightTop.addView(v, LinearLayout.LayoutParams(WRAP, WRAP).also { it.topMargin = dp(4) })
@@ -223,7 +233,9 @@ class DriveActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_HORIZONTAL
         }
         centerStatus = TextView(this).apply {
-            text = "READY"; textSize = 28f; setTypeface(null, Typeface.BOLD)
+            // 控制台风：中央安全态用等宽机打字，与状态页读数同一视觉语言。
+            text = "READY"; textSize = 28f
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             setTextColor(c(R.color.md_ok)); gravity = Gravity.CENTER
             letterSpacing = 0.08f
             paint.setShadowLayer(3f, 1f, 1f, Color.argb(180, 0, 0, 0))
@@ -523,7 +535,7 @@ class DriveActivity : AppCompatActivity() {
         // 户外可读性：深底 + 同色描边，强光下仍清晰（ColorSift 技巧#4）。
         linkBanner.background = borderedCard(
             if (level >= 2) c(R.color.md_bad) else c(R.color.md_warn),
-            if (level >= 2) c(R.color.md_bad) else c(R.color.md_warn), 12)
+            if (level >= 2) c(R.color.md_bad) else c(R.color.md_warn), CORNER_LARGE_DP)
         linkBanner.setTextColor(c(R.color.md_bg))
         // 链路恶化（0→≥1）时触觉告警：非视觉通道，强光/分心也能感知（teleop/marionette 文献）。
         if (level > lastLinkLevel && level >= 1) buzzLinkLost()
@@ -540,7 +552,7 @@ class DriveActivity : AppCompatActivity() {
         setTextColor(c(R.color.md_warn))
         gravity = Gravity.CENTER
         setLineSpacing(0f, 1.4f)
-        background = roundedCard(Color.argb(238, 0x09, 0x0A, 0x0C), 16)
+        background = roundedCard(tokenAlpha(R.color.md_bg, 238), CORNER_XL_DP)
         setPadding(dp(14), dp(10), dp(14), dp(10))
         contentDescription = "自动模式说明：仅监测，App不发送驾驶命令"
     }
@@ -720,7 +732,7 @@ class DriveActivity : AppCompatActivity() {
             armedPill.text = armedText
             armedPill.setTextColor(armedColor)
             armedPill.background = borderedCard(
-                Color.argb(70, 0x09, 0x0A, 0x0C), armedColor, 12)
+                tokenAlpha(R.color.md_bg, 70), armedColor, CORNER_LARGE_DP)
         }
         armedPill.visibility = View.VISIBLE
 
@@ -752,7 +764,7 @@ class DriveActivity : AppCompatActivity() {
                 alertLine.text = alertText
                 alertLine.setTextColor(c(R.color.md_bad))
                 alertLine.background = borderedCard(
-                    Color.argb(38, 0xFF, 0x45, 0x3A), c(R.color.md_bad), 12)
+                    tokenAlpha(R.color.md_bad, 38), c(R.color.md_bad), CORNER_LARGE_DP)
             }
         } else {
             alertLine.visibility = View.GONE
@@ -809,6 +821,9 @@ class DriveActivity : AppCompatActivity() {
         // 视觉 token：与 MainActivity 的同名常量同值、同一手依据（见其 companion 注释）。
         const val TRACKING_HUD = 0.04f
         const val TABULAR_FIGURES = "tnum"
+        // 圆角 8/12 dp：与 @dimen/m3_corner_large / m3_corner_xl 同源同值，改动须两处同步。
+        const val CORNER_LARGE_DP = 8
+        const val CORNER_XL_DP = 12
         // 6 格 = 2 行 × 3 列；「模式 / 连接」「实际速度」是真机门禁的固定断言文本，勿改。
         val HUD_LABELS = listOf("模式 / 连接", "状态帧 / 帧率", "实际速度",
             "电池", "命令→实际", "头部 °")

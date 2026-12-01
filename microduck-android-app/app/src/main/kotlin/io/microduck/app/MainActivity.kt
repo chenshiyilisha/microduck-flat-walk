@@ -24,6 +24,7 @@ import android.text.TextUtils
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
+import android.text.style.TypefaceSpan
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -256,22 +257,23 @@ class MainActivity : AppCompatActivity() {
         // 只承载会话级状态，页面专属内容各自独立，避免三页顶部/底部同款卡片重复。
         chrome = PageChrome(
             titleText = TextView(this).apply {
-                // 对齐 HTML .brand 18px；hero 仍留给主动作「进入遥控」。
-                textSize = 18f; setTextColor(c(R.color.md_text))
-                setTypeface(null, Typeface.BOLD); letterSpacing = 0.02f
+                // 控制台等宽大标题；hero 仍留给主动作「进入遥控」。
+                textSize = 24f; setTextColor(c(R.color.md_text))
+                setTypeface(Typeface.MONOSPACE, Typeface.BOLD); letterSpacing = 0.01f
                 setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
             },
             statusText = TextView(this).apply {
                 textSize = 11f; setTextColor(c(R.color.md_text_dim))
                 setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+                setTypeface(Typeface.MONOSPACE, Typeface.NORMAL)
                 fontFeatureSettings = TABULAR_FIGURES
             },
             sourceChip = TextView(this).apply {
-                // 状态 pill：小圆角 + 细描边；Mock=警示 / Real=绿。文案由 renderSourceChip 写入。
-                text = "● 演示会话"; textSize = 11f
-                setTypeface(null, Typeface.BOLD)
+                // 方硬状态标签：小圆角 + 细描边；Mock=警示 / Real=绿。文案由 renderSourceChip 写入。
+                text = "● 演示会话"; textSize = 10f
+                setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
                 fontFeatureSettings = TABULAR_FIGURES
-                setPadding(dp(10), dp(4), dp(10), dp(4))
+                setPadding(dp(8), dp(4), dp(8), dp(4))
                 background = roundedCard(c(R.color.md_card_alt), CORNER_CHIP_DP, stroked = true)
             },
             linkBanner = buildLinkBanner(),
@@ -296,7 +298,7 @@ class MainActivity : AppCompatActivity() {
         section(buildTabRow())
         root.addView(content, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        topScrim = View(this).apply { setBackgroundColor(Color.argb(190, 0x09, 0x0A, 0x0C)) }
+        topScrim = View(this).apply { setBackgroundColor(Color.argb(200, 0x13, 0x16, 0x1B)) }
         root.addView(topScrim, FrameLayout.LayoutParams(MATCH, 0, Gravity.TOP))
         setContentView(root)
 
@@ -369,36 +371,45 @@ class MainActivity : AppCompatActivity() {
      */
     private fun buildAppBar(chrome: PageChrome) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(0, dp(4), 0, 0)
-        // M3 small top app bar：官方 MaterialToolbar 容器 + 自定义两段标题。
-        // 品牌行常驻且安静，页面标题/连接状态随目的地变化；右侧只放一个来源 pill。
+        setPadding(0, dp(2), 0, 0)
+        // 控制台顶栏（2026-11-23 重构）：品牌机打小字 + 等宽大标题 + 方硬状态标签。
+        // 仍用官方 MaterialToolbar 容器（门禁锚点），但视觉语言换成工具型：
+        // 深底、无圆角块、2px 强调分隔线，去掉消费 App 的悬浮卡片感。
         addView(MaterialToolbar(this@MainActivity).apply {
-            minimumHeight = dp(72)
-            setBackgroundColor(c(R.color.md_surface))
-            setPadding(dp(8), dp(8), dp(12), dp(8))
+            minimumHeight = dp(80)
+            setBackgroundColor(c(R.color.md_bg))
+            setPadding(dp(4), dp(10), dp(4), dp(8))
             contentDescription = "MicroDuck 控制台"
             addView(LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(this@MainActivity).apply {
+                    text = "MICRODUCK / SYSTEM"
+                    textSize = 10f
+                    setTextColor(c(R.color.md_accent))
+                    setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+                    letterSpacing = 0.14f
+                })
                 addView(LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(TextView(this@MainActivity).apply {
-                        text = "MICRODUCK"
-                        textSize = 10f
-                        setTextColor(c(R.color.md_accent))
-                        setTypeface(null, Typeface.BOLD)
-                        letterSpacing = 0.18f
-                    })
-                    addView(chrome.titleText.apply {
-                        textSize = 20f
-                        setPadding(0, dp(2), 0, 0)
-                    })
-                    addView(chrome.statusText.apply { setPadding(0, dp(2), 0, 0) })
-                }, LinearLayout.LayoutParams(0, WRAP, 1f))
-                addView(chrome.sourceChip)
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(chrome.titleText.apply {
+                            textSize = 24f
+                            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+                            setPadding(0, dp(4), 0, 0)
+                        })
+                        addView(chrome.statusText.apply { setPadding(0, dp(1), 0, 0) })
+                    }, LinearLayout.LayoutParams(0, WRAP, 1f))
+                    addView(chrome.sourceChip)
+                }, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(2) })
             }, androidx.appcompat.widget.Toolbar.LayoutParams(MATCH, WRAP, Gravity.CENTER_VERTICAL))
         }, LinearLayout.LayoutParams(MATCH, WRAP))
-        addView(rule(top = 8))
+        // 控制台式 2px 强调分隔线（替代旧的 1px 弱线，强化"仪表机身"感）。
+        addView(View(this@MainActivity).apply {
+            setBackgroundColor(c(R.color.md_outline))
+            layoutParams = LinearLayout.LayoutParams(MATCH, dp(2)).also { it.topMargin = dp(4) }
+        })
     }
 
     /**
@@ -434,12 +445,13 @@ class MainActivity : AppCompatActivity() {
             val level = if (connectError.isNotEmpty()) 2 else linkLevel
             // 对齐 HTML .banner：浅底 + 状态色文字/描边，避免实心色块。
             val bad = level >= 2
-            banner.setTextColor(c(if (bad) R.color.md_bad else R.color.md_warn))
+            val tone = c(if (bad) R.color.md_bad else R.color.md_warn)
+            banner.setTextColor(tone)
+            // 控制台横幅：方硬底 + 左侧 3px 状态竖条，不用圆角色块。
             banner.background = GradientDrawable().apply {
-                setColor(if (bad) Color.argb(38, 0xFF, 0x45, 0x3A) else Color.argb(38, 0xFF, 0xB0, 0x20))
-                cornerRadius = dp(CORNER_LARGE_DP).toFloat()
-                setStroke(dp(STROKE_HAIRLINE_DP),
-                    if (bad) Color.argb(77, 0xFF, 0x45, 0x3A) else Color.argb(77, 0xFF, 0xB0, 0x20))
+                setColor(tone and 0x00FFFFFF or 0x14FFFFFF)
+                cornerRadius = dp(CORNER_SM_DP).toFloat()
+                setStroke(dp(STROKE_HAIRLINE_DP), tone and 0x00FFFFFF or 0x3D000000)
             }
         }
     }
@@ -520,31 +532,34 @@ class MainActivity : AppCompatActivity() {
      */
     private fun buildControlCard() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = roundedCard(c(R.color.md_surface), CORNER_LARGE_DP, stroked = true)
-        setPadding(dp(14), dp(14), dp(14), dp(14))
+        // 控制台方硬面板：深底 + 1px 边框，紧凑内边距（去消费 App 的厚圆角卡）。
+        background = roundedCard(c(R.color.md_card), CORNER_LARGE_DP, stroked = true)
+        setPadding(dp(12), dp(10), dp(12), dp(12))
         addView(sectionTitle("控制"))
         val row = LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.HORIZONTAL
             background = roundedCard(c(R.color.md_card_alt), CORNER_SM_DP, stroked = false)
-            setPadding(dp(4), dp(4), dp(4), dp(4))
+            setPadding(dp(3), dp(3), dp(3), dp(3))
             layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(8) }
         }
         modeManual = MaterialButton(this@MainActivity, null,
             com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "手动模式"; textSize = 13f; minimumHeight = dp(48)
+            text = "手动模式"; textSize = 12f; minimumHeight = dp(44)
             cornerRadius = dp(CORNER_NAV_DP)
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             contentDescription = "手动模式"
             setOnClickListener { switchMode(ControlMode.MANUAL) }
         }
         modeAuto = MaterialButton(this@MainActivity, null,
             com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "自动模式"; textSize = 13f; minimumHeight = dp(48)
+            text = "自动模式"; textSize = 12f; minimumHeight = dp(44)
             cornerRadius = dp(CORNER_NAV_DP)
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             contentDescription = "自动模式"
             setOnClickListener { switchMode(ControlMode.AUTO) }
         }
         row.addView(modeManual, LinearLayout.LayoutParams(0, WRAP, 1f))
-        row.addView(modeAuto, LinearLayout.LayoutParams(0, WRAP, 1f))
+        row.addView(modeAuto, LinearLayout.LayoutParams(0, WRAP, 1f).also { it.marginStart = dp(2) })
         addView(row)
         modeHint = TextView(this@MainActivity).apply {
             textSize = 11f; setTextColor(c(R.color.md_text_dim))
@@ -553,17 +568,18 @@ class MainActivity : AppCompatActivity() {
             setLineSpacing(0f, 1.25f)
         }
         addView(modeHint)
-        // M3 Expressive / Usability：主 CTA 是本屏 hero（尺寸与 primary 填充强调）。
+        // 控制台主 CTA：冷蓝实底 + 等宽字，方硬（唯一强调动作）。
         launchButton = MaterialButton(this@MainActivity).apply {
-            textSize = 15f; minimumHeight = dp(52)
-            cornerRadius = dp(CORNER_LARGE_DP)
+            textSize = 14f; minimumHeight = dp(48)
+            cornerRadius = dp(CORNER_SM_DP)
             setTextColor(c(R.color.md_on_accent))
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             contentDescription = "进入遥控界面"
-            layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(14) }
+            layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(12) }
             setOnClickListener { startActivity(Intent(this@MainActivity, DriveActivity::class.java)) }
         }
         addView(launchButton)
-        addView(rule(top = 16, bottom = 12))
+        addView(rule(top = 14, bottom = 10))
         addView(sectionTitle("一键休息"))
         val restRow = LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -650,7 +666,7 @@ class MainActivity : AppCompatActivity() {
         )
         addView(LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(6), 0, dp(4))
+            setPadding(0, dp(2), 0, dp(2))
             tabs.forEachIndexed { i, (label, iconRes) ->
                 val cell = LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.VERTICAL
@@ -661,35 +677,36 @@ class MainActivity : AppCompatActivity() {
                     isFocusable = true
                     setOnClickListener { showPage(i) }
                 }
-                // 图标叠在选中指示 pill 上（FrameLayout），符合 M3 active indicator。
-                val iconWrap = FrameLayout(this@MainActivity).apply {
-                    layoutParams = LinearLayout.LayoutParams(dp(64), dp(32))
-                }
+                // 控制台顶部选中指示条（2px 实线），替代旧的胶囊 pill 底。
+                // 指示条改挂在 cell 顶部：选中 = 强调色实线，未选中透明。
                 val indicator = View(this@MainActivity).apply {
-                    layoutParams = FrameLayout.LayoutParams(dp(56), dp(28), Gravity.CENTER)
-                    background = roundedCard(Color.TRANSPARENT, 16, stroked = false)
+                    layoutParams = LinearLayout.LayoutParams(MATCH, dp(2))
+                    setBackgroundColor(Color.TRANSPARENT)
                 }
                 tabIndicators.add(indicator)
-                iconWrap.addView(indicator)
+                cell.addView(indicator)
                 val icon = ImageView(this@MainActivity).apply {
                     setImageResource(iconRes)
                     imageTintList = ColorStateList.valueOf(c(R.color.md_text_dim))
-                    layoutParams = FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER)
+                    layoutParams = FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER).also {
+                        it.topMargin = dp(6)
+                    }
                 }
-                iconWrap.addView(icon)
-                cell.addView(iconWrap)
+                cell.addView(icon)
                 val tv = TextView(this@MainActivity).apply {
                     text = label
-                    textSize = 12f
+                    textSize = 11f
                     gravity = Gravity.CENTER
                     setTextColor(c(R.color.md_text_dim))
-                    setPadding(0, dp(2), 0, 0)
+                    setPadding(0, dp(3), 0, 0)
                     layoutParams = LinearLayout.LayoutParams(WRAP, WRAP)
                 }
                 cell.addView(tv)
                 cell.tag = Pair(icon, tv)
                 tabButtons.add(cell)
-                addView(cell, LinearLayout.LayoutParams(0, WRAP, 1f))
+                addView(cell, LinearLayout.LayoutParams(0, WRAP, 1f).also {
+                    if (i > 0) it.marginStart = dp(1)
+                })
             }
         }, LinearLayout.LayoutParams(MATCH, WRAP))
     }
@@ -721,12 +738,13 @@ class MainActivity : AppCompatActivity() {
         col.addView(rule(top = 8, bottom = 4))
         // 🔴 标题含门禁硬串「实机状态帧」——写在 stateSourceText，本节不再套冗长副标题。
         stateSourceText = TextView(this@MainActivity).apply {
-            textSize = 11f; setTextColor(c(R.color.md_text_dim))
+            textSize = 11f; setTextColor(c(R.color.md_accent))
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             letterSpacing = TRACKING_LABEL
             fontFeatureSettings = TABULAR_FIGURES
             maxLines = 2; ellipsize = TextUtils.TruncateAt.END
             setLineSpacing(0f, 1.2f)
-            setPadding(0, dp(8), 0, dp(4))
+            setPadding(0, dp(10), 0, dp(6))
         }
         col.addView(stateSourceText)
         col.addView(metricGrid(2, STATE_LABELS, stateValues),
@@ -740,17 +758,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun metricCell(label: String, value: String) = TextView(this).apply {
         gravity = Gravity.TOP
-        minimumHeight = dp(68)
-        setPadding(dp(16), dp(14), dp(16), dp(14))
-        setLineSpacing(0f, 1.1f)
+        minimumHeight = dp(64)
+        setPadding(dp(12), dp(12), dp(12), dp(12))
+        setLineSpacing(0f, 1.15f)
         maxLines = 2; ellipsize = TextUtils.TruncateAt.END
         fontFeatureSettings = TABULAR_FIGURES
-        background = roundedCard(c(R.color.md_card), CORNER_CELL_DP, stroked = true)
+        // 控制台单元格：左侧 2px 强调细线 + 深面板底，等宽读数风格。
+        background = GradientDrawable().apply {
+            setColor(c(R.color.md_card))
+            cornerRadius = dp(CORNER_CELL_DP).toFloat()
+            setStroke(dp(STROKE_HAIRLINE_DP), c(R.color.md_outline_variant))
+        }
         setMetric(this, label, value)
     }
 
     /**
-     * 标签保持克制，突出读数。
+     * 标签小字机打、读数等宽放大（控制台风格）。
      * 空态「未读到」降字号降对比，避免整屏被占位字抢眼；文案本身门禁硬串不动。
      */
     private fun setMetric(v: TextView, label: String, value: String) {
@@ -759,11 +782,13 @@ class MainActivity : AppCompatActivity() {
         val cut = label.length + 1
         val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         val empty = value.contains("未读到") || value == "—"
-        sp.setSpan(AbsoluteSizeSpan(dp(12)), 0, label.length, flags)
+        sp.setSpan(AbsoluteSizeSpan(dp(10)), 0, label.length, flags)
         sp.setSpan(ForegroundColorSpan(c(R.color.md_text_dim)), 0, label.length, flags)
-        sp.setSpan(AbsoluteSizeSpan(dp(if (empty) 14 else 16)), cut, full.length, flags)
+        sp.setSpan(TypefaceSpan("monospace"), 0, label.length, flags)
+        sp.setSpan(AbsoluteSizeSpan(dp(if (empty) 13 else 19)), cut, full.length, flags)
         sp.setSpan(ForegroundColorSpan(
             c(if (empty) R.color.md_text_dim else R.color.md_text)), cut, full.length, flags)
+        sp.setSpan(TypefaceSpan("monospace"), cut, full.length, flags)
         if (!empty) sp.setSpan(StyleSpan(Typeface.BOLD), cut, full.length, flags)
         v.text = sp
     }
@@ -815,12 +840,14 @@ class MainActivity : AppCompatActivity() {
         MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = label
             textSize = 12f
-            minimumHeight = dp(44)
-            cornerRadius = dp(CORNER_CELL_DP)
+            minimumHeight = dp(42)
+            cornerRadius = dp(CORNER_SM_DP)
             contentDescription = desc
             strokeWidth = dp(STROKE_HAIRLINE_DP)
             strokeColor = ColorStateList.valueOf(c(R.color.md_outline))
+            backgroundTintList = ColorStateList.valueOf(c(R.color.md_card))
             setTextColor(c(R.color.md_text))
+            setTypeface(Typeface.MONOSPACE, Typeface.NORMAL)
             setOnClickListener { onClick() }
         }
 
@@ -834,25 +861,27 @@ class MainActivity : AppCompatActivity() {
             text = label
             textSize = 13f
             minimumHeight = dp(48)
-            cornerRadius = dp(CORNER_CELL_DP)
+            cornerRadius = dp(CORNER_SM_DP)
             contentDescription = desc
             strokeWidth = 0
             backgroundTintList = ColorStateList.valueOf(c(R.color.md_accent))
             setTextColor(c(R.color.md_on_accent))
-            setTypeface(null, Typeface.BOLD)
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             setOnClickListener { onClick() }
         }
 
     /**
-     * 分段：选中 = 白底黑字（对齐 HTML .seg span.on）；未选中 = 透明 + dim。
+     * 控制台分段：选中 = 冷蓝实底深字（方硬、无圆角 pill）；未选中 = 面板底 + dim 描边。
      * 门禁「手动模式/自动模式」文案 / content-desc 不动。
      */
     private fun styleSegment(b: MaterialButton, selected: Boolean, accent: Int) {
-        b.strokeWidth = 0
+        b.strokeWidth = dp(STROKE_HAIRLINE_DP)
+        b.strokeColor = ColorStateList.valueOf(
+            if (selected) accent else c(R.color.md_outline))
         b.backgroundTintList = ColorStateList.valueOf(
-            if (selected) Color.WHITE else Color.TRANSPARENT)
-        b.setTextColor(if (selected) c(R.color.md_bg) else c(R.color.md_text_dim))
-        b.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+            if (selected) accent else c(R.color.md_card_alt))
+        b.setTextColor(if (selected) c(R.color.md_on_accent) else c(R.color.md_text_dim))
+        b.setTypeface(Typeface.MONOSPACE, if (selected) Typeface.BOLD else Typeface.NORMAL)
     }
 
     /**
@@ -864,9 +893,15 @@ class MainActivity : AppCompatActivity() {
             text = label
             textSize = 11f
             setTextColor(c(colorRes))
-            setTypeface(null, Typeface.BOLD)
-            letterSpacing = 0.06f
-            setPadding(0, dp(10), 0, dp(4))
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = TRACKING_LABEL
+            setPadding(0, dp(10), 0, dp(6))
+            // 控制台分区：左侧 3px 强调竖线（机器面板的 section marker）。
+            setCompoundDrawablesWithIntrinsicBounds(
+                GradientDrawable().apply {
+                    setColor(c(R.color.md_accent)); setSize(dp(3), dp(13))
+                }, null, null, null)
+            compoundDrawablePadding = dp(8)
         }
 
     /** 健康页：robot.health 字段 + 3D 模型 + 15 舵机 + 只读诊断。
@@ -949,10 +984,10 @@ class MainActivity : AppCompatActivity() {
                 text = "近"; textSize = 10f; setTextColor(c(R.color.md_text_dim))
             }, LinearLayout.LayoutParams(WRAP, WRAP))
             addView(View(this@MainActivity).apply {
-                val near = Color.parseColor("#FF453A")
-                val mid = Color.parseColor("#FFB020")
-                val farBlue = Color.parseColor("#4A8BFF")
-                val dark = Color.parseColor("#2E4A57")
+                val near = c(R.color.md_bad)      // 近 = 危险红
+                val mid = c(R.color.md_warn)      // 中 = 警示黄
+                val farBlue = c(R.color.md_accent) // 远 = 冷蓝
+                val dark = c(R.color.md_surface_high) // 最远 = 沉底
                 background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                     intArrayOf(near, mid, farBlue, dark)).apply { cornerRadius = dp(4).toFloat() }
             }, LinearLayout.LayoutParams(0, dp(8), 1f).also {
@@ -1061,8 +1096,8 @@ class MainActivity : AppCompatActivity() {
         })
         addView(head)
         val v = TextView(this@MainActivity).apply {
-            textSize = 16f; setTextColor(c(R.color.md_text))
-            setTypeface(null, Typeface.BOLD); setPadding(0, dp(4), 0, 0)
+            textSize = 18f; setTextColor(c(R.color.md_text))
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD); setPadding(0, dp(4), 0, 0)
             maxLines = 2; ellipsize = TextUtils.TruncateAt.END
             fontFeatureSettings = TABULAR_FIGURES
             text = "— 未读到"
@@ -1834,14 +1869,12 @@ class MainActivity : AppCompatActivity() {
             if (stroked) setStroke(dp(STROKE_HAIRLINE_DP), c(R.color.md_outline_variant))
         }
 
-    /** 3D 模型底座：对齐 HTML .model-container（24dp、深灰径向到底）。不改模型渲染器。 */
+    /** 3D 模型底座（2026-11-23 控制台重构）：纯深面板 + 细边框，去消费 App 渐变。不改模型渲染器。 */
     private fun modelContainer(child: View, heightDp: Int) = FrameLayout(this).apply {
-        background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.parseColor("#1E2229"), c(R.color.md_surface)),
-        ).apply {
+        background = GradientDrawable().apply {
+            setColor(c(R.color.md_card))
             cornerRadius = dp(CORNER_XL_DP).toFloat()
-            setStroke(dp(STROKE_HAIRLINE_DP), c(R.color.md_outline_variant))
+            setStroke(dp(STROKE_HAIRLINE_DP), c(R.color.md_outline))
         }
         addView(child, FrameLayout.LayoutParams(MATCH, MATCH).also {
             it.gravity = Gravity.CENTER
@@ -1887,10 +1920,9 @@ class MainActivity : AppCompatActivity() {
             icon.imageTintList = ColorStateList.valueOf(color)
             label.setTextColor(color)
             label.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
-            // M3 active indicator：选中 = primaryContainer 圆角 pill；未选中透明。
-            tabIndicators.getOrNull(idx)?.background = roundedCard(
-                if (selected) c(R.color.md_accent_container) else Color.TRANSPARENT,
-                16, stroked = false)
+            // 控制台选中指示：选中 = 顶部 2px 强调实线；未选中透明（不再是 pill 底）。
+            tabIndicators.getOrNull(idx)?.setBackgroundColor(
+                if (selected) c(R.color.md_accent) else Color.TRANSPARENT)
         }
     }
 
@@ -2379,14 +2411,14 @@ class MainActivity : AppCompatActivity() {
         // 🔴 不再把 20 / 1 / "tnum" 等字面量散落在十几个调用点：token 必须具名，
         //    改一处即可全局生效。XML 侧的 @dimen/m3_corner_large 与这里同源，
         //    数值改动须两处同步（见设计依据文档「token 单一真源」条目）。
-        // 2026-11-20 科技感稿：圆角对齐 HTML --radius-sm/md/lg = 12 / 16 / 24。
-        // XML @dimen/m3_corner_* 与这里同源，改动须两处同步。
-        const val CORNER_SM_DP = 12          // 次级控件 / 分段外框（--radius-sm）
-        const val CORNER_LARGE_DP = 16       // 主按钮 / 输入框 / 卡片（--radius-md）
-        const val CORNER_XL_DP = 24          // 大容器：3D 模型底座（--radius-lg）
-        const val CORNER_NAV_DP = 8          // 底部导航图标底 / 分段内项
-        const val CORNER_CELL_DP = 16        // 数据单元格 / 次级按钮（与 radius-md 对齐）
-        const val CORNER_CHIP_DP = 12        // 状态 chip
+        // 2026-11-23 控制台重构：紧凑小圆角 6 / 8 / 12（工具型偏硬朗、高密度），
+        // 弃用消费 App 的 12/16/24 大圆角。XML @dimen/m3_corner_* 与这里同源，改动须两处同步。
+        const val CORNER_SM_DP = 6           // 次级控件 / 分段外框
+        const val CORNER_LARGE_DP = 8        // 主按钮 / 输入框 / 卡片
+        const val CORNER_XL_DP = 12          // 大容器：3D 模型底座
+        const val CORNER_NAV_DP = 4          // 底部导航图标底 / 分段内项
+        const val CORNER_CELL_DP = 8         // 数据单元格 / 次级按钮
+        const val CORNER_CHIP_DP = 4         // 状态 chip（方硬标签，非胶囊）
         const val STROKE_HAIRLINE_DP = 1      // 1px 分隔线 / 描边（Borders > Shadows）
         const val STROKE_SELECTED_DP = 2      // 选中态描边
         const val TABULAR_FIGURES = "tnum"    // OpenType tabular figures

@@ -115,8 +115,11 @@ class BleConnectPanel(private val activity: AppCompatActivity) {
 
     private fun dp(v: Int): Int = (v * activity.resources.displayMetrics.density).toInt()
 
+    /** 圆角单一权威：直接读 @dimen/m3_corner_large（8dp），不再硬编码旧消费 App 的 16dp。 */
+    private val cornerLargePx: Int get() = activity.resources.getDimensionPixelSize(R.dimen.m3_corner_large)
+
     private fun card(fill: Int) = GradientDrawable().apply {
-        setColor(fill); cornerRadius = dp(16).toFloat()
+        setColor(fill); cornerRadius = cornerLargePx.toFloat()
     }
 
     /**
@@ -147,7 +150,7 @@ class BleConnectPanel(private val activity: AppCompatActivity) {
             com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = "扫描附近 BLE 设备"; textSize = 13f; minimumHeight = dp(48)
             contentDescription = "扫描附近 BLE 设备"
-            cornerRadius = dp(16)
+            cornerRadius = cornerLargePx
             strokeWidth = 0
             backgroundTintList = android.content.res.ColorStateList.valueOf(activity.getColor(R.color.md_accent))
             setTextColor(activity.getColor(R.color.md_on_accent))
@@ -169,7 +172,7 @@ class BleConnectPanel(private val activity: AppCompatActivity) {
                 MaterialButton(activity, null,
                     com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                     text = label; textSize = 12f; minimumHeight = dp(44)
-                    cornerRadius = dp(16); strokeWidth = dp(1)
+                    cornerRadius = cornerLargePx; strokeWidth = dp(1)
                     strokeColor = android.content.res.ColorStateList.valueOf(
                         activity.getColor(R.color.md_outline))
                     setTextColor(activity.getColor(R.color.md_text))
