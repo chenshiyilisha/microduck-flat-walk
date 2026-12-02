@@ -547,47 +547,45 @@ class MainActivity : AppCompatActivity() {
         orientation = LinearLayout.VERTICAL
         background = roundedCard(c(R.color.md_surface), CORNER_CELL_DP, stroked = true)
         setPadding(dp(10), dp(6), dp(10), dp(8))
-        val row = LinearLayout(this@MainActivity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
+        // 🔴 2026-12-02 真机目视修正（两轮）：
+        //  第 1 轮 toggle 与 launch 各 50% ⇒ 4 个 14sp 等宽字折成竖排两行；
+        //  第 2 轮权重 1.15:0.85 + 12sp + 锁单行 ⇒ 仍被截成「手动模」。
+        //  根因：三个按钮挤同一行，toggle 内每个按钮分不到 4 字宽度。
+        //  终解：**两行布局** —— 模式 toggle 独占整行各 50%（宽度充足），
+        //  进入遥控独占下一行整宽。门禁文案「手动模式/自动模式/进入遥控界面」与
+        //  contentDescription 一字不改。
         val toggle = LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.HORIZONTAL
             background = roundedCard(c(R.color.md_card_alt), CORNER_SM_DP, stroked = false)
             setPadding(dp(3), dp(3), dp(3), dp(3))
         }
-        modeManual = MaterialButton(this@MainActivity, null,
+        fun stickyToggle(label: String, onClick: () -> Unit) = MaterialButton(
+            this@MainActivity, null,
             com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "手动模式"; textSize = 14f; minimumHeight = dp(48)
+            text = label; textSize = 13f; minimumHeight = dp(44)
             cornerRadius = dp(CORNER_NAV_DP)
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
-            contentDescription = "手动模式"
-            setOnClickListener { switchMode(ControlMode.MANUAL) }
+            isSingleLine = true
+            minWidth = 0
+            contentDescription = label
+            setOnClickListener { onClick() }
         }
-        modeAuto = MaterialButton(this@MainActivity, null,
-            com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "自动模式"; textSize = 14f; minimumHeight = dp(48)
-            cornerRadius = dp(CORNER_NAV_DP)
-            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
-            contentDescription = "自动模式"
-            setOnClickListener { switchMode(ControlMode.AUTO) }
-        }
+        modeManual = stickyToggle("手动模式") { switchMode(ControlMode.MANUAL) }
+        modeAuto = stickyToggle("自动模式") { switchMode(ControlMode.AUTO) }
         toggle.addView(modeManual, LinearLayout.LayoutParams(0, WRAP, 1f))
         toggle.addView(modeAuto, LinearLayout.LayoutParams(0, WRAP, 1f).also { it.marginStart = dp(2) })
-        row.addView(toggle, LinearLayout.LayoutParams(0, WRAP, 1f))
-        // 唯一强调动作：冷蓝实底 + 等宽字，方硬。
+        addView(toggle, LinearLayout.LayoutParams(MATCH, WRAP))
+        // 唯一强调动作：冷蓝实底 + 等宽字，方硬，独占整行。
         launchButton = MaterialButton(this@MainActivity).apply {
-            textSize = 14f; minimumHeight = dp(48)
+            textSize = 13f; minimumHeight = dp(44)
             cornerRadius = dp(CORNER_SM_DP)
             setTextColor(c(R.color.md_on_accent))
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             contentDescription = "进入遥控界面"
+            layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(6) }
             setOnClickListener { startActivity(Intent(this@MainActivity, DriveActivity::class.java)) }
         }
-        row.addView(launchButton, LinearLayout.LayoutParams(0, WRAP, 1f).also {
-            it.marginStart = dp(12)
-        })
-        addView(row)
+        addView(launchButton)
         modeHint = TextView(this@MainActivity).apply {
             textSize = 12f; setTextColor(c(R.color.md_text_muted))
             setPadding(0, dp(6), 0, 0)
