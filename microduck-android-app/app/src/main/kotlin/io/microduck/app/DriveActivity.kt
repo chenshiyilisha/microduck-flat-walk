@@ -241,7 +241,7 @@ class DriveActivity : AppCompatActivity() {
             paint.setShadowLayer(3f, 1f, 1f, Color.argb(180, 0, 0, 0))
         }
         centerStatusSub = TextView(this).apply {
-            text = "松手即停 · 无操作自动归零"; textSize = 11f
+            text = "松手即停 · 无操作自动归零"; textSize = 12f
             setTextColor(c(R.color.md_text_dim)); gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
             paint.setShadowLayer(2f, 1f, 1f, Color.argb(180, 0, 0, 0))
@@ -389,7 +389,7 @@ class DriveActivity : AppCompatActivity() {
      *  ble-rc-controller 的 connection dot 同型。Mock 夹具读数绝不被误认成实机数据。
      *  无卡片底色，仅靠投影保证可读。 */
     private fun buildSourceRow() = TextView(this).apply {
-        textSize = 9f
+        textSize = 11f
         gravity = Gravity.START
         contentDescription = "数据来源标签"
         setPadding(dp(2), dp(1), dp(2), dp(1))
@@ -400,7 +400,7 @@ class DriveActivity : AppCompatActivity() {
      *  只用真实数据：linkLevel（0 正常 / 1 重连中 / 2 失败）+ stateHz（状态订阅速率），
      *  绝不伪造 RTT/延迟（本 App 当前无该后端指标）。 */
     private fun buildSignalRow() = TextView(this).apply {
-        textSize = 9f
+        textSize = 11f
         gravity = Gravity.START
         contentDescription = "链路信号指示"
         setPadding(dp(2), dp(1), dp(2), dp(1))
@@ -462,9 +462,11 @@ class DriveActivity : AppCompatActivity() {
         val cut2 = cut1 + sep.length
         val sp = SpannableString(full)
         val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        sp.setSpan(AbsoluteSizeSpan(dp(9)), 0, cut1, flags)
+        // 2026-12-02 可读性：标签 9→10sp、读数 12→13sp（FPV 强光下 HUD 需看得清）；
+        // 右上角 5 格垂直排列，仅小幅提升避免过度放大挤压取景框。
+        sp.setSpan(AbsoluteSizeSpan(dp(10)), 0, cut1, flags)
         sp.setSpan(ForegroundColorSpan(c(R.color.md_text_dim)), 0, cut1, flags)
-        sp.setSpan(AbsoluteSizeSpan(dp(12)), cut2, full.length, flags)
+        sp.setSpan(AbsoluteSizeSpan(dp(13)), cut2, full.length, flags)
         sp.setSpan(ForegroundColorSpan(c(R.color.md_text)), cut2, full.length, flags)
         sp.setSpan(StyleSpan(Typeface.BOLD), cut2, full.length, flags)
         setTextIfChanged(v, sp)
@@ -483,7 +485,7 @@ class DriveActivity : AppCompatActivity() {
     /** 控制接管状态药丸（Teach-pendant 的 enabling 设备状态需可见；TechnoLynx 读序#4
      *  「Control owner and mode — who is in control right now? Always shown」）。 */
     private fun buildArmedPill() = TextView(this).apply {
-        textSize = 10f; gravity = Gravity.START; visibility = View.GONE
+        textSize = 11f; gravity = Gravity.START; visibility = View.GONE
         setPadding(dp(5), dp(2), dp(5), dp(2))
         // 户外可读性（ColorSift）：除投影外再加 2px 描边，强光下色彩对比被压扁时仍有轮廓可辨。
         paint.setShadowLayer(2f, 1f, 1f, Color.argb(190, 0, 0, 0))
@@ -492,7 +494,7 @@ class DriveActivity : AppCompatActivity() {
 
     /** 组合告警行：状态停滞 / 指令发送失败 / 低电量 —— Falcon 实时设计「失败是第一态」。 */
     private fun buildAlertLine() = TextView(this).apply {
-        textSize = 10f; gravity = Gravity.START; visibility = View.GONE
+        textSize = 11f; gravity = Gravity.START; visibility = View.GONE
         setPadding(dp(5), dp(2), dp(5), dp(2))
         paint.setShadowLayer(2f, 1f, 1f, Color.argb(190, 0, 0, 0))
         contentDescription = "告警行"

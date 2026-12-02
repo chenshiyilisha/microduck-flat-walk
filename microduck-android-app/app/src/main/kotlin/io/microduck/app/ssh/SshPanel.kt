@@ -103,10 +103,10 @@ class SshPanel(
     private fun ghostButton(label: String, desc: String, warning: Boolean = false,
                             onClick: () -> Unit) =
         MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = label; textSize = 10.5f; minimumHeight = dp(38)
+            text = label; textSize = 11f; minimumHeight = dp(38)
             contentDescription = desc
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
-            cornerRadius = dp(10)
+            cornerRadius = dp(6)
             strokeWidth = dp(1)
             val tint = context.getColor(if (warning) R.color.md_warn else R.color.md_outline)
             strokeColor = ColorStateList.valueOf(tint)
@@ -154,12 +154,12 @@ class SshPanel(
 
         root.addView(TextView(context).apply {
             text = "SSH 远程终端 · 主板命令行"
-            textSize = 12f; setTypeface(null, Typeface.BOLD)
+            textSize = 13f; setTypeface(null, Typeface.BOLD)
             setTextColor(context.getColor(R.color.md_text))
         })
         root.addView(TextView(context).apply {
             text = "指纹需核对 · 快捷命令只读"
-            textSize = 10.5f; setTextColor(context.getColor(R.color.md_text_dim))
+            textSize = 12f; setTextColor(context.getColor(R.color.md_text_dim))
             setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(2), 0, dp(8))
         })
@@ -185,7 +185,7 @@ class SshPanel(
         root.addView(row2, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(6) })
 
         rememberBox = CheckBox(context).apply {
-            text = "记住凭据（加密存储）"; textSize = 11f
+            text = "记住凭据（加密存储）"; textSize = 12f
             setTextColor(context.getColor(R.color.md_text_dim))
             isChecked = false   // 默认不落盘
         }
@@ -194,13 +194,13 @@ class SshPanel(
         val btnRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         connectBtn = MaterialButton(context).apply {
             text = "连接"; textSize = 12f; minimumHeight = dp(44)
-            cornerRadius = dp(8)
+            cornerRadius = dp(6)
             setOnClickListener { connect() }
         }
         disconnectBtn = MaterialButton(context, null,
             com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = "断开"; textSize = 12f; minimumHeight = dp(44)
-            cornerRadius = dp(8)
+            cornerRadius = dp(6)
             strokeWidth = dp(1)
             strokeColor = ColorStateList.valueOf(context.getColor(R.color.md_outline))
             setTextColor(context.getColor(R.color.md_text))
@@ -215,7 +215,7 @@ class SshPanel(
 
         fingerprintText = TextView(context).apply {
             text = "主机指纹：未连接"
-            textSize = 10f; setTextColor(context.getColor(R.color.md_accent))
+            textSize = 11f; setTextColor(context.getColor(R.color.md_accent))
             setTypeface(Typeface.MONOSPACE)
             setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(4), 0, dp(2))
@@ -224,7 +224,7 @@ class SshPanel(
 
         statusText = TextView(context).apply {
             text = "● 未连接"
-            textSize = 11f; setTextColor(context.getColor(R.color.md_text_dim))
+            textSize = 12f; setTextColor(context.getColor(R.color.md_text_dim))
             setPadding(0, 0, 0, dp(4))
         }
         root.addView(statusText)
@@ -255,7 +255,7 @@ class SshPanel(
         })
         root.addView(TextView(context).apply {
             text = "仅本次生效，不改自启"
-            textSize = 9.5f; setTextColor(context.getColor(R.color.md_text_dim))
+            textSize = 11f; setTextColor(context.getColor(R.color.md_text_dim))
             setPadding(0, dp(2), 0, 0)
         })
 
@@ -263,7 +263,7 @@ class SshPanel(
         val cmdRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         cmdEdit = EditText(context).apply {
             hint = "输入命令后点执行"
-            textSize = 11f; setSingleLine(true)
+            textSize = 12f; setSingleLine(true)
             setTextColor(context.getColor(R.color.md_text))
             setHintTextColor(context.getColor(R.color.md_text_dim))
             inputType = InputType.TYPE_CLASS_TEXT
@@ -284,13 +284,13 @@ class SshPanel(
 
         // 输出区：等宽 + HTML 终端底 #0D1117（冷黑控制台，非暖石墨）。
         outputText = TextView(context).apply {
-            text = ""; textSize = 10.5f
+            text = ""; textSize = 11f
             setTypeface(Typeface.MONOSPACE)
             setTextColor(context.getColor(R.color.md_text))
             setPadding(dp(10), dp(10), dp(10), dp(10))
         }
         outputScroll = ScrollView(context).apply {
-            background = roundedCard(context.getColor(R.color.md_term_bg), 16)
+            background = roundedCard(context.getColor(R.color.md_term_bg), 8)
             addView(outputText, LinearLayout.LayoutParams(MATCH, WRAP))
         }
         root.addView(outputScroll, LinearLayout.LayoutParams(MATCH, 0, 1f).also {
@@ -336,10 +336,10 @@ class SshPanel(
 
     private fun credEdit(value: String, hint: String, inputType: Int) = EditText(context).apply {
         setText(value); this.hint = hint
-        textSize = 11f; setSingleLine(true); this.inputType = inputType
+        textSize = 12f; setSingleLine(true); this.inputType = inputType
         setTextColor(context.getColor(R.color.md_text))
         setHintTextColor(context.getColor(R.color.md_text_dim))
-        background = roundedCard(context.getColor(R.color.md_card_alt), 16)
+        background = roundedCard(context.getColor(R.color.md_card_alt), 8)
         setPadding(dp(10), dp(8), dp(10), dp(8))
     }
 

@@ -955,34 +955,40 @@ class MainActivity : AppCompatActivity() {
         // ── 2026-11-15 硬件监控：真实外观网格（Cream 官方配色）+ 15 舵机状态点 ──
         // 顶部两行断言文本（healthSourceText / 上面这行）刻意保持在最前，
         // 真机门禁 uiautomator 只 dump 视口内节点，插到它们前面会把断言挤红。
-        // 🔴 「模型区域被文字遮挡」修复：声明/图例从 Canvas drawText 移到卡片外的
-        // 独立 TextView；DuckModelView 现在只画几何，模型可用全高（净绘图区 +8%）。
-        // 11-20 照 HTML `.model-container`：模型套渐变圆角底座（视觉锚点）。
+        //
+        // 🔴 2026-12-02 信息架构（诊断优先）：5 项真实健康读数与硬件状态分组前置到
+        // 首屏，3D 鸭子模型下沉为视觉锚点。旧版模型占 216dp 首屏黄金位、读数被挤到
+        // 折叠线下；诊断工具应「读数优先、装饰其次」。顶部两行门禁断言仍在最前，
+        // 前置的读数在它们之后，不挤断视口断言；check_hardware_monitor 只查
+        // DuckModelView 构造与 setRotating(i==1)，不查位置。
+        //
+        // 5 项子系统状态卡（电量/主板/舵机温度/总线/IMU）——本项目真实数据，前置。
+        col.addView(buildHealthCards(), LinearLayout.LayoutParams(MATCH, WRAP).also {
+            it.topMargin = dp(4)
+        })
+        // 硬件状态三组 .grp（颈/左/右）——robot.health 真字段，前置。
+        col.addView(sectionTitle("硬件状态 · robot.health 字段").apply {
+            setPadding(0, dp(10), 0, dp(8))
+        })
+        col.addView(buildPartGroups(), LinearLayout.LayoutParams(MATCH, WRAP))
+        col.addView(View(this@MainActivity).apply { layoutParams = LinearLayout.LayoutParams(MATCH, dp(10)) })
+        // ── 3D 鸭子模型（视觉锚点，下沉到读数之后）──
+        // 「模型区域被文字遮挡」修复：声明/图例从 Canvas drawText 移到卡片外独立 TextView；
         // DuckModelView 只画几何，容器负责渐变背景/圆角，模型可用全高不变。
         duckModelView = DuckModelView(this@MainActivity).apply {
             layoutParams = FrameLayout.LayoutParams(MATCH, MATCH)
         }
-        col.addView(modelContainer(duckModelView, 216).also {
-            it.layoutParams = LinearLayout.LayoutParams(MATCH, dp(216)).also { lp ->
+        col.addView(modelContainer(duckModelView, 200).also {
+            it.layoutParams = LinearLayout.LayoutParams(MATCH, dp(200)).also { lp ->
                 lp.topMargin = dp(6)
             }
         })
         col.addView(TextView(this@MainActivity).apply {
             text = "拖动旋转模型"
-            textSize = 10f; setTextColor(c(R.color.md_text_dim))
+            textSize = 12f; setTextColor(c(R.color.md_text_dim))
             setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(2), 0, dp(2))
         }, LinearLayout.LayoutParams(MATCH, WRAP))
-        // ── 11-20 照 HTML 健康页：模型之后直接进「硬件状态」三组 .grp（颈/左/右）──
-        col.addView(sectionTitle("硬件状态 · robot.health 字段").apply {
-            setPadding(0, dp(10), 0, dp(8))
-        })
-        col.addView(buildPartGroups(), LinearLayout.LayoutParams(MATCH, WRAP))
-        // 5 项子系统状态卡（电量/主板/舵机温度/总线/IMU）——本项目真实数据，保留在分组徽章之后。
-        col.addView(View(this@MainActivity).apply { layoutParams = LinearLayout.LayoutParams(MATCH, dp(12)) })
-        col.addView(buildHealthCards(), LinearLayout.LayoutParams(MATCH, WRAP).also {
-            it.topMargin = dp(2)
-        })
         // 15 舵机逐点状态网格：聚合温度在「舵机温度」行，逐点缺失/在线状态在此网格。
         servoGridCard = buildServoGrid()
         col.addView(servoGridCard, LinearLayout.LayoutParams(MATCH, WRAP).also {
@@ -1000,7 +1006,7 @@ class MainActivity : AppCompatActivity() {
         col.addView(buildTofGrid(), LinearLayout.LayoutParams(MATCH, WRAP))
         col.addView(TextView(this@MainActivity).apply {
             text = "近暖远冷 · <10cm 不可信"
-            textSize = 10f; setTextColor(c(R.color.md_text_dim))
+            textSize = 12f; setTextColor(c(R.color.md_text_dim))
             maxLines = 2; setLineSpacing(0f, 1.15f)
             setPadding(0, dp(4), 0, dp(2))
         })
@@ -1121,11 +1127,11 @@ class MainActivity : AppCompatActivity() {
         }
         head.addView(dot)
         head.addView(TextView(this@MainActivity).apply {
-            text = label; textSize = 11f; setTextColor(c(R.color.md_text_dim))
+            text = label; textSize = 12f; setTextColor(c(R.color.md_text_dim))
         })
         addView(head)
         val v = TextView(this@MainActivity).apply {
-            textSize = 18f; setTextColor(c(R.color.md_text))
+            textSize = 20f; setTextColor(c(R.color.md_text))
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD); setPadding(0, dp(4), 0, 0)
             maxLines = 2; ellipsize = TextUtils.TruncateAt.END
             fontFeatureSettings = TABULAR_FIGURES
@@ -1600,7 +1606,7 @@ class MainActivity : AppCompatActivity() {
         })
         invertBox = CheckBox(this@MainActivity).apply {
             text = "反转前后"
-            textSize = 14f; minimumHeight = dp(48)
+            textSize = 13f; minimumHeight = dp(48)
             setTextColor(c(R.color.md_text))
             isChecked = SessionHolder.invertY
             setOnCheckedChangeListener { _, checked -> SessionHolder.invertY = checked; persist() }
@@ -1690,15 +1696,16 @@ class MainActivity : AppCompatActivity() {
         setPadding(dp(4), if (first) dp(6) else dp(18), dp(4), dp(8))
         addView(TextView(this@MainActivity).apply {
             text = title
-            textSize = 13f
+            // 2026-12-02 分区层级强化：13→14sp 等宽，配置中心扫读时分区边界更清晰。
+            textSize = 14f
             setTextColor(c(R.color.md_text_dim))
-            setTypeface(null, Typeface.BOLD)
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             letterSpacing = 0.02f
         })
         if (!supporting.isNullOrEmpty()) {
             addView(TextView(this@MainActivity).apply {
                 text = supporting
-                textSize = 11f
+                textSize = 12f
                 setTextColor(c(R.color.md_text_dim))
                 setPadding(0, dp(2), 0, 0)
             })
@@ -1709,7 +1716,8 @@ class MainActivity : AppCompatActivity() {
     private fun settingsGroup() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         background = roundedCard(c(R.color.md_surface), CORNER_LARGE_DP, stroked = true)
-        setPadding(dp(16), dp(14), dp(16), dp(14))
+        // 2026-12-02 紧凑节奏：16/14 → 14/12dp，与控制台其它卡片内边距一致。
+        setPadding(dp(14), dp(12), dp(14), dp(12))
     }
 
     /**
