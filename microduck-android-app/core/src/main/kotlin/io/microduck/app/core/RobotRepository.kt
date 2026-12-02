@@ -424,8 +424,11 @@ class RobotRepository(
                 h.volts?.let { v -> "%.1f V · %s%%".format(v,
                     h.percent?.let { "%.0f".format(it) } ?: "—") } ?: "— 未读到"
             } ?: "— 未读到"
-            monitorReport = HardwareMonitor.evaluate(
-                lastHealth, monitorSource(), linkState, System.currentTimeMillis(), lastHealthOkMs,
+            // 2026-12-02：健康报告叠加 system.services 的 updaterd 前置——
+            // robot.healthy=true 盖不住 updaterd inactive，缺 services 一律 UNVERIFIED。
+            monitorReport = HardwareMonitor.evaluateWithDiagnostics(
+                lastHealth, diagnostics, monitorSource(), linkState,
+                System.currentTimeMillis(), lastHealthOkMs,
             )
             publish()
         }.start()
@@ -484,6 +487,11 @@ class RobotRepository(
                 policiesError = if (DiagnosticsSnapshot.parsePolicies(policies).isEmpty()) "robot.policies 未读到/不支持" else null,
                 modelError = if (DiagnosticsSnapshot.parseModel(model) == null) "robot.model 未读到/不支持" else null,
                 updateError = if (DiagnosticsSnapshot.parseUpdateStatus(status) == null) "update.status 未读到/不支持" else null,
+            )
+            // diagnostics 刚落地 ⇒ 立刻重算健康报告，updaterd 前置不用等下一次 health 轮询。
+            monitorReport = HardwareMonitor.evaluateWithDiagnostics(
+                lastHealth, diagnostics, monitorSource(), linkState,
+                System.currentTimeMillis(), lastHealthOkMs,
             )
             publish()
         }.start()

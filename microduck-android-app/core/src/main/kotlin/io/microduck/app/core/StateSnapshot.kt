@@ -39,6 +39,14 @@ data class StateSnapshot(
     val head: List<Double>?,
     val fallen: Boolean?,
     val limp: Boolean?,
+    /**
+     * `SafetyState.gain: Option<u16>` —— null = 首次写入前，**不是 0**。
+     * 一手：`microduck-深挖-官方固件源码与启动语义纠偏-2026-12-02.md` §F5（默认 200，站立态 ×0.8=160）；
+     * `microduck-最后一次深挖-gate运行时报告与安全键名纠偏-2026-12-02.md` §4（五项验收要求 gain 非空）。
+     */
+    val gain: Int?,
+    /** `safety.gravity` 三轴；null = 字段缺失，empty = 明确未上报。不据此自己推倾角（两处一手口径不同）。 */
+    val gravity: List<Double>?,
     /** 控制环实测速率；0 表示首个窗口未闭合，不是停环。 */
     val loopHz: Double?,
     val missedTicks: Long?,
@@ -52,9 +60,27 @@ data class StateSnapshot(
      *    会把「一帧全空」误判成「有数据」⇒ 恒真断言。这里逐项显式判非空。
      */
     fun hasAny(): Boolean = t != null || policy != null || requested != null || applied != null ||
-        head != null || fallen != null || limp != null || loopHz != null ||
+        head != null || fallen != null || limp != null || gain != null ||
+        !gravity.isNullOrEmpty() || loopHz != null ||
         missedTicks != null || !currentsMa.isNullOrEmpty() || odomYaw != null ||
         limitedBy.isNotEmpty()
+
+    /** `gain=null` 是「首次写入前」，不是 0 —— UI 必须显示未读到，不能伪装成增益 0。 */
+    fun gainText(): String = gain?.let { "$it" } ?: "— 未读到（未写入）"
+
+    /**
+     * 只显示一手原始量 `gz` 与模长，不自己推倾角：
+     * 项目文档里 `asin(gx/gy)`（`站立与迈步实测作业单` §0.5）与 `acos(-gz/|g|)`（R17 深挖 §3.1）
+     * 两种口径并存，App 不做未确认的推导，避免把展示值当判据。
+     */
+    fun gravityText(): String {
+        val g = gravity?.takeIf { it.size >= 3 } ?: return "— 未读到"
+        val norm = kotlin.math.sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2])
+        // 🔴 一手 lib.rs:4004 `#[serde(default)]`：旧版缺字段静默变成 [0,0,0]。
+        //    这不是「零重力」，是没读到 —— 绝不显示成有效读数。
+        if (norm < MIN_VALID_GRAVITY_NORM) return "— 未读到（未上报）"
+        return "gz=%.3f · |g|=%.3f".format(g[2], norm)
+    }
 
     /** 循环速率：0 是「窗口未闭合」，必须如实说明，不能渲染成 0 Hz 停环。 */
     fun loopText(): String {
@@ -110,9 +136,15 @@ data class StateSnapshot(
         appendLine()
         append("电流 ").append(currentText())
         append(" · 航向 ").append(odomYaw?.let { "%.1f°".format(Math.toDegrees(it)) } ?: "—")
+        appendLine()
+        append("增益 ").append(gainText())
+        append(" · 重力 ").append(gravityText())
     }
 
     companion object {
+        /** 一手：直立投影重力约 [0,0,-1]（模长≈1）；[0,0,0] 是 serde default 假值。 */
+        const val MIN_VALID_GRAVITY_NORM = 0.5
+
         fun from(o: JsonObject): StateSnapshot = StateSnapshot(
             t = num(o, "t"),
             policy = str(o, "policy"),
@@ -122,6 +154,8 @@ data class StateSnapshot(
             head = arr(o, "head"),
             fallen = bool(obj(o, "safety"), "fallen"),
             limp = bool(obj(o, "safety"), "limp"),
+            gain = lng(obj(o, "safety"), "gain")?.toInt(),
+            gravity = arr(obj(o, "safety"), "gravity"),
             loopHz = num(obj(o, "loop"), "hz"),
             missedTicks = lng(obj(o, "loop"), "missed"),
             currentsMa = arr(o, "currents_ma")?.takeIf { it.isNotEmpty() },

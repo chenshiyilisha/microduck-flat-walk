@@ -1346,10 +1346,25 @@ class MainActivity : AppCompatActivity() {
             snap.missingFieldPresent -> "已读到 · 无缺失"
             else -> "字段未返回"
         }
-        val imuVal = when (snap?.imuReady) {
-            true -> "就绪"; false -> "未就绪"; null -> "— 未读到"; else -> "—"
+        // 🔴 一手源码 duck-ipc-proto/src/lib.rs:3588-3593：停融合后 ready 仍为 true。
+        //    卡片文字必须与 core 的 IMU 判据一致：ready 单独出现时不能只写「就绪」。
+        val imuStale = snap?.imuConsecutiveStaleBlocks
+        val imuVal = when {
+            snap?.imuReady == null -> "— 未读到"
+            snap.imuReady == false -> "未就绪"
+            imuStale == null -> "就绪 · 陈旧块未读到"
+            imuStale > 0L -> "就绪 · 陈旧 $imuStale 块"
+            else -> "就绪"
         }
-        val boardVal = snap?.let { if (it.degraded) "DEGRADED" else "HEALTHY" } ?: "— 未读到"
+        // 🔴 一手实证 health 快照 H5/H6：robot.healthy=true 盖不住 updaterd inactive。
+        //    core 已叠加交叉核验；这里让卡片文字与报告一致，缺 services 时不冒充全绿。
+        val boardVal = when {
+            snap == null -> "— 未读到"
+            snap.degraded -> "DEGRADED"
+            r.severityOf(RobotPart.TORSO) == Severity.WARN -> "HEALTHY · 服务不全"
+            r.notes.any { it.contains("updaterd") } -> "HEALTHY · 服务未核"
+            else -> "HEALTHY"
+        }
         val items = listOf(
             (snap?.batteryText() ?: "— 未读到") to r.severityOf(RobotPart.BATTERY),
             boardVal to r.severityOf(RobotPart.TORSO),
@@ -2285,6 +2300,8 @@ class MainActivity : AppCompatActivity() {
             s.currentText(),
             s.odomYaw?.let { "%.1f° · t=%s".format(Math.toDegrees(it),
                 s.t?.let { "%.1fs".format(it) } ?: "—") } ?: "— 未读到",
+            s.gainText(),
+            s.gravityText(),
         )
         stateValues.forEachIndexed { i, v -> setMetric(v, STATE_LABELS[i], vals[i]) }
         if (s == null) {
@@ -2426,7 +2443,8 @@ class MainActivity : AppCompatActivity() {
         const val TRACKING_LABEL = 0.05f      // 小标签字距
 
         val STATE_LABELS = listOf("策略", "控制环", "命令→实际", "限幅",
-            "安全", "头部", "电流", "航向·时间")
+            "安全", "头部", "电流", "航向·时间",
+            "增益 gain", "重力 gz")
         val TELEMETRY_LABELS = listOf("会话状态", "驱动通道", "驾驶帧 / 心跳",
             "头部帧", "状态帧 / 帧率", "最后输入", "本地刷新")
 

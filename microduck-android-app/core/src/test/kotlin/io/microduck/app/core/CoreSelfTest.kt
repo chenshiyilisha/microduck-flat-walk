@@ -1348,6 +1348,24 @@ object CoreSelfTest {
             ).asJsonObject)
             s.velocityText().contains("—") && !s.summary().isEmpty()
         })
+        // 2026-12-02：五项验收判据的 gain / gz，同帧可得却此前未解析
+        check("gain/gravity 解析（Option<u16> 非空 + 原始三轴）", run {
+            val s = StateSnapshot.from(JsonParser.parseString(
+                """{"safety":{"fallen":false,"gain":160,"gravity":[0.0003,-0.0003,-1.0]}}""",
+            ).asJsonObject)
+            s.gain == 160 && s.gainText() == "160" &&
+                s.gravityText().contains("gz=-1.000") && s.hasAny()
+        })
+        check("🔑 负对照:空帧 gain=null 显示未写入，不是增益 0", run {
+            val s = StateSnapshot.from(JsonParser.parseString("{}").asJsonObject)
+            s.gain == null && s.gainText().contains("未读到") &&
+                s.gravityText().contains("未读到")
+        })
+        check("🔑 负对照:gravity=[0,0,0] 是 serde default 假值，不显示成读数", run {
+            val s = StateSnapshot.from(JsonParser.parseString(
+                """{"safety":{"gravity":[0.0,0.0,0.0]}}""").asJsonObject)
+            s.gravityText().contains("未读到") && !s.gravityText().contains("gz=")
+        })
     }
 
     // ---- 25. 连接输入解析：静默回落的负对照（旧实现 ?: 7788 会全部假绿）----
@@ -1647,6 +1665,12 @@ object CoreSelfTest {
             eval(health(imuReady = false)).severityOf(RobotPart.IMU) == Severity.CRITICAL)
         check("IMU 连续陈旧块 ⇒ WARN",
             eval(health(imuStale = 4L)).alerts.any { it.part == RobotPart.IMU && it.severity == Severity.WARN })
+        // 2026-12-02：ready=true 假绿（源码 lib.rs:3588-3593 停融合后 ready 仍 true）
+        check("🔑 负对照:ready=true 但 stale 字段缺失 ⇒ IMU UNKNOWN 不判 OK",
+            eval(health(imuStale = null)).severityOf(RobotPart.IMU) == Severity.UNKNOWN &&
+                eval(health(imuStale = null)).notes.any { it.contains("consecutive_stale_blocks 未返回") })
+        check("负对照:stale=0 才判 OK（改坏必红）",
+            eval(health(imuStale = 0L)).severityOf(RobotPart.IMU) == Severity.OK)
         check("链路 DOWN ⇒ LINK CRITICAL",
             eval(health(), link = LinkState.DOWN).severityOf(RobotPart.LINK) == Severity.CRITICAL)
         check("链路正常且读数新鲜 ⇒ LINK OK",
@@ -1694,6 +1718,38 @@ object CoreSelfTest {
         check("flaggedParts 只返回 WARN/CRITICAL",
             eval(health(percent = 5.0)).flaggedParts().all {
                 eval(health(percent = 5.0)).severityOf(it) in listOf(Severity.WARN, Severity.CRITICAL) })
+
+        // ⑩ updaterd 交叉核验（2026-12-02 health 快照 H5/H6：healthy=true 盖不住 updaterd inactive）
+        val diagActive = DiagnosticsSnapshot(services = listOf(
+            DiagnosticsSnapshot.ServiceState("updaterd.service", "active", null)))
+        val diagInactive = DiagnosticsSnapshot(services = listOf(
+            DiagnosticsSnapshot.ServiceState("updaterd.service", "inactive", null)))
+        fun evalDiag(d: DiagnosticsSnapshot) = HardwareMonitor.evaluateWithDiagnostics(
+            health(), d, MonitorSource.REAL_HEALTH, LinkState.CONNECTED, 1_000_000L, 1_000_000L)
+        check("updaterd inactive ⇒ TORSO WARN + verdict WARNING",
+            evalDiag(diagInactive).severityOf(RobotPart.TORSO) == Severity.WARN &&
+                evalDiag(diagInactive).verdict == MonitorVerdict.WARNING &&
+                evalDiag(diagInactive).alerts.any { it.message.contains("updaterd") })
+        check("负对照:updaterd active ⇒ 不叠加告警",
+            evalDiag(diagActive).alerts.none { it.message.contains("updaterd") } &&
+                evalDiag(diagActive).verdict == MonitorVerdict.NOMINAL)
+        check("🔑 负对照:services 未读到 updaterd ⇒ UNVERIFIED，不判 OK",
+            evalDiag(DiagnosticsSnapshot()).notes.any { it.contains("updaterd 服务状态未读到") })
+        // 一手 UnitState 是 snake_case 枚举：restarting/failed/inactive/absent/unknown，无 "running"
+        check("负对照:restarting 也算 OTA 不可用 ⇒ WARN", run {
+            val d = DiagnosticsSnapshot(services = listOf(
+                DiagnosticsSnapshot.ServiceState("updaterd.service", "restarting", null)))
+            evalDiag(d).severityOf(RobotPart.TORSO) == Severity.WARN
+        })
+        check("🔑 负对照:unknown=问不到，不是没跑 ⇒ UNVERIFIED 不告警", run {
+            val d = DiagnosticsSnapshot(services = listOf(
+                DiagnosticsSnapshot.ServiceState("updaterd.service", "unknown", null)))
+            evalDiag(d).notes.any { it.contains("updaterd=unknown") } &&
+                evalDiag(d).alerts.none { it.message.contains("updaterd") }
+        })
+        check("负对照:原 evaluate 不被新判据污染（既有门禁判据不变）",
+            eval(health()).notes.none { it.contains("updaterd") } &&
+                eval(health()).verdict == MonitorVerdict.NOMINAL)
     }
 
     // ---- N+2. 3D 几何：两条独立算法互算 / 投影范围 / 深度排序 ----

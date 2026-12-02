@@ -156,6 +156,8 @@ object HardwareMonitor {
     private const val B_LOOP = "ft1910 HealthResult.LoopHealth.target_hz / last_tick_age_ms"
     private const val B_UPSTREAM = "ft1910 HealthResult.healthy / degraded / reason（robotd 自己的判决）"
     private const val B_LINK = "传输层事件 + robot.health 轮询新鲜度；协议不提供无线 RSSI"
+    /** 2026-12-02 一手实证：robot.healthy=true 盖不住 updaterd.service=inactive（health 快照 H5/H6）。 */
+    private const val B_UPDATERD = "板载 health 快照 H5/H6：updaterd.service=inactive 时 /run/updaterd.sock 不存在；robot.healthy 不覆盖 OTA 前置"
 
     /**
      * 由一手读数派生报告。**不修改任何状态字段**、不输出 PASS、不把 COLLECTED 当 PASS。
@@ -263,14 +265,17 @@ object HardwareMonitor {
             "总线启动失败 ${h.startupFailures} 次（舵机可能未上电）", B_BUS)
 
         // ── ⑤ IMU ──
+        // 🔴 一手源码 duck-ipc-proto/src/lib.rs:3588-3593：停融合后仍回 sync_read，总线无错、
+        //    ready 保持 true。故 ready=true 不能单独判 OK，必须看 consecutive_stale_blocks。
+        //    字段带 #[serde(default)] ⇒ 旧版缺字段静默为 0，缺字段 ≠ 健康：保持 UNKNOWN。
         when (h.imuReady) {
             null -> notes += "IMU：协议未返回 imu.ready"
             false -> alert(RobotPart.IMU, Severity.CRITICAL, "IMU not ready", B_IMU)
-            true -> {
-                if ((h.imuConsecutiveStaleBlocks ?: 0L) > 0L) {
-                    alert(RobotPart.IMU, Severity.WARN,
-                        "IMU 连续陈旧块 ${h.imuConsecutiveStaleBlocks}", B_IMU)
-                } else mark(RobotPart.IMU, Severity.OK)
+            true -> when (val stale = h.imuConsecutiveStaleBlocks) {
+                null -> notes += "IMU ready=true 但 consecutive_stale_blocks 未返回 ⇒ UNVERIFIED（缺字段≠健康，不判 OK）"
+                0L -> mark(RobotPart.IMU, Severity.OK)
+                else -> alert(RobotPart.IMU, Severity.WARN,
+                    "IMU 连续陈旧块 $stale（融合可能已停，ready 仍为 true）", B_IMU)
             }
         }
 
@@ -339,5 +344,53 @@ object HardwareMonitor {
             else -> MonitorVerdict.NOMINAL
         }
         return MonitorReport(parts, alerts, source, link, lastHealthOkMs, nowMs, verdict, notes)
+    }
+
+    /**
+     * 2026-12-02 假绿修补：在 [evaluate] 之上叠加 `system.services` 的 updaterd 前置。
+     *
+     * 一手实证（板载 health 快照 H5/H6）：`robot.healthy=true` 时 `updaterd.service=inactive`、
+     * `/run/updaterd.sock` 不存在 ⇒ OTA 签名校验与健康门禁无从谈起。healthy 只覆盖 robotd 自己。
+     *
+     * 🔴 语义约束：
+     *  · `services` 没读到 updaterd ⇒ UNVERIFIED，**不判 OK**（没数据 ≠ 没故障）；
+     *  · 这里不造 identity 数据——identity 在板文件里，RPC 拿不到；
+     *  · 原 [evaluate] 完全不动，既有的 core 自检/门禁判据不受影响。
+     */
+    fun evaluateWithDiagnostics(
+        h: HealthSnapshot?,
+        d: DiagnosticsSnapshot,
+        source: MonitorSource,
+        link: LinkState,
+        nowMs: Long,
+        lastHealthOkMs: Long,
+    ): MonitorReport {
+        val base = evaluate(h, source, link, nowMs, lastHealthOkMs)
+        if (h == null || source == MonitorSource.NONE) return base
+        val updaterd = d.services.firstOrNull { it.unit.contains("updaterd", ignoreCase = true) }
+            ?: return base.copy(notes = base.notes + listOf(
+                "updaterd 服务状态未读到（system.services 缺项或调用失败）⇒ OTA 前置 UNVERIFIED；robot.healthy 不覆盖此项"))
+        // 一手 duck-ipc-proto/src/lib.rs:4249-4268 `UnitState` = snake_case 枚举：
+        // active / restarting / failed / inactive / absent / unknown。**没有 "running" 这个值**。
+        // unknown = 「问不到」，与 failed/inactive 的「确实没跑」不同 ⇒ 标 UNVERIFIED 不告警。
+        val state = updaterd.state.trim().lowercase()
+        if (state == "active") {
+            return base.copy(notes = base.notes + listOf("updaterd=active · OTA 服务在跑"))
+        }
+        if (state == "unknown") {
+            return base.copy(notes = base.notes + listOf(
+                "updaterd=unknown（问不到状态，不是没装）⇒ OTA 前置 UNVERIFIED；robot.healthy 不覆盖此项"))
+        }
+        val alert = HwAlert(Severity.WARN, RobotPart.TORSO,
+            "updaterd=$state（$state≠active）：OTA 签名校验与健康门禁不可用（robot.healthy=true 不覆盖）",
+            B_UPDATERD, source == MonitorSource.MOCK_FIXTURE)
+        val parts = base.parts.toMutableMap()
+        parts[RobotPart.TORSO] = RobotParts.merge(
+            listOf(parts[RobotPart.TORSO] ?: Severity.UNKNOWN, Severity.WARN))
+        return base.copy(
+            parts = parts,
+            alerts = base.alerts + alert,
+            verdict = if (base.verdict == MonitorVerdict.NOMINAL) MonitorVerdict.WARNING else base.verdict,
+        )
     }
 }
