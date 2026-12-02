@@ -123,6 +123,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var modeAuto: MaterialButton
     private lateinit var modeHint: TextView
     private lateinit var launchButton: MaterialButton
+    /** 状态页 V2 吸底控制条：toggle + 主按钮常驻 ScrollView 之外，滚动看读数时操作不消失。 */
+    private lateinit var stickyControlBar: View
     // 一键休息 / 恢复站立（robot.rest / robot.init，无参离散请求）。
     // 状态回显分两层：关节 limp 状态（robot.state.safety.limp，常驻）+ 请求结果（点击后更新）。
     private lateinit var restButton: MaterialButton
@@ -293,6 +295,12 @@ class MainActivity : AppCompatActivity() {
         pages.addView(sshPage, FrameLayout.LayoutParams(MATCH, MATCH))
         content.addView(pages, LinearLayout.LayoutParams(MATCH, 0, 1f).also {
             it.topMargin = dp(8)
+        })
+        // 状态页 V2：吸底控制条在 ViewPager 区之外，只在状态页可见（showPage 切换显隐）。
+        // 放在 pages 与 TabBar 之间，不随状态页滚动 —— 读数滚到底时手动/自动与进入遥控常驻。
+        stickyControlBar = buildStickyControlBar()
+        content.addView(stickyControlBar, LinearLayout.LayoutParams(MATCH, WRAP).also {
+            it.topMargin = dp(4)
         })
         // M3 navigation bar 规范：容器固定在窗口底部、目的地位置不滚动。
         section(buildTabRow())
@@ -530,21 +538,27 @@ class MainActivity : AppCompatActivity() {
      * 整块放在 surfaceContainer 里；模式=分段；**唯一 filled = 进入遥控**（hero）；
      * 休息=outlined 次级，不抢主 CTA。门禁「手动/自动/进入遥控界面」硬串不动。
      */
-    private fun buildControlCard() = LinearLayout(this).apply {
+    /**
+     * 状态页 V2 吸底控制条：手动/自动 toggle + 进入遥控主按钮，常驻 ScrollView 之外。
+     * 设计依据：docs/active/microduck-安卓App-状态页设计规格包V2-2026-12-02.md（诊断优先 + 操作常驻）。
+     * 🔴 全部 contentDescription / 文案 / 监听器与旧控制卡逐字一致，门禁断言不依赖控件位置。
+     */
+    private fun buildStickyControlBar() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        // 控制台方硬面板：深底 + 1px 边框，紧凑内边距（去消费 App 的厚圆角卡）。
-        background = roundedCard(c(R.color.md_card), CORNER_LARGE_DP, stroked = true)
-        setPadding(dp(12), dp(10), dp(12), dp(12))
-        addView(sectionTitle("控制"))
+        background = roundedCard(c(R.color.md_surface), CORNER_CELL_DP, stroked = true)
+        setPadding(dp(10), dp(6), dp(10), dp(8))
         val row = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val toggle = LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.HORIZONTAL
             background = roundedCard(c(R.color.md_card_alt), CORNER_SM_DP, stroked = false)
             setPadding(dp(3), dp(3), dp(3), dp(3))
-            layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(8) }
         }
         modeManual = MaterialButton(this@MainActivity, null,
             com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "手动模式"; textSize = 12f; minimumHeight = dp(44)
+            text = "手动模式"; textSize = 14f; minimumHeight = dp(48)
             cornerRadius = dp(CORNER_NAV_DP)
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             contentDescription = "手动模式"
@@ -552,34 +566,42 @@ class MainActivity : AppCompatActivity() {
         }
         modeAuto = MaterialButton(this@MainActivity, null,
             com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "自动模式"; textSize = 12f; minimumHeight = dp(44)
+            text = "自动模式"; textSize = 14f; minimumHeight = dp(48)
             cornerRadius = dp(CORNER_NAV_DP)
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             contentDescription = "自动模式"
             setOnClickListener { switchMode(ControlMode.AUTO) }
         }
-        row.addView(modeManual, LinearLayout.LayoutParams(0, WRAP, 1f))
-        row.addView(modeAuto, LinearLayout.LayoutParams(0, WRAP, 1f).also { it.marginStart = dp(2) })
-        addView(row)
-        modeHint = TextView(this@MainActivity).apply {
-            textSize = 11f; setTextColor(c(R.color.md_text_dim))
-            setPadding(0, dp(8), 0, 0)
-            maxLines = 2; ellipsize = TextUtils.TruncateAt.END
-            setLineSpacing(0f, 1.25f)
-        }
-        addView(modeHint)
-        // 控制台主 CTA：冷蓝实底 + 等宽字，方硬（唯一强调动作）。
+        toggle.addView(modeManual, LinearLayout.LayoutParams(0, WRAP, 1f))
+        toggle.addView(modeAuto, LinearLayout.LayoutParams(0, WRAP, 1f).also { it.marginStart = dp(2) })
+        row.addView(toggle, LinearLayout.LayoutParams(0, WRAP, 1f))
+        // 唯一强调动作：冷蓝实底 + 等宽字，方硬。
         launchButton = MaterialButton(this@MainActivity).apply {
             textSize = 14f; minimumHeight = dp(48)
             cornerRadius = dp(CORNER_SM_DP)
             setTextColor(c(R.color.md_on_accent))
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             contentDescription = "进入遥控界面"
-            layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(12) }
             setOnClickListener { startActivity(Intent(this@MainActivity, DriveActivity::class.java)) }
         }
-        addView(launchButton)
-        addView(rule(top = 14, bottom = 10))
+        row.addView(launchButton, LinearLayout.LayoutParams(0, WRAP, 1f).also {
+            it.marginStart = dp(12)
+        })
+        addView(row)
+        modeHint = TextView(this@MainActivity).apply {
+            textSize = 12f; setTextColor(c(R.color.md_text_muted))
+            setPadding(0, dp(6), 0, 0)
+            maxLines = 2; ellipsize = TextUtils.TruncateAt.END
+            setLineSpacing(0f, 1.25f)
+        }
+        addView(modeHint)
+    }
+
+    /** V2：原「控制卡」已拆 —— 手动/自动/进入遥控移到吸底条，这里只剩危险操作区。 */
+    private fun buildControlCard() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = roundedCard(c(R.color.md_card), CORNER_LARGE_DP, stroked = true)
+        setPadding(dp(12), dp(10), dp(12), dp(12))
         addView(sectionTitle("一键休息"))
         val restRow = LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -730,15 +752,17 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(2), dp(6), dp(2), dp(10))
         }
-        // M3 Usability：主任务（控制）在前；连接次之；监测只读；本地遥测压到折线下。
-        // 门禁：首屏须含手动/自动、进入遥控、实机状态帧；遥测须滚动才见。
-        col.addView(buildControlCard(), LinearLayout.LayoutParams(MATCH, WRAP))
-        col.addView(sectionTitle("连接").also { it.setPadding(0, dp(16), 0, dp(4)) })
+        // 状态页 V2 信息架构（诊断优先 + 操作常驻，见规格包 V2 §一）：
+        //   ① 链路状态（数据可不可信） → ② 实机读数（核心，首屏可见） →
+        //   ③ 危险操作（一键休息/恢复站立，非高频） → ④ 本地遥测（尾段）。
+        // 手动/自动/进入遥控已移到吸底控制条（ScrollView 外），滚动看读数时仍常驻。
+        // 🔴 门禁首屏断言：实机状态帧/当前无状态帧/— 未读到 均在 ②；遥测仍在 ④ 折线下。
+        col.addView(sectionTitle("连接").also { it.setPadding(0, dp(4), 0, dp(4)) })
         col.addView(buildConnectionRow(), LinearLayout.LayoutParams(MATCH, WRAP))
         col.addView(rule(top = 8, bottom = 4))
         // 🔴 标题含门禁硬串「实机状态帧」——写在 stateSourceText，本节不再套冗长副标题。
         stateSourceText = TextView(this@MainActivity).apply {
-            textSize = 11f; setTextColor(c(R.color.md_accent))
+            textSize = 12f; setTextColor(c(R.color.md_accent))
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             letterSpacing = TRACKING_LABEL
             fontFeatureSettings = TABULAR_FIGURES
@@ -749,6 +773,10 @@ class MainActivity : AppCompatActivity() {
         col.addView(stateSourceText)
         col.addView(metricGrid(2, STATE_LABELS, stateValues),
             LinearLayout.LayoutParams(MATCH, WRAP))
+        // 危险操作下沉：非高频、需二次确认，不占据诊断首屏。
+        col.addView(buildControlCard(), LinearLayout.LayoutParams(MATCH, WRAP).also {
+            it.topMargin = dp(12)
+        })
         col.addView(sectionTitle("App 本地遥测（非实机数据 · 会话/心跳/输入计数）",
             R.color.md_warn).also { it.setPadding(0, dp(16), 0, dp(4)) })
         col.addView(metricGrid(2, TELEMETRY_LABELS, telemetryValues),
@@ -782,12 +810,13 @@ class MainActivity : AppCompatActivity() {
         val cut = label.length + 1
         val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         val empty = value.contains("未读到") || value == "—"
-        sp.setSpan(AbsoluteSizeSpan(dp(10)), 0, label.length, flags)
+        // V2：标签 10→12sp、读数 19→20sp（专家规范 750px 画板 24px/40px 档，@2x）。
+        sp.setSpan(AbsoluteSizeSpan(dp(12)), 0, label.length, flags)
         sp.setSpan(ForegroundColorSpan(c(R.color.md_text_dim)), 0, label.length, flags)
         sp.setSpan(TypefaceSpan("monospace"), 0, label.length, flags)
-        sp.setSpan(AbsoluteSizeSpan(dp(if (empty) 13 else 19)), cut, full.length, flags)
+        sp.setSpan(AbsoluteSizeSpan(dp(if (empty) 14 else 20)), cut, full.length, flags)
         sp.setSpan(ForegroundColorSpan(
-            c(if (empty) R.color.md_text_dim else R.color.md_text)), cut, full.length, flags)
+            c(if (empty) R.color.md_text_muted else R.color.md_text)), cut, full.length, flags)
         sp.setSpan(TypefaceSpan("monospace"), cut, full.length, flags)
         if (!empty) sp.setSpan(StyleSpan(Typeface.BOLD), cut, full.length, flags)
         v.text = sp
@@ -1918,6 +1947,10 @@ class MainActivity : AppCompatActivity() {
         healthPage.visibility = if (i == 1) View.VISIBLE else View.GONE
         settingsPage.visibility = if (i == 2) View.VISIBLE else View.GONE
         sshPage.visibility = if (i == 3) View.VISIBLE else View.GONE
+        // 吸底控制条只属于状态页：切到健康/设置/终端时收起，避免误导（它们没有模式/遥控）。
+        if (::stickyControlBar.isInitialized) {
+            stickyControlBar.visibility = if (i == 0) View.VISIBLE else View.GONE
+        }
         // 🔴 AppBar 全局唯一一份：标题随目的地变化，体现「当前在哪个页面」，
         // 而不是三页都印着同一个「控制台」造成重复（用户 2026-11-15 反馈）。
         // 收简标题（11-20 融合裁决）：去「MicroDuck ·」前缀；门禁断言不依赖此串。

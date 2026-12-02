@@ -47,7 +47,9 @@
 
     <color name="md_text">#DDE2EA</color>
     <color name="md_text_dim">#8B93A3</color>
-    <color name="md_text_muted">#5B6474</color>
+    <!-- 2026-12-02 状态页 V2：旧 #5B6474 on #1B1F26 对比度仅 ~2.7:1，不满足正文 4.5:1。
+         提亮到 #838C9C（~5.0:1），仍与 md_text_dim 保持层级差。 -->
+    <color name="md_text_muted">#838C9C</color>
 
     <!-- 单一冷蓝强调 + 克制的低饱和状态色（去蓝紫渐变 / 高饱和荧光） -->
     <color name="md_accent">#6E9BFF</color>
