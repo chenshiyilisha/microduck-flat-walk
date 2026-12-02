@@ -769,6 +769,31 @@ class MainActivity : AppCompatActivity() {
         // 🔴 门禁首屏断言：实机状态帧/当前无状态帧/— 未读到 均在 ②；遥测仍在 ④ 折线下。
         // 飞行仪表告警灯条：常驻最前，异常自动浮出（颜色来自 core severityOf，缺数据灰）。
         col.addView(buildAnnunciator())
+        // 🔴 姿态仪（3D 鸭子）上移到首屏（2026-12-02 真机发现）：
+        // 旧版埋在 10 格指标之后、需滚动两次才可见，违背「驾驶舱姿态仪常驻视野」。
+        // 现在紧跟告警灯条：告警（系统状态）→ 姿态仪（机体状态）→ 连接/读数（数据可信度）。
+        // 诚实边界：模型只按部件状态着色 + 可拖动旋转，姿态角尚未解算，
+        // 不拿 time-based 自转冒充 IMU 姿态；状态角缺失时绝不画假地平线。
+        duckModelView = DuckModelView(this@MainActivity).apply {
+            layoutParams = FrameLayout.LayoutParams(MATCH, MATCH)
+            contentDescription = "机体姿态仪：鸭子外观模型 · 按部件状态着色 · 可拖动旋转"
+        }
+        col.addView(modelContainer(duckModelView, 132).also {
+            it.layoutParams = LinearLayout.LayoutParams(MATCH, dp(132)).also { lp ->
+                lp.topMargin = dp(8)
+            }
+        })
+        col.addView(TextView(this@MainActivity).apply {
+            text = "机体姿态仪 · 部件状态着色（拖动旋转）"
+            textSize = 12f; setTextColor(c(R.color.md_text_dim))
+            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+            setPadding(0, dp(2), 0, dp(2))
+        })
+        col.addView(TextView(this@MainActivity).apply {
+            text = "姿态角未解算 · 不把自转当 IMU 读数"
+            textSize = 11f; setTextColor(c(R.color.md_text_muted))
+            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+        })
         col.addView(sectionTitle("连接").also { it.setPadding(0, dp(10), 0, dp(4)) })
         col.addView(buildConnectionRow(), LinearLayout.LayoutParams(MATCH, WRAP))
         col.addView(rule(top = 8, bottom = 4))
@@ -807,29 +832,6 @@ class MainActivity : AppCompatActivity() {
         })
         col.addView(metricGrid(2, STATE_LABELS, stateValues),
             LinearLayout.LayoutParams(MATCH, WRAP))
-        // 姿态仪（3D 鸭子）从健康页移到主飞行页：C 风格驾驶舱视觉锚点。
-        // 诚实边界：模型只按部件状态着色 + 可拖动旋转，姿态角尚未解算，
-        // 不拿 time-based 自转冒充 IMU 姿态；状态角缺失时绝不画假地平线。
-        duckModelView = DuckModelView(this@MainActivity).apply {
-            layoutParams = FrameLayout.LayoutParams(MATCH, MATCH)
-            contentDescription = "机体姿态仪：鸭子外观模型 · 按部件状态着色 · 可拖动旋转"
-        }
-        col.addView(modelContainer(duckModelView, 160).also {
-            it.layoutParams = LinearLayout.LayoutParams(MATCH, dp(160)).also { lp ->
-                lp.topMargin = dp(10)
-            }
-        })
-        col.addView(TextView(this@MainActivity).apply {
-            text = "机体姿态仪 · 部件状态着色（拖动旋转）"
-            textSize = 12f; setTextColor(c(R.color.md_text_dim))
-            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
-            setPadding(0, dp(2), 0, dp(2))
-        })
-        col.addView(TextView(this@MainActivity).apply {
-            text = "姿态角未解算 · 不把自转当 IMU 读数"
-            textSize = 11f; setTextColor(c(R.color.md_text_muted))
-            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
-        })
         // 危险操作下沉：非高频、需二次确认，不占据诊断首屏。
         col.addView(buildControlCard(), LinearLayout.LayoutParams(MATCH, WRAP).also {
             it.topMargin = dp(12)

@@ -29,6 +29,7 @@ APP = BASE / "app" / "src" / "main"
 FILES = {
     "app_dialogs": APP / "kotlin/io/microduck/app/ui/AppDialogs.kt",
     "main": APP / "kotlin/io/microduck/app/MainActivity.kt",
+    "drive": APP / "kotlin/io/microduck/app/DriveActivity.kt",
     "metric_history": BASE / "core/src/main/kotlin/io/microduck/app/core/MetricHistory.kt",
     "sparkline": APP / "kotlin/io/microduck/app/ui/SparklineView.kt",
     "threshold": APP / "kotlin/io/microduck/app/ui/ThresholdTrackDrawable.kt",
@@ -141,6 +142,25 @@ def check(s: dict[str, str]) -> list[str]:
         if token not in main:
             errs.append(f"主飞行页趋势线缺 {token}（静态文案/缓冲不算落地）")
 
+    # 2026-12-02 真机修复：姿态仪必须在首屏（告警灯条之后、10 格指标之前）。
+    # 用源码顺序位置断言，不用「字符串存在」——旧版只是位置错，静态存在检查全绿。
+    # 注意 code_only 已去注释，故用实际调用行定位。
+    ann = main.find("col.addView(buildAnnunciator())")
+    duck = main.find("duckModelView = DuckModelView(this@MainActivity)")
+    grid = main.find("col.addView(metricGrid(2, STATE_LABELS, stateValues)")
+    if min(ann, duck, grid) < 0:
+        errs.append("首屏三锚点缺失（告警灯条/姿态仪/指标网格）")
+    elif not (ann < duck < grid):
+        errs.append("姿态仪没在首屏告警灯条之后、指标网格之前（真机会被埋到第 3 屏）")
+
+    # 2026-12-02 真机修复：横屏 READY 淡化下限必须是 0.45f 具名常量，
+    # 且渲染链必须引用该常量（旧值 0.22f 在近黑底让安全态文字不可读）。
+    drive = d["drive"]
+    if not re.search(r"CENTER_DIM_ALPHA\s*=\s*0\.45f", drive):
+        errs.append("CENTER_DIM_ALPHA 不是 0.45f（近黑底 READY 不可读回归）")
+    if "centerBlock.alpha = if (state.heartbeatRunning) CENTER_DIM_ALPHA else 1f" not in drive:
+        errs.append("READY 淡化未引用具名常量（硬编码 0.22f 回归）")
+
     # 5) 设置页滑块危险阈值可视化（基准稿设置页 note：轨道右侧 70% 变红）。
     #    正向断言绑「分段 Drawable + 单一权威切点 + 被进度层引用」，不靠截图观感。
     th = d["threshold"]
@@ -174,6 +194,10 @@ TRIALS: tuple[tuple[str, str, str, str], ...] = (
     ("删数据新鲜度标注", "main", "新鲜度 · 无帧", "无帧"),
     ("新鲜度不接渲染链", "main", "renderStateFreshness(state)", "renderStateFreshnessDisabled(state)"),
     ("新鲜度阈值改成 6s", "main", "STATE_FRESH_BAD_MS = 5_000L", "STATE_FRESH_BAD_MS = 6_000L"),
+    ("姿态仪被指标网格挤下首屏（顺序断言必红）", "main",
+     "col.addView(buildAnnunciator())",
+     "col.addView(buildAnnunciator())\n        col.addView(metricGrid(2, STATE_LABELS, stateValues))"),
+    ("READY 淡化改回 0.22f", "drive", "CENTER_DIM_ALPHA = 0.45f", "CENTER_DIM_ALPHA = 0.22f"),
     ("删趋势环形缓冲", "metric_history", "class MetricHistory", "class FakeHistory"),
     ("删迷你趋势 View", "sparkline", "class SparklineView", "class FakeSparkline"),
     ("趋势不接渲染链", "main", "renderTrends(state)", "renderTrendsDisabled(state)"),

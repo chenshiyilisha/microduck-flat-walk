@@ -741,7 +741,7 @@ class DriveActivity : AppCompatActivity() {
         // 中央 READY：接管中淡化，守 FPV 中心留空（无制动键）。
         if (::centerBlock.isInitialized && state.mode == ControlMode.MANUAL) {
             centerBlock.visibility = View.VISIBLE
-            centerBlock.alpha = if (state.heartbeatRunning) 0.22f else 1f
+            centerBlock.alpha = if (state.heartbeatRunning) CENTER_DIM_ALPHA else 1f
         }
 
         // ---- 组合告警行（Falcon：失败/停滞是第一态，必须立刻可见）----
@@ -820,6 +820,10 @@ class DriveActivity : AppCompatActivity() {
     private companion object {
         const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
+        // 2026-12-02 真机修复：旧值 0.22f 在 C 风近黑底把 28sp 青绿 READY 压到几乎不可读
+        // （截图 verify-10/11 两帧稳定复现）。FPV「中心留空」保留淡化，下限提到 0.45f：
+        // 青绿 #4FD1B0 @45% on #0B1013 约 5:1，既不过度抢眼又保证安全态文字可读。
+        const val CENTER_DIM_ALPHA = 0.45f
         // 视觉 token：与 MainActivity 的同名常量同值、同一手依据（见其 companion 注释）。
         const val TRACKING_HUD = 0.04f
         const val TABULAR_FIGURES = "tnum"
