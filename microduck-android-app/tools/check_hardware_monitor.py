@@ -248,6 +248,17 @@ def evaluate(src: dict, app_mesh_override: bytes | None = None) -> tuple[str, li
     need("sortedBy { it.second.depth }" in g and "sortedBy { it.avgDepth }" in g,
          "深度排序被删（遮挡会画错）")
     need("CAMERA_DISTANCE" in g and "FOCAL_RATIO" in g, "透视投影参数缺失")
+    # 🔴 2026-12-02 真机渲染打磨：焦距比 0.30 单一权威，HoloRenderer 内联投影必须引用
+    # DuckModelGeometry.FOCAL_RATIO 而不得另写一版（旧值 0.26 让 132dp 卡里的机体偏小）。
+    need("FOCAL_RATIO: Float = 0.30f" in g, "姿态仪焦距比不是 0.30f（机体占比退化为真机偏小版）")
+    holo_src = read(src, "holo")
+    need("min(sw, sh) * DuckModelGeometry.FOCAL_RATIO" in holo_src,
+         "HoloRenderer 未共用 FOCAL_RATIO 单一真源（离线预览与真机会漂移）")
+    need("floatArrayOf(0.72f, 0.98f, 1.00f)" in holo_src,
+         "外轮廓线色不是提亮青 0.72/0.98/1.00（132dp 下线框偏细暗回归）")
+    need("for (j in 1..4)" in holo_src and "for (i in -4..4)" in holo_src and
+         "f = j / 4f" in holo_src,
+         "地面网格不是 4 横线/±4 扇形（小卡里背景抢主体回归）")
     need("两条独立" in st and "rotateYTwice" in st, "core 自检没真跑旋转互算")
     main_calls = main_block(st)
     need(bool(main_calls) and "testHardwareMonitor()" in main_calls and
@@ -403,6 +414,15 @@ def selftest(src: dict) -> list[tuple[str, bool]]:
         ("删掉第二条独立旋转算法必红",
          variant(geometry=g.replace("fun rotateYTwice", "fun unusedRotateHelper"))),
         ("关节 ID 表漂移必红", variant(parts=p.replace("20, 21, 22, 23, 24,", "20, 21, 22, 23, 25,"))),
+        # 🔴 2026-12-02 真机渲染打磨负对照：三项改坏任一条都必须判红。
+        ("焦距比退回 0.26 必红",
+         variant(geometry=g.replace("FOCAL_RATIO: Float = 0.30f", "FOCAL_RATIO: Float = 0.26f"))),
+        ("外轮廓退回暗青必红",
+         variant(holo=holo.replace("floatArrayOf(0.72f, 0.98f, 1.00f)",
+                                   "floatArrayOf(0.60f, 0.93f, 1.00f)"))),
+        ("地面网格退回 6/±6 必红",
+         variant(holo=holo.replace("for (j in 1..4)", "for (j in 1..6)")
+                          .replace("for (i in -4..4)", "for (i in -6..6)"))),
         ("健康页删掉 3D 接入必红",
          variant(main=main.replace("DuckModelView(this@MainActivity)", "View(this@MainActivity)"))),
         ("姿态仪旋转仍绑健康页必红",

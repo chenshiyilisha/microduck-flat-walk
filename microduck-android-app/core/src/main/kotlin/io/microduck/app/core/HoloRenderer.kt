@@ -62,7 +62,7 @@ object HoloRenderer {
     private fun kindRgb(kind: Int): FloatArray = when (kind) {
         3 -> statusRgb(Severity.CRITICAL)
         4 -> statusRgb(Severity.WARN)
-        1 -> floatArrayOf(0.60f, 0.93f, 1.00f)
+        1 -> floatArrayOf(0.72f, 0.98f, 1.00f) // 外轮廓：真机 132dp 卡里偏细暗，提亮青
         2 -> floatArrayOf(0.34f, 0.72f, 0.84f)
         5 -> floatArrayOf(0.48f, 0.86f, 0.96f) // 几何折痕：介于外轮廓与分界之间的青
         else -> ZERO_RGB
@@ -528,14 +528,16 @@ object HoloRenderer {
                 // 地面网格：水平线（平方分布）+ 透视扇形线
                 var onGrid = false
                 if (y >= vy) {
-                    for (j in 1..6) {
-                        val f = j / 6f
+                    // 2026-12-02 真机：132dp 小卡里 6 横线 + ±6 扇形太密、抢姿态仪主体；
+                    // 收到 4 横线 + ±4 扇形，保留透视参考但不压过机体线框。
+                    for (j in 1..4) {
+                        val f = j / 4f
                         val y0 = vy + (h - vy) * f * f
                         if (abs(y - y0) <= 0.7f) { onGrid = true; break }
                     }
                     if (!onGrid) {
-                        for (i in -6..6) {
-                            val x0 = vx + i * w / 6f
+                        for (i in -4..4) {
+                            val x0 = vx + i * w / 4f
                             if (distToSegment(x, y, x0, h.toFloat(), vx, vy) <= 0.7f) {
                                 onGrid = true; break
                             }

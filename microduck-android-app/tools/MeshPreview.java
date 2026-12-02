@@ -367,7 +367,7 @@ public class MeshPreview {
         switch (kind) {
             case 3: return new float[]{1.00f, 0.45f, 0.38f};
             case 4: return new float[]{0.95f, 0.72f, 0.32f};
-            case 1: return new float[]{0.60f, 0.93f, 1.00f};
+            case 1: return new float[]{0.72f, 0.98f, 1.00f};
             case 2: return new float[]{0.34f, 0.72f, 0.84f};
             default: return new float[]{0f, 0f, 0f};
         }

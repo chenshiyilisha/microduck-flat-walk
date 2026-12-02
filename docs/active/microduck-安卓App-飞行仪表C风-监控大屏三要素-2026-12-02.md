@@ -117,3 +117,21 @@
 **验证**：`assembleDebug`/`assembleRelease`/`lintDebug` 分步全绿（首轮编译曾因新建第二个 companion object 与已有冲突而红，已把常量并入已有 companion object 修复）；全量门禁首轮 core 743/1（既有 pending 幂等抖动），复跑 744/0、全量 `ALL_PASS`；`check_all_app_gates.py` 复跑 `ALL_PASS`。
 
 编译期一次红 + 门禁一次抖动均为过程记录，未掩盖。
+
+## 9. 姿态仪渲染层打磨（2026-12-02 17:00–17:11）
+
+用户问「模型还能优化吗，比如用 AI 操控 Blender」。查一手管线后的结论：**不用 AI 重生成几何**。现模型是 Pollen Robotics 真实 MicroDuck 的 Onshape CAD（`microduck-hf/.../robot_walk.xml` + 38 STL，CC BY-NC-SA 4.0）经 `onshape-to-robot` → pymeshlab QEM 简化成 DMSH v2（11956 面 / 5729 顶点 / 21 部件标签）。每个三角形带 `uint8` 部件槽位，App 的「按部件状态着色」完全依赖它；AI 生成网格没有这套标签，换上等于废掉状态可视化且把虚构外形冒充真实机。检索资料也印证：Tripo/Blender 类管线 2026 年定位是「资产预处理层」，核心绑定资产不建议直接用 AI 生成。本机未装 Blender。
+
+用户选择「① 渲染层打磨」。三项低风险改动（均不动 `duck_mesh.bin`）：
+
+1. `DuckModelGeometry.kt:83` `FOCAL_RATIO 0.26→0.30`：机体在 132dp 卡里占比偏小。HoloRenderer 内联投影仍引用同一常量（`min(sw, sh) * DuckModelGeometry.FOCAL_RATIO`），无第二份焦距。
+2. `HoloRenderer.kt:62` 外轮廓 `kindRgb(1)` `(0.60,0.93,1.00)→(0.72,0.98,1.00)`；同步 `tools/MeshPreview.java:370` 的颜色副本，离线预览与真机一致。
+3. `HoloRenderer.kt:528-541` 地面网格 6 横线/±6 扇形 → 4/±4：小卡里背景抢主体。
+
+**更正一处中途误判**：曾提议 `CREASE_DOT 0.20→0.30`「减少碎线」，但渲染器注释明确 `0.20`≈78° 已是收紧值、`0.50` 才会把 QEM 细分棱画成乱线；真机截图也无碎线。故该项未改，避免回归。
+
+**门禁**：`check_hardware_monitor.py` 新增 4 条正向断言（0.30 单一权威 / HoloRenderer 共用 FOCAL_RATIO / 提亮青 / 4-±4 网格）+ 3 条负对照（回退 0.26、回退暗青、回退 6/±6 必红），自检 36→**39/39**。全量 `ALL_PASS`、core 744/744；三构建全绿。
+
+**真机 `verify-14`**：鸭子占比明显增大、线框更清晰、地面网格不再抢主体，无裁切/杂乱线条，`实机状态帧`/`新鲜度` 仍在首屏。
+
+**变更文件**：`DuckModelGeometry.kt`、`HoloRenderer.kt`、`MeshPreview.java`、`check_hardware_monitor.py`（+本）。
