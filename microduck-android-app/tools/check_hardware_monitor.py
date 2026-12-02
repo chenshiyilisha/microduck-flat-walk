@@ -264,7 +264,7 @@ def evaluate(src: dict, app_mesh_override: bytes | None = None) -> tuple[str, li
          "健康页没有真的构造 DuckModelView（只留 import/字段声明不算接入）")
     need("advanceFrame()" in main, "模型没有旋转驱动")
     need("setTextIfChanged" in main, "1s tick 的 setText 节流被删（uiautomator idle 死锁）")
-    need("setRotating(i == 1)" in main, "离开健康页未暂停旋转")
+    need("setRotating(i == 0)" in main, "姿态仪在主飞行页，离开主飞行页未暂停旋转")
     need('"robot.health 真字段：' in main, "健康页顶部断言文本被挤掉（真机 59/59 会红）")
     need("Mock 演示夹具" in main, "健康页 Mock 来源标注被删（真机 59/59 会红）")
     viewCode = code_only(v)
@@ -405,6 +405,8 @@ def selftest(src: dict) -> list[tuple[str, bool]]:
         ("关节 ID 表漂移必红", variant(parts=p.replace("20, 21, 22, 23, 24,", "20, 21, 22, 23, 25,"))),
         ("健康页删掉 3D 接入必红",
          variant(main=main.replace("DuckModelView(this@MainActivity)", "View(this@MainActivity)"))),
+        ("姿态仪旋转仍绑健康页必红",
+         variant(main=main.replace("setRotating(i == 0)", "setRotating(i == 1)"))),
         ("删掉 setTextIfChanged 节流必红",
          variant(main=main.replace("setTextIfChanged", "setTextDirect"))),
         ("删掉健康页顶部断言文本必红",

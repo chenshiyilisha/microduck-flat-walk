@@ -29,6 +29,8 @@ APP = BASE / "app" / "src" / "main"
 FILES = {
     "app_dialogs": APP / "kotlin/io/microduck/app/ui/AppDialogs.kt",
     "main": APP / "kotlin/io/microduck/app/MainActivity.kt",
+    "metric_history": BASE / "core/src/main/kotlin/io/microduck/app/core/MetricHistory.kt",
+    "sparkline": APP / "kotlin/io/microduck/app/ui/SparklineView.kt",
     "threshold": APP / "kotlin/io/microduck/app/ui/ThresholdTrackDrawable.kt",
     "ble": APP / "kotlin/io/microduck/app/ble/BleConnectPanel.kt",
     "scan": APP / "kotlin/io/microduck/app/ble/PairScanActivity.kt",
@@ -115,6 +117,29 @@ def check(s: dict[str, str]) -> list[str]:
         errs.append("底部导航 contentDescription 表达式被改掉（真机门禁靠它定位）")
     if "MaterialToolbar" not in main:
         errs.append("MainActivity 未使用 MaterialToolbar（不是 M3 顶栏）")
+    # 飞行仪表 C 风格：状态帧必须有新鲜度标注，且必须接进渲染链（不是只写注释/常量）。
+    if "新鲜度 · 无帧" not in main:
+        errs.append("主飞行页缺数据新鲜度标注（无帧路径不得伪造 0s）")
+    if "renderStateFreshness(state)" not in main:
+        errs.append("数据新鲜度未接进 renderAll（静态文案不算落地）")
+    if not re.search(r"STATE_FRESH_WARN_MS\s*=\s*2_000L", main) or \
+            not re.search(r"STATE_FRESH_BAD_MS\s*=\s*5_000L", main):
+        errs.append("新鲜度阈值不是 2s/5s 单一权威")
+
+    # 飞行仪表 C 风格：迷你趋势线必须是「真实历史缓冲 + View + 渲染链」，缺历史不画假线。
+    mh = d["metric_history"]
+    if not re.search(r"class\s+MetricHistory", mh):
+        errs.append("缺 MetricHistory 环形缓冲（趋势线无真实样本来源）")
+    if "value.isNaN()" not in mh or "value.isInfinite()" not in mh:
+        errs.append("MetricHistory 未过滤 NaN/Infinity（非法点会画假趋势）")
+    sp = d["sparkline"]
+    if not re.search(r"class\s+SparklineView", sp):
+        errs.append("缺 SparklineView（迷你趋势线未落地）")
+    if "points.size < 2" not in sp:
+        errs.append("SparklineView 缺少于 2 点保护（空历史会画假平线）")
+    for token in ("loopHzHistory", "currentPeakHistory", "renderTrends(state)", "— 无历史"):
+        if token not in main:
+            errs.append(f"主飞行页趋势线缺 {token}（静态文案/缓冲不算落地）")
 
     # 5) 设置页滑块危险阈值可视化（基准稿设置页 note：轨道右侧 70% 变红）。
     #    正向断言绑「分段 Drawable + 单一权威切点 + 被进度层引用」，不靠截图观感。
@@ -146,6 +171,13 @@ TRIALS: tuple[tuple[str, str, str, str], ...] = (
     ("删相机权限", "manifest", "android.permission.CAMERA", "android.permission.CAMERA_REMOVED"),
     ("删 MLKit Analyzer", "gradle", "androidx.camera:camera-mlkit-vision", "androidx.camera:camera-unused"),
     ("顶栏退回普通 View", "main", "MaterialToolbar", "PlainToolbar"),
+    ("删数据新鲜度标注", "main", "新鲜度 · 无帧", "无帧"),
+    ("新鲜度不接渲染链", "main", "renderStateFreshness(state)", "renderStateFreshnessDisabled(state)"),
+    ("新鲜度阈值改成 6s", "main", "STATE_FRESH_BAD_MS = 5_000L", "STATE_FRESH_BAD_MS = 6_000L"),
+    ("删趋势环形缓冲", "metric_history", "class MetricHistory", "class FakeHistory"),
+    ("删迷你趋势 View", "sparkline", "class SparklineView", "class FakeSparkline"),
+    ("趋势不接渲染链", "main", "renderTrends(state)", "renderTrendsDisabled(state)"),
+    ("无历史画假平线", "sparkline", "points.size < 2", "points.size < 0"),
     ("阈值切点改成 0.9", "threshold", "DANGER_FROM = 0.7f", "DANGER_FROM = 0.9f"),
     ("阈值轨道不改比例", "threshold", "w * dangerFrom", "w * 0.5f"),
     ("阈值轨道不接进滑块", "main", "ThresholdTrackDrawable(", "SingleColorTrackDrawable("),

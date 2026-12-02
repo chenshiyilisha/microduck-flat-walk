@@ -8,6 +8,7 @@ import io.microduck.app.core.FirmwareSnapshot
 import io.microduck.app.core.FirmwareUpdate
 import io.microduck.app.core.HealthSnapshot
 import io.microduck.app.core.LinkState
+import io.microduck.app.core.MetricHistory
 import io.microduck.app.core.MonitorReport
 import io.microduck.app.core.MonitorSource
 import io.microduck.app.core.NetSnapshot
@@ -74,6 +75,12 @@ class MainViewModel(
         val stateFrameCount: Int = 0,
         val stateHz: Double = 0.0,
         val lastStateMs: Long = 0L,
+        /**
+         * 迷你趋势线窗口（纯实机读数，1s 采样）：控制环 Hz 与峰值电流 mA。
+         * 空列表 = 无历史，UI 必须显示「无历史」，不得补 0 画假曲线。
+         */
+        val loopHzHistory: List<Float> = emptyList(),
+        val currentPeakHistory: List<Float> = emptyList(),
         // ── 健康 / 监控（来自 RobotRepository.Snapshot）──
         val lastHealth: HealthSnapshot? = null,
         val tof: TofSnapshot? = null,   // ToF 8×8 深度；null=未读到（Mock 夹具非实机）
@@ -123,11 +130,29 @@ class MainViewModel(
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    /** 迷你趋势线窗口：真实 robot.state 数值，1s 采样；缺字段直接丢点，不补 0。 */
+    private val loopHzHistory = MetricHistory(TREND_POINTS)
+    private val currentPeakHistory = MetricHistory(TREND_POINTS)
+    private var lastTrendSampleMs = 0L
+
     /** 订阅 RobotRepository 快照流：状态驱动字段随快照更新。 */
     private val snapshotDisposable = robotRepository.onSnapshot { snap ->
         // 快照回调可能在后台线程（网络/握手线程 publish）；StateFlow 本身线程安全，
         // 但为 UI 一致性与官方建议，切主线程更新。
         viewModelScope.launch(Dispatchers.Main.immediate) {
+            // 趋势线采样：状态帧可能几十 Hz，30 点窗口若逐帧入队会在半秒内填满，
+            // 看不出趋势；无帧/重连时清空，避免把上一会话的点串到新连接。
+            val nowMs = System.currentTimeMillis()
+            val st = snap.lastState
+            if (st == null) {
+                loopHzHistory.clear()
+                currentPeakHistory.clear()
+                lastTrendSampleMs = 0L
+            } else if (lastTrendSampleMs == 0L || nowMs - lastTrendSampleMs >= TREND_SAMPLE_MS) {
+                lastTrendSampleMs = nowMs
+                loopHzHistory.add(st.loopHz?.takeIf { it > 0.0 })   // 0 = 首窗未闭合，不入趋势
+                currentPeakHistory.add(st.currentsMa?.maxOrNull())  // null/empty = 未上报
+            }
             _uiState.update { s ->
                 s.copy(
                     kind = snap.kind,
@@ -142,6 +167,8 @@ class MainViewModel(
                     stateFrameCount = snap.stateFrameCount,
                     stateHz = snap.stateHz,
                     lastStateMs = snap.lastStateMs,
+                    loopHzHistory = loopHzHistory.values(),
+                    currentPeakHistory = currentPeakHistory.values(),
                     lastHealth = snap.lastHealth,
                     tof = snap.tof,
                     monitorReport = snap.monitorReport,
@@ -424,5 +451,11 @@ class MainViewModel(
                 autoRefreshHealth = SessionHolder.autoRefreshHealth,
             )
         }
+    }
+
+    private companion object {
+        /** 约 30 秒窗口；Grafana Stat 的 optional sparkline 思路：一张卡=一个大数+一条趋势。 */
+        const val TREND_POINTS = 30
+        const val TREND_SAMPLE_MS = 1_000L
     }
 }

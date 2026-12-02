@@ -72,6 +72,7 @@ import io.microduck.app.update.UpdateRepository
 import io.microduck.app.update.FirmwarePanel
 import io.microduck.app.update.UpdatePanel
 import io.microduck.app.ui.AppDialogs
+import io.microduck.app.ui.SparklineView
 import kotlinx.coroutines.launch
 
 /**
@@ -132,11 +133,20 @@ class MainActivity : AppCompatActivity() {
     private lateinit var restLimpText: TextView
     private lateinit var restResultText: TextView
     private lateinit var stateSourceText: TextView
+    /** 飞行仪表数据新鲜度：实机状态帧距当前的时间，无帧显示「无帧」不造数。 */
+    private lateinit var stateFreshnessText: TextView
+    /** 监控大屏式 Stat 迷你趋势线：控制环 Hz / 峰值电流 mA，空历史不画假平线。 */
+    private lateinit var loopTrendText: TextView
+    private lateinit var loopSpark: SparklineView
+    private lateinit var currentTrendText: TextView
+    private lateinit var currentSpark: SparklineView
     private lateinit var healthText: TextView
     private lateinit var healthSourceText: TextView
     // 2026-11-15 硬件监控：旋转仿真模型 + 告警 + 结构化状态卡片
     private lateinit var duckModelView: DuckModelView
     private lateinit var monitorAlertText: TextView
+    /** 飞行仪表告警灯条：主飞行页常驻，四灯（链路/电量/服务/IMU）颜色来自 core 单一真源。 */
+    private val annunciatorLamps = mutableListOf<TextView>()
     /** A3/A6/A7 只读诊断文本（健康页底部，点按钮刷新，缺数据显示「未读到」）。 */
     private lateinit var diagnosticsText: TextView
     /** A2 配网：状态文本 + 扫描结果可点选列表 + SSID/密码输入（设置页，写操作需二次确认）。 */
@@ -379,44 +389,46 @@ class MainActivity : AppCompatActivity() {
      */
     private fun buildAppBar(chrome: PageChrome) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(0, dp(2), 0, 0)
-        // 控制台顶栏（2026-11-23 重构）：品牌机打小字 + 等宽大标题 + 方硬状态标签。
-        // 仍用官方 MaterialToolbar 容器（门禁锚点），但视觉语言换成工具型：
-        // 深底、无圆角块、2px 强调分隔线，去掉消费 App 的悬浮卡片感。
+        // 🔴 2026-12-02 用户反馈：顶部标题栏太高太占空间。旧版四层（品牌小字+24sp大标题+
+        // 状态副行+MOCK 标签）吃掉 ~96dp。飞行仪表顶部空间最贵，应留给告警灯条与姿态仪。
+        // 新版压成**单行 ~44dp**：MD 标识 + 页面小名 + READY 状态灯 + MOCK 标签同排。
+        // 标题/状态字段仍在（渲染链与门禁文案不断），只是缩成小字并入一行。
+        // MaterialToolbar 容器与 contentDescription 保留（门禁锚点）。
         addView(MaterialToolbar(this@MainActivity).apply {
-            minimumHeight = dp(80)
+            minimumHeight = dp(44)
             setBackgroundColor(c(R.color.md_bg))
-            setPadding(dp(4), dp(10), dp(4), dp(8))
+            setPadding(dp(2), dp(2), dp(2), dp(2))
             contentDescription = "MicroDuck 控制台"
             addView(LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                // MD 固定标识（青绿等宽小字）
                 addView(TextView(this@MainActivity).apply {
-                    text = "MICRODUCK / SYSTEM"
-                    textSize = 10f
+                    text = "MD"; textSize = 11f
                     setTextColor(c(R.color.md_accent))
                     setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
-                    letterSpacing = 0.14f
-                })
-                addView(LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    addView(LinearLayout(this@MainActivity).apply {
-                        orientation = LinearLayout.VERTICAL
-                        addView(chrome.titleText.apply {
-                            textSize = 24f
-                            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
-                            setPadding(0, dp(4), 0, 0)
-                        })
-                        addView(chrome.statusText.apply { setPadding(0, dp(1), 0, 0) })
-                    }, LinearLayout.LayoutParams(0, WRAP, 1f))
-                    addView(chrome.sourceChip)
-                }, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(2) })
+                    letterSpacing = 0.1f
+                }, LinearLayout.LayoutParams(WRAP, WRAP))
+                // 页面名：由 showPage 写入「飞行/诊断/配置/终端」，缩成 12sp 小字。
+                addView(chrome.titleText.apply {
+                    textSize = 12f
+                    setTypeface(Typeface.MONOSPACE, Typeface.NORMAL)
+                    setPadding(dp(8), 0, 0, 0)
+                    setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+                }, LinearLayout.LayoutParams(WRAP, WRAP).also { it.marginEnd = dp(8) })
+                // 状态副行（READY/模式/链路灯）：并入同一行，占剩余宽度。
+                addView(chrome.statusText.apply {
+                    textSize = 11f
+                    setPadding(0, 0, 0, 0)
+                }, LinearLayout.LayoutParams(0, WRAP, 1f))
+                // 来源标签（MOCK 琥珀 / 实机青绿），方硬小标。
+                addView(chrome.sourceChip)
             }, androidx.appcompat.widget.Toolbar.LayoutParams(MATCH, WRAP, Gravity.CENTER_VERTICAL))
         }, LinearLayout.LayoutParams(MATCH, WRAP))
-        // 控制台式 2px 强调分隔线（替代旧的 1px 弱线，强化"仪表机身"感）。
+        // 1px 细分隔线（飞行仪表机身线，比旧 2px 更克制）。
         addView(View(this@MainActivity).apply {
             setBackgroundColor(c(R.color.md_outline))
-            layoutParams = LinearLayout.LayoutParams(MATCH, dp(2)).also { it.topMargin = dp(4) }
+            layoutParams = LinearLayout.LayoutParams(MATCH, dp(1))
         })
     }
 
@@ -755,7 +767,9 @@ class MainActivity : AppCompatActivity() {
         //   ③ 危险操作（一键休息/恢复站立，非高频） → ④ 本地遥测（尾段）。
         // 手动/自动/进入遥控已移到吸底控制条（ScrollView 外），滚动看读数时仍常驻。
         // 🔴 门禁首屏断言：实机状态帧/当前无状态帧/— 未读到 均在 ②；遥测仍在 ④ 折线下。
-        col.addView(sectionTitle("连接").also { it.setPadding(0, dp(4), 0, dp(4)) })
+        // 飞行仪表告警灯条：常驻最前，异常自动浮出（颜色来自 core severityOf，缺数据灰）。
+        col.addView(buildAnnunciator())
+        col.addView(sectionTitle("连接").also { it.setPadding(0, dp(10), 0, dp(4)) })
         col.addView(buildConnectionRow(), LinearLayout.LayoutParams(MATCH, WRAP))
         col.addView(rule(top = 8, bottom = 4))
         // 🔴 标题含门禁硬串「实机状态帧」——写在 stateSourceText，本节不再套冗长副标题。
@@ -768,9 +782,54 @@ class MainActivity : AppCompatActivity() {
             setLineSpacing(0f, 1.2f)
             setPadding(0, dp(10), 0, dp(6))
         }
-        col.addView(stateSourceText)
+        // 监控大屏做法：读数旁直接标「数据多新」，不把陈旧数据伪装成实时。
+        // 新鲜度与来源同排；来源仍持有门禁硬串「实机状态帧」。
+        stateFreshnessText = TextView(this@MainActivity).apply {
+            text = "新鲜度 · 无帧"
+            textSize = 11f
+            setTextColor(c(R.color.md_text_muted))
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = TRACKING_LABEL
+            fontFeatureSettings = TABULAR_FIGURES
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+            setPadding(dp(8), 0, 0, 0)
+        }
+        col.addView(LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(stateSourceText, LinearLayout.LayoutParams(0, WRAP, 1f))
+            addView(stateFreshnessText, LinearLayout.LayoutParams(WRAP, WRAP))
+        })
+        // 监控大屏做法：关键量 = 大数 + 迷你趋势线；无历史显示「— 无历史」而非假平线。
+        col.addView(buildTrendStrip(), LinearLayout.LayoutParams(MATCH, WRAP).also {
+            it.topMargin = dp(6)
+        })
         col.addView(metricGrid(2, STATE_LABELS, stateValues),
             LinearLayout.LayoutParams(MATCH, WRAP))
+        // 姿态仪（3D 鸭子）从健康页移到主飞行页：C 风格驾驶舱视觉锚点。
+        // 诚实边界：模型只按部件状态着色 + 可拖动旋转，姿态角尚未解算，
+        // 不拿 time-based 自转冒充 IMU 姿态；状态角缺失时绝不画假地平线。
+        duckModelView = DuckModelView(this@MainActivity).apply {
+            layoutParams = FrameLayout.LayoutParams(MATCH, MATCH)
+            contentDescription = "机体姿态仪：鸭子外观模型 · 按部件状态着色 · 可拖动旋转"
+        }
+        col.addView(modelContainer(duckModelView, 160).also {
+            it.layoutParams = LinearLayout.LayoutParams(MATCH, dp(160)).also { lp ->
+                lp.topMargin = dp(10)
+            }
+        })
+        col.addView(TextView(this@MainActivity).apply {
+            text = "机体姿态仪 · 部件状态着色（拖动旋转）"
+            textSize = 12f; setTextColor(c(R.color.md_text_dim))
+            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+            setPadding(0, dp(2), 0, dp(2))
+        })
+        col.addView(TextView(this@MainActivity).apply {
+            text = "姿态角未解算 · 不把自转当 IMU 读数"
+            textSize = 11f; setTextColor(c(R.color.md_text_muted))
+            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+        })
         // 危险操作下沉：非高频、需二次确认，不占据诊断首屏。
         col.addView(buildControlCard(), LinearLayout.LayoutParams(MATCH, WRAP).also {
             it.topMargin = dp(12)
@@ -780,6 +839,97 @@ class MainActivity : AppCompatActivity() {
         col.addView(metricGrid(2, TELEMETRY_LABELS, telemetryValues),
             LinearLayout.LayoutParams(MATCH, WRAP))
         addView(col, FrameLayout.LayoutParams(MATCH, WRAP))
+    }
+
+    /**
+     * 监控大屏 Stat 卡（Grafana Stat 一手：大数 + optional sparkline + 阈值色）：
+     * 每个 cell = 单行摘要 + 26dp 迷你趋势线。空历史由 [SparklineView] 画弱中心线，
+     * 文本明写「— 无历史」，不把缺失当 0。
+     */
+    private fun trendCell(label: String): Triple<View, TextView, SparklineView> {
+        val value = TextView(this).apply {
+            text = "$label\n— 无历史"
+            textSize = 11f
+            setTextColor(c(R.color.md_text_dim))
+            setTypeface(Typeface.MONOSPACE, Typeface.NORMAL)
+            letterSpacing = TRACKING_LABEL
+            fontFeatureSettings = TABULAR_FIGURES
+            setLineSpacing(0f, 1.05f)
+            maxLines = 2; ellipsize = TextUtils.TruncateAt.END
+        }
+        val spark = SparklineView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(MATCH, dp(26)).also { it.topMargin = dp(2) }
+        }
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            contentDescription = label
+            setPadding(dp(8), dp(2), dp(8), dp(2))
+            addView(value, LinearLayout.LayoutParams(MATCH, WRAP))
+            addView(spark)
+        }
+        return Triple(cell, value, spark)
+    }
+
+    private fun buildTrendStrip() = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        background = roundedCard(c(R.color.md_card), CORNER_SM_DP, stroked = true)
+        setPadding(dp(6), dp(6), dp(6), dp(6))
+        val (loopCell, loopValue, loopView) = trendCell("控制环趋势")
+        loopTrendText = loopValue
+        loopSpark = loopView
+        val (currentCell, currentValue, currentView) = trendCell("电流峰值趋势")
+        currentTrendText = currentValue
+        currentSpark = currentView
+        addView(loopCell, LinearLayout.LayoutParams(0, WRAP, 1f))
+        addView(View(this@MainActivity).apply {
+            setBackgroundColor(c(R.color.md_outline_variant))
+            layoutParams = LinearLayout.LayoutParams(dp(1), MATCH).also {
+                it.topMargin = dp(4); it.bottomMargin = dp(4)
+            }
+        })
+        addView(currentCell, LinearLayout.LayoutParams(0, WRAP, 1f))
+    }
+
+    /**
+     * 飞行仪表告警灯条（2026-12-02）：主飞行页首屏常驻，四灯分列。
+     * 每灯 = 圆点 + 短标签，颜色只从 core 的 [Severity] / [RobotParts.severityArgb] 派生，
+     * 不自己判健康、缺数据一律灰（UNVERIFIED != PASS）。渲染在 [renderAnnunciator]。
+     */
+    private fun buildAnnunciator() = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        background = roundedCard(c(R.color.md_card), CORNER_SM_DP, stroked = true)
+        setPadding(dp(8), dp(8), dp(8), dp(8))
+        annunciatorLamps.clear()
+        listOf("LINK", "BATT", "SRV", "IMU").forEach { label ->
+            val lamp = TextView(this@MainActivity).apply {
+                text = "● $label"; textSize = 11f
+                setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+                letterSpacing = 0.02f
+                gravity = Gravity.CENTER
+                setSingleLine(true)
+            }
+            annunciatorLamps.add(lamp)
+            addView(lamp, LinearLayout.LayoutParams(0, WRAP, 1f))
+        }
+    }
+
+    /** 告警灯条渲染：链路用 linkLevel/connected，其余三灯用 monitorReport.severityOf（core 真源）。 */
+    private fun renderAnnunciator(state: MainViewModel.UiState) {
+        if (annunciatorLamps.size < 4) return
+        val r = state.monitorReport
+        // 链路：connected=false 或 linkLevel>=1 视为异常，其余正常；无会话则灰。
+        val linkColor = when {
+            !state.connected && state.sessionState == "NONE" -> c(R.color.md_text_muted)
+            !state.connected || state.linkLevel >= 1 -> c(R.color.md_bad)
+            else -> c(R.color.md_ok)
+        }
+        val sevColor = { part: RobotPart ->
+            if (r == null) c(R.color.md_text_muted)
+            else RobotParts.severityArgb(r.severityOf(part))
+        }
+        val colors = listOf(linkColor, sevColor(RobotPart.BATTERY),
+            sevColor(RobotPart.TORSO), sevColor(RobotPart.IMU))
+        annunciatorLamps.forEachIndexed { i, lamp -> lamp.setTextColor(colors[i]) }
     }
 
     private fun metricCell(label: String, value: String) = TextView(this).apply {
@@ -931,7 +1081,7 @@ class MainActivity : AppCompatActivity() {
             compoundDrawablePadding = dp(8)
         }
 
-    /** 健康页：robot.health 字段 + 3D 模型 + 15 舵机 + 只读诊断。
+    /** 健康页：robot.health 字段 + 15 舵机 + ToF + 只读诊断（3D 姿态仪已移到主飞行页）。
      *  2026-11-19 去卡片化：外层大卡撤掉，页内改分区标题 + 1px 分隔线；
      *  顶部两行门禁断言文本（healthSourceText / robot.health 声明）位置保持不变。 */
     private fun buildHealthPage() = ScrollView(this).apply {
@@ -955,10 +1105,9 @@ class MainActivity : AppCompatActivity() {
         // 真机门禁 uiautomator 只 dump 视口内节点，插到它们前面会把断言挤红。
         //
         // 🔴 2026-12-02 信息架构（诊断优先）：5 项真实健康读数与硬件状态分组前置到
-        // 首屏，3D 鸭子模型下沉为视觉锚点。旧版模型占 216dp 首屏黄金位、读数被挤到
-        // 折叠线下；诊断工具应「读数优先、装饰其次」。顶部两行门禁断言仍在最前，
-        // 前置的读数在它们之后，不挤断视口断言；check_hardware_monitor 只查
-        // DuckModelView 构造与 setRotating(i==1)，不查位置。
+        // 首屏，3D 鸭子已迁出本页、改作主飞行页机体姿态仪。旧版模型占 216dp 首屏黄金位、
+        // 读数被挤到折叠线下；诊断工具应「读数优先、装饰其次」。顶部两行门禁断言仍在最前，
+        // 前置的读数在它们之后，不挤断视口断言。
         //
         // 5 项子系统状态卡（电量/主板/舵机温度/总线/IMU）——本项目真实数据，前置。
         col.addView(buildHealthCards(), LinearLayout.LayoutParams(MATCH, WRAP).also {
@@ -970,23 +1119,8 @@ class MainActivity : AppCompatActivity() {
         })
         col.addView(buildPartGroups(), LinearLayout.LayoutParams(MATCH, WRAP))
         col.addView(View(this@MainActivity).apply { layoutParams = LinearLayout.LayoutParams(MATCH, dp(10)) })
-        // ── 3D 鸭子模型（视觉锚点，下沉到读数之后）──
-        // 「模型区域被文字遮挡」修复：声明/图例从 Canvas drawText 移到卡片外独立 TextView；
-        // DuckModelView 只画几何，容器负责渐变背景/圆角，模型可用全高不变。
-        duckModelView = DuckModelView(this@MainActivity).apply {
-            layoutParams = FrameLayout.LayoutParams(MATCH, MATCH)
-        }
-        col.addView(modelContainer(duckModelView, 200).also {
-            it.layoutParams = LinearLayout.LayoutParams(MATCH, dp(200)).also { lp ->
-                lp.topMargin = dp(6)
-            }
-        })
-        col.addView(TextView(this@MainActivity).apply {
-            text = "拖动旋转模型"
-            textSize = 12f; setTextColor(c(R.color.md_text_dim))
-            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
-            setPadding(0, dp(2), 0, dp(2))
-        }, LinearLayout.LayoutParams(MATCH, WRAP))
+        // 3D 鸭子已移到主飞行页作为机体姿态仪（2026-12-02 C 风格大改）；
+        // 健康页只保留真实读数与诊断，不重复同一个模型（用户「不要重复」的一贯要求）。
         // 15 舵机逐点状态网格：聚合温度在「舵机温度」行，逐点缺失/在线状态在此网格。
         servoGridCard = buildServoGrid()
         col.addView(servoGridCard, LinearLayout.LayoutParams(MATCH, WRAP).also {
@@ -1948,7 +2082,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPage(i: Int) {
         currentPage = i
-        if (::duckModelView.isInitialized) duckModelView.setRotating(i == 1)
+        // 姿态仪在主飞行页（i==0）旋转；离开即停，避免后台空转。
+        if (::duckModelView.isInitialized) duckModelView.setRotating(i == 0)
         statePage.visibility = if (i == 0) View.VISIBLE else View.GONE
         healthPage.visibility = if (i == 1) View.VISIBLE else View.GONE
         settingsPage.visibility = if (i == 2) View.VISIBLE else View.GONE
@@ -2355,6 +2490,58 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 数据新鲜度（监控大屏三要素之一，2026-12-02）：只由 [MainViewModel.UiState.lastStateMs]
+     * 与本机时钟派生，不用心跳/遥测计数冒充实机帧。
+     *  - 无帧 / 无时间戳：灰「新鲜度 · 无帧」，与「当前无状态帧」并列，不伪造 0s；
+     *  - <2s 青绿、2–5s 琥珀、≥5s 红：让「链路看似正常但帧停了」在首屏浮出；
+     *  - 时钟回拨/未来时间戳钳到 0s，避免出现负数新鲜度。
+     */
+    private fun renderStateFreshness(state: MainViewModel.UiState) {
+        if (!::stateFreshnessText.isInitialized) return
+        val hasFrame = state.stateFrameCount > 0 && state.lastStateMs > 0L
+        val (text, tone) = if (!hasFrame) {
+            "新鲜度 · 无帧" to c(R.color.md_text_muted)
+        } else {
+            val ageMs = (System.currentTimeMillis() - state.lastStateMs).coerceAtLeast(0L)
+            val tone = c(when {
+                ageMs >= STATE_FRESH_BAD_MS -> R.color.md_bad
+                ageMs >= STATE_FRESH_WARN_MS -> R.color.md_warn
+                else -> R.color.md_ok
+            })
+            val age = if (ageMs < 10_000L) "%.1fs".format(ageMs / 1000.0)
+                      else "${ageMs / 1000}s"
+            "新鲜度 · 更新 $age 前" to tone
+        }
+        stateFreshnessText.setTextIfChanged(text)
+        stateFreshnessText.setTextColor(tone)
+        // 实时帧停滞时，来源行同步变色；无帧路径保持 renderState 的灰，不在这里覆盖。
+        if (hasFrame && ::stateSourceText.isInitialized) stateSourceText.setTextColor(tone)
+    }
+
+    /**
+     * 迷你趋势线渲染：窗口来自 ViewModel 的 [MainViewModel.UiState.loopHzHistory] /
+     * [MainViewModel.UiState.currentPeakHistory]，都是已读到的 robot.state 数值。
+     * 无帧 / 缺字段 ⇒ 空列表 ⇒ 「— 无历史」+弱中心线，绝不补 0。
+     */
+    private fun renderTrends(state: MainViewModel.UiState) {
+        if (!::loopSpark.isInitialized || !::currentSpark.isInitialized) return
+        loopSpark.setValues(state.loopHzHistory, c(R.color.md_accent), c(R.color.md_text_muted))
+        currentSpark.setValues(state.currentPeakHistory, c(R.color.md_ok), c(R.color.md_text_muted))
+        val loopSummary = when {
+            state.loopHzHistory.isEmpty() -> "— 无历史"
+            state.loopHzHistory.size == 1 -> "%.0f Hz · 1点（未成趋势）".format(state.loopHzHistory.last())
+            else -> "%.0f Hz · ${state.loopHzHistory.size}点".format(state.loopHzHistory.last())
+        }
+        val currentSummary = when {
+            state.currentPeakHistory.isEmpty() -> "— 无历史"
+            state.currentPeakHistory.size == 1 -> "%.0f mA · 1点（未成趋势）".format(state.currentPeakHistory.last())
+            else -> "%.0f mA · ${state.currentPeakHistory.size}点".format(state.currentPeakHistory.last())
+        }
+        loopTrendText.setTextIfChanged("控制环趋势\n$loopSummary")
+        currentTrendText.setTextIfChanged("电流峰值趋势\n$currentSummary")
+    }
+
     private fun renderTelemetry(state: MainViewModel.UiState) {
         val localVals = listOf(
             state.sessionState,
@@ -2380,11 +2567,14 @@ class MainActivity : AppCompatActivity() {
      */
     private fun renderAll(state: MainViewModel.UiState) {
         renderState(state.lastState, state.kind, state.stateFrameCount)
+        renderStateFreshness(state)   // 新鲜度只读 lastStateMs，不拿本地计数造数
+        renderTrends(state)           // 迷你趋势线只读 core 历史缓冲，缺历史不画假线
         renderTelemetry(state)
         renderRestLimp(state.lastState?.limp)
         renderLinkBanner(state.connectError, state.linkStatus, state.linkLevel)
         renderConnectionRow(state.kind, state.connectError)
         renderSourceChip(state)
+        renderAnnunciator(state)   // 飞行仪表告警灯条：core severityOf 单一真源
         renderRestResult(state.restResultText)
         renderHealthText(state)
         renderToF(state)   // 独立于 monitorReport：即使 health 未读，ToF 帧仍要如实渲染/显示未读到
@@ -2422,9 +2612,9 @@ class MainActivity : AppCompatActivity() {
             // 时间驱动：遥测采样经 ViewModel.onTick 更新 uiState（渲染由 collect 负责），
             // 3D 模型旋转步进是纯时间驱动，不经状态。
             viewModel.onTick()
-            // 只在健康页可见时推进模型旋转；有限补间（900ms）而非无限动画，
-            // 每 1s 留 100ms 主线程空窗，避免 uiautomator waitForIdle 被持续 invalidate 卡住。
-            if (currentPage == 1 && ::duckModelView.isInitialized) duckModelView.advanceFrame()
+            // 姿态仪已移到主飞行页：只在 i==0 可见时推进 6°/s 步进；
+            // 每 1s 一帧，避免 uiautomator waitForIdle 被持续 invalidate 卡住。
+            if (currentPage == 0 && ::duckModelView.isInitialized) duckModelView.advanceFrame()
             if (viewModel.uiState.value.autoRefreshHealth && currentPage == 1) viewModel.onRefreshHealth()
             ui.postDelayed(this, 1_000)
         }
@@ -2478,6 +2668,9 @@ class MainActivity : AppCompatActivity() {
         const val STROKE_HAIRLINE_DP = 1      // 1px 分隔线 / 描边（Borders > Shadows）
         const val STROKE_SELECTED_DP = 2      // 选中态描边
         const val TABULAR_FIGURES = "tnum"    // OpenType tabular figures
+        // 状态帧新鲜度阈值：板端 robot.state 正常远高于 1Hz；2s 起提示陈旧、5s 起判停滞。
+        const val STATE_FRESH_WARN_MS = 2_000L
+        const val STATE_FRESH_BAD_MS = 5_000L
         const val TRACKING_TITLE = 0.08f      // 标题字距（HUD machine-stamped）
         const val TRACKING_LABEL = 0.05f      // 小标签字距
 

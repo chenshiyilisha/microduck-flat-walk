@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      克制专业控制台主题（2026-11-23 从零重构界面）。
+      飞行仪表主题（2026-12-02 从零重构 V2）。
 
-      视觉目标：深中性灰底 + 单一冷蓝强调 + 等宽数字 + 细边框 + 紧凑圆角 + 高信息密度。
-      定位：这是机器人**硬件调试控制台**，不是消费级内容 App —— 彻底去掉蓝紫渐变、大圆角、
-      悬浮卡片堆叠的「模板 AI 味」。层级靠亮度与 1px 细边框建立，不靠色相和阴影。
+      视觉目标：近黑底 + 青绿正常态 / 琥珀 Mock 与警告 / 红告警 + 等宽数字 + 细边框。
+      定位：机器人飞行控制台 —— 告警灯条常驻、姿态仪居中、遥测读数带，任何异常自动浮出。
+      混合场景（工位调试 + 现场操作）：暗底不刺眼，青绿/琥珀/红三色语义在强光下仍可辨。
 
       🔴 只换色值与视觉基调，所有 md_* token **名称不变**（Kotlin / 各 Panel 引用
       R.color.md_*），避免破坏功能层。禁止呼吸 / 扫描动画（uiautomator 1000ms 静默窗）。
-      门禁文案与健康页 3D 渲染器不受本色板影响。
+      门禁文案与 3D 渲染器不受本色板影响。
     -->
     <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowBackground">@color/md_bg</item>
@@ -40,29 +40,29 @@
         <item name="colorOutlineVariant">@color/md_outline_variant</item>
     </style>
 
-    <!-- 中性深灰阶梯（控制台底 / 面板 / 悬浮），比旧冷黑略亮、更中性 -->
-    <color name="md_bg">#13161B</color>
-    <color name="md_card">#1B1F26</color>
-    <color name="md_card_alt">#242932</color>
+    <!-- 飞行仪表近黑阶梯：底 / 面板 / 悬浮（青绿灰调，不是纯中性） -->
+    <color name="md_bg">#0B1013</color>
+    <color name="md_card">#10191D</color>
+    <color name="md_card_alt">#16232A</color>
 
-    <color name="md_text">#DDE2EA</color>
-    <color name="md_text_dim">#8B93A3</color>
-    <!-- 2026-12-02 状态页 V2：旧 #5B6474 on #1B1F26 对比度仅 ~2.7:1，不满足正文 4.5:1。
-         提亮到 #838C9C（~5.0:1），仍与 md_text_dim 保持层级差。 -->
-    <color name="md_text_muted">#838C9C</color>
+    <color name="md_text">#E6F2EF</color>
+    <color name="md_text_dim">#9FBDB8</color>
+    <!-- 告警灯条辅助文字：#6E8A8B on #10191D 对比度 ~4.6:1，正文达标 -->
+    <color name="md_text_muted">#6E8A8B</color>
 
-    <!-- 单一冷蓝强调 + 克制的低饱和状态色（去蓝紫渐变 / 高饱和荧光） -->
-    <color name="md_accent">#6E9BFF</color>
-    <color name="md_on_accent">#0B1020</color>
-    <color name="md_warn">#D9A441</color>
-    <color name="md_ok">#4DB6A0</color>
-    <color name="md_bad">#E5484D</color>
+    <!-- 飞行仪表语义色：青绿=正常/强调，琥珀=Mock/警告，红=告警。
+         md_accent 复用青绿（正常态），md_ok 也是青绿但更柔，md_warn=琥珀，md_bad=告警红。 -->
+    <color name="md_accent">#4FD1B0</color>
+    <color name="md_on_accent">#0B1013</color>
+    <color name="md_warn">#E0B84A</color>
+    <color name="md_ok">#4FD1B0</color>
+    <color name="md_bad">#E24B4A</color>
 
-    <color name="md_surface">#1B1F26</color>
-    <color name="md_surface_high">#282E38</color>
-    <color name="md_surface_highest">#313845</color>
-    <color name="md_outline">#333A46</color>
-    <color name="md_outline_variant">#262B33</color>
-    <color name="md_accent_container">#16223D</color>
-    <color name="md_term_bg">#0E1116</color>
+    <color name="md_surface">#10191D</color>
+    <color name="md_surface_high">#1B2C31</color>
+    <color name="md_surface_highest">#23343A</color>
+    <color name="md_outline">#2E4448</color>
+    <color name="md_outline_variant">#1C2C31</color>
+    <color name="md_accent_container">#12261F</color>
+    <color name="md_term_bg">#080C0E</color>
 </resources>

@@ -2276,6 +2276,7 @@ object CoreSelfTest {
         testProvisioningCrypto()
         testTofSnapshot()
         testFirmwareUpdate()
+        testMetricHistory()
         println("\n" + "=" * 60)
         println("RESULT: $passed passed, $failed failed")
         println("=" * 60)
@@ -3013,6 +3014,40 @@ object CoreSelfTest {
         check("OTA:进度帧 phase 合法", progressFrames.all { it.phase in FirmwareUpdate.PHASES })
         check("负对照:apply 不进重放队列（写操作）", !t.rawLog().any { it.contains("pendingReplay") })
         progSub.dispose(); s.close()
+    }
+
+    // ---- 迷你趋势线历史缓冲：缺数据不补 0，容量/顺序/负对照 ----
+    private fun testMetricHistory() {
+        println("\n[MetricHistory] 趋势线只用真实样本")
+        val empty = MetricHistory(3)
+        check("空缓冲无历史（不得画假平线）", empty.size == 0 && empty.values().isEmpty())
+
+        val h = MetricHistory(3)
+        h.add(1.0)
+        h.add(null)              // 未上报：不许补 0
+        h.add(Double.NaN)
+        h.add(Double.POSITIVE_INFINITY)
+        h.add(2.0)
+        h.add(3.0)
+        check("负对照:缺值/NaN/Infinity 都不入库", h.values() == listOf(1f, 2f, 3f)) { "v=${h.values()}" }
+        h.add(4.0)
+        check("环形缓冲淘汰最旧点，顺序从旧到新", h.values() == listOf(2f, 3f, 4f)) { "v=${h.values()}" }
+        check("容量恒定不膨胀", h.size == 3 && h.values().size == 3) { "size=${h.size}" }
+
+        val isolated = h.values()
+        h.clear()
+        check("values() 是副本，外部改不动缓冲", isolated == listOf(2f, 3f, 4f))
+        check("clear 后回到无历史（重连不串会话）", h.size == 0 && h.values().isEmpty())
+
+        // 真实 StateSnapshot 取数：空 currents_ma = 未上报，不能变 0 点进趋势。
+        val noCurrent = StateSnapshot(t = 1.0, policy = null, requested = null, applied = null,
+            limitedBy = emptyList(), head = null, fallen = null, limp = null, gain = null,
+            gravity = null, loopHz = null, missedTicks = null, currentsMa = null, odomYaw = null)
+        val h2 = MetricHistory(3)
+        h2.add(noCurrent.currentsMa?.maxOrNull())
+        check("StateSnapshot 未上报电流不入趋势", h2.size == 0) { "v=${h2.values()}" }
+        h2.add(120.0)
+        check("StateSnapshot 真实电流入趋势", h2.values() == listOf(120f)) { "v=${h2.values()}" }
     }
 
     private operator fun String.times(n: Int) = repeat(n)
