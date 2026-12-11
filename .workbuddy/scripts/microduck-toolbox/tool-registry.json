@@ -524,12 +524,28 @@
       },
       "evidence": ".workbuddy/evidence/startup-envelope-20261211/envelope-judge.json",
       "note": "承接arm-takeover真缺口。按commit 0791fcd从kissqy/Microduck-kissqy codeload整仓拉control.48完整树(197MB)到.upstream/control48-full，未改三文件sha与裁剪树判据锚一致(同源确认)。补丁改四文件: io.rs加JointTargets.startup_envelope+with_envelope; safety.rs加apply_envelope/apply_inner仅正常写路径带标志(全局±π钳未放宽); feetech.rs加target_raw_envelope半行程扩张+[0,4095]单圈硬约束+2单测; main.rs仅policy_label==homing置位。WSL cargo-zigbuild: baseline rc=0、补丁cargo test 2/2、补丁交叉编译rc=0(ELF aarch64/glibc2.30,sha82dca550..)。查资料订正根因: 飞特HD1910 Mode0 0-360°/中位2048/0x0B校零(写128不支持)、关扭矩重力压低7°致零位偏移; 物理跳变=(70-δ)-(150-δ)=80°与δ无关⇒包络真能缩小跳变但不修零位(0x0B仍BLOCKED)。真判ENVELOPE_PATCHED_NOT_FLASHED 13项(9PASS/0FAIL/2WARN/2UNVERIFIED)源码锚7/7;纯离线零写板,未刷机未上力未物理验收,ship_verdict不变。判据数+12。"
+    },
+    {
+      "id": "thermal-guard",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "舵机热保护状态机借鉴判据（DuckBuddy ThermalGuard 一手锚 + 状态机数学 + 我方遥测有/保护无缺口 + 未实现边界）",
+      "triggers": ["热保护", "过热", "舵机温度", "thermal", "WalkBlocked", "滞回", "温度保护", "DuckBuddy", "sit 降温", "生命层"],
+      "access": "offline",
+      "entry": "md_thermal_guard_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_thermal_guard_judge.py",
+      "selftest": "--selftest  (14/14, 含抹上游锚/抹接线/声称我方已有保护/改坏滞回/照搬阈值/声称已实现|已刷机|已物理验证负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_thermal_guard_judge.py --selftest",
+        "内置真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_thermal_guard_judge.py --builtin --out $ROOT/.workbuddy/evidence/thermal-guard-20261211/thermal-guard-judge.json"
+      },
+      "evidence": ".workbuddy/evidence/thermal-guard-20261211/thermal-guard-judge.json",
+      "note": "继续查类似项目: codeload整仓拉 Animan-AI/DuckBuddy(637文件,Rust+Feetech+OrangePi+Microduck扩展,带生命层lifed)。一手挖 duck-control/src/thermal.rs: ThermalEvent{Warn/WalkBlocked/WalkCleared/Sit}+ThermalGuard 分级滞回(sit单次触发/NaN不改状态/阈值0关断)+7单测; main.rs:1532构造/:2424 too_hot=walk_blocked()||rest.active()拒绝走/:1869坐/:3051事件日志; params阈值可配(默认55/65/0/5,sit_c=0关断)。对照我方control48: bus.rs:592-628 reg144-146一次sync_read读电压+温度、main.rs:973 motor_thermal()→MotorThermal{hottest,max_c,mean_c}、proto lib.rs:3660——有遥测无消费逻辑(扫全树无ThermalGuard/WalkBlocked/too_hot)=真缺口。Python复刻状态机7/7用例同构原版单测。思想可借(最热单点/分级/滞回/单次sit/NaN/可配关断);参数不可照搬(HL-2915的55/65/60C与6-8C/min温升属3S该机,我方HD-1910 2S须实测另定,本轮不设阈值)。真判THERMAL_GAP_IDENTIFIED_NOT_IMPLEMENTED 11项(8PASS/0FAIL/2WARN/1UNVERIFIED)源码锚5/5;未实现补丁/未刷机/未物理验证,ship_verdict不变。判据数+15。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2095,
+    "tool_criteria_current": 2110,
     "last_pass": "2026-12-11"
   }
 }
