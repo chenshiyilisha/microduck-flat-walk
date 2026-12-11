@@ -1,0 +1,38 @@
+{
+  "verdict": "IMU_POSE_CONSISTENT",
+  "n_pass": 3,
+  "n_fail": 0,
+  "n_unverified": 0,
+  "frames": 60,
+  "frames_with_fields": 60,
+  "capture_p95_ms": 20.000000000000018,
+  "alignment": "published",
+  "gravity_paths": [
+    "safety.gravity"
+  ],
+  "stats": {
+    "bad": 0,
+    "pairs": 59,
+    "rate": 0.0,
+    "p50_deg": 1.9090959104164312e-05
+  },
+  "checks": [
+    {
+      "name": "fields_present",
+      "status": "PASS",
+      "detail": "gravity+gyro+timestamp 齐全 60/60 帧，重力源=safety.gravity"
+    },
+    {
+      "name": "capture_resolution",
+      "status": "PASS",
+      "detail": "帧间隔 p95=20.0 ms，15~30ms 有效对 59/59（需 p95≤20.0ms 才能 tick 级判）"
+    },
+    {
+      "name": "unphysical_rate",
+      "status": "PASS",
+      "detail": "ω×g 不一致>5° 比例 0.0% (0/59 直立走路帧对)，夹角中位 0.00°，gyro 对齐=published"
+    }
+  ],
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "字段缺失/分辨率不足/无直立走路帧只能 UNVERIFIED；publish 与本帧 gyro、shadow 与下一帧 gyro 对齐；上游 gyro 模式成功是其板证据，不是我方结论"
+}
