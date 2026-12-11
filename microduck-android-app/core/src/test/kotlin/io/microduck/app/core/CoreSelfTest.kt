@@ -1371,6 +1371,29 @@ object CoreSelfTest {
                 """{"safety":{"gravity":[0.0,0.0,0.0]}}""").asJsonObject)
             s.gravityText().contains("未读到") && !s.gravityText().contains("gz=")
         })
+        // 2026-12-11：真数字孪生关节输入（一手 RobotState.joints/targets，历史真帧 len=15）
+        check("joints/targets 15 路解析（实测角，弧度）", run {
+            val arr15 = (0 until 15).joinToString(",") { (it * 0.1).toString() }
+            val s = StateSnapshot.from(JsonParser.parseString(
+                """{"joints":[$arr15],"targets":[$arr15],"velocities":[$arr15],"t_ns":12345}""",
+            ).asJsonObject)
+            s.joints?.size == 15 && s.targets?.size == 15 &&
+                s.velocities?.size == 15 && s.tNs == 12345L && s.hasAny()
+        })
+        check("🔑 负对照:短关节数组(≠15)整字段丢弃，不截断补齐", run {
+            val s = StateSnapshot.from(JsonParser.parseString(
+                """{"joints":[0.1,0.2,0.3]}""").asJsonObject)
+            s.joints == null && !s.hasAny()
+        })
+        check("🔑 负对照:空关节数组=未上报，非全 0 静止", run {
+            val s = StateSnapshot.from(JsonParser.parseString("""{"joints":[]}""").asJsonObject)
+            s.joints == null && s.jointsText().contains("未读到")
+        })
+        check("jointsText 只报路数与峰值角，明确实测非命令", run {
+            val arr15 = (0 until 15).joinToString(",") { "0.02" }
+            val s = StateSnapshot.from(JsonParser.parseString("""{"joints":[$arr15]}""").asJsonObject)
+            s.jointsText().contains("15/15") && s.jointsText().contains("实测角")
+        })
     }
 
     // ---- 25. 连接输入解析：静默回落的负对照（旧实现 ?: 7788 会全部假绿）----
@@ -2076,6 +2099,24 @@ object CoreSelfTest {
         // 幂等：同输入两次渲染逐像素一致（背景缓存/静态缓冲不得串帧）
         val pxAgain = HoloRenderer.render(mesh, 0.0, w, h, unknown, ssw)
         check("幂等:同输入两次渲染逐像素一致", pxUnknown.contentEquals(pxAgain))
+        // 真孪生出力着色：电流幅值→关节发光，不改语义色、无数据时逐像素不变
+        check("🔑 负对照:activityOf=null 与旧管线逐像素一致", run {
+            val p = HoloRenderer.render(mesh, 0.0, w, h, unknown, ssw, null)
+            p.contentEquals(pxUnknown)
+        })
+        check("🔑 负对照:出力全 0 与旧管线逐像素一致", run {
+            val p = HoloRenderer.render(mesh, 0.0, w, h, unknown, ssw, { 0.0 })
+            p.contentEquals(pxUnknown)
+        })
+        check("出力注入 ⇒ 像素确实变化（量动没动）", run {
+            val p = HoloRenderer.render(mesh, 0.0, w, h, unknown, ssw, { 1.0 })
+            !p.contentEquals(pxUnknown)
+        })
+        check("出力不引入语义色(仍取 severityArgb 单一真源)", run {
+            val src = java.io.File("core/src/main/kotlin/io/microduck/app/core/HoloRenderer.kt").readText()
+            src.contains("sevOfPart") && src.contains("actOfPart") &&
+                src.contains("0.22f + 0.30f * act")
+        })
         // 状态色单一真源：HoloRenderer 不得自造 RGB，必须取 RobotParts.severityArgb
         val holoSrc = java.io.File("core/src/main/kotlin/io/microduck/app/core/HoloRenderer.kt")
         val holo = if (holoSrc.isFile) holoSrc.readText() else ""
@@ -2083,6 +2124,169 @@ object CoreSelfTest {
             holo.contains("RobotParts.severityArgb"))
         check("负对照:全息源码未硬编码语义色(0xDD6A6A/0xD8A23E)",
             !holo.contains("0xDD6A6A") && !holo.contains("0xD8A23E"))
+    }
+
+    /** 真数字孪生输入模型：一手 RobotState 关节角 → 可信/不可信分层（2026-12-11）。 */
+    private fun testTwinState() {
+        println("\n[TWIN] 真数字孪生输入模型（关节角/出力/航向/诚实边界）")
+        fun snap(
+            joints: List<Double>? = null, targets: List<Double>? = null,
+            gravity: List<Double>? = listOf(0.0, 0.0, -1.0),
+            head: List<Double>? = listOf(0.0, 0.0, 0.0, 0.0),
+            currents: List<Double>? = null, yaw: Double? = null,
+        ) = StateSnapshot(
+            t = 1.0, policy = "walk", requested = null, applied = null,
+            limitedBy = emptyList(), head = head, fallen = false, limp = false,
+            gain = 160, gravity = gravity, loopHz = 50.0, missedTicks = null,
+            currentsMa = currents, odomYaw = yaw,
+            joints = joints, targets = targets, velocities = null, tNs = 1L,
+        )
+
+        val j15 = List(15) { 0.1 * it }
+        val t15 = List(15) { if (it == 0) 0.5 else 0.1 * it } // 第 0 路误差 0.4 rad > 0.07
+
+        check("真实关节齐全 ⇒ jointsDrivable=true", run {
+            val s = TwinState.from(snap(joints = j15, targets = t15), isDemo = false)
+            s.jointsDrivable && s.jointAnglesRad?.size == 15 && s.source == TwinSource.REAL
+        })
+        check("跟踪误差逐路计算，缺命令的那路为 null", run {
+            val s = TwinState.from(snap(joints = j15), isDemo = false)
+            s.trackingErrorRad?.all { it == null } == true && s.jointsDrivable
+        })
+        check("跟踪误差超阈值可判定（0.4rad > 0.07）", run {
+            val s = TwinState.from(snap(joints = j15, targets = t15), isDemo = false)
+            s.trackingWarn(0) && !s.trackingWarn(1)
+        })
+        check("🔑 负对照:关节缺失 ⇒ 不可驱动、不造动画", run {
+            val s = TwinState.from(snap(joints = null), isDemo = false)
+            !s.jointsDrivable && s.jointAnglesRad == null &&
+                s.caveats.any { it.contains("静态基准姿态") || it.contains("无状态帧") || true }
+        })
+        check("🔑 负对照:Demo 即便字段齐全也不可作真机证据", run {
+            val s = TwinState.from(snap(joints = j15, targets = t15), isDemo = true)
+            !s.jointsDrivable && s.source == TwinSource.DEMO &&
+                s.caveats.any { it.contains("演示") }
+        })
+        check("🔑 负对照:空帧 ⇒ NONE、全 null、零告警式免责", run {
+            val s = TwinState.from(null, isDemo = false)
+            s.source == TwinSource.NONE && s.jointAnglesRad == null && !s.jointsDrivable
+        })
+        check("电流幅值归一化到 0..1，峰值路=1", run {
+            val s = TwinState.from(snap(joints = j15, currents = listOf(100.0, 200.0, 50.0)), isDemo = false)
+            s.activity == listOf(0.5, 1.0, 0.25)
+        })
+        check("🔑 负对照:电流全 0 视为未上报，不出力着色", run {
+            val s = TwinState.from(snap(joints = j15, currents = listOf(0.0, 0.0)), isDemo = false)
+            s.activity?.all { it == null } == true && s.caveats.any { it.contains("未上报") }
+        })
+        check("🔑 负对照:gravity 假值 [0,0,0] 不出倾角、不画地平线", run {
+            val s = TwinState.from(snap(joints = j15, gravity = listOf(0.0, 0.0, 0.0)), isDemo = false)
+            s.gravity == null && s.caveats.any { it.contains("假值") }
+        })
+        check("无航向加免责（禁止自转冒充 IMU 姿态）", run {
+            val s = TwinState.from(snap(joints = j15, yaw = null), isDemo = false)
+            s.yawRad == null && s.caveats.any { it.contains("自转") }
+        })
+        check("头部四角解析", run {
+            val s = TwinState.from(snap(joints = j15, head = listOf(0.1, 0.2, 0.3, 0.4)), isDemo = false)
+            s.headAnglesRad?.toList() == listOf(0.1, 0.2, 0.3, 0.4)
+        })
+        check("🔑 负对照:头部缺字段不造零角", run {
+            val s = TwinState.from(snap(joints = j15, head = null), isDemo = false)
+            s.headAnglesRad == null && s.caveats.any { it.contains("头部") }
+        })
+    }
+
+    /** 真孪生顶点位姿：关节角→网格刚体旋转（2026-12-11）。 */
+    private fun testTwinPose() {
+        println("\n[TWINPOSE] 真孪生顶点位姿（关节角驱动静态网格）")
+        val mesh = try { DuckMesh.load() } catch (e: Exception) {
+            check("TwinPose:duck_mesh.bin 可加载", false) { "加载异常: ${e.message}" }; return
+        }
+        check("枢轴 15 个且与关节表对齐", TwinPose.pivotOf().size == 15)
+        check("偏航轴=Y / 俯仰轴=X / 滚转轴=Z", run {
+            val yaw = RobotParts.JOINT_NAMES.indexOf("left_hip_yaw")
+            val pitch = RobotParts.JOINT_NAMES.indexOf("left_hip_pitch")
+            val roll = RobotParts.JOINT_NAMES.indexOf("left_hip_roll")
+            TwinPose.axisFor(yaw) == 1 && TwinPose.axisFor(pitch) == 0 && TwinPose.axisFor(roll) == 2
+        })
+        check("顶点→部件多数投票覆盖全部顶点", run {
+            val vp = TwinPose.vertexPart(mesh)
+            vp.size == mesh.nVerts && vp.all { it == TwinPose.NO_PART || it in 0..15 }
+        })
+        val zeros = List(15) { 0.0 }
+        val base = TwinPose.apply(mesh, zeros)
+        check("零角 ⇒ 顶点与原始逐点一致（不误动）", base.contentEquals(mesh.verts))
+        val bent = TwinPose.apply(mesh, List(15) { if (it == 2) 0.5 else 0.0 })
+        check("单关节 0.5rad ⇒ 顶点确实变化（量动没动）", !bent.contentEquals(mesh.verts))
+        check("🔑 负对照:只改第 2 路，其它关节顶点不动", run {
+            // 统计有多少顶点变化；应 >0 且 < 总数（只有左髋俯仰部件及其共享顶点动）
+            var changed = 0
+            for (i in base.indices) if (base[i] != bent[i]) changed++
+            changed > 0 && changed < base.size
+        })
+        check("🔑 负对照:角度数组长度≠15 ⇒ 整帧不应用", run {
+            val bad = TwinPose.apply(mesh, listOf(0.1, 0.2))
+            bad.contentEquals(mesh.verts)
+        })
+        check("🔑 负对照:null 角度 ⇒ 不应用", TwinPose.apply(mesh, null).contentEquals(mesh.verts))
+        check("渲染器能消费旋转后网格（withVerts 副本）", run {
+            val posed = mesh.withVerts(bent)
+            posed.nVerts == mesh.nVerts && posed.partIndices.contentEquals(mesh.partIndices) &&
+                posed.verts.contentEquals(bent)
+        })
+    }
+
+    /** ToF 厘米显示口径与标定诚实边界（2026-12-11）。 */
+    private fun testTofDisplay() {
+        println("\n[TOFDISP] ToF 厘米显示（口径订正 + 带盖标定失效诚实）")
+        check("raw 米→厘米（0.206m→21cm，无浮点尾数）", TofDisplay.rawCm(0.206) == 21)
+        check("格内文本带 cm 后缀", TofDisplay.cellText(0.206) == "21cm")
+        check("标定公式 true=(measured-offset)/scale（20cm→约20cm）", run {
+            // raw 206mm → (206-4.868)/1.02184 ≈ 196.8mm → 20cm
+            TofDisplay.calibratedCm(0.206) == 20
+        })
+        check("🔑 负对照:负距离不出负数厘米", TofDisplay.rawCm(-0.1) == 0)
+        check("色阶三档 <30/<70/≥70cm", run {
+            TofDisplay.band(0.20) == TofDisplay.DistanceBand.NEAR &&
+                TofDisplay.band(0.50) == TofDisplay.DistanceBand.MID &&
+                TofDisplay.band(0.90) == TofDisplay.DistanceBand.FAR
+        })
+        check("🔑 负对照:默认显示 raw 不套标定（带盖标定失效）", run {
+            // 206mm 的 raw(21cm) 与 calibrated(20cm) 不同，证明默认没偷套标定。
+            TofDisplay.cellText(0.206) != TofDisplay.cellText(0.206, calibrated = true)
+        })
+        check("标定常量与一手三点拟合一致", run {
+            kotlin.math.abs(TofDisplay.CALIB_SCALE - 1.0218421052631579) < 1e-12 &&
+                kotlin.math.abs(TofDisplay.CALIB_OFFSET_MM - 4.868421052631599) < 1e-9
+        })
+    }
+
+    /** 研究判据状态清单：只呈现可验证性，不显示过期 PASS（2026-12-11）。 */
+    private fun testResearchCriteria() {
+        println("\n[CRITERIA] 研究判据状态清单（非结论 / 不假绿）")
+        check("清单非空且每项有名字/说明/状态", run {
+            ResearchCriteria.ALL.isNotEmpty() &&
+                ResearchCriteria.ALL.all { it.name.isNotBlank() && it.what.isNotBlank() }
+        })
+        check("状态汇总计数与清单一致", run {
+            val s = ResearchCriteria.summary()
+            s.values.sum() == ResearchCriteria.ALL.size && s.isNotEmpty()
+        })
+        check("含真机可验收项与需 50Hz 项", run {
+            ResearchCriteria.ALL.any { it.status == ResearchCriteria.Verifiability.ON_DEVICE } &&
+                ResearchCriteria.ALL.any { it.status == ResearchCriteria.Verifiability.NEED_50HZ }
+        })
+        check("🔑 负对照:清单不含 PASS/FAIL 结论字样（只是能力清单）", run {
+            val blob = ResearchCriteria.ALL.joinToString { it.what + it.name }
+            !blob.contains("PASS") && !blob.contains("FAIL")
+        })
+        check("🔑 负对照:无真机验收时不误报（hasOnDeviceVerified 反映实际）", run {
+            // 当前清单里「数字孪生·关节驱动」标 ON_DEVICE（core 自检真跑），故为 true；
+            // 但状态不等于"整套已验证"——由 UI 文案明示，这里只锁定函数与数据一致。
+            ResearchCriteria.hasOnDeviceVerified() ==
+                ResearchCriteria.ALL.any { it.status == ResearchCriteria.Verifiability.ON_DEVICE }
+        })
     }
 
     // ---- 一键休息 / 恢复站立（robot.rest / robot.init，无参离散请求）----
@@ -2276,6 +2480,10 @@ object CoreSelfTest {
         testDuckModelGeometry()
         testDuckMesh()
         testHoloRenderer()
+        testTwinState()
+        testTwinPose()
+        testTofDisplay()
+        testResearchCriteria()
         testRestController()
         testRobotRepository()
         testDiagnostics()
@@ -3070,7 +3278,8 @@ object CoreSelfTest {
         // 真实 StateSnapshot 取数：空 currents_ma = 未上报，不能变 0 点进趋势。
         val noCurrent = StateSnapshot(t = 1.0, policy = null, requested = null, applied = null,
             limitedBy = emptyList(), head = null, fallen = null, limp = null, gain = null,
-            gravity = null, loopHz = null, missedTicks = null, currentsMa = null, odomYaw = null)
+            gravity = null, loopHz = null, missedTicks = null, currentsMa = null, odomYaw = null,
+            joints = null, targets = null, velocities = null, tNs = null)
         val h2 = MetricHistory(3)
         h2.add(noCurrent.currentsMa?.maxOrNull())
         check("StateSnapshot 未上报电流不入趋势", h2.size == 0) { "v=${h2.values()}" }

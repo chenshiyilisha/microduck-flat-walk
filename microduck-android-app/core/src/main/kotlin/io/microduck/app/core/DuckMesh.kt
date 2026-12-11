@@ -95,7 +95,10 @@ object DuckMesh {
         val partIndices: ByteArray,  // 长度 n_tris；0..20 = ModelPart 槽位，255 = NO_PART
         val version: Int,            // 解析出的格式版本（1 或 2），供自检断言与负对照
         val nParts: Int,             // v2 头部声明的槽位数；v1 为 0
-    )
+    ) {
+        /** 用新顶点数组构造副本（真孪生按关节角旋转顶点后交给渲染器），其余字段原样。 */
+        fun withVerts(newVerts: FloatArray): MeshData = copy(verts = newVerts)
+    }
 
     @Volatile private var cached: MeshData? = null
 

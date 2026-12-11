@@ -116,7 +116,8 @@ object HoloRenderer {
         height: Int,
         severityOf: (RobotPart) -> Severity,
         supersample: Int = 3,
-    ): IntArray = renderWithCoverage(mesh, angleDegrees, width, height, severityOf, supersample).first
+        activityOf: ((RobotPart) -> Double?)? = null,
+    ): IntArray = renderWithCoverage(mesh, angleDegrees, width, height, severityOf, supersample, activityOf).first
 
     /**
      * 与 [render] 相同，但同时返回**模型覆盖率**（被网格覆盖的输出像素占比）。
@@ -131,6 +132,7 @@ object HoloRenderer {
         height: Int,
         severityOf: (RobotPart) -> Severity,
         supersample: Int = 3,
+        activityOf: ((RobotPart) -> Double?)? = null,
     ): Pair<IntArray, Float> {
         val w = max(width, 2)
         val h = max(height, 2)
@@ -145,6 +147,15 @@ object HoloRenderer {
             val part = ModelPart.of(p) ?: continue
             sevOfPart[p] = sevCode(severityOf(part)).toByte()
         }
+        // 真孪生：部件 → 出力(0..1)。null/未上报一律 0，不发光、不造数据。
+        val actOfPart = FloatArray(256)
+        if (activityOf != null) {
+            for (p in 0 until 21) {
+                val part = ModelPart.of(p) ?: continue
+                actOfPart[p] = activityOf(part)?.toFloat()?.coerceIn(0f, 1f) ?: 0f
+            }
+        }
+        val actBuf = FloatArray(w * h)
 
         val v = mesh.verts
         val t = mesh.tris
@@ -385,6 +396,7 @@ object HoloRenderer {
                 znBuf[o] = if (samples > 0) (zSum / samples - zmin) / zSpan else 0f
                 covBuf[o] = samples / samplesPerPx
                 sevBuf[o] = if (idAny in 0..255) sevOfPart[idAny] else 0
+                actBuf[o] = if (idAny in 0..255) actOfPart[idAny] else 0f
                 val nlen = sqrt(nxSum * nxSum + nySum * nySum + nzSum * nzSum)
                 shadeBuf[o] = if (nlen < 1e-8f) FILL_AMBIENT
                 else FILL_AMBIENT + (1f - FILL_AMBIENT) * abs(
@@ -422,7 +434,10 @@ object HoloRenderer {
             val rim = rimBuf[o]
             if (rim > 0.01f) {
                 val fc = fillRgb(sevBuf[o].toInt())
-                val glowI = rim * 0.22f * df
+                // 真孪生出力：电流越大的部件内辉光越强（青系基色，不伪造状态色）。
+                // activity 只放大亮度，不引入新色、不改语义；无数据(0)时与原管线逐像素一致。
+                val act = actBuf[o]
+                val glowI = rim * (0.22f + 0.30f * act) * df
                 eR[o] += fc[0] * glowI; eG[o] += fc[1] * glowI; eB[o] += fc[2] * glowI
             }
         }

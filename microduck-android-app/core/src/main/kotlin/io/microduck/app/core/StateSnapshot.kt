@@ -53,6 +53,18 @@ data class StateSnapshot(
     /** 舵机电流 mA；null / empty 都表示「未上报」，不是 0 mA。 */
     val currentsMa: List<Double>?,
     val odomYaw: Double?,
+    /**
+     * 🔴 真数字孪生的关节输入（一手 ft1910 `RobotState`，历史真帧实测 len=15）：
+     *  - `joints[15]` 实测关节角，弧度，索引 = JOINT_NAMES/JOINT_IDS 顺序；
+     *  - `targets[15]` 命令角（用于画跟踪误差，不是把命令冒充实际）；
+     *  - `velocities[15]` rad/s、`t_ns` 单调钟（v36/v24，老 daemon 缺省）。
+     * null = 字段缺失（老 daemon 未发），empty = 明确未上报，二者都 ≠ 全 0 静止。
+     * 数组长度必须与 JOINT_NAMES 对齐（15），否则按非法帧整帧丢弃该字段，不截断补齐。
+     */
+    val joints: List<Double>?,
+    val targets: List<Double>?,
+    val velocities: List<Double>?,
+    val tNs: Long?,
 ) {
     /**
      * 是否收到了任何可显示的字段（用于区分「无帧」与「帧里字段都缺」）。
@@ -63,6 +75,8 @@ data class StateSnapshot(
         head != null || fallen != null || limp != null || gain != null ||
         !gravity.isNullOrEmpty() || loopHz != null ||
         missedTicks != null || !currentsMa.isNullOrEmpty() || odomYaw != null ||
+        !joints.isNullOrEmpty() || !targets.isNullOrEmpty() ||
+        !velocities.isNullOrEmpty() || tNs != null ||
         limitedBy.isNotEmpty()
 
     /** `gain=null` 是「首次写入前」，不是 0 —— UI 必须显示未读到，不能伪装成增益 0。 */
@@ -139,11 +153,26 @@ data class StateSnapshot(
         appendLine()
         append("增益 ").append(gainText())
         append(" · 重力 ").append(gravityText())
+        appendLine()
+        append("关节 ").append(jointsText())
+    }
+
+    /**
+     * 关节角摘要：只报「读到几路 + 峰值绝对角」，不把缺失帧当全 0 静止。
+     * 逐关节值交给数字孪生驱动，不在文本面板堆 15 个数字。
+     */
+    fun jointsText(): String {
+        val j = joints
+        if (j == null || j.isEmpty()) return "— 未读到（真孪生不可用）"
+        val peak = j.maxOf { kotlin.math.abs(it) }
+        return "读到 ${j.size}/15 路 · 峰值 ${Math.toDegrees(peak).toInt()}°（实测角，非命令）"
     }
 
     companion object {
         /** 一手：直立投影重力约 [0,0,-1]（模长≈1）；[0,0,0] 是 serde default 假值。 */
         const val MIN_VALID_GRAVITY_NORM = 0.5
+        /** ft1910 NUM_JOINTS / RobotParts.JOINT_NAMES 长度；关节角数组必须精确等长。 */
+        const val JOINT_COUNT = 15
 
         fun from(o: JsonObject): StateSnapshot = StateSnapshot(
             t = num(o, "t"),
@@ -160,6 +189,12 @@ data class StateSnapshot(
             missedTicks = lng(obj(o, "loop"), "missed"),
             currentsMa = arr(o, "currents_ma")?.takeIf { it.isNotEmpty() },
             odomYaw = num(obj(o, "odom"), "yaw"),
+            // 关节角长度必须与 15 关节契约一致；不符即视为该字段非法（整字段丢弃），
+            // 绝不用 take(15) 截断或补 0 —— 那会把错帧当真值驱动孪生。
+            joints = arr(o, "joints")?.takeIf { it.size == JOINT_COUNT },
+            targets = arr(o, "targets")?.takeIf { it.size == JOINT_COUNT },
+            velocities = arr(o, "velocities")?.takeIf { it.size == JOINT_COUNT },
+            tNs = lng(o, "t_ns"),
         )
 
         private fun obj(o: JsonObject?, key: String): JsonObject? = try {
