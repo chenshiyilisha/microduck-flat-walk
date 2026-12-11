@@ -46,6 +46,7 @@ FILES = {
     "state": CORE / "StateSnapshot.kt",
     "twin": CORE / "TwinState.kt",
     "twinpose": CORE / "TwinPose.kt",
+    "skelbind": CORE / "SkeletonBind.kt",
     "tofdisp": CORE / "TofDisplay.kt",
     "criteria": CORE / "ResearchCriteria.kt",
     "health": CORE / "HealthSnapshot.kt",
@@ -326,9 +327,8 @@ def evaluate(src: dict, app_mesh_override: bytes | None = None) -> tuple[str, li
          "StateSnapshot 未解析 robot.state 的 joints/targets[15]（真孪生无输入）")
     need("jointsDrivable" in twin and "source == TwinSource.REAL && j != null" in twin,
          "TwinState 缺真机可驱动判定（Demo/缺字段会冒充真机）")
-    need("TwinPose.apply(m, t!!.jointAnglesRad)" in viewCode and
-         "m.withVerts" in viewCode,
-         "DuckModelView 未按关节角驱动网格位姿（静态模型冒充真孪生）")
+    need("TwinPose.applyTwin(m, t)" in viewCode and "m.withVerts" in viewCode,
+         "DuckModelView 未按统一位姿入口驱动网格（skeleton 优先/joints fallback 断链）")
     need("duckModelView.setTwin(twin)" in main and "TwinState.from(s, isDemo)" in main,
          "MainActivity 未把状态帧喂给数字孪生")
     need("renderTwinBadge" in main and "UNVERIFIED" in main,
@@ -341,6 +341,29 @@ def evaluate(src: dict, app_mesh_override: bytes | None = None) -> tuple[str, li
          "研究判据状态清单未呈现或不声明「非结论」")
     need("非运动学精确解" in pose or "不是 mjlab/kinematics 的精确正运动学" in pose,
          "TwinPose 缺「非运动学精确解」诚实声明")
+    # ── 2026-12-11 skeleton[] 精确骨骼绑定门禁 ──
+    # 一手：lib.rs:3866-3890 skeleton=Vec<PoseState>(trunk frame, Hamilton scalar-first)，
+    # 顺序=ModelResult::skeleton body tree；bind pose 由板载 alpha MJCF 派生并固化。
+    # 链路任一环断（解析/绑定/优先/签名/徽标）即假绿。
+    skel = src.get("skelbind", "")
+    need('poses(o, "skeleton")' in state and "SKELETON_BODY_COUNT" in state,
+         "StateSnapshot 未解析 robot.state.skeleton[15]（精确孪生无输入）")
+    need("cur * conj(bind)" in skel or "qconj(BIND_QUAT" in skel,
+         "SkeletonBind 缺 delta=cur·conj(bind) 蒙皮核心（rest 偏置未消除）")
+    need("BIND_QUAT" in skel and "BODY_TO_SLOT" in skel and "BODY_COUNT = 15" in skel,
+         "SkeletonBind 缺一手 bind pose / body→槽位映射（会绑错部位）")
+    need("toAppAxes" in skel and "(ax,ay,az)→(ay,az,ax)" in skel,
+         "SkeletonBind 缺 trunk→app 坐标桥接（3-cycle 分量重排）")
+    need("fun applyTwin" in pose and "skeletonDrivable" in pose and "SkeletonBind.apply" in pose,
+         "TwinPose 缺统一位姿入口或 skeleton 未优先于 joints")
+    need("skeletonDrivable" in twin and "skeletonPoses" in twin and "skeleton 未上报" in twin,
+         "TwinState 缺 skeleton 可驱动判定/降级诚实标注")
+    need("SkeletonBind.signature" in viewCode and "skeletonPoses" in viewCode,
+         "视图未把 skeleton 纳入缓存签名（位姿变了不重渲染）")
+    need("骨骼驱动(精确FK)" in main and "关节近似驱动" in main,
+         "徽标未区分骨骼精确驱动 vs 关节近似（会把降级冒充精确）")
+    need("UNVERIFIED" in skel and "非逐顶点平滑蒙皮" in skel,
+         "SkeletonBind 缺真机目视 UNVERIFIED / 刚体绑定边界声明")
     need("assets.open(MESH_ASSET)" in viewCode and "DuckMesh.loadFromBytes" in viewCode,
          "真机网格未走 assets + loadFromBytes（classpath 在 Android 读不到，会静默降级）")
     need("DuckMesh.load()" not in viewCode,
@@ -435,6 +458,9 @@ def selftest(src: dict) -> list[tuple[str, bool]]:
         read(src, "selftest"), read(src, "doc"), read(src, "view"), read(src, "mesh"),
         read(src, "viewmodel"), read(src, "holo"),
     )
+    state_s, twinpose_s, twin_s, skelbind_s = (
+        read(src, "state"), read(src, "twinpose"), read(src, "twin"), read(src, "skelbind"),
+    )
     cases: list[tuple[str, dict]] = [
         ("阈值 70→90 必红", variant(monitor=m.replace("SERVO_CRITICAL_C = 70.0", "SERVO_CRITICAL_C = 90.0"))),
         ("电池阈值 20→35 必红", variant(monitor=m.replace("BATTERY_WARN_PERCENT = 20.0", "BATTERY_WARN_PERCENT = 35.0"))),
@@ -525,6 +551,18 @@ def selftest(src: dict) -> list[tuple[str, bool]]:
                                 "        canvas.drawCircle(1f, 1f, 1f, triFillPaint)\n        canvas.drawOval(w * 0.22f"))),
         ("视图 severify 真源脱离 report 必红",
          variant(view=v.replace("r?.severityOf(p) ?: Severity.UNKNOWN", "Severity.UNKNOWN"))),
+        # 🔴 2026-12-11 skeleton 精确骨骼绑定负对照：删解析/删蒙皮核心/退化优先级，任一必红。
+        ("StateSnapshot 删 skeleton 解析必红",
+         variant(state=state_s.replace('skeleton = poses(o, "skeleton"),', 'skeleton = null,'))),
+        ("SkeletonBind 删 bind quat 核对必红",
+         variant(skelbind=skelbind_s.replace("qconj(BIND_QUAT[bodyIndex])", "BIND_QUAT[bodyIndex]"))),
+        ("TwinPose 删 skeleton 优先必红",
+         variant(twinpose=twinpose_s.replace("if (poses != null) return SkeletonBind.apply(mesh, poses)",
+                                             "if (poses != null) return mesh.verts.copyOf()"))),
+        ("视图删 skeleton 缓存签名必红",
+         variant(view=v.replace("SkeletonBind.signature(", "oldSignature("))),
+        ("徽标删骨骼/关节分层必红",
+         variant(main=main.replace("骨骼驱动(精确FK)", "真机关节驱动"))),
     ]
     out = []
     for label, evidence in cases:
