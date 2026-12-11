@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""MicroDuck 只读工具箱 MCP server（stdio, JSON-RPC 2.0 最小子集）。
+
+严格遵循项目一手判据 mcp-exposure-audit.json:
+  decision = NO_WRITE_MCP / READONLY_DEFERRED
+  "若未来有需求，须独立 server + 白名单只读 + 人工确认，不复用写句柄"
+
+本 server 满足全部四条：
+  1. 独立 server（不复用任何 robotd/写句柄）
+  2. 白名单只读（4 个 tool 全是 query；evidence_read 限 registry 声明的证据路径）
+  3. 人工确认：默认不注册到 mcp.json，须用户显式 Trust 才激活
+  4. 不复用写句柄：无任何 paramiko/SSH/intent/torque 代码路径
+
+不依赖 mcp SDK（venv 无 mcp 库），用 stdlib 实现 MCP 2025-06-18
+initialize / tools/list / tools/call 三条消息。
+
+安全：
+- 只服务 stdio；不监听网络端口
+- evidence_read 路径必须落在 registry tools[].evidence 白名单内，否则拒绝
+- 不返回凭据/口令/argv 敏感字段
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REGISTRY = HERE / "tool-registry.json"
+ROOT = HERE.parents[2]  # .workbuddy/scripts/microduck-toolbox -> repo root
+
+PROTOCOL_VERSION = "2025-06-18"
+SERVER_INFO = {"name": "microduck-toolbox-readonly", "version": "1.0.0"}
+
+TOOLS = [
+    {
+        "name": "toolbox_list",
+        "description": "列出全部 MicroDuck 工具（id/access/名称）。只读查询台账，不执行工具。",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "toolbox_find",
+        "description": "按关键词或触发词定位工具，返回匹配的 id 与名称。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"kw": {"type": "string", "description": "关键词，如 配网/ToF/gate"}},
+            "required": ["kw"],
+        },
+    },
+    {
+        "name": "toolbox_describe",
+        "description": "返回某工具的完整调用命令、证据路径、只读/写板边界。仅查询，不执行。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"id": {"type": "string", "description": "工具 id，如 stable-motion"}},
+            "required": ["id"],
+        },
+    },
+    {
+        "name": "evidence_read",
+        "description": "读取已落盘的证据 JSON 摘要（verdict/n_pass/n_fail/level）。路径须在台账白名单内。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"evidence": {"type": "string", "description": "台账中登记的 evidence 相对路径"}},
+            "required": ["evidence"],
+        },
+    },
+]
+
+
+def load_registry() -> dict:
+    return json.loads(REGISTRY.read_text(encoding="utf-8"))
+
+
+def allowed_evidence(reg: dict) -> set[str]:
+    out = set()
+    for t in reg["tools"]:
+        ev = t.get("evidence", "")
+        if ev:
+            out.add(ev)
+    # 目录型证据：允许其下 .json 文件
+    return out
+
+
+def resolve_evidence(reg: dict, rel: str) -> Path | None:
+    """白名单校验：rel 必须是登记的 evidence 路径之一（或其目录下的 .json）。"""
+    allowed = allowed_evidence(reg)
+    if rel not in allowed:
+        # 目录白名单：rel 形如 dir/x.json，父目录在 allowed 且以 / 结尾语义
+        for a in allowed:
+            if a.endswith("/") and rel.startswith(a) and rel.endswith(".json"):
+                return ROOT / rel
+            if a.rstrip("/") + "/" in rel and rel.endswith(".json"):
+                return ROOT / rel
+        return None
+    return ROOT / rel
+
+
+def call_tool(name: str, args: dict) -> dict:
+    """返回 MCP content 数组。所有分支只读。"""
+    reg = load_registry()
+    if name == "toolbox_list":
+        lines = ["%s | %s | %s" % (t["id"], t["access"], t["name"]) for t in reg["tools"]]
+        return {"content": [{"type": "text", "text": "\n".join(lines)}]}
+    if name == "toolbox_find":
+        kw = (args.get("kw") or "").strip().lower()
+        hits = [t for t in reg["tools"]
+                if kw in (" ".join([t["id"], t["name"], " ".join(t.get("triggers", []))])).lower()]
+        text = "\n".join("%s | %s" % (t["id"], t["name"]) for t in hits) or "NO_MATCH"
+        return {"content": [{"type": "text", "text": text}]}
+    if name == "toolbox_describe":
+        tid = args.get("id") or ""
+        t = next((x for x in reg["tools"] if x["id"] == tid), None)
+        if not t:
+            return {"content": [{"type": "text", "text": "NOT_FOUND %s" % tid}], "isError": True}
+        text = "\n".join([
+            "[%s] %s" % (t["id"], t["name"]),
+            "access : %s" % t["access"],
+            "cmd    : %s" % t["cmd"],
+            "evidence: %s" % t.get("evidence", "-"),
+        ])
+        return {"content": [{"type": "text", "text": text}]}
+    if name == "evidence_read":
+        rel = args.get("evidence") or ""
+        p = resolve_evidence(reg, rel)
+        if p is None:
+            return {"content": [{"type": "text", "text": "EVIDENCE_NOT_WHITELISTED %s" % rel}],
+                    "isError": True}
+        if not p.exists():
+            return {"content": [{"type": "text", "text": "EVIDENCE_NOT_FOUND %s" % rel}],
+                    "isError": True}
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as e:
+            return {"content": [{"type": "text", "text": "EVIDENCE_UNREADABLE %s" % type(e).__name__}],
+                    "isError": True}
+        keys = ["verdict", "level", "n_pass", "n_fail", "can_actuate", "decision"]
+        summary = {k: d[k] for k in keys if k in d}
+        return {"content": [{"type": "text", "text": json.dumps(summary, ensure_ascii=False)}]}
+    return {"content": [{"type": "text", "text": "UNKNOWN_TOOL %s" % name}], "isError": True}
+
+
+def dispatch(msg: dict) -> dict | None:
+    method = msg.get("method")
+    mid = msg.get("id")
+    if method == "initialize":
+        return {"jsonrpc": "2.0", "id": mid, "result": {
+            "protocolVersion": PROTOCOL_VERSION,
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": SERVER_INFO,
+        }}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": mid, "result": {"tools": TOOLS}}
+    if method == "tools/call":
+        params = msg.get("params") or {}
+        name = params.get("name") or ""
+        args = params.get("arguments") or {}
+        try:
+            result = call_tool(name, args)
+        except Exception as e:
+            result = {"content": [{"type": "text", "text": "ERROR %s: %s" % (type(e).__name__, str(e)[:120])}],
+                      "isError": True}
+        return {"jsonrpc": "2.0", "id": mid, "result": result}
+    if method == "notifications/initialized" or method.startswith("notifications/"):
+        return None
+    if mid is not None:
+        return {"jsonrpc": "2.0", "id": mid,
+                "error": {"code": -32601, "message": "method not found: %s" % method}}
+    return None
+
+
+def selftest() -> int:
+    """负对照自检：验证所有 tool 只读、白名单拒绝生效。"""
+    checks = []
+
+    def add(name, cond):
+        checks.append((name, bool(cond)))
+
+    names = [t["name"] for t in TOOLS]
+    add("four_readonly_tools", len(names) == 4)
+    add("no_write_tool", not any(w in n for n in names
+                                 for w in ("write", "apply", "enable", "torque", "connect", "exec")))
+    add("evidence_read_is_query", "evidence_read" in names)
+    add("init_has_protocol", dispatch({"method": "initialize", "id": 1})["result"]["protocolVersion"] == PROTOCOL_VERSION)
+    tools_resp = dispatch({"method": "tools/list", "id": 2})
+    add("tools_list_returns_4", len(tools_resp["result"]["tools"]) == 4)
+    add("unknown_method_rejected", dispatch({"method": "bogus", "id": 3})["error"]["code"] == -32601)
+    add("notification_no_reply", dispatch({"method": "notifications/initialized"}) is None)
+    add("find_gate", "stable-motion" in dispatch({"method": "tools/call", "id": 4,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "gate"}}})["result"]["content"][0]["text"])
+    add("describe_unknown_is_error", dispatch({"method": "tools/call", "id": 5,
+        "params": {"name": "toolbox_describe", "arguments": {"id": "no_such"}}})["result"].get("isError") is True)
+    # 负对照：evidence_read 越权路径必须拒绝
+    r = dispatch({"method": "tools/call", "id": 6,
+                  "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})
+    add("neg_credential_path_rejected", r["result"].get("isError") is True and
+        "NOT_WHITELISTED" in r["result"]["content"][0]["text"])
+    r2 = dispatch({"method": "tools/call", "id": 7,
+                   "params": {"name": "evidence_read", "arguments": {"evidence": "/etc/shadow"}}})
+    add("neg_abs_path_rejected", r2["result"].get("isError") is True)
+    # 负对照：白名单工具真读 PASS
+    r3 = dispatch({"method": "tools/call", "id": 8,
+                   "params": {"name": "evidence_read",
+                              "arguments": {"evidence": ".workbuddy/evidence/mcp-exposure-audit.json"}}})
+    add("pos_whitelisted_evidence_ok", "MCP_EXPOSURE_DEFERRED_OK" in r3["result"]["content"][0]["text"])
+    # 源码无写能力：查真实 import/调用模式，不用裸字符串（docstring 会自匹配假红）
+    src = Path(__file__).read_text(encoding="utf-8")
+    add("no_paramiko_import", not re.search(r"^\s*(import|from)\s+paramiko\b", src, re.M))
+    add("no_socket_listen_call", not re.search(r"\.(bind|listen)\(", src))
+
+    n_pass = sum(1 for _, ok in checks if ok)
+    for name, ok in checks:
+        print("[%s] %s" % ("PASS" if ok else "FAIL", name))
+    print("SELFTEST %d/%d PASS" % (n_pass, len(checks)))
+    return 0 if n_pass == len(checks) else 3
+
+
+def serve():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        resp = dispatch(msg)
+        if resp is not None:
+            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
+
+
+def main() -> int:
+    if "--selftest" in sys.argv:
+        return selftest()
+    serve()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

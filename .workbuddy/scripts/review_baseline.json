@@ -1,0 +1,1722 @@
+{
+  "src_3mf": "E:/WorkBuddy/2026-10-23-08-26-15\\.upstream/microduck-replica-cad/打印/microduck-飞特版-BambuStudio2026-10-20.3mf",
+  "src_bom": "E:/WorkBuddy/2026-10-23-08-26-15\\.upstream/microduck-replica-cad/BOM/装配BOM-机械行者Robo-2026-10-23-带采购链接.xlsx",
+  "n_config_objects": 43,
+  "n_build_items": 43,
+  "n_distinct_stems_3mf": 33,
+  "stems_3mf": {
+    "motor_support_电机支架": {
+      "qty": 1,
+      "ids": [
+        "21"
+      ],
+      "is_step": false,
+      "faces": 3616,
+      "n_objs": 1
+    },
+    "neck_pitch_颈部俯仰": {
+      "qty": 1,
+      "ids": [
+        "23"
+      ],
+      "is_step": false,
+      "faces": 7120,
+      "n_objs": 1
+    },
+    "neck_颈部": {
+      "qty": 2,
+      "ids": [
+        "25",
+        "26"
+      ],
+      "is_step": false,
+      "faces": 1468,
+      "n_objs": 1
+    },
+    "roller_blade_滚轮叶片": {
+      "qty": 2,
+      "ids": [
+        "34",
+        "43"
+      ],
+      "is_step": false,
+      "faces": 20968,
+      "n_objs": 1
+    },
+    "sole_left_左脚底": {
+      "qty": 1,
+      "ids": [
+        "38"
+      ],
+      "is_step": false,
+      "faces": 15788,
+      "n_objs": 1
+    },
+    "power_support_电源支架": {
+      "qty": 1,
+      "ids": [
+        "30"
+      ],
+      "is_step": false,
+      "faces": 12832,
+      "n_objs": 1
+    },
+    "01-upper_leg_rigidity_plate_上腿加固板-FT": {
+      "qty": 2,
+      "ids": [
+        "49",
+        "50"
+      ],
+      "is_step": true,
+      "faces": 4936,
+      "n_objs": 1
+    },
+    "sole_right_右脚底": {
+      "qty": 1,
+      "ids": [
+        "40"
+      ],
+      "is_step": false,
+      "faces": 15888,
+      "n_objs": 1
+    },
+    "ankle_left_脚踝左": {
+      "qty": 1,
+      "ids": [
+        "47"
+      ],
+      "is_step": true,
+      "faces": 6270,
+      "n_objs": 1
+    },
+    "leg_腿部-FT": {
+      "qty": 2,
+      "ids": [
+        "54",
+        "55"
+      ],
+      "is_step": true,
+      "faces": 14640,
+      "n_objs": 1
+    },
+    "soft_mouth_top_软嘴顶部": {
+      "qty": 1,
+      "ids": [
+        "36"
+      ],
+      "is_step": false,
+      "faces": 7870,
+      "n_objs": 1
+    },
+    "right_shell_右壳": {
+      "qty": 1,
+      "ids": [
+        "32"
+      ],
+      "is_step": false,
+      "faces": 20970,
+      "n_objs": 1
+    },
+    "face_part_面部零件": {
+      "qty": 1,
+      "ids": [
+        "42"
+      ],
+      "is_step": true,
+      "faces": 11412,
+      "n_objs": 1
+    },
+    "ankle_right脚踝右": {
+      "qty": 1,
+      "ids": [
+        "45"
+      ],
+      "is_step": true,
+      "faces": 5038,
+      "n_objs": 1
+    },
+    "99-yaw_roll_motion_偏航横滚运动-F": {
+      "qty": 1,
+      "ids": [
+        "52"
+      ],
+      "is_step": true,
+      "faces": 7576,
+      "n_objs": 1
+    },
+    "noenoeil_眼睛": {
+      "qty": 1,
+      "ids": [
+        "28"
+      ],
+      "is_step": false,
+      "faces": 984,
+      "n_objs": 1
+    },
+    "yaw2roll_偏航转横滚-FT": {
+      "qty": 2,
+      "ids": [
+        "58",
+        "57"
+      ],
+      "is_step": true,
+      "faces": 12204,
+      "n_objs": 1
+    },
+    "合体轮胎": {
+      "qty": 4,
+      "ids": [
+        "62",
+        "60",
+        "61",
+        "63"
+      ],
+      "is_step": true,
+      "faces": 34064,
+      "n_objs": 1
+    },
+    "bearing_roll_轴承滚轮-FT": {
+      "qty": 2,
+      "ids": [
+        "65",
+        "66"
+      ],
+      "is_step": true,
+      "faces": 4424,
+      "n_objs": 1
+    },
+    "top_head_shell_头部上壳-FT": {
+      "qty": 1,
+      "ids": [
+        "70"
+      ],
+      "is_step": true,
+      "faces": 24210,
+      "n_objs": 1
+    },
+    "trunk_base_躯干底座": {
+      "qty": 1,
+      "ids": [
+        "68"
+      ],
+      "is_step": false,
+      "faces": 3698,
+      "n_objs": 1
+    },
+    "left_shell_左壳-FT": {
+      "qty": 1,
+      "ids": [
+        "76"
+      ],
+      "is_step": true,
+      "faces": 20576,
+      "n_objs": 1
+    },
+    "left_upper_leg_左上腿-FT": {
+      "qty": 1,
+      "ids": [
+        "72"
+      ],
+      "is_step": true,
+      "faces": 12152,
+      "n_objs": 1
+    },
+    "right_upper_leg_右上腿-FT": {
+      "qty": 1,
+      "ids": [
+        "74"
+      ],
+      "is_step": true,
+      "faces": 11906,
+      "n_objs": 1
+    },
+    "hip_l_髋部左": {
+      "qty": 2,
+      "ids": [
+        "14",
+        "17"
+      ],
+      "is_step": false,
+      "faces": 20970,
+      "n_objs": 1
+    },
+    "bottom_head_shell_头部下壳": {
+      "qty": 1,
+      "ids": [
+        "8"
+      ],
+      "is_step": false,
+      "faces": 20970,
+      "n_objs": 1
+    },
+    "foot_right_右脚": {
+      "qty": 1,
+      "ids": [
+        "12"
+      ],
+      "is_step": false,
+      "faces": 19914,
+      "n_objs": 1
+    },
+    "jaw_soft_软下巴": {
+      "qty": 1,
+      "ids": [
+        "16"
+      ],
+      "is_step": false,
+      "faces": 6726,
+      "n_objs": 1
+    },
+    "foot_left_左脚": {
+      "qty": 1,
+      "ids": [
+        "10"
+      ],
+      "is_step": false,
+      "faces": 19922,
+      "n_objs": 1
+    },
+    "jaw_下巴": {
+      "qty": 1,
+      "ids": [
+        "19"
+      ],
+      "is_step": false,
+      "faces": 9918,
+      "n_objs": 1
+    },
+    "banana_pcb_locker_香蕉形PCB锁扣": {
+      "qty": 1,
+      "ids": [
+        "6"
+      ],
+      "is_step": false,
+      "faces": 1388,
+      "n_objs": 1
+    },
+    "ankle_l_v1_脚踝左V1": {
+      "qty": 1,
+      "ids": [
+        "2"
+      ],
+      "is_step": false,
+      "faces": 4718,
+      "n_objs": 1
+    },
+    "ankle_r_v1_脚踝右V1": {
+      "qty": 1,
+      "ids": [
+        "4"
+      ],
+      "is_step": false,
+      "faces": 4714,
+      "n_objs": 1
+    }
+  },
+  "bom_sheets": [
+    "BOM清单"
+  ],
+  "bom_preview": {
+    "BOM清单": [
+      [
+        "序号",
+        "类别",
+        "名称",
+        "原文件名",
+        "材料",
+        null,
+        "数量",
+        "单价",
+        "总格",
+        "网址",
+        null
+      ],
+      [
+        "一、3D打印件（需打印）",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        1,
+        "3D打印件",
+        "头部上壳",
+        "top_head_shell_头部上壳.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        139,
+        "https://item.taobao.com/item.htm?from=cart&id=1083122166800&mi_id=0000ywbZ5efl4VxxIGb0KHx-3C8BOS37n90MGBh_xmncHd4&skuId=6306393642451&spm=a1z0d.6639537%2F202410.item.d1083122166800.70527484LqKlHG&upStreamPrice=13900",
+        null
+      ],
+      [
+        2,
+        "3D打印件",
+        "头部下壳",
+        "bottom_head_shell_头部下壳.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        3,
+        "3D打印件",
+        "面部零件",
+        "face_part_面部零件.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        4,
+        "3D打印件",
+        "下巴",
+        "jaw_下巴.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        5,
+        "3D打印件",
+        "软下巴",
+        "jaw_soft_软下巴.stp",
+        "PLA",
+        "建议改用TPU软料",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        6,
+        "3D打印件",
+        "软嘴顶部",
+        "soft_mouth_top_软嘴顶部.stp",
+        "PLA",
+        "建议改用TPU软料",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        7,
+        "3D打印件",
+        "眼睛",
+        "noenoeil_眼睛.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        8,
+        "3D打印件",
+        "颈部",
+        "neck_颈部.stp",
+        "PLA",
+        "建议铝合金",
+        2,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        9,
+        "3D打印件",
+        "颈部俯仰",
+        "neck_pitch_颈部俯仰.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        10,
+        "3D打印件",
+        "躯干底座",
+        "trunk_base_躯干底座.stp",
+        "PLA",
+        "建议铝合金",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        11,
+        "3D打印件",
+        "左壳",
+        "left_shell_左壳.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        12,
+        "3D打印件",
+        "右壳",
+        "right_shell_右壳.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        13,
+        "3D打印件",
+        "髋部左",
+        "hip_l_髋部左.stp",
+        "PLA",
+        null,
+        2,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        14,
+        "3D打印件",
+        "偏航转横滚",
+        "yaw2roll_偏航转横滚.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        15,
+        "3D打印件",
+        "偏航横滚运动",
+        "yaw_roll_motion_偏航横滚运动.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        16,
+        "3D打印件",
+        "腿部",
+        "leg_腿部.stp",
+        "PLA",
+        null,
+        2,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        17,
+        "3D打印件",
+        "左上腿",
+        "left_upper_leg_左上腿.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        18,
+        "3D打印件",
+        "右上腿",
+        "right_upper_leg_右上腿.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        19,
+        "3D打印件",
+        "上腿加固板",
+        "upper_leg_rigidity_plate_上腿加固板.stp",
+        "PLA",
+        "建议铝合金",
+        2,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        20,
+        "3D打印件",
+        "左脚",
+        "foot_left_左脚.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        21,
+        "3D打印件",
+        "右脚",
+        "foot_right_右脚.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        22,
+        "3D打印件",
+        "左脚底",
+        "sole_left_左脚底.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        23,
+        "3D打印件",
+        "右脚底",
+        "sole_right_右脚底.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        24,
+        "3D打印件",
+        "脚踝左",
+        "ankle_left_脚踝左.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        25,
+        "3D打印件",
+        "脚踝右",
+        "ankle_right_脚踝右.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        26,
+        "3D打印件",
+        "脚踝左(V1备选)",
+        "ankle_l_v1_脚踝左V1.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        27,
+        "3D打印件",
+        "脚踝右(V1备选)",
+        "ankle_r_v1_脚踝右V1.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        28,
+        "3D打印件",
+        "合体轮胎",
+        "合体轮胎.stp",
+        "PLA",
+        null,
+        4,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        29,
+        "3D打印件",
+        "滚轮叶片",
+        "roller_blade_滚轮叶片.stp",
+        "PLA",
+        null,
+        2,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        30,
+        "3D打印件",
+        "电机支架",
+        "motor_support_电机支架.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        31,
+        "3D打印件",
+        "电源支架",
+        "power_support_电源支架.stp",
+        "PLA",
+        "",
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        32,
+        "3D打印件",
+        "香蕉形PCB锁扣",
+        "banana_pcb_locker_香蕉形PCB锁扣.stp",
+        "PLA",
+        null,
+        1,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        33,
+        "3D打印件",
+        "轴承滚轮",
+        "bearing_roll_轴承滚轮.stp",
+        "PLA",
+        "建议铝合金",
+        2,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "二、外购标准件（无需打印）",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        0,
+        "网址",
+        null
+      ],
+      [
+        1,
+        "外购件",
+        "Radxa Zero 3W 主控板",
+        null,
+        "电子件",
+        null,
+        1,
+        309,
+        309,
+        "https://item.taobao.com/item.htm?id=763812025816&last_time=1790655696&mi_id=0000M9KvAKZdKHX6irXd93nZ9S8044VLMp9XHfosSxlXgV0&scm=1007.13982.82927.0&spm=tbpc.mytb_footmark.item.goods&upStreamPrice=88800",
+        null
+      ],
+      [
+        2,
+        "外购件",
+        "64GB TF 卡",
+        null,
+        "电子件",
+        null,
+        1,
+        60,
+        60,
+        null,
+        null
+      ],
+      [
+        3,
+        "外购件",
+        "树莓派机器人HAT电路板",
+        null,
+        "电子件",
+        "可拼团 github",
+        1,
+        120,
+        120,
+        "https://github.com/fanhao375/microduck-replica",
+        null
+      ],
+      [
+        4,
+        "外购件",
+        "imu_to_dxl电路板",
+        null,
+        "电子件",
+        "可拼团github",
+        1,
+        80,
+        80,
+        "https://github.com/fanhao375/microduck-replica",
+        null
+      ],
+      [
+        5,
+        "外购件",
+        "飞特HD1901M舵机",
+        null,
+        "电子件",
+        "可拼团github",
+        15,
+        95,
+        1425,
+        "https://github.com/fanhao375/microduck-replica",
+        null
+      ],
+      [
+        6,
+        "外购件",
+        "飞特舵机URT2调试板",
+        null,
+        "电子件",
+        null,
+        1,
+        45,
+        45,
+        "https://item.taobao.com/item.htm?spm=a1z0d.6639537%2F202410.item.d575365901461.511774843C6ViG&id=575365901461&xxc=shop&from=cart&skuId=5435424470243&mi_id=0000xzcmwFVCRAh37nhTBqqPxAc4BB-aXBAZs9-SHZnxT_s",
+        null
+      ],
+      [
+        7,
+        "外购件",
+        "NP-F550电池",
+        null,
+        "电子件",
+        null,
+        1,
+        17,
+        47,
+        "https://item.taobao.com/item.htm?adType=orgqzt&from=cart&id=769425140324&mi_id=00009VN3uJH9Mvl1nh6sR6uszyaiYL6FFhvjGBj6PAaJbUg&skuId=5445604550341&spm=a1z0d.6639537%2F202410.item.d769425140324.5a377484k96nZS&upStreamPrice=5500&xxc=qzt_taobaoSearch",
+        null
+      ],
+      [
+        8,
+        "外购件",
+        "AMP2.0双头转接线 microduck 舵机线",
+        "调试用",
+        "电子件",
+        null,
+        1,
+        2,
+        2,
+        "https://item.taobao.com/item.htm?id=1089647066599&mi_id=0000KqIW0wThzcfg1FqUc6VdYVF2XtZv0Ep94yoyuJ-fYl8&pvid=a7a9bbc1-3e60-439d-90a4-0d4fdd081d6d&scm=1007.54964.509742.0&skuId=6146736860515&spm=pc_detail.30350276.201876.d4.18bd7dd6DvXX58&utparam=%7B%22x_object_type%22%3A%22item%22%2C%22matchType%22%3A%22MAIN_SWING_I2I%22%2C%22item_price%22%3A%222%22%2C%22umpCalled%22%3Atrue%2C%22pc_scene%22%3A%2220001%22%2C%22userId%22%3A1038948925%2C%22ab_info%22%3A%2244964%23509742%23-1%23%22%2C%22tpp_buckets%22%3A%2244964%23509742%23-1%23%22%2C%22aplus_abtest%22%3A%22fe88f406097dbf1addeadb9550070432%22%2C%22isLogin%22%3Atrue%2C%22abid%22%3A%220%22%2C%22pc_pvid%22%3A%22a7a9bbc1-3e60-439d-90a4-0d4fdd081d6d%22%2C%22isWeekLogin%22%3Afalse%2C%22rn%22%3A3%2C%22item_ecpm%22%3A0%2C%22ump_price%22%3A%222%22%2C%22isXClose%22%3Afalse%2C%22x_object_id%22%3A1089647066599%7D&xxc=home_recommend",
+        null
+      ],
+      [
+        9,
+        "外购件",
+        "2.5mm香蕉插头PCB铜镀金",
+        null,
+        "电子件",
+        null,
+        2,
+        1.6,
+        3.2,
+        "https://item.taobao.com/item.htm?from=cart&id=1066300439603&mi_id=0000idrzZ0iZmNePV-H8uLJ0q--7Nuk50iH4KmlQjt7l16Q&skuId=6116801109787&spm=a1z0d.6639537%2F202410.item.d1066300439603.20807484wDo29i&upStreamPrice=160",
+        null
+      ],
+      [
+        10,
+        "外购件",
+        "banana PCB",
+        null,
+        "电子件",
+        null,
+        1,
+        20,
+        20,
+        "嘉立创",
+        null
+      ],
+      [
+        11,
+        "外购件",
+        "IMX219摄像头模块",
+        null,
+        "光学件",
+        null,
+        1,
+        46.8,
+        46.8,
+        "https://detail.tmall.com/item.htm?id=775872575316",
+        null
+      ],
+      [
+        12,
+        "外购件",
+        "VL53L8CX ToF 模块",
+        null,
+        "电子件",
+        null,
+        1,
+        49.5,
+        49.5,
+        "https://item.taobao.com/item.htm?from=cart&id=737603917521&mi_id=0000svFiYCCRNyTplS2syupd6wPqm_3g253yiYEiJIUzYWg&skuId=5090650052053&spm=a1z0d.6639537%2F202410.item.d737603917521.12a97484LeTNU7&upStreamPrice=4950",
+        null
+      ],
+      [
+        13,
+        "外购件",
+        "扬声器",
+        null,
+        "电子件",
+        null,
+        1,
+        3.8,
+        3.8,
+        "https://item.taobao.com/item.htm?ali_refid=a3_430673_1006%3A1300920180%3AH%3AXe0d%2B%2ByvvuheeXXsNbtAzA%3D%3D%3A1fb351596f290624d1f838f6933a4bf9&ali_trackid=318_1fb351596f290624d1f838f6933a4bf9&id=902489608878&loginBonus=1&mi_id=00004qd77Ss-NI_QwEGJk3oQMSCKLeGBjvYFB1womY2KPUQ&mm_sceneid=0_0_1169600180_0_0&priceTId=2100c91217905892639744554e0a2f&skuId=5925223242747&spm=a21n57.sem.item.52&utparam=%7B%22aplus_abtest%22%3A%221116d3394ed69d4d6ae8676cf27ec828%22%7D&xxc=ad_ztc",
+        null
+      ],
+      [
+        14,
+        "外购件",
+        "轴承 10×15×3",
+        null,
+        "标准件",
+        null,
+        3,
+        2.8,
+        8.4,
+        "https://item.taobao.com/item.htm?id=670727787832",
+        null
+      ],
+      [
+        15,
+        "外购件",
+        "轴承 16×22×4",
+        null,
+        "标准件",
+        null,
+        11,
+        3.5,
+        38.5,
+        "https://item.taobao.com/item.htm?id=539024647147&skuId=5716548727712",
+        null
+      ],
+      [
+        16,
+        "外购件",
+        "轴承 6×12×3",
+        "轮滑鞋用轴承",
+        "标准件",
+        null,
+        4,
+        0.88,
+        3.52,
+        "https://item.taobao.com/item.htm?abbucket=2&id=963037239628&loginBonus=1&mi_id=00009MRQFjdPW6cwLc4VvA6iVYQgy2Qaevxz6dOGm9D1myw&ns=1&priceTId=213e0a2917895687271465994e0fd6&skuId=6068333830994&spm=a21n57.sem.item.1.40ad3903YwCCZ2&utparam=%7B%22aplus_abtest%22%3A%22633f8c365e71a9c062ec49e542a73279%22%7D&xxc=taobaoSearch",
+        null
+      ],
+      [
+        17,
+        "外购件",
+        "自攻螺丝 平尾M2×5",
+        null,
+        "标准件",
+        null,
+        "1包",
+        3.05,
+        3.05,
+        "https://detail.tmall.com/item.htm?id=534923831046&mi_id=0000lLHxCRqtZ8_pqc3QGIagm4EgOL8KYhEEg_ZEZdQEaCI&spm=tbpc.boughtlist.suborder_itemtitle.1.c3892e8dY9OLZg",
+        null
+      ],
+      [
+        18,
+        "外购件",
+        "自攻螺丝 平尾M2×6",
+        null,
+        "标准件",
+        null,
+        "1包",
+        4.05,
+        4.05,
+        "https://detail.tmall.com/item.htm?id=534923831046&mi_id=0000lLHxCRqtZ8_pqc3QGIagm4EgOL8KYhEEg_ZEZdQEaCI&spm=tbpc.boughtlist.suborder_itemtitle.1.c3892e8dY9OLZg",
+        null
+      ],
+      [
+        19,
+        "外购件",
+        "自攻螺丝 平尾M2×8",
+        null,
+        "标准件",
+        null,
+        "1包",
+        4.05,
+        4.05,
+        "https://detail.tmall.com/item.htm?id=534923831046&mi_id=0000lLHxCRqtZ8_pqc3QGIagm4EgOL8KYhEEg_ZEZdQEaCI&spm=tbpc.boughtlist.suborder_itemtitle.1.c3892e8dY9OLZg",
+        null
+      ],
+      [
+        20,
+        "外购件",
+        "自攻螺丝 平尾M2.5×6",
+        null,
+        "标准件",
+        null,
+        "1包",
+        3.93,
+        3.93,
+        "https://item.taobao.com/item.htm?spm=a1z0d.6639537%2F202410.item.d534923831046.10db74840oHq5F&id=534923831046&from=cart&skuId=5947341310639&mi_id=0000RGt64BzUSirBb2ZGiESDHLYHZCCldpvt2pjiQe6DwTE&upStreamPrice=700",
+        null
+      ],
+      [
+        21,
+        "外购件",
+        "自攻螺丝 平尾M2.5×8",
+        null,
+        "标准件",
+        null,
+        "1包",
+        2.08,
+        2.08,
+        "https://item.taobao.com/item.htm?spm=a1z0d.6639537%2F202410.item.d534923831046.10db74840oHq5F&id=534923831046&from=cart&skuId=5947341310640&mi_id=0000RGt64BzUSirBb2ZGiESDHLYHZCCldpvt2pjiQe6DwTE&upStreamPrice=700",
+        null
+      ],
+      [
+        22,
+        "外购件",
+        "乐泰螺纹胶243",
+        null,
+        "标准件",
+        null,
+        1,
+        9,
+        9,
+        "https://item.taobao.com/item.htm?adType=orgqzt&from=cart&id=1056442610986&mi_id=0000wOojFoJyiP5dQudTpjmjzfZLEEq7GLdMEB8DaDqMa7Y&skuId=6099342537028&spm=a1z0d.6639537%2F202410.item.d1056442610986.44d57484Ny8pKV&upStreamPrice=900&xxc=qzt_taobaoSearch",
+        null
+      ],
+      [
+        23,
+        "外购件",
+        "鞋底防滑垫",
+        null,
+        "标准件",
+        null,
+        1,
+        16,
+        16,
+        "https://detail.tmall.com/item.htm?id=888852278057&mi_id=0000Bug6nFYlEVkT2CGWMwXKqUSbi-0G_VP4pnfiGwBOnrU&spm=tbpc.boughtlist.suborder_itemtitle.1.c3892e8dY9OLZg&skuId=5902232407790",
+        null
+      ],
+      [
+        "合计：3D打印件 33 项 / 外购件 23项",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        2426.88,
+        null,
+        null
+      ]
+    ]
+  },
+  "pdf_text": "1 \n \nmicroduck 机器鸭 \n装配安装说明书 \n组件数量：15 个     |     依据 SolidWorks 装配图整理 \n \n图 0-1  总装图（microduck 装配体） \n\n2 \n \n \n图 0-2  总装爆炸图 \n  \n\n3 \n \n一、组件清单 \n序号 组件名称 英文 位置 / 功能 \n01 躯干主体 Torso 机身主体，全部组件的装配基准件，承\n载左/右腿、颈部与控制器。 \n02 左髋 Left Hip 左腿根部髋关节（Pitch），实现腿部前\n后摆动。 \n03 左髋 Roll Left Hip Roll 左腿髋部横滚（Roll）旋转关节，实现腿\n部侧向摆动。 \n04 左大腿 Left Thigh 连接髋关节与小腿的腿节。 \n05 左小腿 Left Calf 连接大腿与踝关节的腿节。 \n06 左踝脚 Left Ankle & Foot 踝关节及脚部，实现足部转动与支撑。 \n07 颈根 Neck Base 颈部与机身连接处的旋转底座\n（Yaw）。 \n08 颈俯仰 Neck Pitch 颈部俯仰（Pitch）摆动关节。 \n09 头 Yaw / Roll Head Yaw / Roll 头部水平摆动（Yaw）与横滚（Roll）关\n节。 \n10 头部总成 Head Assembly 头部完整组件，含外壳、传感器/摄像头\n等。 \n11 右髋 Right Hip 右腿根部髋关节（Pitch），与左髋镜像\n对称。 \n12 右髋 Roll Right Hip Roll 右腿髋部横滚（Roll）旋转关节，与左髋 \nRoll 镜像对称。 \n13 右大腿 Right Thigh 连接右髋与右小腿的腿节，与左大腿镜\n像对称。 \n14 右小腿 Right Calf 连接右大腿与右踝关节的腿节，与左小\n腿镜像对称。 \n15 右踝脚 Right Ankle & Foot 右踝关节及脚部，与左踝脚镜像对称。 \n \n二、装配顺序 \n按组件编号（01→15）依次装配，即推荐的整机装配顺序： \n1. 01 躯干主体 —— 作为整机基准先行固定； \n2. 02–06 左腿 —— 依次装配 左髋 → 左髋 Roll → 左大腿 → 左小腿 → 左踝脚； \n3. 07–10 颈部与头部 —— 依次装配 颈根 → 颈俯仰 → 头 Yaw/Roll → 头部总成； \n4. 11–15 右腿 —— 依次装配 右髋 → 右髋 Roll → 右大腿 → 右小腿 → 右踝脚。 \n4 \n \n \n三、分组件安装说明 \n以下每节给出组件名称、说明、安装步骤与注意事项，配图为 SolidWorks 装配截图。 \n01  躯干主体（Torso） \n【说明】机身主体，全部组件的装配基准件，承载左/右腿、颈部与控制器。 \n \n图 01-1  躯干主体 \n\n5 \n \n \n图 01-2  躯干主体（爆炸图） \n安装步骤： \n1. 1. 将躯干主体平放于工作台，检查各安装孔位、线缆出线孔与舵机安装位。 \n2. 2. 确认机身无毛刺、无异物，孔位螺纹完好。 \n3. 3. 作为装配基准固定，后续左腿、右腿、颈部均安装于本件之上。 \n注意事项： \n● ⚠ 本件为基准件，装配过程避免强力敲击导致变形。 \n● ⚠ 线缆统一从机身预留孔引出，严禁压线、夹线。 \n● ⚠ 先确认孔位朝向，再开始安装其他组件，避免整体返工。 \n  \n\n6 \n \n02  左髋（Left Hip） \n【说明】左腿根部髋关节（Pitch），实现腿部前后摆动。 \n \n图 02-1  左髋 \n安装步骤： \n4. 1. 确认左髋方向，与右髋为镜像件，注意左右区分。 \n5. 2. 将髋关节舵机装入安装槽，确认输出轴与转动轴线重合。 \n6. 3. 螺丝先对角预紧，再均匀锁紧。 \n注意事项： \n● ⚠ 舵机装配前先通电归中位，避免偏装导致行程不对称。 \n● ⚠ 左右件为镜像，切勿装反。 \n● ⚠ 锁紧后检查关节转动是否顺畅、无卡滞。 \n  \n\n7 \n \n03  左髋 Roll（Left Hip Roll） \n【说明】左腿髋部横滚（Roll）旋转关节，实现腿部侧向摆动。 \n \n图 03-1  左髋 Roll \n安装步骤： \n7. 1. 与髋关节同轴/相邻安装，确认 Roll 轴方向。 \n8. 2. 固定后转动测试横滚角度范围。 \n注意事项： \n● ⚠ 检查横滚极限位置是否与机身干涉。 \n● ⚠ 转动处保留适当间隙，避免摩擦发热、卡滞。 \n  \n\n8 \n \n04  左大腿（Left Thigh） \n【说明】连接髋关节与小腿的腿节。 \n \n图 04-1  左大腿 \n安装步骤： \n9. 1. 上端连接髋关节输出端，下端连接小腿。 \n10. 2. 确认上下两端轴孔对齐后锁紧。 \n注意事项： \n● ⚠ 注意大腿与小腿的相对方向，避免反向装配。 \n● ⚠ 走线沿腿节外侧固定，预留关节活动余量。 \n  \n\n9 \n \n05  左小腿（Left Calf） \n【说明】连接大腿与踝关节的腿节。 \n \n图 05-1  左小腿 \n安装步骤： \n11. 1. 上端连接大腿，下端连接踝关节。 \n12. 2. 确认转动方向与行程后锁紧连接螺丝。 \n注意事项： \n● ⚠ 与大腿连接处检查转动范围，防止极限位卡死。 \n● ⚠ 螺丝锁紧力度适中，避免塑料件开裂。 \n  \n\n10 \n \n06  左踝脚（Left Ankle & Foot） \n【说明】踝关节及脚部，实现足部转动与支撑。 \n \n图 06-1  左踝脚 \n安装步骤： \n13. 1. 上端连接小腿下端，脚部作为末端支撑件。 \n14. 2. 确认踝关节中位后锁紧。 \n注意事项： \n● ⚠ 检查脚底着地平面，确保左右脚对称、站立平稳。 \n● ⚠ 踝关节中位标定，保证站立平衡。 \n  \n",
+  "manifest_parts": [
+    {
+      "stem": "motor_support_电机支架",
+      "file": "黑色-黑色部分/motor_support_电机支架_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "黑色-黑色部分",
+      "faces": 3616,
+      "bbox_mm": [
+        73.5,
+        54.2,
+        18.8
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "21"
+      ]
+    },
+    {
+      "stem": "neck_pitch_颈部俯仰",
+      "file": "浅灰-支撑部分/neck_pitch_颈部俯仰_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "浅灰-支撑部分",
+      "faces": 7120,
+      "bbox_mm": [
+        35.0,
+        18.0,
+        27.693
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "23"
+      ]
+    },
+    {
+      "stem": "neck_颈部",
+      "file": "浅灰-支撑部分/neck_颈部_2.stl",
+      "is_metal": false,
+      "suggested_metal": true,
+      "group": "浅灰-支撑部分",
+      "faces": 1468,
+      "bbox_mm": [
+        2.0,
+        20.0,
+        11.0
+      ],
+      "quantity": 2,
+      "config_ids": [
+        "25",
+        "26"
+      ]
+    },
+    {
+      "stem": "roller_blade_滚轮叶片",
+      "file": "橙色-橙色部分/roller_blade_滚轮叶片_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "橙色-橙色部分",
+      "faces": 20968,
+      "bbox_mm": [
+        40.541,
+        72.999,
+        30.379
+      ],
+      "quantity": 2,
+      "config_ids": [
+        "34",
+        "43"
+      ]
+    },
+    {
+      "stem": "sole_left_左脚底",
+      "file": "TPU/sole_left_左脚底_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "TPU",
+      "faces": 15788,
+      "bbox_mm": [
+        41.099,
+        54.0,
+        12.907
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "38"
+      ]
+    },
+    {
+      "stem": "power_support_电源支架",
+      "file": "浅灰-支撑部分/power_support_电源支架_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "浅灰-支撑部分",
+      "faces": 12832,
+      "bbox_mm": [
+        54.5,
+        17.0,
+        83.49
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "30"
+      ]
+    },
+    {
+      "stem": "01-upper_leg_rigidity_plate_上腿加固板-FT",
+      "file": "浅灰-支撑部分/01-upper_leg_rigidity_plate_上腿加固板-FT_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "浅灰-支撑部分",
+      "faces": 4936,
+      "bbox_mm": [
+        58.472,
+        45.195,
+        2.0
+      ],
+      "quantity": 2,
+      "config_ids": [
+        "49",
+        "50"
+      ]
+    },
+    {
+      "stem": "sole_right_右脚底",
+      "file": "TPU/sole_right_右脚底_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "TPU",
+      "faces": 15888,
+      "bbox_mm": [
+        41.099,
+        54.0,
+        12.908
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "40"
+      ]
+    },
+    {
+      "stem": "ankle_left_脚踝左",
+      "file": "黑色-黑色部分/ankle_left_脚踝左_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "黑色-黑色部分",
+      "faces": 6270,
+      "bbox_mm": [
+        36.522,
+        39.5,
+        25.5
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "47"
+      ]
+    },
+    {
+      "stem": "leg_腿部-FT",
+      "file": "白色-躯体部分/leg_腿部-FT_2.stl",
+      "is_metal": false,
+      "suggested_metal": true,
+      "group": "白色-躯体部分",
+      "faces": 14640,
+      "bbox_mm": [
+        7.95,
+        20.0,
+        58.0
+      ],
+      "quantity": 2,
+      "config_ids": [
+        "54",
+        "55"
+      ]
+    },
+    {
+      "stem": "soft_mouth_top_软嘴顶部",
+      "file": "TPU/soft_mouth_top_软嘴顶部_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "TPU",
+      "faces": 7870,
+      "bbox_mm": [
+        87.822,
+        32.565,
+        3.276
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "36"
+      ]
+    },
+    {
+      "stem": "right_shell_右壳",
+      "file": "白色-躯体部分/right_shell_右壳_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "白色-躯体部分",
+      "faces": 20970,
+      "bbox_mm": [
+        31.764,
+        80.898,
+        41.693
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "32"
+      ]
+    },
+    {
+      "stem": "face_part_面部零件",
+      "file": "橙色-橙色部分/face_part_面部零件_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "橙色-橙色部分",
+      "faces": 11412,
+      "bbox_mm": [
+        87.651,
+        12.5,
+        44.626
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "42"
+      ]
+    },
+    {
+      "stem": "ankle_right脚踝右",
+      "file": "黑色-黑色部分/ankle_right脚踝右_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "黑色-黑色部分",
+      "faces": 5038,
+      "bbox_mm": [
+        36.522,
+        39.5,
+        25.5
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "45"
+      ]
+    },
+    {
+      "stem": "99-yaw_roll_motion_偏航横滚运动-F",
+      "file": "浅灰-支撑部分/99-yaw_roll_motion_偏航横滚运动-F_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "浅灰-支撑部分",
+      "faces": 7576,
+      "bbox_mm": [
+        34.0,
+        35.9,
+        22.5
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "52"
+      ]
+    },
+    {
+      "stem": "noenoeil_眼睛",
+      "file": "橙色-橙色部分/noenoeil_眼睛_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "橙色-橙色部分",
+      "faces": 984,
+      "bbox_mm": [
+        30.0,
+        9.5,
+        30.0
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "28"
+      ]
+    },
+    {
+      "stem": "yaw2roll_偏航转横滚-FT",
+      "file": "浅灰-支撑部分/yaw2roll_偏航转横滚-FT_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "浅灰-支撑部分",
+      "faces": 12204,
+      "bbox_mm": [
+        23.0,
+        25.8,
+        20.5
+      ],
+      "quantity": 2,
+      "config_ids": [
+        "58",
+        "57"
+      ]
+    },
+    {
+      "stem": "合体轮胎",
+      "file": "橙色-橙色部分/合体轮胎_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "橙色-橙色部分",
+      "faces": 34064,
+      "bbox_mm": [
+        30.0,
+        30.0,
+        7.6
+      ],
+      "quantity": 4,
+      "config_ids": [
+        "62",
+        "60",
+        "61",
+        "63"
+      ]
+    },
+    {
+      "stem": "bearing_roll_轴承滚轮-FT",
+      "file": "橙色-橙色部分/bearing_roll_轴承滚轮-FT_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "橙色-橙色部分",
+      "faces": 4424,
+      "bbox_mm": [
+        23.0,
+        40.0,
+        3.5
+      ],
+      "quantity": 2,
+      "config_ids": [
+        "65",
+        "66"
+      ]
+    },
+    {
+      "stem": "top_head_shell_头部上壳-FT",
+      "file": "白色-躯体部分/top_head_shell_头部上壳-FT_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "白色-躯体部分",
+      "faces": 24210,
+      "bbox_mm": [
+        91.759,
+        122.69,
+        46.336
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "70"
+      ]
+    },
+    {
+      "stem": "trunk_base_躯干底座",
+      "file": "白色-躯体部分/trunk_base_躯干底座_2.stl",
+      "is_metal": false,
+      "suggested_metal": true,
+      "group": "白色-躯体部分",
+      "faces": 3698,
+      "bbox_mm": [
+        57.0,
+        36.0,
+        3.0
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "68"
+      ]
+    },
+    {
+      "stem": "left_shell_左壳-FT",
+      "file": "白色-躯体部分/left_shell_左壳-FT_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "白色-躯体部分",
+      "faces": 20576,
+      "bbox_mm": [
+        33.714,
+        80.89,
+        41.691
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "76"
+      ]
+    },
+    {
+      "stem": "left_upper_leg_左上腿-FT",
+      "file": "白色-躯体部分/left_upper_leg_左上腿-FT_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "白色-躯体部分",
+      "faces": 12152,
+      "bbox_mm": [
+        28.0,
+        47.659,
+        60.997
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "72"
+      ]
+    },
+    {
+      "stem": "right_upper_leg_右上腿-FT",
+      "file": "白色-躯体部分/right_upper_leg_右上腿-FT_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "白色-躯体部分",
+      "faces": 11906,
+      "bbox_mm": [
+        28.0,
+        47.659,
+        60.997
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "74"
+      ]
+    },
+    {
+      "stem": "hip_l_髋部左",
+      "file": "白色-躯体部分/hip_l_髋部左_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "白色-躯体部分",
+      "faces": 20970,
+      "bbox_mm": [
+        32.45,
+        34.5,
+        19.0
+      ],
+      "quantity": 2,
+      "config_ids": [
+        "14",
+        "17"
+      ]
+    },
+    {
+      "stem": "bottom_head_shell_头部下壳",
+      "file": "白色-躯体部分/bottom_head_shell_头部下壳_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "白色-躯体部分",
+      "faces": 20970,
+      "bbox_mm": [
+        91.763,
+        116.748,
+        20.136
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "8"
+      ]
+    },
+    {
+      "stem": "foot_right_右脚",
+      "file": "橙色-橙色部分/foot_right_右脚_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "橙色-橙色部分",
+      "faces": 19914,
+      "bbox_mm": [
+        40.086,
+        54.0,
+        16.909
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "12"
+      ]
+    },
+    {
+      "stem": "jaw_soft_软下巴",
+      "file": "TPU/jaw_soft_软下巴_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "TPU",
+      "faces": 6726,
+      "bbox_mm": [
+        87.674,
+        32.234,
+        8.438
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "16"
+      ]
+    },
+    {
+      "stem": "foot_left_左脚",
+      "file": "橙色-橙色部分/foot_left_左脚_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "橙色-橙色部分",
+      "faces": 19922,
+      "bbox_mm": [
+        40.086,
+        54.0,
+        16.909
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "10"
+      ]
+    },
+    {
+      "stem": "jaw_下巴",
+      "file": "橙色-橙色部分/jaw_下巴_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "橙色-橙色部分",
+      "faces": 9918,
+      "bbox_mm": [
+        91.416,
+        68.71,
+        29.448
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "19"
+      ]
+    },
+    {
+      "stem": "banana_pcb_locker_香蕉形PCB锁扣",
+      "file": "黑色-黑色部分/banana_pcb_locker_香蕉形PCB锁扣_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "黑色-黑色部分",
+      "faces": 1388,
+      "bbox_mm": [
+        54.05,
+        3.8,
+        6.652
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "6"
+      ]
+    },
+    {
+      "stem": "ankle_l_v1_脚踝左V1",
+      "file": "黑色-黑色部分/ankle_l_v1_脚踝左V1_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "黑色-黑色部分",
+      "faces": 4718,
+      "bbox_mm": [
+        39.489,
+        46.498,
+        25.4
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "2"
+      ]
+    },
+    {
+      "stem": "ankle_r_v1_脚踝右V1",
+      "file": "黑色-黑色部分/ankle_r_v1_脚踝右V1_2.stl",
+      "is_metal": false,
+      "suggested_metal": false,
+      "group": "黑色-黑色部分",
+      "faces": 4714,
+      "bbox_mm": [
+        39.489,
+        46.497,
+        25.4
+      ],
+      "quantity": 1,
+      "config_ids": [
+        "4"
+      ]
+    }
+  ],
+  "manifest_groups": {
+    "黑色-黑色部分": [
+      "黑色-黑色部分/motor_support_电机支架_2.stl",
+      "黑色-黑色部分/ankle_left_脚踝左_2.stl",
+      "黑色-黑色部分/ankle_right脚踝右_2.stl",
+      "黑色-黑色部分/banana_pcb_locker_香蕉形PCB锁扣_2.stl",
+      "黑色-黑色部分/ankle_l_v1_脚踝左V1_2.stl",
+      "黑色-黑色部分/ankle_r_v1_脚踝右V1_2.stl"
+    ],
+    "浅灰-支撑部分": [
+      "浅灰-支撑部分/neck_pitch_颈部俯仰_2.stl",
+      "浅灰-支撑部分/neck_颈部_2.stl",
+      "浅灰-支撑部分/power_support_电源支架_2.stl",
+      "浅灰-支撑部分/01-upper_leg_rigidity_plate_上腿加固板-FT_2.stl",
+      "浅灰-支撑部分/99-yaw_roll_motion_偏航横滚运动-F_2.stl",
+      "浅灰-支撑部分/yaw2roll_偏航转横滚-FT_2.stl"
+    ],
+    "橙色-橙色部分": [
+      "橙色-橙色部分/roller_blade_滚轮叶片_2.stl",
+      "橙色-橙色部分/soft_mouth_top_软嘴顶部_2.stl",
+      "橙色-橙色部分/face_part_面部零件_2.stl",
+      "橙色-橙色部分/noenoeil_眼睛_2.stl",
+      "橙色-橙色部分/合体轮胎_2.stl",
+      "橙色-橙色部分/bearing_roll_轴承滚轮-FT_2.stl",
+      "橙色-橙色部分/foot_right_右脚_2.stl",
+      "橙色-橙色部分/foot_left_左脚_2.stl",
+      "橙色-橙色部分/jaw_下巴_2.stl"
+    ],
+    "TPU": [
+      "TPU/sole_left_左脚底_2.stl",
+      "TPU/sole_right_右脚底_2.stl",
+      "TPU/jaw_soft_软下巴_2.stl"
+    ],
+    "白色-躯体部分": [
+      "白色-躯体部分/leg_腿部-FT_2.stl",
+      "白色-躯体部分/right_shell_右壳_2.stl",
+      "白色-躯体部分/top_head_shell_头部上壳-FT_2.stl",
+      "白色-躯体部分/trunk_base_躯干底座_2.stl",
+      "白色-躯体部分/left_shell_左壳-FT_2.stl",
+      "白色-躯体部分/left_upper_leg_左上腿-FT_2.stl",
+      "白色-躯体部分/right_upper_leg_右上腿-FT_2.stl",
+      "白色-躯体部分/hip_l_髋部左_2.stl",
+      "白色-躯体部分/bottom_head_shell_头部下壳_2.stl"
+    ]
+  }
+}

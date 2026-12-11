@@ -1,0 +1,1 @@
+{"ok": true, "remote": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx", "local": ".workbuddy\\evidence\\rpc-capability-20261204\\velstand-policy.onnx", "bytes": 795454, "sha256": "1cbf8730eadd75a5704332c9f3c10f60bfa9412135b907831c9dbd731ce1795f", "sha_match": true, "hostkey": "MATCH"}

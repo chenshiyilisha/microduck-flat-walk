@@ -1,0 +1,25 @@
+{
+  "verdict": "ONNX_BOUND_UNBOUNDED_FEEDBACK_STABLE",
+  "n_pass": 9,
+  "n_warn": 1,
+  "n_fail": 0,
+  "last_op": "Gemm",
+  "bounded": false,
+  "normal_abs_max": 25.729,
+  "extreme": {
+    "plus10": 27.17778205871582,
+    "plus100": 315.52239990234375
+  },
+  "raw_fb": {
+    "first": 0.8411877751350403,
+    "last": 1.2373296022415161,
+    "max": 1.2373299598693848,
+    "diverged": false
+  },
+  "clamped_fb": {
+    "first": 1.0890929698944092,
+    "last": 1.1670763492584229,
+    "max": 1.1670763492584229,
+    "diverged": false
+  }
+}

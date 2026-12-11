@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroDuck 工具台</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1e2430; --muted:#6b7280; --line:#e3e6ee;
+    --accent:#2f6df6; --accent-weak:#eaf1ff; --ok:#15803d; --warn:#b45309;
+    --danger:#b91c1c; --code:#f2f4f8; --side:#111827; --side-ink:#cbd5e1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  #app{display:flex;min-height:100vh}
+  /* ---------- 侧边栏 ---------- */
+  aside{width:215px;flex:0 0 215px;background:var(--side);color:var(--side-ink);
+        position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 0}
+  .brand{padding:0 20px 18px;border-bottom:1px solid #1f2937;margin-bottom:10px}
+  .brand b{color:#fff;font-size:17px;display:block}
+  .brand span{font-size:11px;color:#7c8aa5}
+  nav button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;
+             border:0;background:transparent;color:var(--side-ink);padding:11px 20px;font-size:13px;
+             cursor:pointer;border-left:3px solid transparent}
+  nav button:hover{background:#1f2937;color:#fff}
+  nav button.on{background:#1e293b;color:#fff;border-left-color:var(--accent);font-weight:600}
+  nav button .n{font-size:11px;color:#7c8aa5;background:#0b1220;border-radius:999px;padding:1px 7px}
+  .side-foot{margin-top:auto;padding:14px 20px;font-size:11px;color:#7c8aa5;border-top:1px solid #1f2937}
+  .side-foot b{color:#fca5a5}
+  /* ---------- 主区 ---------- */
+  main{flex:1;min-width:0;padding:26px 30px 70px;max-width:1400px}
+  .view{display:none} .view.on{display:block}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .banner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;
+          padding:11px 15px;border-radius:9px;margin-bottom:18px;font-size:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px;
+        box-shadow:0 1px 2px rgba(16,24,40,.03)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+  .group-title{font-size:15px;font-weight:650;margin:0 0 2px}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-weak);
+       color:var(--accent);margin-left:7px}
+  .tool{border-top:1px solid var(--line);padding:11px 0}
+  .tool:first-of-type{border-top:none}
+  .tool .name{font-weight:600;font-size:13px}
+  .badge{font-size:10px;padding:1px 6px;border-radius:5px;margin-left:6px}
+  .badge.run{background:#dcfce7;color:var(--ok)}
+  .badge.view{background:#fef3c7;color:var(--warn)}
+  .arginput{width:100%;margin:7px 0;padding:6px 9px;border:1px solid var(--line);border-radius:7px;
+            font:12px ui-monospace,Consolas,monospace;background:#fbfcfe;color:var(--ink)}
+  .btn{border:none;border-radius:7px;padding:6px 13px;font-size:12px;cursor:pointer;font-weight:600}
+  .btn-run{background:var(--accent);color:#fff}
+  .btn-run:disabled{background:#cbd5e1;cursor:not-allowed}
+  .btn-copy{background:#eef2f7;color:#334155}
+  .cmd{background:#0f172a;color:#e2e8f0;border-radius:7px;padding:9px 10px;
+       font:11px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;margin-top:7px}
+  .out{margin-top:8px;background:#0b1220;color:#cbd5e1;border-radius:8px;padding:10px;
+       font:11px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;max-height:220px;overflow:auto;display:none}
+  .v-PASS{color:#4ade80} .v-FAIL{color:#f87171} .v-TIMEOUT{color:#fbbf24}
+  textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:8px;padding:10px;
+           font:12px ui-monospace,Consolas,monospace;background:#fbfcfe;color:var(--ink)}
+  .metric{background:var(--accent-weak);border-radius:8px;padding:8px 14px;font-size:12px}
+  .metric b{display:block;font-size:16px;color:var(--accent)}
+  .metrics{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .spin{color:var(--muted);font-size:13px;padding:16px}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .quick button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:12px}
+  .quick button:hover{border-color:var(--accent);color:var(--accent)}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:22px}
+</style>
+</head>
+<body>
+<div id="app">
+<aside>
+  <div class="brand"><b>MicroDuck 工具台</b><span>已验证脚本统一入口</span></div>
+  <nav id="nav">
+    <button data-v="all" class="on">全部工具 <span class="n" id="navAll">—</span></button>
+    <button data-v="monitor">真机状态监测 <span class="n">5</span></button>
+    <button data-v="checklist">待办状态机 <span class="n">3</span></button>
+    <button data-v="record">真回包录制 <span class="n">3</span></button>
+    <button data-v="servoid">舵机 ID 设置 <span class="n">4</span></button>
+    <button data-v="diag">舵机阻力诊断 <span class="n">3</span></button>
+    <button data-v="tof">ToF 焊后验证 <span class="n">2</span></button>
+    <button data-v="standwalk">站立迈步 <span class="n">2</span></button>
+    <button data-v="gates">软件仓门禁 <span class="n">2</span></button>
+    <button data-v="appgates">App 门禁 <span class="n">4</span></button>
+    <button data-v="viz">判据可视化 <span class="n">1</span></button>
+  </nav>
+  <div class="side-foot">仅监听 127.0.0.1<br>口令/PSK 不进页面<br><b>ship_verdict=NOT_SHIPPABLE</b></div>
+</aside>
+
+<main>
+  <!-- 全部工具（分组概览，点组名进入分区） -->
+  <section class="view on" id="v-all">
+    <h1>全部工具</h1>
+    <p class="sub">按分组浏览已验证脚本。判据复用不重写，需口令的真机命令只展示不执行。</p>
+    <div class="banner">A/B/C 层可在此运行自检；D 层（真机采集、SSH 操作）只展示命令，复制到本地终端执行，口令只走 stdin、不进页面。</div>
+    <div class="grid" id="groupCards"><div class="card spin">加载工具清单…</div></div>
+  </section>
+
+  <!-- 工具分区 -->
+  <section class="view" id="v-monitor"><h1>真机状态监测</h1><p class="sub">只读健康探针 + monitor/health 判据。真机探针需口令走 stdin（本工具台不收口令），仅展示命令。</p><div class="grid" id="grid-monitor"></div></section>
+  <section class="view" id="v-checklist"><h1>未验证项状态机</h1><p class="sub">U01-U12 三态（去做/已完成/跳过）+ 指纹：标记绑证据 sha256，证据变则自动回退。本工具不翻 ship_verdict。</p><div class="grid" id="grid-checklist"></div></section>
+  <section class="view" id="v-record"><h1>真回包录制与回放</h1><p class="sub">板在线时只读录真回包（monitor+health+墙钟meta），离线回放给判据。口令走 MD_SSH_PASS 一次即删，仅展示命令。</p><div class="grid" id="grid-record"></div></section>
+  <section class="view" id="v-servoid"><h1>舵机 ID 设置</h1><p class="sub">台架分配总线 ID。set-id 改 EEPROM，一次只接一只、改完断电重启；写操作仅展示命令不执行。</p><div class="grid" id="grid-servoid"></div></section>
+  <section class="view" id="v-diag"><h1>舵机方向性阻力诊断</h1><p class="sub" id="desc-diag">E0-E6 测量方案的采集、判据与自检。</p><div class="grid" id="grid-diag"></div></section>
+  <section class="view" id="v-tof"><h1>ToF VL53L5CX 焊后验证</h1><p class="sub" id="desc-tof">I2C 扫描 0x52 + tofd 日志；供电 3.3V 优先。</p><div class="grid" id="grid-tof"></div></section>
+  <section class="view" id="v-standwalk"><h1>站立与迈步执行链</h1><p class="sub" id="desc-standwalk">NDJSON 解析 + strict 判据；45° 只急停不是通过线。</p><div class="grid" id="grid-standwalk"></div></section>
+  <section class="view" id="v-gates"><h1>软件仓全量门禁</h1><p class="sub" id="desc-gates">转发现成的 run_all_gates.py，非本工具重造。</p><div class="grid" id="grid-gates"></div></section>
+  <section class="view" id="v-appgates"><h1>安卓 App 门禁</h1><p class="sub" id="desc-appgates">core 会话层真编译自检 + BLE / 固件 OTA / UI 三项判据。</p><div class="grid" id="grid-appgates"></div></section>
+
+  <!-- 判据可视化 -->
+  <section class="view" id="v-viz">
+    <h1>方向性阻力判据可视化</h1>
+    <p class="sub">把 <code>md_dir_drag_judge.py</code> 的输出 JSON 粘进来，自动算 H/S/R 并画迟滞回线（红=抬头、蓝=低头）。</p>
+    <div class="card">
+      <textarea id="judgeJson" placeholder='粘贴 {"groups":{"baseline":[...]}} 或判据 JSON'></textarea>
+      <p><button class="btn btn-run" id="vizBtn">解析并绘图</button></p>
+      <div class="metrics" id="metrics" style="display:none"></div>
+      <div id="chart"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GROUP_NAME={monitor:'真机状态监测',checklist:'未验证项状态机',record:'真回包录制与回放',servoid:'舵机 ID 设置',diag:'舵机方向性阻力诊断',tof:'ToF 焊后验证',standwalk:'站立与迈步执行链',gates:'软件仓全量门禁',appgates:'安卓 App 门禁'};
+let GROUPS=[];
+
+async function load(){
+  try{
+    const d=await (await fetch('/api/tools')).json(); GROUPS=d.groups;
+    $('#navAll').textContent=String(d.groups.reduce((s,g)=>s+g.tools.length,0));
+    // 全部工具页：分组概览卡（点击进入分区）
+    $('#groupCards').innerHTML=d.groups.map(g=>
+      '<div class="card"><div class="group-title">'+esc(g.name)+'<span class="tag">Tier '+esc(g.tier)+' · '+g.tools.length+' 工具</span></div>'+
+      '<p class="sub" style="margin:5px 0 10px">'+esc(g.desc||'')+'</p>'+
+      '<div class="quick"><button data-go="'+esc(g.id)+'">进入分区 →</button></div></div>').join('');
+    $$('#groupCards button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+    // 各分区：渲染工具卡
+    for(const g of d.groups){
+      const box=document.getElementById('grid-'+g.id); if(!box) continue;
+      box.innerHTML='<div class="card">'+g.tools.map(t=>{
+        let h='<div class="tool"><div class="name">'+esc(t.name)+
+          '<span class="badge '+(t.exec?'run':'view')+'">'+(t.exec?'可运行':'仅展示命令')+'</span></div>';
+        if(t.evidence) h+='<p class="sub" style="margin:3px 0">'+esc(t.evidence)+'</p>';
+        if(t.exec){
+          h+='<input class="arginput" id="arg-'+esc(t.id)+'" placeholder="'+esc(t.arg_help||'无参数')+'">'+
+             '<button class="btn btn-run" data-id="'+esc(t.id)+'">运行自检</button>';
+        }else{
+          h+='<div class="cmd" id="cmd-'+esc(t.id)+'">'+esc(t.command||'')+'</div>'+
+             '<button class="btn btn-copy" data-copy="'+esc(t.id)+'">复制命令</button>';
+        }
+        return h+'<div class="out" id="out-'+esc(t.id)+'"></div></div>';
+      }).join('')+'</div>';
+    }
+    $$('button[data-id]').forEach(b=>b.onclick=()=>runTool(b.dataset.id));
+    $$('button[data-copy]').forEach(b=>b.onclick=()=>{
+      const txt=document.getElementById('cmd-'+b.dataset.copy).textContent;
+      navigator.clipboard.writeText(txt).then(()=>{b.textContent='已复制 ✓';setTimeout(()=>b.textContent='复制命令',1200);});
+    });
+  }catch(e){ $('#groupCards').innerHTML='<div class="card">加载失败：'+esc(e.message)+'</div>'; }
+}
+
+function go(v){
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+}
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+async function runTool(id){
+  const out=document.getElementById('out-'+id), args=(document.getElementById('arg-'+id)||{}).value||'';
+  out.style.display='block'; out.textContent='连接实时流…';
+  // 优先 WebSocket 流式输出；不支持/失败时回退原 HTTP（零依赖，纯浏览器 API）。
+  try{
+    const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+
+      '/ws/run?id='+encodeURIComponent(id)+'&args='+encodeURIComponent(args));
+    let started=false, lines=[], errs=[], cmdText='';
+    const paint=(verdict,rc,cmd)=>{
+      out.innerHTML='<b class="v-'+esc(verdict)+'">'+esc(verdict)+'</b> rc='+esc(rc)+' · '+esc(cmd||'')+
+        '\n'+esc(lines.join('\n'))+(errs.length?'\n[stderr]\n'+esc(errs.join('\n')):'');
+    };
+    ws.onopen=()=>{ started=true; out.textContent='运行中（实时输出）…'; };
+    ws.onmessage=ev=>{
+      let d; try{ d=JSON.parse(ev.data); }catch(e){ return; }
+      if(d.type==='start'){ cmdText=d.command||''; out.textContent='运行中 · '+cmdText+'\n'; }
+      else if(d.type==='line'){ (d.stream==='stderr'?errs:lines).push(d.text);
+        out.textContent=(lines.concat(errs).slice(-40)).join('\n'); }
+      else if(d.type==='done'){ paint(d.verdict,d.rc,cmdText); ws.close(); }
+      else if(d.type==='error'){ out.textContent='流错误：'+d.detail; ws.close(); }
+    };
+    ws.onerror=()=>{ if(!started) httpFallback(id,args,out); };
+    ws.onclose=ev=>{ if(!started && !ev.wasClean) httpFallback(id,args,out); };
+    return;
+  }catch(e){ httpFallback(id,args,out); }
+}
+
+async function httpFallback(id,args,out){
+  out.textContent='运行中（HTTP，最长 300s）…';
+  try{
+    const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,args})});
+    const d=await r.json();
+    if(!r.ok){ out.innerHTML='<span class="v-FAIL">'+esc(d.error||'ERR')+'</span> '+esc(d.detail||''); return; }
+    out.innerHTML='<b class="v-'+esc(d.verdict)+'">'+esc(d.verdict)+'</b> rc='+esc(d.rc)+' · '+esc(d.command||'')+'\n'+
+      esc((d.stdout||'')+(d.stderr?'\n[stderr]\n'+d.stderr:''));
+  }catch(e){ out.textContent='请求失败：'+e.message; }
+}
+
+$('#vizBtn').onclick=()=>{
+  let d; try{ d=JSON.parse($('#judgeJson').value); }catch(e){ alert('JSON 解析失败：'+e.message); return; }
+  const base=d.baseline||(d.groups&&d.groups.baseline), inter=d.interventions||{};
+  const m=$('#metrics'); m.style.display='flex'; m.innerHTML='';
+  const add=(k,v)=>{const e=document.createElement('div');e.className='metric';e.innerHTML=esc(k)+'<b>'+esc(v)+'</b>';m.appendChild(e);};
+  const fmt=x=>(x===undefined||x===null)?'—':(typeof x==='number'?x.toFixed(1):String(x));
+  if(base) [['H 迟滞宽度(mA)',base.H],['S 合力量(mA)',base.S],['R 行程比',base.R]].forEach(([k,v])=>add(k,fmt(v)));
+  for(const [k,v] of Object.entries(inter)) if(v.ratio!==undefined) add(k+' 干预比',v.ratio.toFixed(2));
+  let cycles=d.groups?(d.groups.baseline||[]):(d.cycles||[]), pts=[];
+  for(const c of cycles){
+    for(const s of (c.up||[])) if(s&&s.peak_cur!=null) pts.push({x:-(s.moved||0),y:s.peak_cur,up:true});
+    for(const s of (c.down||[])) if(s&&s.peak_cur!=null) pts.push({x:(s.moved||0),y:s.peak_cur,up:false});
+  }
+  if(!pts.length){ $('#chart').innerHTML='<p class="sub">未找到含 peak_cur/moved 的采集段，无法绘图（判据数值仍可显示）。</p>'; return; }
+  const W=760,H=260,pad=42;
+  const maxX=Math.max(1,...pts.map(p=>Math.abs(p.x))), maxY=Math.max(1,...pts.map(p=>p.y));
+  const sx=x=>pad+(x+maxX)/(2*maxX)*(W-2*pad), sy=y=>H-pad-y/maxY*(H-2*pad);
+  let g='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
+  g+='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g+='<line x1="'+sx(0)+'" y1="'+pad+'" x2="'+sx(0)+'" y2="'+(H-pad)+'" stroke="#cbd5e1"/>';
+  g+='<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-pad)+'" y2="'+(H-pad)+'" stroke="#cbd5e1"/>';
+  g+='<text x="'+(W-pad-95)+'" y="'+(pad+14)+'" font-size="11" fill="#64748b">抬头← 累计步 →低头</text>';
+  g+='<text x="'+pad+'" y="'+(pad+14)+'" font-size="11" fill="#64748b">peak_cur (mA)</text>';
+  for(const p of pts) g+='<circle cx="'+sx(p.x).toFixed(1)+'" cy="'+sy(p.y).toFixed(1)+'" r="3.5" fill="'+(p.up?'#dc2626':'#2563eb')+'" opacity=".8"/>';
+  g+='<circle cx="'+(W-190)+'" cy="'+(pad+8)+'" r="4" fill="#dc2626"/><text x="'+(W-182)+'" y="'+(pad+12)+'" font-size="11" fill="#334155">抬头</text>';
+  g+='<circle cx="'+(W-120)+'" cy="'+(pad+8)+'" r="4" fill="#2563eb"/><text x="'+(W-112)+'" y="'+(pad+12)+'" font-size="11" fill="#334155">低头</text>';
+  g+='</svg>'; $('#chart').innerHTML=g;
+};
+
+load();
+</script>
+</body>
+</html>

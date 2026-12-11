@@ -1,0 +1,442 @@
+{
+  "_note": "统一工具注册表（单一权威）。服务与网页都读此文件，不各自硬编码命令。verified=有 selftest/门禁 PASS 记录；exec=网页是否允许执行（false 表示只显示命令，绝不执行）。D 层需 SSH 口令，一律 exec=false。",
+  "_interpreter": "E:/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
+  "groups": [
+    {
+      "id": "diag",
+      "name": "舵机方向性阻力诊断",
+      "tier": "A",
+      "desc": "E0-E6 测量方案的采集、判据与自检；31 抬头归因后续。",
+      "tools": [
+        {
+          "id": "diag_selftest",
+          "name": "判据自检 (14/14 + CLI 真跑 + 元负对照)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["bash", "{S}/microduck-servo-diag/selftest_all.sh"],
+          "evidence": "判据 14/14、CLI 真跑、静态守卫，rc=0"
+        },
+        {
+          "id": "diag_judge",
+          "name": "判读采集 JSON → H/S/R 与归因",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/microduck-servo-diag/md_dir_drag_judge.py", "{args}"],
+          "arg_help": "一个或多个采集结果 JSON 路径（相对 .workbuddy/scripts 或绝对路径）"
+        },
+        {
+          "id": "diag_sweep",
+          "name": "真机双向采集（需板子在线，命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["MD_LABEL={label}", "MD_TORQUE=500", "MD_STALL_MA=900", "{PY}", "{S}/microduck-servo-diag/md_dir_sweep.py"],
+          "arg_help": "label=baseline_1 / cable_supported_1 / restore_1；真机跑完把 JSON 传回 diag_judge"
+        }
+      ]
+    },
+    {
+      "id": "tof",
+      "name": "ToF VL53L5CX 焊后验证",
+      "tier": "A",
+      "desc": "I2C 扫描 0x52 + tofd 日志 + 服务状态；供电 3.3V 优先。",
+      "tools": [
+        {
+          "id": "tof_selftest",
+          "name": "焊后验证链自检 (14/14 + CLI 真跑 + 静态守卫)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["bash", "{S}/microduck-tof-wire/selftest_all.sh"],
+          "evidence": "判据 14/14、缺 0x52→FAIL、静态守卫全过"
+        },
+        {
+          "id": "tof_verify",
+          "name": "真机焊后验证（需 SSH 口令，命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["printf '<口令>\\n' |", "MD_HOST={host}", "{PY}", "{S}/microduck-tof-wire/md_tof_verify.py"],
+          "arg_help": "口令只走 stdin、不进 argv/页面/日志；host 默认 192.168.50.216"
+        }
+      ]
+    },
+    {
+      "id": "standwalk",
+      "name": "站立与迈步执行链",
+      "tier": "A",
+      "desc": "NDJSON 解析 + strict 判据 + 阶段 A/B/C；45° 只急停不是通过线。",
+      "tools": [
+        {
+          "id": "stand_selftest",
+          "name": "站立链自检 (8+27+14 + 静态守卫)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["bash", "{S}/microduck-stand-walk/selftest_all.sh"],
+          "evidence": "解析 8/8 + 判据 27/27 + 集成 14/14 + 静态守卫"
+        },
+        {
+          "id": "stand_preflight",
+          "name": "真机站前预检（只读，需口令，命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["printf '<口令>\\n' |", "{PY}", "{S}/microduck-stand-walk/md_preflight_stand.py"],
+          "arg_help": "只读：ping/指纹锚/进程模式/health/串口/policy list"
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "name": "软件仓全量门禁",
+      "tier": "B",
+      "desc": "run_all_gates.py 动态发现 49 个 --selftest 工具，非本工具重造；解释器必须是 .venv-mjlab。",
+      "tools": [
+        {
+          "id": "gate_list",
+          "name": "列出全部门禁工具",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{SW}/tools/hd1910/run_all_gates.py", "--list"]
+        },
+        {
+          "id": "gate_selftest",
+          "name": "跑单个门禁自检（动态发现的工具名）",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{SW}/tools/hd1910/run_all_gates.py", "--selftest", "{args}"],
+          "arg_help": "留空查看用法；或从 gate_list 输出里挑一个工具的 --selftest（如 tools/hd1910/check_closure.py --selftest）"
+        }
+      ]
+    },
+    {
+      "id": "appgates",
+      "name": "安卓 App 门禁",
+      "tier": "C",
+      "desc": "core 会话层真编译自检 + BLE 身份 / 固件 OTA / UI 现代化三项判据。",
+      "tools": [
+        {
+          "id": "app_selftest",
+          "name": "core 会话层自检（真编译+真运行，含负对照）",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["bash", "{APP}/tools/selftest.sh"],
+          "evidence": "core 725/725 历史 PASS；本脚本真编译"
+        },
+        {
+          "id": "app_ble",
+          "name": "BLE 身份门禁 (5/5)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{APP}/tools/check_ble_identity.py", "--selftest"]
+        },
+        {
+          "id": "app_ota",
+          "name": "固件 OTA 门禁 (7/7)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{APP}/tools/check_firmware_ota.py", "--selftest"]
+        },
+        {
+          "id": "app_ui",
+          "name": "UI 现代化门禁 (8/8→含阈值可视化 13/13)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{APP}/tools/check_ui_modernization.py", "--selftest"]
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "name": "真机状态监测",
+      "tier": "A",
+      "desc": "只读健康探针 + monitor/health 抓取与判据。health 形状解析复用一手 live_viewer._imu_health_from；真机探针需口令走 stdin、指纹锚定，仅展示命令。",
+      "tools": [
+        {
+          "id": "monitor_selftest",
+          "name": "监测链自检 (7/7 + mock 闭环 + 负对照 + 静态守卫)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["bash", "{S}/microduck-live-monitor/selftest_all.sh"],
+          "evidence": "判据 7/7、mock 抓取→判读→PASS、删 gravity→FAIL、探针只读/口令环境变量/指纹锚守卫"
+        },
+        {
+          "id": "monitor_judge",
+          "name": "判读采集结果 (monitor.ndjson + health.json)",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_monitor_judge.py", "{args}"],
+          "arg_help": "monitor.ndjson [--health health.json] [--max-age SECONDS]；verdict=PASS/UNVERIFIED(缺health或读数陈旧)/FAIL。新鲜度取 meta.captured_at_epoch 或文件 mtime（帧内 t 是相对秒数，不算墙钟），默认阈值10s绑一手Studio过期口径"
+        },
+        {
+          "id": "monitor_health",
+          "name": "真机整机 health 探针（只读，需口令，命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["MD_SSH_PASS='<口令>'", "MD_HOST={host}", "{PY}", "{S}/microduck-live-monitor/md_health_probe.py"],
+          "arg_help": "口令经 MD_SSH_PASS 环境变量传入、脚本读到即删（本工具台不收口令；手敲用 read -s PW 再 export 避免留在 history）；host 默认 192.168.50.216，板子换 IP 改为 192.168.0.11。输出 robotctl health/version + 摄像头 + ToF 提示；health rc=5=degraded 非 CLI 失败"
+        },
+        {
+          "id": "monitor_machine",
+          "name": "真机服务/I2C/摄像头/日志探针（只读，命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["MD_SSH_PASS='<口令>'", "MD_HOST={host}", "{PY}", "{S}/microduck-live-monitor/md_machine_probe.py"],
+          "arg_help": "只读：systemctl is-active ×7、robotctl help、i2c 总线、i2cdetect i2c-3、v4l2 设备、tofd 日志"
+        },
+        {
+          "id": "monitor_capture",
+          "name": "真机抓取 monitor+health 流（需口令/板在线，命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["{PY}", "{SW}/tools/hd1910/capture_live.py", "--source", "robotctl", "--host", "{host}", "--seconds", "8", "--out", "monitor.ndjson", "--health-out", "health.json"],
+          "arg_help": "抓完用 monitor_judge 判读。--host 走 ssh；板子离线时本命令会失败，先确认在线"
+        }
+      ]
+    },
+    {
+      "id": "borrow",
+      "name": "Studio 底座与取长补短契约",
+      "tier": "A",
+      "desc": "整套 Studio 底座=fanhao 唯一源码；借鉴分三层，源码层条目数必须0。每条 borrowed 带一手出处+落地位置+边界；门禁可核验，结构自洽≠真机能力。",
+      "tools": [
+        {
+          "id": "borrow_check",
+          "name": "校验契约（底座锚点/借鉴分层/出处落地）",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/md-console/md_borrow_contract.py", "check"],
+          "evidence": "verdict=PASS；borrowed=7/pending=5/forbidden=6；code_layer_items=0；ship_verdict=NOT_SHIPPABLE"
+        },
+        {
+          "id": "borrow_selftest",
+          "name": "契约自检 (12/12 + 10 负对照 + 元负对照)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/md-console/md_borrow_contract.py", "selftest"],
+          "evidence": "源码层禁混/缺落地/落点不存在/pending误标/基线commit/remote篡改/forbid缺why/翻出货/清空/重复id 全红；元负对照证明只在测 layer"
+        },
+        {
+          "id": "estop_selftest",
+          "name": "卸力回执判据自检 (21/21 + 8 负对照)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_estop_judge.py", "selftest"],
+          "evidence": "回执前旧查询不算/连按重置/在途旧发送不算/陈旧回读不判已卸力/四态判定；return accepted:true≠已卸力"
+        },
+        {
+          "id": "estop_judge",
+          "name": "判读 busStatus 快照 → 卸力结构判定",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_estop_judge.py", "judge", "{args}"],
+          "arg_help": "传 busStatus 快照 JSON 路径；verdict=STRUCTURE_JUDGED + relaxed 三态 + 四态 status；离线结构判定，不证明真机已卸力"
+        },
+        {
+          "id": "modelpkg_selftest",
+          "name": "模型包校验判据自检 (16/16 + 13 负对照)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_model_pkg_judge.py", "selftest"],
+          "evidence": "路径穿越/绝对/反斜杠/缺必需文件/onnx sha不符/input_dim/BAM sha/关节缺/任务不符/关节序 全红；解包通过≠validate-policy 通过"
+        },
+        {
+          "id": "modelpkg_judge",
+          "name": "判读 zip 模型包 → 归档+合同结构判定",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_model_pkg_judge.py", "judge", "{args}"],
+          "arg_help": "传 zip 模型包路径；只读不解压、不执行二进制；verdict=STRUCTURE_PASS/REJECTED，validate_policy 恒 UNVERIFIED"
+        },
+        {
+          "id": "banner_selftest",
+          "name": "断连停步提示判据自检 (22/22)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/md-console/md_stale_banner_judge.py", "selftest"],
+          "evidence": "断连重连按钮/陈旧停步告知/读不到不填0/阈值真在比/非法conn拒；不证明真机deadman停步"
+        },
+        {
+          "id": "banner_judge",
+          "name": "判读连接态+帧龄 → banner 三态",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/md-console/md_stale_banner_judge.py", "judge", "{args}"],
+          "arg_help": "传 {conn,age_ms,has_state} JSON；conn=open/closed/auth；离线判 banner 不证明真机停步"
+        },
+        {
+          "id": "fidelity_selftest",
+          "name": "保真度披露判据自检 (15/15)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/md-console/md_fidelity_disclosure_judge.py", "selftest"],
+          "evidence": "无量级/无局限/代理冒充目标/隐藏失败/修复无复验全红；数值不参与判定"
+        },
+        {
+          "id": "fidelity_judge",
+          "name": "判读验证报告 → 披露是否充分",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/md-console/md_fidelity_disclosure_judge.py", "judge", "{args}"],
+          "arg_help": "传验证报告 JSON(claim/magnitude/limitations/proxies/failures)；verdict=DISCLOSURE_OK/INSUFFICIENT"
+        },
+        {
+          "id": "failedexp_selftest",
+          "name": "失败实验保留判据自检 (13/13)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/md-console/md_failed_experiment_judge.py", "selftest"],
+          "evidence": "删失败项/失败无reason+evidence/缺类目/原型冻结引用空/声称全保留却有缺口全红"
+        },
+        {
+          "id": "failedexp_judge",
+          "name": "判读实验清单 → 失败项/原型/引用保留",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/md-console/md_failed_experiment_judge.py", "judge", "{args}"],
+          "arg_help": "传实验清单 JSON(items 含 outcome=failed+reason+evidence)；verdict=PRESERVATION_OK/FAIL"
+        },
+        {
+          "id": "visual_selftest",
+          "name": "手机视觉 token 结构判据自检 (9/9)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/md-console/md_mobile_visual_judge.py", "selftest"],
+          "evidence": "改笔宽/删指示条/删tabular/改分组线宽全红；元负对照证明断言真在跑；核对一手基线未改坏"
+        },
+        {
+          "id": "visual_judge",
+          "name": "判读 CSS → 一手视觉 token 结构",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/md-console/md_mobile_visual_judge.py", "judge", "{args}"],
+          "arg_help": "传 CSS 路径（留空=一手基线 mobile.css）；只断一手源结构未改坏，不照抄 iOS 卡片风"
+        },
+        {
+          "id": "live_check",
+          "name": "P1-P5 live 前提门禁（只读）",
+          "exec": true,
+          "type": "check",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_live_verify.py", "check"],
+          "evidence": "查板 TCP22+指纹/adb/venv/repo；前提不满足=PRECONDITION_FAIL+UNVERIFIED，不认证不写；真机项未验收前恒 NOT_SHIPPABLE"
+        },
+        {
+          "id": "live_l4_scan",
+          "name": "P4 live 失败实验保留（仓库实扫）",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_live_verify.py", "run", "L4"],
+          "evidence": "定向扫真实 docs/weights/evidence/scripts 五类目+失败项 reason/evidence；空仓库须 PRESERVATION_FAIL（负对照已验）"
+        },
+        {
+          "id": "live_selftest",
+          "name": "live 联调器自检 (14/14 + 负对照)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_live_verify.py", "selftest"],
+          "evidence": "前提改坏/dry-run不写/披露不冒充真机/空仓库扫描/口令 pop 一次性/needs 元负对照 全红必验"
+        }
+      ]
+    },
+    {
+      "id": "checklist",
+      "name": "未验证项状态机",
+      "tier": "A",
+      "desc": "U01-U12 三态（去做/已完成/跳过）+ 指纹。借鉴一手 Studio 上手清单：标记绑证据文件 sha256，证据变则自动回退 todo。状态在 unverified_state.json，源清单仍是 md。",
+      "tools": [
+        {
+          "id": "checklist_selftest",
+          "name": "状态机自检 (11/11 + 负对照 + 元负对照)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/md-console/md_unverified_state.py", "selftest"],
+          "evidence": "证据篡改→回退、dry-run不写盘、无确认拒标记、无证据拒done、路径穿越拒、元负对照"
+        },
+        {
+          "id": "checklist_list",
+          "name": "列出 12 项当前状态",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/md-console/md_unverified_state.py", "list"],
+          "arg_help": "只读。done/skip 会显示指纹前缀"
+        },
+        {
+          "id": "checklist_check",
+          "name": "核对指纹（失效自动回退 todo）",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/md-console/md_unverified_state.py", "check", "{args}"],
+          "arg_help": "留空=真回退；--dry-run=只报告不写盘。证据变/删 ⇒ 回退 todo；本工具不翻 ship_verdict"
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "name": "真回包录制与回放",
+      "tier": "A",
+      "desc": "借鉴一手 Studio 的 record_robotd：板在线时只读录真回包（monitor+health+墙钟meta），之后离线回放给判据；口令走 MD_SSH_PASS 一次即删、指纹锚定、只跑两条只读 robotctl 命令。",
+      "tools": [
+        {
+          "id": "record_selftest",
+          "name": "录制链自检 (5/5 + 负对照)",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_record_robotd.py", "selftest"],
+          "evidence": "bundle 三件套、meta 墙钟、回放 PASS、篡改 meta→UNVERIFIED、口令不落产物（注入 canary）"
+        },
+        {
+          "id": "record_replay",
+          "name": "离线回放真回包 → 判据 verdict",
+          "exec": true,
+          "type": "judge",
+          "cmd": ["{PY}", "{S}/microduck-live-monitor/md_record_robotd.py", "replay", "{args}"],
+          "arg_help": "传 <name>.ndjson 路径；自动找同目录 <name>.health.json 与 <name>.meta.json"
+        },
+        {
+          "id": "record_live",
+          "name": "真机录制（需口令/板在线，命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["printf '<口令>\\n' |", "read -r PW;", "export MD_SSH_PASS=\"$PW\";", "MD_HOST={host}", "{PY}", "{S}/microduck-live-monitor/md_record_robotd.py", "record", "--name", "{label}", "--seconds", "8"],
+          "arg_help": "name 只允许字母数字/连字符/下划线；产物落 .workbuddy/evidence/<name>/。口令经 MD_SSH_PASS 一次即删、不进 argv/页面/产物；板离线时先解 U01。录完用 record_replay 离线判读"
+        }
+      ]
+    },
+    {
+      "id": "servoid",
+      "name": "舵机 ID 设置",
+      "tier": "A",
+      "desc": "台架给 15 颗 HD-1910 分配总线 ID：仪器自检 / 关节映射自检可运行；set-id 是 EEPROM 写操作，仅展示命令，一次只接一只、改完必须断电重启。",
+      "tools": [
+        {
+          "id": "servo_ident_selftest",
+          "name": "仪器自检（峰速口径/波特率表/负对照，不碰硬件）",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{SW}/tools/hd1910/servo_probe/hd1910_ident.py", "selftest"],
+          "evidence": "rc=0 ALL PASSED：位置差分峰速 2167.5 步/s 与字段一致、hold 负对照、波特率索引与 feetech.rs:34-38 对齐"
+        },
+        {
+          "id": "servo_joint_selftest",
+          "name": "关节映射自检（JOINT_NAMES ↔ REFERENCE_IDS 往返，不碰硬件）",
+          "exec": true,
+          "type": "selftest",
+          "cmd": ["{PY}", "{SW}/tools/hd1910/servo_probe/identify_joints.py", "--selftest"],
+          "evidence": "rc=0 ALL PASSED：15 关节整表往返、丢 None/样本不足负对照"
+        },
+        {
+          "id": "servo_setid",
+          "name": "set-id 写 EEPROM 改总线 ID（真机写操作，命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["{PY}", "{SW}/tools/hd1910/servo_probe/hd1910_ident.py", "set-id", "--port", "COM3", "--baud", "1000000", "--id", "1", "--new-id", "31"],
+          "arg_help": "示例：当前 ID=1 改成 31。参数按实际改 --port/--baud/--id(旧)/--new-id(新,0-253)。一次只接一只舵机；改完必须断电重启旧 ID 才消失。写时序 unlock55=0 等0.25s→写reg5 等0.50s→lock55=1 等0.50s（回读读 RAM shadow，别只看回读 PASS）。"
+        },
+        {
+          "id": "servo_setid_verify",
+          "name": "断电重启后只读回读验证新 ID（命令仅展示）",
+          "exec": false,
+          "type": "live",
+          "cmd": ["{PY}", "{SW}/tools/hd1910/servo_probe/hd1910_ident.py", "telem", "--port", "COM3", "--baud", "1000000", "--id", "31", "--seconds", "3"],
+          "arg_help": "把 --id 改成新写入的 ID。PING 有应答只能证当前 RAM；断电重启后再读一次才算持久 PASS（项目铁律：EEPROM 回读 PASS ≠ 持久 PASS）。"
+        }
+      ]
+    }
+  ]
+}

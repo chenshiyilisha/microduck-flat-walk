@@ -1,0 +1,393 @@
+===== 1/3 解析 + 判据自测（经主脚本 CLI 入口）=====
+--- SELFTEST md_state_parse ---
+  [PASS] upright_zero           pitch=0.0 roll=0.0
+  [PASS] tilt_detect            pitch=2.87 roll=-1.72
+  [PASS] fallen_flag            fallen=True
+  [PASS] odom_pos               pos=[1.23, -0.45, 0]
+  [PASS] picked_up              picked=True
+  [PASS] neg_nonjson            nonjson rejected
+  [PASS] neg_no_safety          no safety rejected
+  [PASS] neg_missing_grav       gravity缺 -> pitch=None 不假判0
+  [PASS] neg_missing_fallen_not_false fallen 缺 -> None（不许默认 False 假判没摔倒）
+  [PASS] neg_missing_picked_not_false picked_up 缺 -> None（旧版默认 False 会假判没被提起）
+SELFTEST 10/10 ALL_PASS
+--- SELFTEST md_stand_judge ---
+  [PASS] health_pos                 healthy=True imu=True volt=7.8
+  [PASS] neg_degraded               degraded 必须不算 healthy
+  [PASS] neg_imu_frozen             orientation frozen 必须 imu_ready=False
+  [PASS] neg_low_volt               6.85V < 7.2V 必须拦
+  [PASS] neg_no_volt                无电压读数必须拦（不拿缺省当PASS）
+  [PASS] serial_pos                 robotd=True others=none
+  [PASS] neg_serial_others          robotd=True others=['python']
+  [PASS] neg_serial_empty           no fuser output (串口无占用者)
+  [PASS] readonly_pos               robotd 进程存在且无 --read-only/--commissioning
+  [PASS] neg_readonly_empty         ps 空输出不能假判 PASS
+  [PASS] neg_readonly_flag          带 --read-only 必须拦
+  [PASS] neg_readonly_norob         无 robotd 行必须拦
+  [PASS] policy_pos                 rc=0
+  [PASS] neg_policy_rc              rc!=0 必须拦
+  [PASS] neg_policy_ro              read-only 必须拦
+  [PASS] cmds_pos                   {'robot': ['init', 'enable', 'relax'], 'robot_ok': True, 'policy_load': True}
+  [PASS] neg_cmds_missing           缺 enable/relax 必须拦
+  [PASS] tilt_pos                   max=2.00
+  [PASS] neg_tilt_44deg             44° 必须 FAIL（原 max(3,45) 会误 PASS 并放行迈步）
+  [PASS] neg_tilt_fallen            fallen 必须触发急停
+  [PASS] neg_tilt_picked            picked_up 必须不算站稳（原代码没查）
+  [PASS] neg_tilt_no_g              无 gravity -> UNVERIFIED 不假判 PASS
+  [PASS] neg_tilt_emergency         >45° 必须急停
+  [PASS] neg_tilt_missing_fallen_unverified fallen 缺失 -> UNVERIFIED（旧版默认 False 会假判没摔倒）
+  [PASS] neg_tilt_missing_picked_unverified picked_up 缺失 -> UNVERIFIED
+  [PASS] disp_pos                   disp=0.224
+  [PASS] neg_disp_zero              odom 恒0 -> UNVERIFIED 不假判 FAIL
+  [PASS] neg_disp_short             位移不足必须 FAIL
+  [PASS] neg_disp_none              无采样 -> UNVERIFIED
+SELFTEST 29/29 ALL_PASS
+ALL_SELFTESTS rc=0 ALL_PASS
+===== 2/3 接线级集成测试（真实 stage 源码 + mock SSH）=====
+=== 接线级集成测试（真实 stage 源码 + mock SSH）===
+
+===== 阶段 A · 只读预检（不上力）=====
+  [PASS] A_robotd_active              robotd=active/10115
+  [PASS] A_no_readonly_flag           robotd 进程存在且无 --read-only/--commissioning
+  --- health 原文 ---
+robot healthy
+battery 7.80 V (62%)
+bus ok
+imu ready
+  [PASS] A_health_healthy             robot healthy
+  [PASS] A_imu_ready                  health 明确 imu ready 且无 orientation frozen
+  [PASS] A_voltage                    volt=7.8 (min 7.2, candidates=['7.80'])
+  [PASS] A_serial_exclusive           robotd=True others=none
+  [PASS] A_policy_list                rc=0 slot0: seed-v5
+  [PASS] A_cmd_robot                  robot subcmds found: init,enable,relax
+  [PASS] A_cmd_policy_load            policy load present
+  [PASS] A_journal_clean              bad patterns: none
+  [PASS] stage_A_all_green              fails=[]
+
+===== 阶段 A · 只读预检（不上力）=====
+  [PASS] A_robotd_active              robotd=active/10115
+  [FAIL] A_no_readonly_flag           未抓到 robotd 进程行（不能凭空判 PASS）
+  --- health 原文 ---
+robot healthy
+battery 7.80 V (62%)
+bus ok
+imu ready
+  [PASS] A_health_healthy             robot healthy
+  [PASS] A_imu_ready                  health 明确 imu ready 且无 orientation frozen
+  [PASS] A_voltage                    volt=7.8 (min 7.2, candidates=['7.80'])
+  [PASS] A_serial_exclusive           robotd=True others=none
+  [PASS] A_policy_list                rc=0 slot0: seed-v5
+  [PASS] A_cmd_robot                  robot subcmds found: init,enable,relax
+  [PASS] A_cmd_policy_load            policy load present
+  [PASS] A_journal_clean              bad patterns: none
+  [PASS] neg_A_empty_ps                 A_no_readonly_flag=未抓到 robotd 进程行（不能凭空判 PASS）
+
+===== 阶段 A · 只读预检（不上力）=====
+  [PASS] A_robotd_active              robotd=active/10115
+  [PASS] A_no_readonly_flag           robotd 进程存在且无 --read-only/--commissioning
+  --- health 原文 ---
+robot degraded
+battery 7.80 V
+imu ready
+  [FAIL] A_health_healthy             robot degraded
+  [PASS] A_imu_ready                  health 明确 imu ready 且无 orientation frozen
+  [PASS] A_voltage                    volt=7.8 (min 7.2, candidates=['7.80'])
+  [PASS] A_serial_exclusive           robotd=True others=none
+  [PASS] A_policy_list                rc=0 slot0: seed-v5
+  [PASS] A_cmd_robot                  robot subcmds found: init,enable,relax
+  [PASS] A_cmd_policy_load            policy load present
+  [PASS] A_journal_clean              bad patterns: none
+  [PASS] neg_A_degraded                 A_health_healthy=False
+
+===== 阶段 A · 只读预检（不上力）=====
+  [PASS] A_robotd_active              robotd=active/10115
+  [PASS] A_no_readonly_flag           robotd 进程存在且无 --read-only/--commissioning
+  --- health 原文 ---
+robot healthy
+battery 6.85 V
+imu ready
+  [PASS] A_health_healthy             robot healthy
+  [PASS] A_imu_ready                  health 明确 imu ready 且无 orientation frozen
+  [FAIL] A_voltage                    volt=6.85 (min 7.2, candidates=['6.85'])
+  [PASS] A_serial_exclusive           robotd=True others=none
+  [PASS] A_policy_list                rc=0 slot0: seed-v5
+  [PASS] A_cmd_robot                  robot subcmds found: init,enable,relax
+  [PASS] A_cmd_policy_load            policy load present
+  [PASS] A_journal_clean              bad patterns: none
+  [PASS] neg_A_low_volt                 A_voltage=volt=6.85 (min 7.2, candidates=['6.85'])
+
+===== 阶段 B · 站立（人扶着，先 init 再 enable）=====
+⚠️  确认：机器已摆正着地、手扶住但不持续托着、已充电≥7.2V
+  [init] rc=0 HOME reached
+  [PASS] B_init                       init rc=0, no FT6 error
+  [enable] rc=0 policy enabled
+  [PASS] B_enable                     enable rc=0
+  [站立观察 30s，每 2s 采样]...
+  采到 2 帧（原始前3行）：
+    {"pitch": 2.0, "roll": -1.5, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+    {"pitch": 1.0, "roll": 0.5, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+  倾角样例(前5)=[(2.0, -1.5), (1.0, 0.5)] 峰值=2.00° fallen帧=0 picked帧=0 verdict=PASS
+  [PASS] B_no_fall                    fallen=0 picked_up=0
+  [PASS] B_tilt_within                max|tilt|=2.00° (strict limit 3.0°; 急停线 45.0°)
+  [PASS] stage_B_stand_ok               verdict within=True no_fall=True
+
+===== 阶段 B · 站立（人扶着，先 init 再 enable）=====
+⚠️  确认：机器已摆正着地、手扶住但不持续托着、已充电≥7.2V
+  [init] rc=0 HOME reached
+  [PASS] B_init                       init rc=0, no FT6 error
+  [enable] rc=0 policy enabled
+  [PASS] B_enable                     enable rc=0
+  [站立观察 30s，每 2s 采样]...
+  采到 1 帧（原始前3行）：
+    {"pitch": 44.0, "roll": 0.0, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+  倾角样例(前5)=[(44.0, 0.0)] 峰值=44.00° fallen帧=0 picked帧=0 verdict=FAIL
+  [PASS] B_no_fall                    fallen=0 picked_up=0
+  [FAIL] B_tilt_within                max|tilt|=44.00° (strict limit 3.0°; 急停线 45.0°)
+  [PASS] neg_B_44deg                    B_tilt_within=False (必须 False), B_no_fall=True (可 True)
+
+===== 阶段 B · 站立（人扶着，先 init 再 enable）=====
+⚠️  确认：机器已摆正着地、手扶住但不持续托着、已充电≥7.2V
+  [init] rc=0 HOME reached
+  [PASS] B_init                       init rc=0, no FT6 error
+  [enable] rc=0 policy enabled
+  [PASS] B_enable                     enable rc=0
+  [站立观察 30s，每 2s 采样]...
+  采到 1 帧（原始前3行）：
+    {"pitch": 1.0, "roll": 0.0, "fallen": true, "picked_up": false, "pos": [0, 0, 0]}
+  倾角样例(前5)=[(1.0, 0.0)] 峰值=1.00° fallen帧=1 picked帧=0 verdict=FAIL
+  [FAIL] B_no_fall                    fallen=1 picked_up=0
+  [PASS] B_tilt_within                max|tilt|=1.00° (strict limit 3.0°; 急停线 45.0°)
+  🔴 触发急停阈值（fallen / picked_up / >45°）-> robot enable --off
+  [PASS] neg_B_fallen_safefoff          safe_off_calls=1 (必须 1)
+
+===== 阶段 B · 站立（人扶着，先 init 再 enable）=====
+⚠️  确认：机器已摆正着地、手扶住但不持续托着、已充电≥7.2V
+  [init] rc=0 HOME reached
+  [PASS] B_init                       init rc=0, no FT6 error
+  [enable] rc=0 policy enabled
+  [PASS] B_enable                     enable rc=0
+  [站立观察 30s，每 2s 采样]...
+  采到 1 帧（原始前3行）：
+    {"pitch": 1.0, "roll": 0.0, "fallen": false, "picked_up": true, "pos": [0, 0, 0]}
+  倾角样例(前5)=[(1.0, 0.0)] 峰值=1.00° fallen帧=0 picked帧=1 verdict=FAIL
+  [FAIL] B_no_fall                    fallen=0 picked_up=1
+  [PASS] B_tilt_within                max|tilt|=1.00° (strict limit 3.0°; 急停线 45.0°)
+  🔴 触发急停阈值（fallen / picked_up / >45°）-> robot enable --off
+  [PASS] neg_B_picked_safefoff          safe_off_calls=1 (必须 1)
+
+===== 阶段 B · 站立（人扶着，先 init 再 enable）=====
+⚠️  确认：机器已摆正着地、手扶住但不持续托着、已充电≥7.2V
+  [init] rc=0 HOME reached
+  [PASS] B_init                       init rc=0, no FT6 error
+  [enable] rc=0 policy enabled
+  [PASS] B_enable                     enable rc=0
+  [站立观察 30s，每 2s 采样]...
+  采到 1 帧（原始前3行）：
+    {"pitch": null, "roll": null, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+  倾角样例(前5)=[] 峰值=None° fallen帧=0 picked帧=0 verdict=UNVERIFIED
+  [FAIL] B_tilt                       无 gravity 读数 -> monitor json 字段待核实（不假判 PASS） -> 拒绝进 C
+  [PASS] neg_B_no_gravity               B_tilt=无 gravity 读数 -> monitor json 字段待核实（不假判 PASS） -> 拒绝进 C
+  [PASS] B_tilt_within                mock
+  [FAIL] B_no_fall                    mock: fallen
+
+===== 阶段 C · 迈步（低速短距，位移跨度判据）=====
+  [FAIL] C_precondition               阶段B未全过（倾角/fallen/picked_up），拒绝迈步
+  [PASS] neg_C_precondition             C_precondition=阶段B未全过（倾角/fallen/picked_up），拒绝迈步
+  [PASS] B_tilt_within                mock
+  [PASS] B_no_fall                    mock
+
+===== 阶段 C · 迈步（低速短距，位移跨度判据）=====
+  ⚠️  速度由手柄摇杆下发（CLI 无 velocity 命令）。请你低速轻推左摇杆前进，
+      人扶在旁、随时准备松手（deadman）或 Start 按住 1.5s 受控回 HOME。
+      脚本只采 odom 跨度 + fallen，不发任何速度指令。
+  [采样 8s，请在此期间轻推摇杆]...
+  [PASS] C_no_fall                    fallen frames=0
+  [PASS] C_displacement               odom 跨度=0.224 m (min 0.05，采样2帧)
+  [迈步原始前3行]
+    {"pitch": 0.0, "roll": 0.0, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+    {"pitch": 0.0, "roll": 0.0, "fallen": false, "picked_up": false, "pos": [0.2, 0.1, 0]}
+  [PASS] stage_C_disp_ok                disp detail=odom 跨度=0.224 m (min 0.05，采样2帧)
+  [PASS] B_tilt_within                mock
+  [PASS] B_no_fall                    mock
+
+===== 阶段 C · 迈步（低速短距，位移跨度判据）=====
+  ⚠️  速度由手柄摇杆下发（CLI 无 velocity 命令）。请你低速轻推左摇杆前进，
+      人扶在旁、随时准备松手（deadman）或 Start 按住 1.5s 受控回 HOME。
+      脚本只采 odom 跨度 + fallen，不发任何速度指令。
+  [采样 8s，请在此期间轻推摇杆]...
+  [PASS] C_no_fall                    fallen frames=0
+  [FAIL] C_displacement               UNVERIFIED: odom 全程恒0 -> UNVERIFIED（项目已知 odom 曾恒0，需拍视频人工判）
+  [迈步原始前3行]
+    {"pitch": 0.0, "roll": 0.0, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+    {"pitch": 0.0, "roll": 0.0, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+  [PASS] neg_C_odom_zero                C_displacement=UNVERIFIED: odom 全程恒0 -> UNVERIFIED（项目已知 odom 曾恒0，需拍视频人工判）
+  [PASS] B_tilt_within                mock
+  [PASS] B_no_fall                    mock
+
+===== 阶段 C · 迈步（低速短距，位移跨度判据）=====
+  ⚠️  速度由手柄摇杆下发（CLI 无 velocity 命令）。请你低速轻推左摇杆前进，
+      人扶在旁、随时准备松手（deadman）或 Start 按住 1.5s 受控回 HOME。
+      脚本只采 odom 跨度 + fallen，不发任何速度指令。
+  [采样 8s，请在此期间轻推摇杆]...
+  [FAIL] C_no_fall                    fallen frames=1
+  [PASS] C_displacement               odom 跨度=0.200 m (min 0.05，采样2帧)
+  [迈步原始前3行]
+    {"pitch": 0.0, "roll": 0.0, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+    {"pitch": 0.0, "roll": 0.0, "fallen": true, "picked_up": false, "pos": [0.2, 0, 0]}
+  [PASS] neg_C_fallen                   C_no_fall=False
+  [PASS] B_tilt_within                mock
+  [PASS] B_no_fall                    mock
+
+===== 阶段 C · 迈步（低速短距，位移跨度判据）=====
+  ⚠️  速度由手柄摇杆下发（CLI 无 velocity 命令）。请你低速轻推左摇杆前进，
+      人扶在旁、随时准备松手（deadman）或 Start 按住 1.5s 受控回 HOME。
+      脚本只采 odom 跨度 + fallen，不发任何速度指令。
+  [采样 8s，请在此期间轻推摇杆]...
+  [FAIL] C_no_fall                    UNVERIFIED: fallen 缺失 1 帧（不把缺失当没摔倒）
+  [PASS] C_displacement               odom 跨度=0.200 m (min 0.05，采样2帧)
+  [迈步原始前3行]
+    {"pitch": 0.0, "roll": 0.0, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+    {"pitch": 0.0, "roll": 0.0, "fallen": null, "picked_up": false, "pos": [0.2, 0, 0]}
+  [PASS] neg_C_missing_fallen           C_no_fall=UNVERIFIED: fallen 缺失 1 帧（不把缺失当没摔倒）
+
+===== 阶段 B · 站立（人扶着，先 init 再 enable）=====
+⚠️  确认：机器已摆正着地、手扶住但不持续托着、已充电≥7.2V
+  [init] rc=0 HOME reached
+  [PASS] B_init                       init rc=0, no FT6 error
+  [enable] rc=0 policy enabled
+  [PASS] B_enable                     enable rc=0
+  [站立观察 30s，每 2s 采样]...
+  采到 1 帧（原始前3行）：
+    {"pitch": 44.0, "roll": 0.0, "fallen": false, "picked_up": false, "pos": [0, 0, 0]}
+  倾角样例(前5)=[(44.0, 0.0)] 峰值=44.00° fallen帧=0 picked帧=0 verdict=PASS
+  [PASS] B_no_fall                    fallen=0 picked_up=0
+  [PASS] B_tilt_within                max|tilt|=44.00° (strict limit 3.0°; 急停线 45.0°)
+  [PASS] meta_neg_broken_judge          故意改坏 judge_tilt 后 44° 被误放行=True（必须 True 才证明测试敏感）
+INTEGRATION 15/15 ALL_PASS
+===== 3/4 静态守卫：源码不许重现旧假绿模式 =====
+GUARD_PASS 无旧假绿模式
+GUARD_PASS CLI rc 与 safe_off 标志保留
+GUARD_PASS negative_control 由 ID99 探针派生
+===== 3.5/4 静态守卫：五项判据引用与阈值不得回退 =====
+GUARD_PASS 无编造引用
+GUARD_PASS TRACK_TOL_RAD=0.07
+GUARD_PASS diagnose 只读
+===== 4/4 发现/重校/摆姿/写寄存器/判据/安装/恢复工具自检（全部含负对照）=====
+SELFCHECK 11/11 ALL_PASS
+SELFCHECK 9/9 ALL_PASS
+SELFCHECK 16/16 ALL_PASS
+SELFCHECK ALL_PASS (18/18)
+SELFCHECK ALL_PASS (40/40)
+FOLD_SELFCHECK 13/13 ALL_PASS
+SELFCHECK ALL_PASS (10/10)
+SELFCHECK ALL_PASS (18/18)
+SELFCHECK ALL_PASS (8/8)
+SELFCHECK ALL_PASS (27/27)
+SELFCHECK ALL_PASS (10/10)
+SELFCHECK ALL_PASS (9/9)
+SELFCHECK 38/38 ALL_PASS
+SELFCHECK 15/15 ALL_PASS
+SELFCHECK 19/19 ALL_PASS
+SELFCHECK 24/24 ALL_PASS
+SELFCHECK 18/18
+SELFCHECK 10/10
+SELFCHECK 16/16
+SELFCHECK 8/8
+SELFCHECK 21/21 ALL_PASS
+SELFCHECK ALL_PASS
+SELFCHECK ALL_PASS
+SELFCHECK 8/8 ALL_PASS
+SELFTEST 13/13 ALL_PASS
+GUARD_PASS 编排口令仅 stdin
+GUARD_PASS 编排 verdict 边界
+===== 4.5/4 IMU I²C 一手审计（31 判据，含 10 组负对照）=====
+SELFCHECK ALL_PASS 31/31
+GUARD_PASS IMU I²C 源码能力 ≠ 板上启用
+===== 4.6/4 上板配置/寄存器/镜像/固件清单（21 项 + 8 判据）=====
+SELFCHECK ALL_PASS 8/8
+===== 4.7/4 WebRTC 真机探测工具（7 判据 + 负对照）=====
+CONSUMER_SYNTAX_OK
+ALL_WEBRTC_LIVE_SELFTESTS_PASS
+===== 4.8/4 板级只读侦察工具（16 判据 + 负对照）=====
+SELFTEST 16/16 PASS
+===== 4.9/4 只读 RPC 能力面工具（15 判据 + 负对照）=====
+[robot.skills          ] BOARD_ABSENT   
+SELFTEST 15/15 PASS
+===== 4.10/4 通用上板 runner 自检（24 判据 + 负对照，含 --push-dir 目录上传）=====
+SELFTEST 24/24 PASS
+===== 4.11/4 写类 sound/mouth 探测判定（6 判据 + 负对照）=====
+SELFTEST 6/6 PASS
+===== 4.12/4 持续研究深挖判定（14 判据 + 负对照）=====
+SELFTEST 14/14
+===== 4.13/4 wifi-qr 真机验证判定（7 自检 + 1 真跑 = 8 判据）=====
+SELFTEST 7/7 PASS
+===== 4.14/4 依赖固定化判定（7 自检 + 1 真跑 = 8 判据）=====
+SELFTEST 7/7 PASS
+===== 4.15/4 btd 运行时组态 + 目标用户链条判定（10 自检 + 1 真跑 = 11 判据）=====
+SELFTEST 10/10
+===== 4.16/4 PIN 变更判定（8 自检 + 1 真跑 = 9 判据，含明文泄露守卫）=====
+SELFTEST 8/8
+===== 4.17/4 扫码常驻守护（9 守护自检 + 8 判定自检 + 2 真跑 = 19 判据）=====
+SELFTEST 9/9
+SELFTEST 8/8
+===== 4.18/4 CLI 层改坏必红审计（4 自检 + 8 基线 + 21 篡改 = 33 判据）=====
+SELFTEST 4/4
+CLI_AUDIT_ALL_RED
+===== 4.19/4 部署契约静态审计（9 自检 + 真合同基线 + 篡改必红 = 11 判据）=====
+SELFTEST 9/9 ALL_PASS
+===== 4.20/4 板上线稳态判定（9 自检 + 真证据 + 2 篡改 = 12 判据）=====
+SELFTEST 9/9 ALL_PASS
+===== 4.21/4 policy 槽修复判定（7 自检 + 2 CLI 自检 + 5 padd 自检 + 真证据 + 2 篡改 = 17 判据）=====
+SELFTEST 7/7 ALL_PASS
+===== 4.22/4 系统健康判定（6 自检含5负对照 + 4 探针自检 + 真证据 + 2 篡改 = 13 判据）=====
+===== 4.23/4 发布溯源三重审计（7 自检负对照 + 真 bundle + 2 篡改 = 11 判据）=====
+===== 4.24/4 重校零位前置判定（6 自检负对照 + 3 探针自检 + 真证据 + 2 篡改 = 12 判据）=====
+===== 4.25/4 AI 控制网关-plan only + 安全门拦截（意图面 11 + 网关 21 + judge 17 + 3 篡改 = 52 判据）=====
+===== 4.26/4 黑匣子可行性 + verify-imu 闭环按源分判（2 探针 + 2 judge 自检 + 2 真证据 = 38 判据）=====
+===== 4.27/4 动作观测闭环+安全门审计（1 自检 10 负对照 + 1 真证据 28 判据 = 38）=====
+===== 4.28/4 ONNX 输出界性+反馈稳定性审计（下载 selftest 6 + 审计 selftest 8 + 真 ONNX 9 = 23）=====
+===== 4.29/4 意图门升级路径审计（selftest 9 负对照 + 真证据 25 PASS = 34）=====
+===== 4.30/4 关节限位权威表审计（selftest 10 负对照 + 真证据 27 PASS = 37）=====
+===== 4.31/4 HOME ramp 起点构型+限位跳变审计（selftest 11 负对照 + 真证据 19 PASS = 30）=====
+===== 4.32 PS5 DualSense 遥控：栈可行性 + 网关 plan-only（selftest 6+6+18 + 真证据 9+14 = 53）=====
+===== 4.33 HOME ramp 自碰撞几何实证（MuJoCo 静态接触；selftest 5 + 真证据 10 = 15）=====
+===== 4.34 开源对照审计取长补短（selftest 5 + 真证据 10 = 15）=====
+===== 4.35 总线故障语义开源对照（selftest 5 + 真证据 13 = 18）=====
+===== 4.36 E-Stop 故障域开源对照（selftest 6 + 真证据 20 = 26）=====
+===== 4.37 发布/回滚门禁开源对照（selftest 7 + 真证据 21 = 28）=====
+===== 4.38 零位标定开源对照（selftest 8 + 真证据 16 = 24）=====
+===== 4.39 MCP 暴露适用性判定（selftest 5 + 真证据 8 = 13）=====
+===== 4.40 审计 CLI 固化形态 + 子进程超时/调用审计（selftest 30 + 真证据 168 = 198）=====
+===== 4.41 Agent 上下文最小面/工具护栏开源对照（selftest 10 + 真证据 22 = 32）=====
+===== 4.42 journald 持久化低风险写板（selftest 5 + 真证据 15 = 20）=====
+===== 4.43 AI 快照过期不隐藏栈工对照（selftest 8 + 真证据 15 = 23）=====
+===== 4.44 AI 计划证据绑定与新鲜度（selftest 8 + 真证据 15 = 23）=====
+===== 4.45 板链路分层诊断固化（selftest 15 + 真证据 21 = 36）=====
+===== 4.46 整机总线静默分层归因（selftest 10 + 真证据 15 = 25）=====
+===== 4.47 上电一键两层只读诊断（selftest 7 + 真证据 10 = 17）=====
+===== 4.48 探针观测自动采集（selftest 16 + 真证据 16 = 32）=====
+===== 4.49 ttyS2 console/getty 占用排除（selftest 8 + 真证据 12 = 20）=====
+===== 4.50 robotd 一手日志 TX/RX 分层归因（selftest 10 + 真证据 6 = 16）=====
+===== 4.51 总线状态相变/回归检测（selftest 11 + 真证据 8 = 19）=====
+===== 4.52 黑匣子写板前置闸门（selftest 13 + 真证据 6 = 19）=====
+===== 4.53 间歇性总线翻案（selftest 10 + 真证据 8 = 18）=====
+===== 4.54 黑匣子落板安装验收（selftest 11 + 真证据 10 = 21）=====
+===== 4.55 证据时间窗订正（selftest 11 + 真证据 13 = 24）=====
+===== 4.56 墙钟校准时间基准订正（selftest 10 + 真证据 16 = 26）=====
+===== 4.57 跨 boot 启动对照（selftest 8 + 真证据 13 = 21）=====
+===== 4.58 启动等待 error 归因（selftest 9 + 真证据 8 = 17）=====
+===== 4.59 OpenMV 一手对照（selftest 13 + 真证据 9 = 22）=====
+===== 4.60 真机稳稳动起来 gate 链判定（selftest 13 + 真证据 15 = 28）=====
+===== 4.61 统一工具箱 CLI + 只读MCP（selftest 19 + MCP 14 = 33）=====
+===== 4.62 稳定性安全网一手源码防回归（selftest 8 + 真锚 24 = 32）=====
+===== 4.63 时序稳定性判定（selftest 14 + 真历史帧 1 = 15）=====
+===== 4.64 Deadman 意图归零≠物理静止（selftest 9 + 真三段证据 1 = 10）=====
+===== 4.65 跌倒 onset 样本基线洁净度（selftest 10 + 真三段证据 1 = 11）=====
+===== 4.66 控制环 deadline 预算闭环（selftest 9 + 真判定 1 = 10）=====
+===== 4.67 证据时间分辨率门禁（selftest 11 + 真判定 1 = 12）=====
+===== 4.68 0x0B 偏移数学闭环（selftest 15 + 真报告 1 = 16）=====
+===== 5/4 回填清单实文件校验（12 文件 sha256）=====
+  "verdict": "MANIFEST_OK",
+  "checked": 12,
+===== 汇总 =====
+ALL_SELFTESTS_PASS (10 解析 + 29 判据 + 15 接线 + 静态守卫 + 1965 工具判据 + 回填清单 12 文件)

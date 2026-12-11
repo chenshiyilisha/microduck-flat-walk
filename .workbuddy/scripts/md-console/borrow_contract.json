@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "_note": "取长补短契约单一权威。底座=fanhao Studio 唯一源码；借鉴分三层，L-源码条目数必须为 0。每条 borrowed 须带 source+what+adopted_as+boundary，adopted_as 文件须存在；pending 不得标 adopted_as；forbidden 须带 verdict+why。门禁 md_borrow_contract.py 校验。文档见 docs/active/microduck-Studio底座与取长补短契约-2026-12-01.md。",
+  "baseline": {
+    "remote": "https://github.com/fanhao375/microduck-replica.git",
+    "branch": "master",
+    "commit": "80caf90fc1f43389495f6872e7c9c1a9fa79bb15",
+    "source_dir": ".upstream/studio-baseline/software/studio",
+    "source_anchor": ".upstream/studio-baseline/SOURCE_ANCHOR.md",
+    "nature": "fanhao 复刻平台网页中控，非 pollen-robotics 官方",
+    "immutable": true
+  },
+  "layers": {
+    "code": "L-源码：别人的实现拷进底座 —— 禁止，条目数必须 0",
+    "protocol": "L-接口协议：命令字/字段/wire，须核线别后才借",
+    "method": "L-方法判据数据：证据分级/新鲜度/回放/中位角等，可取长补短但须带出处+落地+边界"
+  },
+  "borrowed": [
+    {
+      "id": "B1",
+      "layer": "method",
+      "what": "读数新鲜度：状态超时过期/清空，陈旧即 UNVERIFIED 不填 0",
+      "source": "fanhao Studio README 状态栏 10s 口径 + web/m/app.js STALE_MS=1500（手机壳，本项目取桌面 10s）",
+      "source_doc": "docs/active/microduck-Studio手机中控借鉴核证-2026-11-19.md",
+      "adopted_as": ".workbuddy/scripts/microduck-live-monitor/md_monitor_judge.py",
+      "boundary": "帧内 t 是相对秒不算墙钟；取 meta/mtime 墙钟；陈旧→UNVERIFIED"
+    },
+    {
+      "id": "B2",
+      "layer": "method",
+      "what": "上手清单三态(去做/已完成/跳过)+指纹：证据文件 sha256，证据变自动回退 todo",
+      "source": "fanhao Studio README「上手清单：去做/已完成/跳过」",
+      "source_doc": ".upstream/studio-baseline/SOURCE_ANCHOR.md",
+      "adopted_as": ".workbuddy/scripts/md-console/md_unverified_state.py",
+      "boundary": "不翻 ship_verdict；无证据拒 done；U01-U12 三态"
+    },
+    {
+      "id": "B3",
+      "layer": "method",
+      "what": "真回包录制与离线回放（只读录 monitor+health+墙钟 meta）",
+      "source": "fanhao Studio dev/record_robotd.py",
+      "source_doc": ".upstream/studio-baseline/SOURCE_ANCHOR.md",
+      "adopted_as": ".workbuddy/scripts/microduck-live-monitor/md_record_robotd.py",
+      "boundary": "口令只走 MD_SSH_PASS 一次即删、不落产物；指纹锚定"
+    },
+    {
+      "id": "B4",
+      "layer": "method",
+      "what": "11 条边界/验证不变量（不复制第二份真相、shell=False、拒绝到 UI、deadman、启动契约探针、策略 pin、任务记录、显式缺口、绿色≠成功、示例值非权威）",
+      "source": "microai-lab/microduck-studio (MIT, 官方 XL330 线) AGENTS.md/protocol.py/ROADMAP.md + 官网开发者指南",
+      "source_doc": "docs/active/microduck-Studio借鉴与路①部署链线别契约-2026-11-11.md",
+      "adopted_as": "microduck-software/tools/hd1910/deploy_chain_contract.json",
+      "boundary": "借边界契约不借实现；microai-lab 是官方 XL330 线，与路①不同线"
+    },
+    {
+      "id": "B5",
+      "layer": "method",
+      "what": "replay 零状态误差 + 两独立算法互算坐标/单位",
+      "source": "ros-claw/microduck README (replays with zero state error)",
+      "source_doc": "docs/active/microduck-rosclaw与OpenMicroDuck借鉴调研-2026-11-23.md",
+      "adopted_as": ".workbuddy/scripts/microduck-live-monitor/md_record_robotd.py",
+      "boundary": "其仿真成功率 85.7% 不作本项目验收目标"
+    },
+    {
+      "id": "B6",
+      "layer": "method",
+      "what": "证据分级显式化（官方/源码还原/规划/未定）",
+      "source": "ros-claw/microduck docs/servo.md",
+      "source_doc": "docs/active/microduck-rosclaw与OpenMicroDuck借鉴调研-2026-11-23.md",
+      "adopted_as": "docs/active/microduck-Studio底座与取长补短契约-2026-12-01.md",
+      "boundary": "分级进表格，不改状态字段名；UNVERIFIED != PASS / COLLECTED != PASS"
+    },
+    {
+      "id": "B7",
+      "layer": "method",
+      "what": "15 关节中位角 home_deg（参考姿态数据，不替代装机实测）",
+      "source": "JoyandAI/OpenMicroDuck policies/OpenMD_policy_settings_20261028.json（三份一手交叉佐证 ID→关节）",
+      "source_doc": "docs/active/microduck-rosclaw与OpenMicroDuck借鉴调研-2026-11-23.md",
+      "adopted_as": "docs/active/microduck-舵机ID分配台账-2026-11-22.md",
+      "boundary": "三份同属 pollen/OpenMD 生态非完全独立；仍不替代装机 identify 实测"
+    },
+    {
+      "id": "B8",
+      "layer": "method",
+      "what": "卸力回执状态机：relaxed() 三态判定(motion五条件/commissioning两条件) + on_bus() 只认回执之后发出的查询 + 四态 status()",
+      "source": "fanhao Studio studio/estop.py（relaxed/on_bus/status + JOIN_S/FRESH 常量）",
+      "source_doc": ".upstream/studio-baseline/software/studio/studio/estop.py",
+      "adopted_as": ".workbuddy/scripts/microduck-live-monitor/md_estop_judge.py",
+      "boundary": "离线判 busStatus 快照；return accepted:true 不等于已卸力；不证明真机已卸力(live_hardware_accessed=false)"
+    },
+    {
+      "id": "B9",
+      "layer": "method",
+      "what": "模型包校验：归档边界(禁链接/加密/路径穿越/体积) + 部署合同(61/14维/BAM sha/15关节/home) + ONNX sha 一致性",
+      "source": "fanhao Studio studio/model_package.py（REQUIRED/OPTIONAL/_layout/_contract_basics/_metadata）",
+      "source_doc": ".upstream/studio-baseline/software/studio/studio/model_package.py",
+      "adopted_as": ".workbuddy/scripts/microduck-live-monitor/md_model_pkg_judge.py",
+      "boundary": "解包结构通过≠图兼容；validate_policy=UNVERIFIED 须 robotd validate-policy 真跑；只读归档不解压、不执行二进制"
+    },
+    {
+      "id": "B10",
+      "layer": "method",
+      "what": "断连停步提示三态：conn!=open→断连banner+重连按钮；open但帧陈旧→「N秒没收到状态…站着走的鸭子会自己停下」；读不到不填造数值",
+      "source": "fanhao Studio web/m/app.js（live=conn open&&st&&age<STALE_MS、STALE_MS=1500、断连 banner+停步文案）",
+      "source_doc": ".upstream/studio-baseline/software/studio/web/m/app.js",
+      "adopted_as": ".workbuddy/scripts/md-console/md_stale_banner_judge.py",
+      "boundary": "离线判 banner 三态；不证明真机 deadman 停步（属 robotd，UNVERIFIED）；不填 0/Infinity"
+    },
+    {
+      "id": "B11",
+      "layer": "method",
+      "what": "保真度披露：PASS 须附量级+局限+失败项，代理指标不得冒充目标性质，修复宣称须独立种子复验",
+      "source": "ros-claw/microduck docs/PHYSICAL_FIDELITY_AUDIT.md + README.md（碰撞开启≠不穿模、30.87mm vs 绳1.5mm、无警告≠准确、失败不掩盖）",
+      "source_doc": "docs/active/microduck-rosclaw与OpenMicroDuck借鉴调研-2026-11-23.md",
+      "adopted_as": ".workbuddy/scripts/md-console/md_fidelity_disclosure_judge.py",
+      "boundary": "判据独立于被测值（magnitude 数值不参与判定）；披露纪律判定不证明物理准确；ros-claw 为 sim-only"
+    },
+    {
+      "id": "B12",
+      "layer": "method",
+      "what": "失败实验保留：实验清单须留失败项(reason+evidence)+历史原型+冻结引用+五类目，删失败项/声称全保留却有缺口必红",
+      "source": "ros-claw/microduck README.md（'contains code, weights, methods, failed experiments and replay evidence'、'preserve frozen references'）",
+      "source_doc": "docs/active/microduck-rosclaw与OpenMicroDuck借鉴调研-2026-11-23.md",
+      "adopted_as": ".workbuddy/scripts/md-console/md_failed_experiment_judge.py",
+      "boundary": "结构保留判定不证明实验结论正确；本项目误接/失联/计数假警三次异常处置继续保留"
+    },
+    {
+      "id": "B13",
+      "layer": "method",
+      "what": "手机视觉 token 结构断言：线性图标 stroke-width=1.7、选中指示条 20×3 圆角、键值行 1px 分组 + tabular-nums、三级文字 token + 安全区",
+      "source": "fanhao Studio web/m/mobile.css（L93/L94-97/L344-347/L7-27）",
+      "source_doc": ".upstream/studio-baseline/software/studio/web/m/mobile.css",
+      "adopted_as": ".workbuddy/scripts/md-console/md_mobile_visual_judge.py",
+      "boundary": "只断一手源结构未改坏；不照抄 iOS 浅色卡片风到工具台（用户明确不要卡片块、定性硬件监控台）"
+    }
+  ],
+  "pending_cleared_reason": "P1-P5 全部于 2026-12-01 补为离线判据：P1→B8、模型包→B9、P2→B10、P3→B11、P4→B12、P5→B13。待办已清零，但每条的 live 真机项仍 UNVERIFIED（见各 boundary / 清单文档）。",
+  "pending": [],
+  "forbidden": [
+    {
+      "id": "F1",
+      "what": "kissqy / B代 / 其它 fork 源码进底座",
+      "verdict": "禁止",
+      "why": "用户「之前拷镜像就弄错了」；底座唯一 fanhao commit"
+    },
+    {
+      "id": "F2",
+      "what": "官方/B代 robotctl 命令链（policy add/load/monitor/health）跨线照抄",
+      "verdict": "禁止",
+      "why": "路① R17→V167 中控根本没有 robotctl 命令（B5 §4 三义消歧）；跨线即错配"
+    },
+    {
+      "id": "F3",
+      "what": "microai-lab Studio / 陆吾 UNO Q 9527 / Arduino App Lab 的源码与端口",
+      "verdict": "禁止",
+      "why": "官方 XL330 线 / 另一硬件线，与路①不同线；只借边界契约不借实现"
+    },
+    {
+      "id": "F4",
+      "what": "--no-camera / --no-tof 裁剪 flag",
+      "verdict": "禁止",
+      "why": "订正㉑ 相机+ToF 必需不可砍"
+    },
+    {
+      "id": "F5",
+      "what": "banana_pcb_locker / power_support 照打",
+      "verdict": "禁止",
+      "why": "订正㉕ 取电改人人 HUB；几何 INCONCLUSIVE_DIMENSION 待卡尺"
+    },
+    {
+      "id": "F6",
+      "what": "把 fanhao web/m 浅色 iOS 卡片风强加给工具台",
+      "verdict": "不照抄",
+      "why": "项目定性硬件监控台、用户明确「不要那么多卡片块」；方向互证不等于照搬样式"
+    }
+  ],
+  "live_verification": {
+    "_note": "P1-P5 的 live 真机项统一联调器（md_live_verify.py）。本段记工具落地与当前真机状态，不改变 borrowed/pending 计数；前提不满足恒 UNVERIFIED。",
+    "tool": ".workbuddy/scripts/microduck-live-monitor/md_live_verify.py",
+    "selftest": "14/14（含前提改坏/dry-run不写/披露不冒充真机/空仓库扫描/口令 pop 一次性 负对照）",
+    "writes_require_apply": ["L1"],
+    "password_env": "MD_SSH_PASS（pop 一次，不进 argv/文件/日志）",
+    "items": [
+      {"id": "L1", "p": "P1", "name": "卸力回执确认", "needs": ["board"], "write": true,
+       "rpc": ["robot.busStatus", "robot.relax"], "socket": "/run/robotd.sock",
+       "verdict_basis": "accepted:true 仅回执；只认回执之后发出的 busStatus 看到 torque_state_confirmed=false"},
+      {"id": "L2", "p": "P2", "name": "断连停步提示（真机状态流）", "needs": ["board"], "write": false,
+       "source": "robotctl monitor --json",
+       "verdict_basis": "真机帧驱动 banner 三态；robotd 自身 deadman 停步仍须人工断网"},
+      {"id": "L3", "p": "P3", "name": "validate-policy / 保真度披露", "needs": ["board", "venv"], "write": false,
+       "verdict_basis": "披露合规≠图兼容；须板上 validate-policy 回执且 report.live_validated=true"},
+      {"id": "L4", "p": "P4", "name": "失败实验保留（仓库实扫）", "needs": ["repo"], "write": false,
+       "verdict_basis": "仓库真实文件五类目+失败项 reason/evidence；空仓库须 PRESERVATION_FAIL"},
+      {"id": "L5", "p": "P5", "name": "手机视觉 token（真机 adb）", "needs": ["adb"], "write": false,
+       "verdict_basis": "adb 设备在线 + 一手 CSS 结构未改坏；移动端实机截图仍须人工核"}
+    ],
+    "last_check": {
+      "date": "2026-12-01",
+      "verdict": "PRECONDITION_FAIL",
+      "preconditions": {"board": false, "adb": false, "venv": true, "repo": true},
+      "live_results": {"L1": "UNVERIFIED", "L2": "UNVERIFIED", "L3": "UNVERIFIED",
+                       "L4": "PASS(仓库实扫，非板在线)", "L5": "UNVERIFIED"},
+      "why": "板两 IP 的 ICMP/SSH22 全不可达且 ARP 无条目；adb devices 空"
+    }
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "live_hardware_accessed": false
+}

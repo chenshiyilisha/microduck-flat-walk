@@ -1,0 +1,405 @@
+{
+  "schema": "microduck-tool-registry/v1",
+  "asof": "2026-12-11",
+  "purpose": "AI 单一入口台账：一条命令定位任意 MicroDuck 工具的调用方式、证据路径、只读/写板边界。避免翻 209 份文档。",
+  "conventions": {
+    "PY": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
+    "ROOT": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15",
+    "path_note": "下方 cmd 用 $PY / $ROOT 占位，实际执行时用真实路径替换；Git Bash 传 /opt/... 需 MSYS2_ARG_CONV_EXCL='*'",
+    "iron_rules": [
+      "UNVERIFIED≠PASS、COLLECTED≠PASS、accepted≠物理动作",
+      "rc=0 不等于功能成功；| tail 吞 rc，取 PIPESTATUS",
+      "写类 intent 绝不暴露 MCP；MCP 只读",
+      "ship_verdict=NOT_SHIPPABLE 直到物理门全过"
+    ]
+  },
+  "layers": {
+    "ledger": "本文件 tool-registry.json（机器可读单一索引）",
+    "script": "各 microduck-*/md_*.py 判定器/探针本体（带 --selftest 负对照）",
+    "cli": "md_toolbox.py（台账查询）+ md_audit_cli.py（31 项审计白名单）",
+    "skill": "~/.workbuddy/skills/microduck-toolbox + microduck-audit-cli",
+    "mcp": "mcp_server.py（只读，默认不注册；需用户 Trust 才激活）"
+  },
+  "tools": [
+    {
+      "id": "audit-cli",
+      "dir": "microduck-audit-cli",
+      "name": "统一只读审计 CLI",
+      "triggers": ["自检", "门禁", "审计证据", "ai-context", "ship_verdict", "省token"],
+      "access": "offline",
+      "entry": "md_audit_cli.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-audit-cli/md_audit_cli.py",
+      "selftest": "--selftest  (30/30)",
+      "common": {"list": "--list", "单个审计": "--run NAME", "全部门禁": "--gate", "AI上下文": "--ai-context", "校验证据": "--verify-evidence --out $ROOT/.workbuddy/evidence/audit-cli-contract.json"},
+      "evidence": ".workbuddy/evidence/audit-cli-contract.json",
+      "note": "31 项白名单+真超时 rc=4+调用审计日志；已修日期漂移（断言注入证据 mtime 当天 today）"
+    },
+    {
+      "id": "board-recon",
+      "dir": "microduck-board-recon",
+      "name": "板级 IPC 权限与家庭暴露面只读侦察",
+      "triggers": ["IPC权限", "socket", "usermod", "暴露面", "8080", "8443", "BLE", "扫码权限", "加robot组"],
+      "access": "board-read",
+      "entry": "md_board_recon.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-board-recon/md_board_recon.py",
+      "selftest": "--selftest  (16/16)",
+      "common": {"探测+落证据": "无参真跑", "JSON输出": "--json"},
+      "evidence": ".workbuddy/evidence/board-recon-20261204/board-recon.json",
+      "note": "一手语义差：configd --allow-group 只认主组、mediad robot 组是文件系统补充组算；radxa 可连、btd EACCES"
+    },
+    {
+      "id": "board-apply",
+      "dir": "microduck-board-apply",
+      "name": "上板最小必要变更（写板）",
+      "triggers": ["上板", "装依赖", "加组", "部署脚本", "zxingcpp", "usermod"],
+      "access": "board-write",
+      "entry": "md_board_apply.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-board-apply/md_board_apply.py",
+      "selftest": "--selftest",
+      "common": {"预检": "--preflight", "应用": "--apply", "验证": "--verify"},
+      "evidence": ".workbuddy/evidence/board-apply-20261204/apply-report.json",
+      "note": "幂等、口令只走 stdin；上一轮 API_VERSION 探测发现板载 hello 版本待复核（任务被中断）"
+    },
+    {
+      "id": "board-change",
+      "dir": "microduck-board-change",
+      "name": "上板配置/寄存器变更清单",
+      "triggers": ["变更清单", "寄存器", "配置清单", "上板改什么"],
+      "access": "offline",
+      "entry": "md_board_change_manifest.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-board-change/md_board_change_manifest.py",
+      "selftest": "--selfcheck",
+      "common": {"导出": "--out FILE"},
+      "evidence": ".workbuddy/evidence/board-change-20261204/board-change-manifest-check.json",
+      "note": "21 项全 VERIFY_ONLY/BLOCKED_PENDING_BOARD，无 APPLIED"
+    },
+    {
+      "id": "hat-inventory",
+      "dir": "microduck-hat-inventory",
+      "name": "HAT 未启用功能盘点",
+      "triggers": ["HAT", "未启用功能", "板载外设"],
+      "access": "offline",
+      "entry": "md_hat_inventory.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-hat-inventory/md_hat_inventory.py",
+      "selftest": "--selftest  (24/24)",
+      "common": {"JSON": "--json"},
+      "evidence": ".workbuddy/evidence/hat-inventory-20261204/hat-inventory.json",
+      "note": "源码引用表盘点，注释/boolean 坑已修"
+    },
+    {
+      "id": "imu-i2c",
+      "dir": "microduck-imu-i2c",
+      "name": "IMU I²C 轮询一手实现与切换判据",
+      "triggers": ["IMU", "I2C轮询", "0x6A", "0x6B", "D1 HAT", "BMI088", "LSM6DSV16X"],
+      "access": "offline",
+      "entry": "md_imu_i2c_audit.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-imu-i2c/md_imu_i2c_audit.py",
+      "selftest": "配套 selftest_all.sh",
+      "common": {"自检": "--selfcheck", "证据": "--out FILE"},
+      "evidence": ".workbuddy/evidence/imu-i2c-20261204/imu-i2c-audit.json",
+      "note": "三芯片不能混：bus源 SPI(LPV)、head_imu=BMI088、HAT U12=0x6A；D1 躯干模块须 0x6B（板上无）"
+    },
+    {
+      "id": "live-monitor",
+      "dir": "microduck-live-monitor",
+      "name": "实时健康/monitor 判定",
+      "triggers": ["monitor", "实时健康", "摔倒", "gz", "五项", "倾角"],
+      "access": "mixed",
+      "entry": "md_monitor_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-live-monitor/md_monitor_judge.py",
+      "selftest": "--selftest (md_monitor_judge)",
+      "common": {"健康探针": "md_health_probe.py (板侧)", "验证": "md_live_verify.py --apply 为写意图，勿轻用"},
+      "evidence": ".workbuddy/evidence/online-probe-20261209.json",
+      "note": "md_live_verify.py --apply 会触发动作，AI 只用只读判据"
+    },
+    {
+      "id": "openmv-contrast",
+      "dir": "microduck-openmv-contrast",
+      "name": "OpenMV 开源对照（许可证/RPC分层/选型）",
+      "triggers": ["OpenMV", "借鉴", "对照", "许可证", "GPL", "zxingcpp", "ARCH"],
+      "access": "offline",
+      "entry": "md_openmv_contrast_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-openmv-contrast/md_openmv_contrast_judge.py",
+      "selftest": "--selftest  (13/13)",
+      "common": {"真证据": "无参 (9 判据)"},
+      "evidence": ".workbuddy/evidence/openmv-contrast-20261208/openmv-contrast-judge.json",
+      "note": "一手原文逐字落盘；AE3 8×8 传感器型号 UNVERIFIED；ROOT=parents[2]（退层假红已修）"
+    },
+    {
+      "id": "rpc-capability",
+      "dir": "microduck-rpc-capability",
+      "name": "RPC 能力/总线/黑匣子/AI 治理探针族",
+      "triggers": ["RPC", "总线", "黑匣子", "intent", "plan-only", "板级探针", "健康"],
+      "access": "mixed",
+      "entry": "md_rpc_capability.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_rpc_capability.py",
+      "selftest": "--selftest",
+      "common": {"板级runner": "md_board_runner.py <board_script> --out FILE", "在线态判定": "md_online_state_judge.py"},
+      "evidence": ".workbuddy/evidence/rpc-capability-20261204/",
+      "note": "80 脚本探针族；SSH 用 md_board_runner.py 独立 runner 模式，口令 stdin；板侧脚本 *_board.py 不直接调"
+    },
+    {
+      "id": "servo-diag",
+      "dir": "microduck-servo-diag",
+      "name": "舵机方向/拖拽诊断",
+      "triggers": ["舵机方向", "拖拽", "dir", "转向反", "舵机不转"],
+      "access": "offline",
+      "entry": "md_dir_drag_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-servo-diag/md_dir_drag_judge.py",
+      "selftest": "配套 selftest_all.sh",
+      "common": {"扫方向": "md_dir_sweep.py"},
+      "evidence": ".workbuddy/evidence/",
+      "note": "方向判据通常吃离线 sweep 证据"
+    },
+    {
+      "id": "stability-safety",
+      "dir": "microduck-stable-motion",
+      "name": "稳定性安全网一手源码防回归判定",
+      "triggers": ["稳定性安全网", "防摔", "holding", "coast", "IMU冻结", "50ms", "1s稳定期", "电压sag", "滤波", "50Hz", "为什么稳"],
+      "access": "offline",
+      "entry": "md_stability_safety_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stability_safety_judge.py",
+      "selftest": "--selftest  (8/8, 4 组负对照)",
+      "common": {"真判定": "无参 (24 条一手锚)", "落证据": "--out FILE"},
+      "evidence": ".workbuddy/evidence/stability-safety-20261209.json",
+      "note": "验证 control48 源码 24 条防摔安全网：holding 3tick/80ms、IMU 50ms/1s/3repeats、滤波 50Hz 图外、scale 不重复乘、电压 8.2/6.6V sag。纯离源码防回归，不连板"
+    },
+    {
+      "id": "stability-series",
+      "dir": "microduck-stable-motion",
+      "name": "时序稳定性判定（N帧 monitor NDJSON）",
+      "triggers": ["时序稳定性", "稳不稳", "时间序列", "漂移", "抖动", "跟踪误差", "gz稳定", "站立30秒", "monitor帧"],
+      "access": "offline",
+      "entry": "md_stability_series_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stability_series_judge.py FRAMES.ndjson",
+      "selftest": "--selftest  (14/14, 6 组负对照)",
+      "common": {"真判定": "FRAMES.ndjson [--out FILE]", "帧来源": "md_record_robotd.py 录真机 monitor 帧"},
+      "evidence": ".workbuddy/evidence/stability-series-20261209.json",
+      "note": "吃 N 帧 params(imu/safety/joints/targets/velocities/loop/odom)，量 gz 漂移/跟踪误差/速度抖动/hz/位移漂移；held 态只判 HELD_STATIC_STABLE 不冒充运动稳、Absent 字段必 UNVERIFIED。真历史帧验证：pre-enable 静态稳、post-enable 抓到 fallen 34/108、handsfree 抓到 yaw 漂移 0.18rad"
+    },
+    {
+      "id": "duck-rec-capture",
+      "dir": "microduck-rpc-capability",
+      "name": "板上 50Hz 原始帧录制（只读订阅，供 IMU 一致性判据用）",
+      "triggers": ["录50Hz", "录原始帧", "duck_rec", "50Hz帧", "采帧", "IMU一致性前置", "subscribe录制"],
+      "access": "board-read",
+      "entry": "md_duck_rec_capture.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_duck_rec_capture.py --secs 15 --out FRAMES.ndjson",
+      "selftest": "--selftest  (11/11, 含采集器只读性核对)",
+      "common": {
+        "录制": "--secs 秒数 --out 本地ndjson（板在线时；只读 subscribe 不碰 intent/torque/寄存器）",
+        "前置": "本机到板的 SSH 必须走真实网卡；若 outline-tap0 劫持 192.0.0.0/9 会假在线，先让退出 VPN 或换网段",
+        "判定": "录完把 NDJSON 喂给 imu-gyro-consistency --frames"
+      },
+      "evidence": ".workbuddy/evidence/imu-gyro-attempt-20261211.json",
+      "note": "2026-12-11 首次尝试：板离线（outline-tap0 把 192.168.50.216 路由到 VPN 隧道 2.0.0.4，SSH banner 5 次全空），未能录帧；历史帧重力在 safety.gravity、陀螺在 imu.gyro，但落盘 8.4Hz，判据 UNVERIFIED_RESOLUTION 不假绿。板上线后一条命令录+判。口令仅进内存不进 argv/日志/证据"
+    },
+    {
+      "id": "imu-gyro-consistency",
+      "dir": "microduck-stable-motion",
+      "name": "IMU 姿态-陀螺物理一致性判据（dg/dt=-ω×g，抓走两三步就摔的根因）",
+      "triggers": ["IMU乱跳", "走两三步就摔", "姿态跳变", "陀螺融合", "gyro", "dg/dt", "物理一致性", "BNO085"],
+      "access": "offline",
+      "entry": "md_imu_gyro_consistency_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_imu_gyro_consistency_judge.py --frames 50HZ.ndjson",
+      "selftest": "--selftest  (10/10, 含 gravity 路径/陀螺错帧负对照)",
+      "common": {
+        "真判定": "--frames FILE.ndjson [--path published|shadow] [--out FILE]（重力取 safety.gravity，p95≤20ms，只数直立走路帧）",
+        "对齐": "publish=gravity 与 gyro 同路过中值用本帧陀螺；shadow=fused 未过中值用下一帧陀螺（上游 judge_block.py）",
+        "缺字段": "缺 gravity/gyro/t → UNVERIFIED_FIELD_MISSING；字段齐但 8.4Hz → UNVERIFIED_RESOLUTION，均不假绿"
+      },
+      "evidence": ".workbuddy/evidence/wuxianguanghe-contrast-20261211/imu-gyro-consistency-realframes.json",
+      "note": "一手 fanhao 10-15 §2.2/§5.5 + judge_block.py：dg/dt=-ω×g，差>5°=物理不可能；陀螺过三点中值晚一帧，错帧会假红；只数 policy=walk&&!limp&&!fallen 且 0.015<dt<0.030。实测 chip 推9s摔3、gyro 推60s推时0摔。2026-12-11 修复静默 bug：原读 imu.gravity（上游/历史帧实为 safety.gravity）且用上一帧陀螺；历史帧现为 UNVERIFIED_RESOLUTION(p95=120ms)，字段齐但分辨率不够。上游成功是其板证据"
+    },
+    {
+      "id": "turn-authority",
+      "dir": "microduck-stable-motion",
+      "name": "转向权威离线判据（指令转速 vs odom 实测、关节目标 vs 实际幅度）",
+      "triggers": ["转向弱", "原地转", "走两三步就摔", "关节只摆一半", "yaw", "转向反向", "turn authority"],
+      "access": "offline",
+      "entry": "md_turn_authority_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_turn_authority_judge.py --frames 50HZ.ndjson",
+      "selftest": "--selftest  (8/8, 含转向弱/反向/缺字段/低分辨率负对照)",
+      "common": {
+        "真判定": "--frames FILE.ndjson [--out FILE]（需 move.requested[2]+odom.yaw+joints[15]+targets[15]+t 且 p95≤20ms）",
+        "口径": "|实测yaw率|/|指令|中位<0.5 判 TURN_AUTHORITY_WEAK；反号判 TURN_DIRECTION_ANOMALY",
+        "边界": "历史帧零摇杆/8.4Hz → UNVERIFIED_NO_TURN/UNVERIFIED_RESOLUTION，不假绿"
+      },
+      "evidence": ".workbuddy/evidence/turn-authority-20261211.json",
+      "note": "一手 kissqy/fanhao 10-15 §6.1：原地右转 58°/s 指令只到 15°/s、左转 84→19、边走边转 61~79→-4~11（含一次反向）；关节 std 比髋偏航57~95%/髋横滚31~56%/膝48~55%/髋俯仰45~67%，上游标未解决且推断与 IMU 无关。本工具离线复算，历史帧 UNVERIFIED_RESOLUTION"
+    },
+    {
+      "id": "wuxianguanghe-contrast",
+      "dir": "microduck-stable-motion",
+      "name": "Doomking/microduck-wuxianguanghe fork 开源对照审计（分层借鉴）",
+      "triggers": ["wuxianguanghe", "无限光河", "Doomking", "开源对照", "借鉴参考", "值不值得借鉴", "体检页", "步态分析", "gait-analysis"],
+      "access": "offline",
+      "entry": "md_wuxianguanghe_contrast_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_wuxianguanghe_contrast_judge.py",
+      "selftest": "--selftest  (9/9, 7 组负对照)",
+      "common": {
+        "真判定": "无参（用逐字落盘一手锚）或 --out FILE",
+        "分层": "AUDIT/SAME/DIFFERENT/MISSING/ENHANCEMENT/OUR_STRENGTH/BOARD"
+      },
+      "evidence": ".workbuddy/evidence/wuxianguanghe-contrast-20261211/wuxianguanghe-contrast-audit.json",
+      "note": "该仓库是 fanhao375/microduck-replica 的 fork（0★/337↑），独有价值=装配/IMU文档；真新东西在上游 12.8。分层结论：SAME(50Hz需求)、MISSING(tree有路径无文件=gait-analysis/duck_rec.py漏拉)、ENHANCEMENT(FFT抖动/跟踪滞后/步频/体检页接地指标/自动回滚验证)、OUR_STRENGTH(负对照+铁律)、BOARD(上游自述站立走路未真机验证)。真判 14 PASS/0 FAIL，ship_verdict 不变"
+    },
+    {
+      "id": "rezero-offset-math",
+      "dir": "microduck-stable-motion",
+      "name": "0x0B 重校偏移数学闭环（抓 offset_changed 假绿）",
+      "triggers": ["0x0B", "重校零位", "offset_changed", "APPLIED_FOLD_OK", "摆姿", "假绿", "偏移寄存器", "零位写对了吗"],
+      "access": "offline",
+      "entry": "md_rezero_offset_math_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_rezero_offset_math_judge.py --report APPLIED.json",
+      "selftest": "--selftest  (15/15, 7 组负对照)",
+      "common": {
+        "真判定": "无参（默认 12-02 真报告）或 --report FILE [--out FILE]"
+      },
+      "evidence": ".workbuddy/evidence/rezero-offset-math-20261209.json",
+      "note": "一手 feetech.py:222 0x0B『把现在位置的读数改成 value，偏移舵机自己算自己存』⇒ 正确写入必满足 (offset_after-(pre-target)) mod 4096==0。真报告 15/15 同余自洽（id=23 的 2085≡-2011 是同一等价类，非写错）；既有 APPLIED_FOLD_OK 只验 offset_changed，不验此关系。数学自洽≠摆姿正确≠本机零位已校准"
+    },
+    {
+      "id": "evidence-resolution",
+      "dir": "microduck-stable-motion",
+      "name": "证据时间分辨率门禁（落盘帧能否支撑 tick 级结论）",
+      "triggers": ["证据分辨率", "采样混叠", "8.4Hz", "落盘频率", "50Hz", "提前量精度", "采样间隔", "时间粒度", "稳稳动起来"],
+      "access": "offline",
+      "entry": "md_evidence_resolution_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_evidence_resolution_judge.py --segment NAME=PATH.ndjson",
+      "selftest": "--selftest  (11/11, 5 组负对照)",
+      "common": {
+        "真判定": "--segment NAME=PATH.ndjson [--segment ...] [--out FILE]",
+        "分层": "loop.hz 控制环 vs 1/Δt 落盘率；现象可观测性 p95 vs 10/20/50/80/100ms"
+      },
+      "evidence": ".workbuddy/evidence/evidence-resolution-20261209.json",
+      "note": "真三段：落盘 8.397/8.398/9.818Hz、p95≈120ms，而 loop.hz≈50；10/20/50/80/100ms 现象全 UNOBSERVABLE，tick 级声称必 FAIL。fall30 传感器读→帧组装陈旧度抖动 81.9ms>IMU 50ms 预算。5 帧基线窗≈600ms 非 100ms。can_claim_motion_stable 恒 false"
+    },
+    {
+      "id": "loop-deadline-budget",
+      "dir": "microduck-stable-motion",
+      "name": "控制环 deadline 预算与启动期 10ms 快速失败闭环",
+      "triggers": ["时序预算", "deadline", "10ms", "20ms", "启动等待", "reg40超时", "为什么卡住", "控制周期"],
+      "access": "offline",
+      "entry": "md_loop_deadline_budget_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_loop_deadline_budget_judge.py",
+      "selftest": "--selftest  (9/9, 5 组负对照)",
+      "common": {"真判定": "无参（默认源码+startup 证据）", "指定源": "--src-root DIR --startup FILE", "落证据": "--out FILE"},
+      "evidence": ".workbuddy/evidence/loop-deadline-budget-20261209.json",
+      "note": "组合审计一手时间预算：telemetry 20ms 占满 50Hz 周期、reg40/42+15IDs 走 CONTROL_READBACK_DEADLINE_MS=10ms、IMU50<holding80<sample100、HOME ramp 2s；12-06 启动 218 条 elapsed≈10220µs 闭环为 10ms 快速失败非慢响应。物理根因仍 UNVERIFIED"
+    },
+    {
+      "id": "fall-onset-baseline",
+      "dir": "microduck-stable-motion",
+      "name": "跌倒 onset 样本基线洁净度（前置门禁）",
+      "triggers": ["基线不洁", "跌倒预警", "onset", "提前量可信吗", "录帧起点", "gz偏离", "为什么预警不准"],
+      "access": "offline",
+      "entry": "md_fall_onset_baseline_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_fall_onset_baseline_judge.py --segment NAME=PATH.ndjson",
+      "selftest": "--selftest  (10/10, 6 组负对照)",
+      "common": {"真判定": "--segment NAME=PATH.ndjson [--segment ...] [--out FILE]", "复用": "md_verify_five.diagnose 的 fallen/joint_range onset，不复制"},
+      "evidence": ".workbuddy/evidence/fall-onset-baseline-20261209.json",
+      "note": "前置门禁：起始5帧 gz≤0.05/track≤0.07rad/vel≤3rad/s（held 态 track 豁免）才算干净基线；不洁片段的提前量是跌倒后信号时间差，NOT_ASSESSABLE。真三段：fall30/post_enable 基线脏，pre_enable 干净无 fall。can_claim_motion_stable 恒 false"
+    },
+    {
+      "id": "deadman-physical",
+      "dir": "microduck-stable-motion",
+      "name": "Deadman 意图归零≠物理静止 / 预警可复现性判定",
+      "triggers": ["deadman", "意图归零", "物理静止", "joint_range", "跌倒预警", "提前量", "为什么又倒了", "稳稳动起来"],
+      "access": "offline",
+      "entry": "md_deadman_physical_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_deadman_physical_judge.py --segment NAME=PATH.ndjson",
+      "selftest": "--selftest  (9/9, 4 组负对照)",
+      "common": {"真判定": "--segment NAME=PATH.ndjson [--segment ...] [--out FILE]", "复用": "md_verify_five.diagnose 单片段提前量算法，不复制"},
+      "evidence": ".workbuddy/evidence/deadman-physical-20261209.json",
+      "note": "真三段证据：deadman 269/269、108/108、28/28 全程 on，但位移 1.269/3.230/0.0002 m；joint_range 提前量 +0.661s vs -6.559s 符号相反⇒NOT_REPRODUCIBLE，禁止升级为闸门。can_claim_motion_stable 恒 false"
+    },
+    {
+      "id": "stable-motion",
+      "dir": "microduck-stable-motion",
+      "name": "真机稳稳动起来 gate 链与当前态判定",
+      "triggers": ["稳稳动起来", "能动吗", "gate", "L2", "133度", "guard ready", "站立路径", "为什么不动"],
+      "access": "offline",
+      "entry": "md_stable_motion_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stable_motion_judge.py",
+      "selftest": "--selftest  (13/13)",
+      "common": {"实时判定": "--probe FILE (默认 online-probe-20261209.json)"},
+      "evidence": ".workbuddy/evidence/stable-motion-20261209.json",
+      "note": "15 判据、can_actuate 恒 false；当前 L2_GUARD_BLOCKED (133°>5°+torque off+guard false+policy off)"
+    },
+    {
+      "id": "stand-walk",
+      "dir": "microduck-stand-walk",
+      "name": "站立五项/走路/统一门禁主目录",
+      "triggers": ["站立", "五项", "走路", "零位", "0x0B", "未校准", "统一门禁", "selftest_all"],
+      "access": "mixed",
+      "entry": "selftest_all.sh",
+      "cmd": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
+      "selftest": "脚本自带 (1826 工具判据)",
+      "common": {"五项判定": "md_verify_five.py", "上电前置": "md_preflight_stand.py", "零位前置": "md_rezero_preflight_board.py", "统一门禁": "selftest_all.sh rc=0 ALL_SELFTESTS_PASS"},
+      "evidence": ".workbuddy/evidence/",
+      "note": "82 脚本，含大量一次性取证；0x0B 重校需人手摆 fold 姿且写寄存器，须用户拍板"
+    },
+    {
+      "id": "tof-wire",
+      "dir": "microduck-tof-wire",
+      "name": "ToF VL53L5CX 测距/标定/触摸判定",
+      "triggers": ["ToF", "测距", "标定", "cm", "厘米", "0x29", "黑盖", "liner", "8x8"],
+      "access": "mixed",
+      "entry": "md_tof_calib.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-tof-wire/md_tof_calib.py",
+      "selftest": "selftest_all.sh / selftest_calib.sh / selftest_touch.sh",
+      "common": {"标定判定": "md_tof_calib_judge.py", "触摸判定": "md_tof_touch_judge.py"},
+      "evidence": ".workbuddy/evidence/",
+      "note": "scale=1.0218421053 offset=4.8684211mm VALID=[5,9]；黑盖=ST焊接/运输 liner 使用前必须拆"
+    },
+    {
+      "id": "webrtc-live",
+      "dir": "microduck-webrtc-live",
+      "name": "WebRTC 真机信令与媒体面对拍",
+      "triggers": ["WebRTC", "8443", "ws", "媒体面", "信令", "consumer", "帧"],
+      "access": "board-read",
+      "entry": "md_webrtc_live_consumer.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-webrtc-live/md_webrtc_live_consumer.py",
+      "selftest": "配套 selftest_all.sh",
+      "common": {"信令hello": "md_webrtc_live_hello.py"},
+      "evidence": ".workbuddy/evidence/webrtc-live-20261204/consumer-media-result.json",
+      "note": "uri=ws://192.168.50.216:8443（明文 ws 非 wss）；289 帧 1280x720 UYVY 已闭环"
+    },
+    {
+      "id": "wifi-qr",
+      "dir": "microduck-wifi-qr",
+      "name": "扫码配网离线实现与状态机",
+      "triggers": ["扫码", "配网", "二维码", "QR", "WIFI:", "net.connect", "zxingcpp"],
+      "access": "offline",
+      "entry": "md_wifi_qr_run.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-wifi-qr/md_wifi_qr_run.py",
+      "selftest": "--selftest (7 模块)",
+      "common": {"解析": "md_wifi_qr_parse.py", "解码": "md_wifi_qr_decode.py", "状态": "--status", "单次": "--once"},
+      "evidence": ".workbuddy/evidence/",
+      "note": "103 判据全绿；端到端真机仍 BLOCKED（依赖安装+一次性授权+摆码未完成）"
+    },
+    {
+      "id": "gyro-fusion-portability",
+      "dir": "microduck-stable-motion",
+      "name": "跨芯片 gyro 融合可移植性判据",
+      "triggers": ["gyro 融合移植", "BNO085 搬 LSM6DSV16X", "可移植性", "跨芯片", "时间基准", "ID200 布局", "0x6A 躯干"],
+      "access": "offline",
+      "entry": "md_gyro_fusion_portability_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_gyro_fusion_portability_judge.py --mode real",
+      "selftest": "--selftest (9/9, 9 组负对照)",
+      "common": {
+        "真判": "--mode real --out FILE（默认，分层 NOT_DIRECTLY_PORTABLE）",
+        "负对照": "--mode all_portable（假装全可照搬，应得 ALL_PORTABLE_COUNTERFACTUAL）"
+      },
+      "evidence": ".workbuddy/evidence/gyro-fusion-portability-20261211.json",
+      "note": "上游 gyro 强绑 BNO085 100Hz 报告序号×10ms；我方 LSM6DSV16X bus 源 SFLP 板内融合，source=lsm6dsv16x 从未上真机。11 项分层 5 NOT_PORTABLE/1 RECALIBRATE/1 UNVERIFIED/1 SOURCE_ONLY/3 PORTABLE；思想可借鉴、参数/字段/地址不可照搬。零写板"
+    }
+  ],
+  "gates": {
+    "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
+    "expect": "ALL_SELFTESTS_PASS rc=0",
+    "tool_criteria_current": 2016,
+    "last_pass": "2026-12-11"
+  }
+}

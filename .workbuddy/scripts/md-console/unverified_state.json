@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "source_doc": "docs/active/microduck-未验证项清单与下一步-2026-12-01.md",
+  "note": "三态机状态；指纹=证据文件内容sha256；本文件不翻 ship_verdict",
+  "items": {
+    "U01": {
+      "title": "主板在线且电量安全",
+      "priority": "P0",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U02": {
+      "title": "真实关节名→ID 映射",
+      "priority": "P1",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U03": {
+      "title": "ID10 运行 mode 来源",
+      "priority": "P1",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U04": {
+      "title": "正式全总线验收",
+      "priority": "P1",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U05": {
+      "title": "抬头方向阻力来源（原「头部太重」已撤回）",
+      "priority": "P1",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U06": {
+      "title": "`robot init` / `enable` 在 fanhao control.48 下可执行",
+      "priority": "P1",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U07": {
+      "title": "IMU 零点真机值 / 校准三件套",
+      "priority": "P1",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U08": {
+      "title": "站 HOME ≥30 s",
+      "priority": "P2",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U09": {
+      "title": "低速迈步与位移跨度",
+      "priority": "P2",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U10": {
+      "title": "BLE Noise 握手 / PIN 门 / 配网 IP 回填",
+      "priority": "P3",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U11": {
+      "title": "App 真机门禁复跑 / 真流",
+      "priority": "P3",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    },
+    "U12": {
+      "title": "整机活体 / 出货判据",
+      "priority": "P4",
+      "status": "todo",
+      "fingerprint": null,
+      "marked_at": null,
+      "reason": null,
+      "regressed_at": null
+    }
+  }
+}
