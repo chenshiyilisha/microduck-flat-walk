@@ -241,9 +241,11 @@ class DuckModelView(context: Context) : View(context) {
         if (m != null) {
             // ── 真孪生：关节角驱动网格位姿；真机 yaw 驱动朝向；电流幅值驱动出力发光 ──
             val t = twin
-            val drivable = t != null && t.jointsDrivable && t.jointAnglesRad != null
-            // 位姿网格：仅真机全关节时替换，否则保持静态基准（绝不把全 0 当站立动画）。
-            val posed = if (drivable) m.withVerts(TwinPose.apply(m, t!!.jointAnglesRad)) else m
+            // 真机可驱动：skeleton 精确 FK 或 joints 近似，二选一（TwinPose.applyTwin 内部判优先级）。
+            val drivable = t != null && (t.skeletonDrivable || (t.jointsDrivable && t.jointAnglesRad != null))
+            // 位姿网格：仅真机数据齐全时替换，否则保持静态基准（绝不把全 0 当站立动画）。
+            // 🔴 skeleton 优先（板端精确 FK），老 daemon 无 skeleton 时才退回关节角近似。
+            val posed = if (drivable) m.withVerts(TwinPose.applyTwin(m, t)) else m
             renderMesh = posed
 
             // 渲染朝向：真机 yaw（度）+ 拖动偏移；无 yaw 时用本地自转 angleDeg。
@@ -276,7 +278,13 @@ class DuckModelView(context: Context) : View(context) {
             // 孪生签名：关节角量化到 0.5° + 出力量化到 1/8，避免 1s tick 内微小抖动狂重渲染。
             var twinSig = 17
             if (drivable) {
-                t!!.jointAnglesRad!!.forEach { twinSig = twinSig * 31 + Math.toDegrees(it).toInt() / 1 }
+                // skeleton 精确驱动时按 delta 四元数量化签名；否则退回关节角整数度。
+                if (t!!.skeletonDrivable && t.skeletonPoses != null) {
+                    twinSig = io.microduck.app.core.SkeletonBind.signature(
+                        TwinPose.skeletonPoses(t.skeletonPoses))
+                } else {
+                    t.jointAnglesRad?.forEach { twinSig = twinSig * 31 + Math.toDegrees(it).toInt() / 1 }
+                }
                 t.activity?.forEach { twinSig = twinSig * 31 + ((it ?: 0.0) * 8).toInt() }
             }
             val angKey = (((renderAngle % 360f) + 360f) % 360f).toInt()

@@ -790,7 +790,7 @@ class MainActivity : AppCompatActivity() {
             }
         })
         col.addView(TextView(this@MainActivity).apply {
-            text = "机体数字孪生 · 关节角驱动（拖动旋转）"
+            text = "机体数字孪生 · 骨骼/关节驱动（拖动旋转）"
             textSize = 12f; setTextColor(c(R.color.md_text_dim))
             setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(2), 0, dp(2))
@@ -2532,11 +2532,17 @@ class MainActivity : AppCompatActivity() {
         val (txt, color) = when {
             t.source == TwinSource.NONE -> "◌ 无状态帧 · 静态基准姿态（非真机）" to R.color.md_text_dim
             t.source == TwinSource.DEMO -> "◈ 演示夹具 · 关节位姿非实机读数" to R.color.md_warn
-            !t.jointsDrivable -> "⚠ 关节角未读到 · UNVERIFIED（非静止正常）" to R.color.md_warn
+            t.skeletonDrivable -> {
+                // skeleton 精确 FK 驱动（v25+）；仍显示跟踪误差提示，但不冒充真机目视验收。
+                val errs = t.trackingErrorRad?.count { it != null && it > TwinState.TRACK_WARN_RAD } ?: 0
+                if (errs > 0) "● 骨骼驱动(精确FK) · $errs 路跟踪误差超阈" to R.color.md_warn
+                else "● 骨骼驱动(精确FK) · 15 body 板端位姿" to R.color.md_ok
+            }
+            !t.jointsDrivable -> "⚠ 关节位姿未读到 · UNVERIFIED（非静止正常）" to R.color.md_warn
             else -> {
                 val errs = t.trackingErrorRad?.count { it != null && it > TwinState.TRACK_WARN_RAD } ?: 0
-                if (errs > 0) "● 真机关节驱动 · $errs 路跟踪误差超阈" to R.color.md_warn
-                else "● 真机关节驱动 · ${t.jointAnglesRad?.size ?: 0}/15 路（实测角）" to R.color.md_ok
+                if (errs > 0) "● 关节近似驱动 · $errs 路跟踪误差超阈" to R.color.md_warn
+                else "● 关节近似驱动 · ${t.jointAnglesRad?.size ?: 0}/15 路（老固件无 skeleton）" to R.color.md_warn
             }
         }
         twinBadgeText.setTextColor(c(color))
