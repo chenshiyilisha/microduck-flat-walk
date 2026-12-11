@@ -1,0 +1,160 @@
+{
+  "verdict": "THERMAL_GAP_IDENTIFIED_NOT_IMPLEMENTED",
+  "mode": "real",
+  "checks": [
+    {
+      "id": "upstream_state_machine_anchored",
+      "level": "IDEAS",
+      "status": "PASS",
+      "detail": "DuckBuddy thermal.rs 一手锚：ThermalEvent 四事件 + ThermalGuard + 滞回 cooled + NaN 门 + 7 单测名",
+      "action": "抹锚即红；Absent≠证据"
+    },
+    {
+      "id": "upstream_wiring_anchored",
+      "level": "IDEAS",
+      "status": "PASS",
+      "detail": "thermal 非孤立代码：构造/too_hot 拒绝走/事件日志 三处接线 sha+锚",
+      "action": "抹接线锚 ⇒ 只是玩具示例，不可借，红"
+    },
+    {
+      "id": "upstream_params_configurable",
+      "level": "IDEAS",
+      "status": "PASS",
+      "detail": "阈值是 params 可配字段（warn/walk_max/sit/hysteresis），sit_c=0 关断",
+      "action": "证明结构可参数化，不绑定具体温度数"
+    },
+    {
+      "id": "our_telemetry_present",
+      "level": "GAP",
+      "status": "PASS",
+      "detail": "我方 control.48 确有温度遥测：bus.rs reg144-146 一次 sync_read、main.rs motor_thermal()→MotorThermal{hottest,max_c,mean_c}",
+      "action": "无遥测则缺口前提不成立，红"
+    },
+    {
+      "id": "our_guard_absent",
+      "level": "GAP",
+      "status": "PASS",
+      "detail": "我方固件树无 ThermalGuard/WalkBlocked/too_hot 等温度消费逻辑 ⇒ 遥测只上报不保护（真缺口）",
+      "action": "若声称已有保护或扫描命中，则本判据结论失效（需重判），红"
+    },
+    {
+      "id": "math_state_machine",
+      "level": "MATH",
+      "status": "PASS",
+      "detail": "Python 复刻 ThermalGuard 数学 7/7 用例通过（分级/滞回/no-flap/单次sit/NaN/关断）",
+      "action": "与 Rust 7 单测同构；改坏滞回即红"
+    },
+    {
+      "id": "not_portable_thresholds",
+      "level": "NOT_PORTABLE",
+      "status": "PASS",
+      "detail": "HL-2915 55/65/60°C 与 6-8°C/min 温升曲线不照搬到 HD-1910(2S)；本轮不设阈值",
+      "action": "照搬上游机型参数即红"
+    },
+    {
+      "id": "boundary_not_implemented",
+      "level": "BOUNDARY",
+      "status": "PASS",
+      "detail": "本轮只做判据+借鉴分析；未在我方固件实现 ThermalGuard、未刷机、未上力",
+      "action": "声称已实现/已刷机即红"
+    },
+    {
+      "id": "boundary_not_verified",
+      "level": "BOUNDARY",
+      "status": "Warn",
+      "detail": "上游 HL-2915 实机温升曲线是上游证据；我方 HD-1910 未跑热测试、无温升数据",
+      "action": "上游实机≠我方实机；Absent≠证据"
+    },
+    {
+      "id": "boundary_guard_is_software",
+      "level": "BOUNDARY",
+      "status": "Warn",
+      "detail": "这是软件保护（拒绝走/坐），不能替代硬件过温断电；E-Stop 无硬件的边界仍成立",
+      "action": "不夸大保护能力"
+    },
+    {
+      "id": "boundary_ship",
+      "level": "BOUNDARY",
+      "status": "UNVERIFIED",
+      "detail": "ship_verdict=NOT_SHIPPABLE；本判据不解除物理门、不改真机状态",
+      "action": "零写板零 intent 零 torque"
+    }
+  ],
+  "n_checks": 11,
+  "counts": {
+    "PASS": 8,
+    "FAIL": 0,
+    "Warn": 2,
+    "UNVERIFIED": 1
+  },
+  "source_verify": {
+    "duck_thermal": {
+      "status": "PASS",
+      "sha256": "0b25ab352813ee4bc064173d7968ce5b60b3d3f1d74294ce9a9e5c8f922194aa",
+      "expect_sha256": "0b25ab352813ee4bc064173d7968ce5b60b3d3f1d74294ce9a9e5c8f922194aa",
+      "missing_anchors": [],
+      "detail": "sha+锚点一致"
+    },
+    "duck_main_wiring": {
+      "status": "PASS",
+      "sha256": "17bde54d8d533d27609b213e5dde218e54aaf585bb6a49d34765861bd2c5dba2",
+      "expect_sha256": "17bde54d8d533d27609b213e5dde218e54aaf585bb6a49d34765861bd2c5dba2",
+      "missing_anchors": [],
+      "detail": "sha+锚点一致"
+    },
+    "duck_params": {
+      "status": "PASS",
+      "sha256": "37356be94b484b6f56e513742b263641573672f7565cf69c31089f74e132d1e2",
+      "expect_sha256": "37356be94b484b6f56e513742b263641573672f7565cf69c31089f74e132d1e2",
+      "missing_anchors": [],
+      "detail": "sha+锚点一致"
+    },
+    "our_bus_telemetry": {
+      "status": "PASS",
+      "sha256": "a3b7ea94f22e3bdcbd6076bb867771e83e48b8d003f6483621ecb47dcafe47ab",
+      "expect_sha256": "a3b7ea94f22e3bdcbd6076bb867771e83e48b8d003f6483621ecb47dcafe47ab",
+      "missing_anchors": [],
+      "detail": "sha+锚点一致"
+    },
+    "our_main_telemetry": {
+      "status": "PASS",
+      "sha256": "2abc9861517cdf297ef917ad7ad85dddd0559840a9060da12fc561e339c3c94f",
+      "expect_sha256": "2abc9861517cdf297ef917ad7ad85dddd0559840a9060da12fc561e339c3c94f",
+      "missing_anchors": [],
+      "detail": "sha+锚点一致"
+    }
+  },
+  "state_machine_cases": [
+    {
+      "name": "cool_raises_nothing",
+      "ok": true
+    },
+    {
+      "name": "heat_warn_sit_walkblock",
+      "ok": true
+    },
+    {
+      "name": "hysteresis_no_flap",
+      "ok": true
+    },
+    {
+      "name": "one_sample_cross_all",
+      "ok": true
+    },
+    {
+      "name": "sit_rearm_after_cool",
+      "ok": true
+    },
+    {
+      "name": "zero_disables_all",
+      "ok": true
+    },
+    {
+      "name": "nan_changes_nothing",
+      "ok": true
+    }
+  ],
+  "ship_verdict": "NOT_SHIPPABLE",
+  "boundary": "上游状态机已证+我方缺口已证；未实现补丁/未刷机/未物理验证，不解除物理门",
+  "source": "Animan-AI/DuckBuddy@main thermal.rs + control48@0791fcd 遥测源码（本地整仓逐字核对）"
+}
