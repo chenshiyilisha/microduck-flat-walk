@@ -1,0 +1,241 @@
+{
+  "verdict": "OFFSET_MATH_CONSISTENT",
+  "n_pass": 13,
+  "n_fail": 0,
+  "n_unverified": 0,
+  "checks": [
+    {
+      "name": "report_dict",
+      "status": "PASS",
+      "detail": "报告是 dict"
+    },
+    {
+      "name": "basis_fold",
+      "status": "PASS",
+      "detail": "basis='fold'"
+    },
+    {
+      "name": "mode_applied",
+      "status": "PASS",
+      "detail": "mode='APPLIED'"
+    },
+    {
+      "name": "negative_control_pass",
+      "status": "PASS",
+      "detail": "negative_control='PASS'"
+    },
+    {
+      "name": "results_15",
+      "status": "PASS",
+      "detail": "results 15 行"
+    },
+    {
+      "name": "ids_complete",
+      "status": "PASS",
+      "detail": "ids=[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "name": "status_pass_all",
+      "status": "PASS",
+      "detail": "原判定 status 全 PASS（非本工具结论）"
+    },
+    {
+      "name": "err_zero_all",
+      "status": "PASS",
+      "detail": "0x0B 应答 err 全 0"
+    },
+    {
+      "name": "targets_match_fold",
+      "status": "PASS",
+      "detail": "target==FOLD_TARGETS 全 15 一致"
+    },
+    {
+      "name": "offset_math_consistent",
+      "status": "PASS",
+      "detail": "(offset_after−(pre−target)) mod 4096 == 0：15/15 一致"
+    },
+    {
+      "name": "existing_gate_blind_spot",
+      "status": "PASS",
+      "detail": "既有 APPLIED_FOLD_OK 仅靠 offset_changed；不验本工具的数学闭环"
+    },
+    {
+      "name": "pos_after_observed",
+      "status": "INFO",
+      "detail": "pos_after==target 8/15（原始 reg56 回读，不作 PASS/FAIL）"
+    },
+    {
+      "name": "pose_correct_not_claimed",
+      "status": "PASS",
+      "detail": "本工具只证偏移数学自洽，不证人摆姿正确（需物理观察）"
+    },
+    {
+      "name": "math_rows_attached",
+      "status": "PASS",
+      "detail": "逐颗 pre/target/offset/expected 已落 stats.rows"
+    }
+  ],
+  "stats": {
+    "ids": 15,
+    "math_match": 15,
+    "mismatches": [],
+    "rows": [
+      {
+        "id": 20,
+        "pre": 1925,
+        "target": 2048,
+        "offset_after": -123,
+        "diff": -123,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -123,
+        "match": true
+      },
+      {
+        "id": 21,
+        "pre": -115,
+        "target": 2048,
+        "offset_after": 1933,
+        "diff": -2163,
+        "residue_mod_4096": 0,
+        "canonical_signed12": 1933,
+        "match": true
+      },
+      {
+        "id": 22,
+        "pre": -1246,
+        "target": 1025,
+        "offset_after": 1825,
+        "diff": -2271,
+        "residue_mod_4096": 0,
+        "canonical_signed12": 1825,
+        "match": true
+      },
+      {
+        "id": 23,
+        "pre": -986,
+        "target": 1025,
+        "offset_after": 2085,
+        "diff": -2011,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -2011,
+        "match": true
+      },
+      {
+        "id": 24,
+        "pre": 223,
+        "target": 2048,
+        "offset_after": -1825,
+        "diff": -1825,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -1825,
+        "match": true
+      },
+      {
+        "id": 30,
+        "pre": 3387,
+        "target": 2048,
+        "offset_after": 1339,
+        "diff": 1339,
+        "residue_mod_4096": 0,
+        "canonical_signed12": 1339,
+        "match": true
+      },
+      {
+        "id": 31,
+        "pre": 1964,
+        "target": 2048,
+        "offset_after": -84,
+        "diff": -84,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -84,
+        "match": true
+      },
+      {
+        "id": 32,
+        "pre": 158,
+        "target": 2048,
+        "offset_after": -1890,
+        "diff": -1890,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -1890,
+        "match": true
+      },
+      {
+        "id": 33,
+        "pre": 3809,
+        "target": 2048,
+        "offset_after": 1761,
+        "diff": 1761,
+        "residue_mod_4096": 0,
+        "canonical_signed12": 1761,
+        "match": true
+      },
+      {
+        "id": 34,
+        "pre": 3792,
+        "target": 2048,
+        "offset_after": 1744,
+        "diff": 1744,
+        "residue_mod_4096": 0,
+        "canonical_signed12": 1744,
+        "match": true
+      },
+      {
+        "id": 10,
+        "pre": 1907,
+        "target": 2048,
+        "offset_after": -141,
+        "diff": -141,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -141,
+        "match": true
+      },
+      {
+        "id": 11,
+        "pre": 446,
+        "target": 2048,
+        "offset_after": -1602,
+        "diff": -1602,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -1602,
+        "match": true
+      },
+      {
+        "id": 12,
+        "pre": 1454,
+        "target": 3071,
+        "offset_after": -1617,
+        "diff": -1617,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -1617,
+        "match": true
+      },
+      {
+        "id": 13,
+        "pre": 2020,
+        "target": 3071,
+        "offset_after": -1051,
+        "diff": -1051,
+        "residue_mod_4096": 0,
+        "canonical_signed12": -1051,
+        "match": true
+      },
+      {
+        "id": 14,
+        "pre": 2568,
+        "target": 2048,
+        "offset_after": 520,
+        "diff": 520,
+        "residue_mod_4096": 0,
+        "canonical_signed12": 520,
+        "match": true
+      }
+    ],
+    "pos_after_eq_target": 8,
+    "existing_gate_offset_changed_only": true
+  },
+  "can_claim_pose_correct": false,
+  "can_claim_motion_stable": false,
+  "ship_verdict_unchanged": "NOT_SHIPPABLE",
+  "report_path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\rezero-20261202-190255\\md-rezero-applied-20261202-190255.json"
+}

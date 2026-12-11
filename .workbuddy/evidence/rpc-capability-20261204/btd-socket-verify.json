@@ -1,0 +1,14 @@
+{
+  "btd_connect": {
+    "config": "CONNECT_OK",
+    "media": "CONNECT_OK"
+  },
+  "btd_in_robot_group": true,
+  "collected_at_utc": "2026-12-04T12:36:14.418663+00:00",
+  "negative_control": {
+    "config": "PermissionError:[Errno 13] Permission denied",
+    "media": "PermissionError:[Errno 13] Permission denied"
+  },
+  "provenance": "BTD_SOCKET_VERIFY_READONLY",
+  "runner_rc": 0
+}

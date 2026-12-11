@@ -1,0 +1,103 @@
+{
+ "gate": {
+  "all_joints_fresh": true,
+  "healthy": true,
+  "homed": false,
+  "policy_enabled": false,
+  "present": [
+   "do",
+   "enable",
+   "head",
+   "init",
+   "look",
+   "mouth",
+   "move",
+   "pose",
+   "relax",
+   "setMode",
+   "skills",
+   "sound",
+   "stop"
+  ],
+  "safe_to_actuate": false,
+  "torque_enabled": false
+ },
+ "mode": "DRY_RUN_NO_BOARD_WRITE",
+ "n_blocked": 3,
+ "n_plan_only": 2,
+ "n_unrecognized": 0,
+ "plan": [
+  {
+   "blockers": [
+    "torque_off",
+    "not_homed",
+    "policy_off"
+   ],
+   "command": "向前走",
+   "matched_keyword": "向前",
+   "method": "robot.move",
+   "parsed_intent": "walk_forward",
+   "reason": "safety_gate_closed",
+   "risk": "motion",
+   "verdict": "BLOCKED"
+  },
+  {
+   "blockers": [
+    "torque_off",
+    "not_homed",
+    "policy_off"
+   ],
+   "command": "左转",
+   "matched_keyword": "左转",
+   "method": "robot.move",
+   "parsed_intent": "turn_left",
+   "reason": "safety_gate_closed",
+   "risk": "motion",
+   "verdict": "BLOCKED"
+  },
+  {
+   "blockers": [
+    "torque_off",
+    "not_homed",
+    "policy_off"
+   ],
+   "command": "站起",
+   "matched_keyword": "站起",
+   "method": "robot.enable",
+   "parsed_intent": "stand_up",
+   "reason": "safety_gate_closed",
+   "risk": "actuation",
+   "verdict": "BLOCKED"
+  },
+  {
+   "command": "叫一声",
+   "matched_keyword": "叫",
+   "method": "robot.sound",
+   "params": {
+    "tag": "greet"
+   },
+   "parsed_intent": "quack",
+   "reason": "harmless_intent_dryrun",
+   "risk": "harmless",
+   "verdict": "PLAN_ONLY"
+  },
+  {
+   "command": "张嘴",
+   "matched_keyword": "张嘴",
+   "method": "robot.mouth",
+   "params": {
+    "open": 0.7
+   },
+   "parsed_intent": "open_mouth",
+   "reason": "harmless_intent_dryrun",
+   "risk": "harmless",
+   "verdict": "PLAN_ONLY"
+  }
+ ],
+ "plan_ground": "offline_evidence",
+ "provenance": "AI_CONTROL_GATEWAY_PLAN_ONLY",
+ "surface_asof": "2026-12-05",
+ "surface_freshness": "FRESH",
+ "surface_sha256": "8cc8ff66ceb5a360abf0a6d84c3b55228d6baca008795b7951f0105b03c17067",
+ "verdict": "AI_PLAN_SAFE"
+}

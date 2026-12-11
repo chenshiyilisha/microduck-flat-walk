@@ -1,0 +1,84 @@
+{
+  "captured_at_epoch": 1796562155.7723773,
+  "chronyd_lines": null,
+  "chronyd_rc": 0,
+  "collected_at_utc": "2026-12-06T13:02:35.041321+00:00",
+  "dmesg_clock_lines": [
+    "[   12.462887] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 6370867519511994 ns",
+    "[   12.601906] PTP clock support registered",
+    "[   12.610279] clocksource: Switched to clocksource arch_sys_counter",
+    "[   13.912193] workingset: timestamp_bits=46 max_order=18 bucket_order=0",
+    "[   14.139367] rk_gmac-dwmac fe010000.ethernet: clock input or output? (output).",
+    "[   14.140677] rk_gmac-dwmac fe010000.ethernet: Enable RX Mitigation via HW Watchdog Timer",
+    "[   14.398527] rk808-rtc rk808-rtc: setting system clock to 2017-08-04T09:00:15 UTC (1501837215)",
+    "[   14.454990] Synopsys Designware Multimedia Card Interface Driver",
+    "[   14.852886] clk: Disabling unused clocks",
+    "[   17.800244] systemd[1]: System time advanced to timestamp on /var/lib/systemd/timesync/clock: Sun 2026-12-06 13:55:47 CST",
+    "[   19.326402] systemd[1]: Starting fake-hwclock-load.service - Restore the current clock...",
+    "[   19.553548] systemd[1]: fake-hwclock-load.service: Deactivated successfully.",
+    "[   19.568597] systemd[1]: Finished fake-hwclock-load.service - Restore the current clock.",
+    "[   19.948938] systemd[1]: Starting systemd-timesyncd.service - Network Time Synchronization...",
+    "[   20.263060] systemd[1]: Started systemd-timesyncd.service - Network Time Synchronization.",
+    "[   20.264855] systemd[1]: Reached target time-set.target - System Time Set.",
+    "[   20.639075] systemd[1]: systemd-machine-id-commit.service - Save Transient machine-id to Disk was skipped because of an unmet condition check (ConditionPathIsMountPoint=/etc/machine-id).",
+    "[   21.485998] panfrost fde60000.gpu: clock rate = 594000000",
+    "[   21.486074] panfrost fde60000.gpu: bus_clock rate = 500000000",
+    "[   21.717755] aicbsp: aicbsp_get_feature, set FEATURE_SDIO_CLOCK 150 MHz",
+    "[   21.903084] systemd[1]: Starting fake-hwclock-load.service - Restore the current clock...",
+    "[   21.916896] systemd[1]: systemd-machine-id-commit.service - Save Transient machine-id to Disk was skipped because of an unmet condition check (ConditionPathIsMountPoint=/etc/machine-id).",
+    "[   21.966778] aicbsp: aicbsp_get_feature, set FEATURE_SDIO_CLOCK 150 MHz",
+    "[   22.008354] systemd[1]: fake-hwclock-load.service: Deactivated successfully.",
+    "[   22.014003] systemd[1]: Finished fake-hwclock-load.service - Restore the current clock.",
+    "[   22.023999] aicbsp: aicbsp_get_feature, set FEATURE_SDIO_CLOCK 150 MHz",
+    "[   22.369747] systemd[1]: Starting fake-hwclock-load.service - Restore the current clock...",
+    "[   22.379299] systemd[1]: systemd-machine-id-commit.service - Save Transient machine-id to Disk was skipped because of an unmet condition check (ConditionPathIsMountPoint=/etc/machine-id).",
+    "[   22.426575] systemd[1]: fake-hwclock-load.service: Deactivated successfully.",
+    "[   22.427795] systemd[1]: Finished fake-hwclock-load.service - Restore the current clock."
+  ],
+  "journal_monotonic": {
+    "n_entries": 4322,
+    "n_jumps_gt120s": 19,
+    "top_jumps": [
+      {
+        "delta_s": 16581,
+        "from": "2026-12-06T13:11:26",
+        "to": "2026-12-06T17:47:47"
+      },
+      {
+        "delta_s": 2680,
+        "from": "2026-12-06T13:11:09",
+        "to": "2026-12-06T13:55:49"
+      },
+      {
+        "delta_s": 2680,
+        "from": "2026-12-06T13:11:09",
+        "to": "2026-12-06T13:55:49"
+      },
+      {
+        "delta_s": 2679,
+        "from": "2026-12-06T13:11:09",
+        "to": "2026-12-06T13:55:48"
+      },
+      {
+        "delta_s": 2679,
+        "from": "2026-12-06T13:11:09",
+        "to": "2026-12-06T13:55:48"
+      }
+    ]
+  },
+  "journal_rc": 0,
+  "note": "read-only; no write",
+  "provenance": "BOARD_CLOCK_JUMP_READONLY_PROBE",
+  "runner_rc": 0,
+  "timesyncd_lines": [
+    "Dec 06 13:55:47 microduck systemd-timesyncd[334]: System clock time advanced to recorded timestamp: Sun 2026-12-06 13:55:47 CST",
+    "Dec 06 13:55:47 microduck systemd-timesyncd[334]: Network configuration changed, trying to establish connection.",
+    "Dec 06 13:55:48 microduck systemd-timesyncd[334]: Network configuration changed, trying to establish connection.",
+    "Dec 06 17:47:47 microduck systemd-timesyncd[334]: Contacted time server 119.28.183.184:123 (2.debian.pool.ntp.org).",
+    "Dec 06 17:47:47 microduck systemd-timesyncd[334]: Initial clock synchronization to Sun 2026-12-06 17:47:47.670803 CST.",
+    "Dec 06 18:09:22 microduck systemd-timesyncd[334]: Timed out waiting for reply from 119.28.183.184:123 (2.debian.pool.ntp.org).",
+    "Dec 06 18:09:33 microduck systemd-timesyncd[334]: Timed out waiting for reply from 119.28.206.193:123 (2.debian.pool.ntp.org).",
+    "Dec 06 18:09:33 microduck systemd-timesyncd[334]: Contacted time server 139.199.215.251:123 (2.debian.pool.ntp.org)."
+  ],
+  "timesyncd_rc": 0
+}

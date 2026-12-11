@@ -1,0 +1,163 @@
+{
+  "evidence_level": "SOURCE_FIRSTHAND + BOARD_UNVERIFIED",
+  "analysis": {
+    "provenance": {
+      "repo": "kissqy/Microduck-kissqy",
+      "commit": "0791fcd44f71c705dc8bb0fbcde405593b52d19b",
+      "files": {
+        "reader": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\robotd\\src\\trunk_imu_i2c.rs",
+          "sha256": "1c092728f198213bf594adf6f142680980d550d3bd3faa03477b2ab3a97e51e0"
+        },
+        "raw_log": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\robotd\\src\\trunk_imu_raw_log.rs",
+          "sha256": "9b78b757264c4377cde89a2fcf63311dcaab2d46e2662f5680abc7e8182fb92a"
+        },
+        "gate": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\duck-control\\src\\trunk_imu.rs",
+          "sha256": "0d99418c9b53e0f0ee6a9c45ca5e55506b43bd086d6aed72a776733757469814"
+        },
+        "codec": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\duck-control\\src\\lsm6dsv16x.rs",
+          "sha256": "573a6d2d1e79b2b1f6d7ff2535e085797c0dc86437a692c360e51f399d2ad65e"
+        },
+        "toml": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\deploy\\robotd.toml",
+          "sha256": "58caf054d5998190f0f1dc6af9033bd6aee110f9350a4316a207af4675161ae0"
+        }
+      }
+    },
+    "reader_ms": {
+      "lsm_poll_ms": 4,
+      "lsm_por_poll_ms": 5,
+      "lsm_stall_ms": 1000,
+      "lsm_words_per_step": 32,
+      "lsm_backlog_words": 48,
+      "io_failure_limit": 5,
+      "bno_poll_ms": 2,
+      "bno_stall_ms": 2000,
+      "retry_min_ms": 500,
+      "retry_max_ms": 10000
+    },
+    "gate": {
+      "max_age_ms": 50,
+      "settle_ms": 1000,
+      "repeats": 3,
+      "sources": [
+        "Bus",
+        "Bno08x",
+        "Lsm6dsv16x"
+      ]
+    },
+    "codec": {
+      "who_am_i_reg": 15,
+      "chip_id": 112,
+      "fifo_status1_reg": 27,
+      "fifo_data_reg": 120,
+      "sflp_odr_reg": 94,
+      "word_len": 7,
+      "sw_por_only": true
+    },
+    "config": {
+      "source_default": true,
+      "i2c_device_default": "/dev/i2c-4",
+      "i2c_address_default": "0x4B",
+      "module_needs_feetech": true,
+      "lsm_addr_warning": true
+    },
+    "reader_evidence": {
+      "arcswap_slot": true,
+      "latest_is_load": true,
+      "no_mutex_in_latest": true
+    },
+    "board": {
+      "imu_bus": "/dev/i2c-3",
+      "lsm_addr": 106,
+      "d1_trunk_module_addr": 107,
+      "lsm_role": "UNVERIFIED_HEAD_OR_TRUNK",
+      "i2c3_neighbours": {
+        "24": "aic3104 codec",
+        "41": "VL53L5CX ToF"
+      }
+    },
+    "bootstrap": {
+      "facts": {
+        "installer_want_build": "1fa8438-feetech-ft6-control.43",
+        "installer_configs": [
+          "hd1910-calibration.saved.toml",
+          "hd1910-calibration.toml",
+          "robotd.saved.toml",
+          "robotd.toml",
+          "servo-test-parameters.json"
+        ],
+        "installer_keeps_calibration": true,
+        "installer_char_i2c": true,
+        "installer_waits_streaming": true,
+        "d1_head_imu_warning": true,
+        "d1_module_must_be_0x6b": true,
+        "verify_two_stage": true,
+        "verify_debug_relaxes": true,
+        "imu_protocol_auto": true,
+        "mount_slots_separate": true,
+        "calibration_source_gate": true,
+        "servo_param_file": true,
+        "tofd_on_i2c4_suggested": true
+      },
+      "sources": {
+        "module_doc": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\docs\\IMU-MODULE.md",
+          "sha256": "fd87d931770082c0b0645c597e1c3f3eaa744e3493f8506253fd54b581f6741d"
+        },
+        "impl_doc": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\docs\\trunk-imu-i2c.zh-CN.md",
+          "sha256": "90f189922d0301b701d1c37bfab95eb216ce25a3831a7484b6d0d571eabf6d4c"
+        },
+        "installer": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\deploy\\imu-module-install.sh",
+          "sha256": "0946abedaa8b8d14d26afb000d146ec4e9e465c22442fe60e76a67512925e09f"
+        },
+        "calibration": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\packaging\\calibration-config.py",
+          "sha256": "8405c1fdfee25555c7f72a9a3c2d1aac4fd39e68837f23daae7ab364c2304d27"
+        },
+        "params": {
+          "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\docs\\lib.rs",
+          "sha256": "513c68b82bbf7e6019f4e41c3e73e42be35fbad93fff70dd8db688a567dd26db"
+        }
+      }
+    }
+  },
+  "verdict": {
+    "verdict": "READY_FOR_BOARD_CHECK",
+    "mode": "ENABLED_PENDING_BOARD",
+    "i2c_bus_risk": "SHARED_WITH_TOF",
+    "drifts": [],
+    "checks": {
+      "source_firsthand": true,
+      "gate_matches_bus": true,
+      "control_never_waits": true,
+      "module_off_by_default": true,
+      "head_imu_ambiguity_documented": true,
+      "verify_needs_two_stage": true
+    },
+    "effective_config": {
+      "source": "lsm6dsv16x",
+      "i2c_device": "/dev/i2c-3",
+      "i2c_address": "0x6b"
+    },
+    "installer": {
+      "required_build": "1fa8438-feetech-ft6-control.43",
+      "board_build_note": "板上是 fanhao control.48（/opt/robot/fanhao/robotd），不满足 installer 的 control.43 硬门槛，只能借流程不能照抄命令",
+      "configs_backed_up": [
+        "hd1910-calibration.saved.toml",
+        "hd1910-calibration.toml",
+        "robotd.saved.toml",
+        "robotd.toml",
+        "servo-test-parameters.json"
+      ],
+      "calibration_not_rolled_back": true
+    },
+    "board_note": "I²C3 上 0x6A 是 LSM6DSV16X，但一手安装文档把 D1 的它叫头部 IMU，躯干模块在 D1 上必须是 0x6B；默认 i2c-4 @0x4B 仍须显式覆盖。",
+    "next_gate": "上板只读核对 source/state/epoch/samples/dropped/errors + sequence 递增 + age<=50ms + 低头两段式 verify-imu（调试模式会卸力，需支架）；未做之前 ship_verdict 保持 NOT_SHIPPABLE。"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "boot_count": 4,
+  "captured_at_epoch": 1796563509.1545184,
+  "collected_at_utc": "2026-12-06T13:25:08.063196+00:00",
+  "history": [
+    {
+      "boot_id": "debbf31cbb5b4cb59df78542a3fd21a9",
+      "boot_line": "-3 debbf31cbb5b4cb59df78542a3fd21a9 Sat 2026-12-05 22:00:01 CST Sun 2026-12-06 11:48:51 CST",
+      "boot_markers": [
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.707757Z  INFO robotd: startup: read main configuration step=1 status=\"starting\" path=/etc/robot/feetech-ft5/robotd.toml",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.771012Z  INFO robotd: startup status step=1 status=\"success\" detail=\"配置读取、实例锁、IPC socket、控制线程已启动\"",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.786245Z  INFO robotd: startup status step=2 status=\"starting\" detail=\"读取保存标定、打开串口、关闭并确认扭矩、初始化 IMU\"",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.807720Z  WARN robotd: native Feetech selected; startup torque OFF confirmed; init/enable remains explicit",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.808255Z  INFO robotd: startup status step=2 status=\"waiting\" detail=\"等待第一份有效关节与 IMU 反馈；未发送目标\"",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.815970Z  INFO robotd: startup status step=2 status=\"waiting\" detail=\"关节反馈已有效；确认 IMU 融合就绪；未发送目标\""
+      ],
+      "first_lines": [
+        "2026-12-05T22:00:04+08:00 microduck systemd[1]: Starting robotd.service - Robot control daemon...",
+        "2026-12-05T22:00:04+08:00 microduck systemd[1]: Started robotd.service - Robot control daemon.",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.707757Z  INFO robotd: startup: read main configuration step=1 status=\"starting\" path=/etc/robot/feetech-ft5/robotd.toml",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.757681Z  WARN robotd: starting service=\"robotd\" build=0.15.1 (rev unknown, not a CI build) exe=/opt/robot/fanhao/robotd pid=976",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.771012Z  INFO robotd: startup status step=1 status=\"success\" detail=\"配置读取、实例锁、IPC socket、控制线程已启动\"",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.782213Z  INFO robotd: serving robot IPC path=/run/robotd.sock mode=\"660\" model_api=2"
+      ],
+      "idx": -3,
+      "journal_lines": 30,
+      "journal_rc": 0,
+      "open_wait": {
+        "count": 0,
+        "max": null,
+        "min": null
+      },
+      "read_wait": {
+        "count": 0,
+        "max": null,
+        "min": null
+      },
+      "takeoff_count": 1,
+      "takeoff_ctx": [
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.782213Z  INFO robotd: serving robot IPC path=/run/robotd.sock mode=\"660\" model_api=2",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.786245Z  INFO robotd: startup status step=2 status=\"starting\" detail=\"读取保存标定、打开串口、关闭并确认扭矩、初始化 IMU\"",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.807720Z  WARN robotd: native Feetech selected; startup torque OFF confirmed; init/enable remains explicit",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.808255Z  INFO robotd: startup status step=2 status=\"waiting\" detail=\"等待第一份有效关节与 IMU 反馈；未发送目标\"",
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.815970Z  INFO robotd: startup status step=2 status=\"waiting\" detail=\"关节反馈已有效；确认 IMU 融合就绪；未发送目标\""
+      ],
+      "takeoff_lines": [
+        "2026-12-05T22:00:04+08:00 microduck robotd[976]: 2026-12-05T14:00:04.807720Z  WARN robotd: native Feetech selected; startup torque OFF confirmed; init/enable remains explicit"
+      ]
+    },
+    {
+      "boot_id": "44406f69194c419e873f5d2a4fbbca72",
+      "boot_line": "-2 44406f69194c419e873f5d2a4fbbca72 Sun 2026-12-06 12:00:16 CST Sun 2026-12-06 12:00:17 CST",
+      "boot_markers": [],
+      "first_lines": [
+        "-- No entries --"
+      ],
+      "idx": -2,
+      "journal_lines": 1,
+      "journal_rc": 0,
+      "open_wait": {
+        "count": 0,
+        "max": null,
+        "min": null
+      },
+      "read_wait": {
+        "count": 0,
+        "max": null,
+        "min": null
+      },
+      "takeoff_count": 0,
+      "takeoff_ctx": [],
+      "takeoff_lines": []
+    },
+    {
+      "boot_id": "1f65ecdfc21740deb1848c8b1b685eef",
+      "boot_line": "-1 1f65ecdfc21740deb1848c8b1b685eef Sun 2026-12-06 13:11:09 CST Sun 2026-12-06 13:11:11 CST",
+      "boot_markers": [],
+      "first_lines": [
+        "-- No entries --"
+      ],
+      "idx": -1,
+      "journal_lines": 1,
+      "journal_rc": 0,
+      "open_wait": {
+        "count": 0,
+        "max": null,
+        "min": null
+      },
+      "read_wait": {
+        "count": 0,
+        "max": null,
+        "min": null
+      },
+      "takeoff_count": 0,
+      "takeoff_ctx": [],
+      "takeoff_lines": []
+    },
+    {
+      "boot_id": "b980b797e1c24a368c4ee82f643e0e57",
+      "boot_line": "0 b980b797e1c24a368c4ee82f643e0e57 Sun 2026-12-06 13:11:09 CST Sun 2026-12-06 21:25:08 CST",
+      "boot_markers": [
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.424712Z  INFO robotd: startup: read main configuration step=1 status=\"starting\" path=/etc/robot/feetech-ft5/robotd.toml",
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.473456Z  INFO robotd: startup status step=1 status=\"success\" detail=\"配置读取、实例锁、IPC socket、控制线程已启动\"",
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.479051Z  INFO robotd: startup status step=2 status=\"starting\" detail=\"读取保存标定、打开串口、关闭并确认扭矩、初始化 IMU\"",
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.567352Z  INFO robotd: startup status step=2 status=\"waiting\" detail=\"bus transaction failed: torque readback at register 40: bus tr",
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.580071Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction",
+        "2026-12-06T17:47:56+08:00 microduck robotd[970]: 2026-12-06T09:47:55.999908Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction"
+      ],
+      "first_lines": [
+        "2026-12-06T13:11:13+08:00 microduck systemd[1]: Starting robotd.service - Robot control daemon...",
+        "2026-12-06T13:11:13+08:00 microduck systemd[1]: Started robotd.service - Robot control daemon.",
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.424712Z  INFO robotd: startup: read main configuration step=1 status=\"starting\" path=/etc/robot/feetech-ft5/robotd.toml",
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.462256Z  WARN robotd: starting service=\"robotd\" build=0.15.1 (rev unknown, not a CI build) exe=/opt/robot/fanhao/robotd pid=970",
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.473456Z  INFO robotd: startup status step=1 status=\"success\" detail=\"配置读取、实例锁、IPC socket、控制线程已启动\"",
+        "2026-12-06T13:11:13+08:00 microduck robotd[970]: 2026-12-06T05:11:13.477244Z  INFO robotd: serving robot IPC path=/run/robotd.sock mode=\"660\" model_api=2"
+      ],
+      "idx": 0,
+      "journal_lines": 274,
+      "journal_rc": 0,
+      "open_wait": {
+        "count": 219,
+        "max": 6540,
+        "min": 0
+      },
+      "read_wait": {
+        "count": 0,
+        "max": null,
+        "min": null
+      },
+      "takeoff_count": 1,
+      "takeoff_ctx": [
+        "2026-12-06T19:44:23+08:00 microduck robotd[970]: 2026-12-06T11:44:23.746836Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction",
+        "2026-12-06T19:44:56+08:00 microduck robotd[970]: 2026-12-06T11:44:56.082903Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction",
+        "2026-12-06T19:45:16+08:00 microduck robotd[970]: 2026-12-06T11:45:16.478323Z  WARN robotd: native Feetech selected; startup torque OFF confirmed; init/enable remains explicit",
+        "2026-12-06T19:45:16+08:00 microduck robotd[970]: 2026-12-06T11:45:16.479426Z  INFO robotd: startup status step=2 status=\"waiting\" detail=\"等待第一份有效关节与 IMU 反馈；未发送目标\"",
+        "2026-12-06T19:45:16+08:00 microduck robotd[970]: 2026-12-06T11:45:16.486413Z  INFO robotd: startup status step=2 status=\"waiting\" detail=\"关节反馈已有效；确认 IMU 融合就绪；未发送目标\""
+      ],
+      "takeoff_lines": [
+        "2026-12-06T19:45:16+08:00 microduck robotd[970]: 2026-12-06T11:45:16.478323Z  WARN robotd: native Feetech selected; startup torque OFF confirmed; init/enable remains explicit"
+      ]
+    }
+  ],
+  "note": "read-only; attempt=N 是内部重试计数，不受墙钟校准影响；无 write/intent/torque",
+  "provenance": "BOARD_BOOT_HISTORY_READONLY_PROBE",
+  "runner_rc": 0
+}

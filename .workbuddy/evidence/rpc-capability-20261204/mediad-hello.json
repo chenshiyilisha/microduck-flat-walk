@@ -1,0 +1,15 @@
+{
+  "all_result_keys": [
+    "api_version",
+    "daemon_version",
+    "revision"
+  ],
+  "api_version": 40,
+  "collected_at_utc": "2026-12-04T13:01:37.963349+00:00",
+  "daemon_version": "0.15.1",
+  "provenance": "MEDIAD_HELLO_BOARD_READONLY",
+  "raw": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"api_version\":40,\"daemon_version\":\"0.15.1\",\"revision\":\"1fa8438-feetech-media-demand.1\"}}\n",
+  "revision": "1fa8438-feetech-media-demand.1",
+  "runner_rc": 0,
+  "status": "OK"
+}

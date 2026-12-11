@@ -1,0 +1,23 @@
+{
+  "host": "192.168.50.216",
+  "collected_at_utc": "2026-12-06T10:19:58.164281+00:00",
+  "captured_at_epoch": 1796552399.2993834,
+  "captured_at_utc": "2026-12-06T10:19:58.164281+00:00",
+  "source_probe": "online-probe-20261206-1819.json",
+  "ssh_banner_ok": true,
+  "ping_ok": true,
+  "robotd_active": true,
+  "ttyS2_present": true,
+  "any_joint_reply": null,
+  "joints_len": 0,
+  "rx_bytes": 0,
+  "bad_checksums": 0,
+  "healthy": false,
+  "ticks": 0,
+  "startup_failures": 1814,
+  "phase": "waiting_for_bus",
+  "imu_ready": false,
+  "all_joints_fresh": false,
+  "capture": "auto-collected from online-probe JSON by md_board_obs_collect.py (offline)",
+  "net_field_map": "banner->ssh_banner_ok, ping_loss_pct->ping_ok, services_active->robotd_active, tty_probe.dev_ttyS2->ttyS2_present; unmapped fields stay None (Absent!=evidence)"
+}

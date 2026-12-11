@@ -1,0 +1,13 @@
+{
+  "captured_at_epoch": 1796120948.9922855,
+  "captured_at_iso": "2026-12-01T10:29:08Z",
+  "source": "robotctl",
+  "host": "192.168.50.216",
+  "commands": [
+    "robotctl monitor --json",
+    "robotctl health --json"
+  ],
+  "frames": 0,
+  "hostkey_policy": "pinned",
+  "note": "真回包录制；口令不落盘；帧内 t 是相对秒数，新鲜度以 captured_at_epoch 为准"
+}

@@ -1,0 +1,46 @@
+{
+  "captured_at_epoch": 1796557936.5847769,
+  "collected_at_utc": "2026-12-06T11:52:23.124726+00:00",
+  "duck-journal.service_cat": {
+    "err": "No files found for duck-journal.service.",
+    "out": "",
+    "rc": 1
+  },
+  "duck-journal.service_isactive": {
+    "err": "",
+    "out": "inactive",
+    "rc": 4
+  },
+  "duck-journal.service_isenabled": {
+    "err": "",
+    "out": "not-found",
+    "rc": 4
+  },
+  "duck-rec.service_cat": {
+    "err": "No files found for duck-rec.service.",
+    "out": "",
+    "rc": 1
+  },
+  "duck-rec.service_isactive": {
+    "err": "",
+    "out": "inactive",
+    "rc": 4
+  },
+  "duck-rec.service_isenabled": {
+    "err": "",
+    "out": "not-found",
+    "rc": 4
+  },
+  "duck_rec_script": {
+    "err": "",
+    "out": "ls: cannot access '/home/radxa/tools/r17/rec/': No such file or directory",
+    "rc": 0
+  },
+  "provenance": "BLACKBOX_UNIT_EXIST_READONLY",
+  "runner_rc": 0,
+  "unit_files_find": {
+    "err": "",
+    "out": "ls: cannot access '/etc/systemd/system/duck-*.service': No such file or directory\nls: cannot access '/lib/systemd/system/duck-*.service': No such file or directory",
+    "rc": 0
+  }
+}

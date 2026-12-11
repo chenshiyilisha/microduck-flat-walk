@@ -1,0 +1,1310 @@
+{
+  "audits": [
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "action-obs",
+      "sha256": "8a7ccdce1929d5a9fc110641a8cb103f11debb761f14cfbfcd755b303c4fbd65",
+      "verdict": "ACTION_OBS_SAFETY_AUDIT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "onnx-bound",
+      "sha256": "d7e55bc22ec4e1577d3ee16d5b7ae75d8f0f72fcd304126a426b05c34a7166b4",
+      "verdict": "ONNX_BOUND_UNBOUNDED_FEEDBACK_STABLE"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "intent-escalation",
+      "sha256": "0fd7da52db3ce6abad87fe01b1ad56d16b1e473e131eff28a426fa02df7122ce",
+      "verdict": "INTENT_ESCALATION_STATIC_PROVEN"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "joint-limit",
+      "sha256": "5b9115ff1b95d9e138125e505ee5162572b5d9c8e285ad28de37da807e3951d2",
+      "verdict": "JOINT_LIMIT_AUTHORITY_PRESENT_HOMEPATH_UNPLANNED"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "home-ramp-kinematic",
+      "sha256": "1ff3f2307dd77b607610d41d810bfc4fe0dc6ce9603da3e93954ccaf3e6059ad",
+      "verdict": "HOME_RAMP_KINEMATIC_AUDIT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "ps5-feasibility",
+      "sha256": "cfa933f638267fe4aedb8c4e67baf62371044f88d359dfb73ed3bd9176ab6633",
+      "verdict": "PS5_BOARD_NOT_PAIRED"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "home-ramp-selfcollision",
+      "sha256": "b7d67b6a56be7454ee5f533e4fcfc32aee9c849d885df8d7665a495d500628e1",
+      "verdict": "HOME_RAMP_SELFCOLLISION_SIM_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "opensource-gap",
+      "sha256": "f63cb065a65cbe19382b96ed7dcf4185bf4e76ceb532937c46a6313e706c641e",
+      "verdict": "OPENSOURCE_GAP_AUDIT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "bus-fault",
+      "sha256": "ab285f6aa7d914a4033599a65c06b2ef12fe47247c3c9fcf503deb80a007dfe8",
+      "verdict": "BUS_FAULT_SEMANTICS_AUDIT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "estop-fault-domain",
+      "sha256": "7c117038b7f45af24b9f02c986157516505f8c519f1f915d247e9ff5cbd0bb76",
+      "verdict": "ESTOP_FAULT_DOMAIN_AUDIT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "update-gate",
+      "sha256": "8ecc40c7170c76eff9e977cc6e5b10ef05bcdab4acd63b9fefc1d4b75b0f6646",
+      "verdict": "UPDATE_GATE_ROLLBACK_AUDIT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "zero-calibration",
+      "sha256": "f48c0839a35c24a616eb0961171df7f591ff238e10333d85bdf84d277d77d402",
+      "verdict": "ZERO_CALIBRATION_AUDIT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "mcp-exposure",
+      "sha256": "103d4c62257cf39ddc83a934cc8d533be4f1a961ae3c4976d75a638661dd32b5",
+      "verdict": "MCP_EXPOSURE_DEFERRED_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "agent-context-safety",
+      "sha256": "a1a7afa4f8eaecbfe8385799e61746b2b616fedada4e162c66b6c93b27116c65",
+      "verdict": "AGENT_CONTEXT_SAFETY_AUDIT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "journald-persist",
+      "sha256": "1f15949c5db05345661abea119bdbd9768bd0609a4579180d73082ae4ac3866c",
+      "verdict": "JOURNALD_PERSIST_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "stale-context",
+      "sha256": "586ea90b774b5efd8f6dccd6f67aabc97c8f07a0b07c980f0dfbf4dddda2ac8d",
+      "verdict": "STALE_CONTEXT_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "plan-freshness",
+      "sha256": "136e9e1895baf008e4be676c7ef8bc2d5b1d3309a7931d199b0bbb06d39fa8d8",
+      "verdict": "PLAN_FRESHNESS_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "board-link",
+      "sha256": "8664334cee4047c15103573ba0e6b748b02a26888bd48b41b02cd3f9b1a44bd1",
+      "verdict": "BOARD_LINK_DIAG_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "bus-blackout",
+      "sha256": "173710bd3816618197d209333ff27704c6751b17f62c2b3cd6e62668fa987730",
+      "verdict": "BUS_BLACKOUT_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "board-quick-diag",
+      "sha256": "ab8e26a5e0001dca7203c6e3632eccb660b6b103bc76d592298e08b8656659e4",
+      "verdict": "BOARD_QUICK_DIAG_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "board-obs-collect",
+      "sha256": "1832ce4ffbe63585e59d2a03b587153894c7f54853135edcb2737f6e063ad22a",
+      "verdict": "OBS_COLLECT_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "tty-console",
+      "sha256": "921da38d062917b733d801bbc3018bad6559f315fbc0e0e4246b920bb14759d5",
+      "verdict": "TTY_CONSOLE_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "bus-txrx",
+      "sha256": "3463fe335b9a0c6647cb3f520057a890027e4ae104f52455ba192c5b00cb0a01",
+      "verdict": "BUS_TXRX_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "bus-regression",
+      "sha256": "f9dc05147a7ffa8ac27ee017d6081600294bb8be43cd50a5cbc6929bb39f7c80",
+      "verdict": "BUS_REGRESSION_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "blackbox-write-gate",
+      "sha256": "57b798830d6a951a0f58f43f1dfe04bac8ad6c438c013f070f32afd86286f522",
+      "verdict": "BLACKBOX_WRITE_GATE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "bus-intermittent",
+      "sha256": "61ebf26c109e005096eaf5a09919d7bf355f10eb3020fbd83c2cd54631bb30e3",
+      "verdict": "BUS_INTERMITTENT_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "evidence-window",
+      "sha256": "e7f4303945a69e12b58cfce4f277a4890810c1d0c1e67b5bcc46a377c1d93296",
+      "verdict": "EVIDENCE_WINDOW_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "clock-epoch",
+      "sha256": "350cf46220f88d5984917dafab9c704c6fbf055eaf1ebd0a42ac1534a42bb846",
+      "verdict": "CLOCK_EPOCH_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "boot-contrast",
+      "sha256": "d4ee7628acb4742bddeef019fbf52697cbc50d84ea7876385e82db0ac459b861",
+      "verdict": "BOOT_CONTRAST_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "startup-error",
+      "sha256": "7c88ce9ef9603e8d4a204f14ca6fab380d2c9d7749845ec9385d981ad4dae2aa",
+      "verdict": "STARTUP_ERROR_JUDGE_OK"
+    },
+    {
+      "exists": true,
+      "json_parse": true,
+      "name": "blackbox-installed",
+      "sha256": "16367646814d9421b6fe58efeff2a579d76bdb26ccbc7e1c40aca375a3fc3dbe",
+      "verdict": "BLACKBOX_INSTALLED_JUDGE_OK"
+    }
+  ],
+  "boundary": "offline evidence only; no board connection, no intent, no torque, no register write",
+  "checks": [
+    {
+      "detail": "audits=31",
+      "name": "registry_not_empty",
+      "status": "PASS"
+    },
+    {
+      "detail": "missing=[]",
+      "name": "registry_scripts_exist",
+      "status": "PASS"
+    },
+    {
+      "detail": "outside=0",
+      "name": "registry_paths_under_workspace",
+      "status": "PASS"
+    },
+    {
+      "detail": "outside=0",
+      "name": "registry_evidence_under_evidence",
+      "status": "PASS"
+    },
+    {
+      "detail": "hits=[]",
+      "name": "registry_no_board_write_tokens",
+      "status": "PASS"
+    },
+    {
+      "detail": "hits=[]",
+      "name": "registry_no_shell_metachars",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "resolve_known",
+      "status": "PASS"
+    },
+    {
+      "detail": "unknown name must raise KeyError",
+      "name": "resolve_unknown_rejected",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=('X_OK', 8, 0)",
+      "name": "verdict_parser_accepts",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=('X_OK', 7, 1)",
+      "name": "verdict_parser_detects_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "tampered verdict must go FAIL",
+      "name": "evidence_tamper_detected",
+      "status": "PASS"
+    },
+    {
+      "detail": "defaults must be script-relative, not CWD-relative",
+      "name": "ps5_judge_defaults_script_relative",
+      "status": "PASS"
+    },
+    {
+      "detail": "mode=PLAN_ONLY_NO_BOARD_WRITE gate_ok=False",
+      "name": "ai_context_plan_only",
+      "status": "PASS"
+    },
+    {
+      "detail": "allow=['chirp', 'open_mouth', 'quack'] blocked=['look_center', 'pick_up', 'relax', 'sit', 'stand_up', 'stop', 'turn_left', 'turn_right', 'walk_backward', 'walk_forward']",
+      "name": "ai_context_blocks_motion",
+      "status": "PASS"
+    },
+    {
+      "detail": "chars=507",
+      "name": "ai_context_token_budget",
+      "status": "PASS"
+    },
+    {
+      "detail": "compact context must not carry write intents",
+      "name": "ai_context_no_write_tokens",
+      "status": "PASS"
+    },
+    {
+      "detail": "even open gate must stay plan-only",
+      "name": "ai_context_gate_open_still_dryrun",
+      "status": "PASS"
+    },
+    {
+      "detail": "ground=offline_evidence asof=2026-12-05",
+      "name": "ai_context_marks_offline_ground",
+      "status": "PASS"
+    },
+    {
+      "detail": "next=['wait bus fresh before any calibration', 'fold 0x0B re-zero (human pose)']",
+      "name": "ai_context_next_tracks_fresh",
+      "status": "PASS"
+    },
+    {
+      "detail": "next=['re-probe live board before any intent']",
+      "name": "ai_context_open_gate_demands_reprobe",
+      "status": "PASS"
+    },
+    {
+      "detail": "freshness=STALE age=26325 next0=re-probe live board: snapshot is 26325 days old",
+      "name": "ai_context_stale_forces_reprobe",
+      "status": "PASS"
+    },
+    {
+      "detail": "freshness=FRESH age=0",
+      "name": "ai_context_fresh_no_false_stale",
+      "status": "PASS"
+    },
+    {
+      "detail": "age=6 freshness=STALE",
+      "name": "ai_context_carries_age",
+      "status": "PASS"
+    },
+    {
+      "detail": "default=180.0",
+      "name": "timeout_default_positive",
+      "status": "PASS"
+    },
+    {
+      "detail": "rejected=5/5",
+      "name": "timeout_rejects_invalid",
+      "status": "PASS"
+    },
+    {
+      "detail": "fast_rc=0 slow_timeout=True slow_rc=4",
+      "name": "subprocess_timeout_enforced",
+      "status": "PASS"
+    },
+    {
+      "detail": "log=E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\audit-cli-invocations.jsonl",
+      "name": "audit_log_path_scoped",
+      "status": "PASS"
+    },
+    {
+      "detail": "jsonl outside evidence must be rejected",
+      "name": "audit_log_rejects_outside",
+      "status": "PASS"
+    },
+    {
+      "detail": "keys=['name', 'phase', 'rc', 'seconds', 'timed_out', 'ts', 'verdict']",
+      "name": "audit_record_minimal",
+      "status": "PASS"
+    },
+    {
+      "detail": "run_audit must route through timeout+audit helpers",
+      "name": "run_audit_wires_timeout",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\rpc-capability-20261204\\action-obs-safety-audit.json",
+      "name": "action-obs:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "action-obs:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='ACTION_OBS_SAFETY_AUDIT_OK' want='ACTION_OBS_SAFETY_AUDIT_OK'",
+      "name": "action-obs:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "action-obs:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=28 want=28",
+      "name": "action-obs:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "action-obs:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\rpc-capability-20261204\\onnx-action-bound-audit.json",
+      "name": "onnx-bound:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "onnx-bound:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='ONNX_BOUND_UNBOUNDED_FEEDBACK_STABLE' want='ONNX_BOUND_UNBOUNDED_FEEDBACK_STABLE'",
+      "name": "onnx-bound:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "onnx-bound:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=9 want=9",
+      "name": "onnx-bound:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "onnx-bound:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\rpc-capability-20261204\\intent-gate-escalation-audit.json",
+      "name": "intent-escalation:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "intent-escalation:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='INTENT_ESCALATION_STATIC_PROVEN' want='INTENT_ESCALATION_STATIC_PROVEN'",
+      "name": "intent-escalation:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "intent-escalation:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=25 want=25",
+      "name": "intent-escalation:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "intent-escalation:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\rpc-capability-20261204\\joint-limit-authority-audit.json",
+      "name": "joint-limit:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "joint-limit:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='JOINT_LIMIT_AUTHORITY_PRESENT_HOMEPATH_UNPLANNED' want='JOINT_LIMIT_AUTHORITY_PRESENT_HOMEPATH_UNPLANNED'",
+      "name": "joint-limit:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "joint-limit:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=27 want=27",
+      "name": "joint-limit:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "joint-limit:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\rpc-capability-20261204\\home-ramp-kinematic-audit.json",
+      "name": "home-ramp-kinematic:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "home-ramp-kinematic:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='HOME_RAMP_KINEMATIC_AUDIT_OK' want='HOME_RAMP_KINEMATIC_AUDIT_OK'",
+      "name": "home-ramp-kinematic:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "home-ramp-kinematic:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=19 want=19",
+      "name": "home-ramp-kinematic:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "home-ramp-kinematic:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\ps5-remote-feasibility.json",
+      "name": "ps5-feasibility:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "ps5-feasibility:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='PS5_BOARD_NOT_PAIRED' want='PS5_BOARD_NOT_PAIRED'",
+      "name": "ps5-feasibility:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "ps5-feasibility:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=9 want=9",
+      "name": "ps5-feasibility:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "ps5-feasibility:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\home-ramp-selfcollision-sim.json",
+      "name": "home-ramp-selfcollision:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "home-ramp-selfcollision:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='HOME_RAMP_SELFCOLLISION_SIM_OK' want='HOME_RAMP_SELFCOLLISION_SIM_OK'",
+      "name": "home-ramp-selfcollision:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "home-ramp-selfcollision:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=10 want=10",
+      "name": "home-ramp-selfcollision:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "home-ramp-selfcollision:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\opensource-gap-audit.json",
+      "name": "opensource-gap:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "opensource-gap:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='OPENSOURCE_GAP_AUDIT_OK' want='OPENSOURCE_GAP_AUDIT_OK'",
+      "name": "opensource-gap:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "opensource-gap:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=10 want=10",
+      "name": "opensource-gap:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "opensource-gap:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\bus-fault-semantics-audit.json",
+      "name": "bus-fault:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "bus-fault:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BUS_FAULT_SEMANTICS_AUDIT_OK' want='BUS_FAULT_SEMANTICS_AUDIT_OK'",
+      "name": "bus-fault:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "bus-fault:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=13 want=13",
+      "name": "bus-fault:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "bus-fault:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\estop-fault-domain-audit.json",
+      "name": "estop-fault-domain:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "estop-fault-domain:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='ESTOP_FAULT_DOMAIN_AUDIT_OK' want='ESTOP_FAULT_DOMAIN_AUDIT_OK'",
+      "name": "estop-fault-domain:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "estop-fault-domain:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=20 want=20",
+      "name": "estop-fault-domain:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "estop-fault-domain:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\update-gate-rollback-audit.json",
+      "name": "update-gate:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "update-gate:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='UPDATE_GATE_ROLLBACK_AUDIT_OK' want='UPDATE_GATE_ROLLBACK_AUDIT_OK'",
+      "name": "update-gate:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "update-gate:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=21 want=21",
+      "name": "update-gate:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "update-gate:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\zero-calibration-audit.json",
+      "name": "zero-calibration:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "zero-calibration:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='ZERO_CALIBRATION_AUDIT_OK' want='ZERO_CALIBRATION_AUDIT_OK'",
+      "name": "zero-calibration:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "zero-calibration:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=16 want=16",
+      "name": "zero-calibration:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "zero-calibration:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\mcp-exposure-audit.json",
+      "name": "mcp-exposure:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "mcp-exposure:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='MCP_EXPOSURE_DEFERRED_OK' want='MCP_EXPOSURE_DEFERRED_OK'",
+      "name": "mcp-exposure:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "mcp-exposure:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=8 want=8",
+      "name": "mcp-exposure:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "mcp-exposure:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\agent-context-safety-audit.json",
+      "name": "agent-context-safety:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "agent-context-safety:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='AGENT_CONTEXT_SAFETY_AUDIT_OK' want='AGENT_CONTEXT_SAFETY_AUDIT_OK'",
+      "name": "agent-context-safety:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "agent-context-safety:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=22 want=22",
+      "name": "agent-context-safety:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "agent-context-safety:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\journald-persist-audit.json",
+      "name": "journald-persist:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "journald-persist:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='JOURNALD_PERSIST_OK' want='JOURNALD_PERSIST_OK'",
+      "name": "journald-persist:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "journald-persist:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=15 want=15",
+      "name": "journald-persist:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "journald-persist:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stale-context-audit.json",
+      "name": "stale-context:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "stale-context:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='STALE_CONTEXT_JUDGE_OK' want='STALE_CONTEXT_JUDGE_OK'",
+      "name": "stale-context:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "stale-context:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=15 want=15",
+      "name": "stale-context:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "stale-context:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\plan-freshness-audit.json",
+      "name": "plan-freshness:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "plan-freshness:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='PLAN_FRESHNESS_OK' want='PLAN_FRESHNESS_OK'",
+      "name": "plan-freshness:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "plan-freshness:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=15 want=15",
+      "name": "plan-freshness:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "plan-freshness:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\board-link-diagnose.json",
+      "name": "board-link:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "board-link:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BOARD_LINK_DIAG_OK' want='BOARD_LINK_DIAG_OK'",
+      "name": "board-link:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "board-link:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=21 want=21",
+      "name": "board-link:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "board-link:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\bus-blackout-audit-20261206.json",
+      "name": "bus-blackout:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "bus-blackout:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BUS_BLACKOUT_JUDGE_OK' want='BUS_BLACKOUT_JUDGE_OK'",
+      "name": "bus-blackout:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "bus-blackout:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=15 want=15",
+      "name": "bus-blackout:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "bus-blackout:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\board-quick-diag.json",
+      "name": "board-quick-diag:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "board-quick-diag:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BOARD_QUICK_DIAG_OK' want='BOARD_QUICK_DIAG_OK'",
+      "name": "board-quick-diag:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "board-quick-diag:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=10 want=10",
+      "name": "board-quick-diag:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "board-quick-diag:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\board-obs-collect-audit.json",
+      "name": "board-obs-collect:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "board-obs-collect:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='OBS_COLLECT_OK' want='OBS_COLLECT_OK'",
+      "name": "board-obs-collect:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "board-obs-collect:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=16 want=16",
+      "name": "board-obs-collect:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "board-obs-collect:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\tty-console-judge.json",
+      "name": "tty-console:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "tty-console:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='TTY_CONSOLE_JUDGE_OK' want='TTY_CONSOLE_JUDGE_OK'",
+      "name": "tty-console:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "tty-console:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=12 want=12",
+      "name": "tty-console:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "tty-console:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\bus-txrx-judge.json",
+      "name": "bus-txrx:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "bus-txrx:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BUS_TXRX_JUDGE_OK' want='BUS_TXRX_JUDGE_OK'",
+      "name": "bus-txrx:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "bus-txrx:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=6 want=6",
+      "name": "bus-txrx:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "bus-txrx:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\bus-regression-judge.json",
+      "name": "bus-regression:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "bus-regression:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BUS_REGRESSION_JUDGE_OK' want='BUS_REGRESSION_JUDGE_OK'",
+      "name": "bus-regression:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "bus-regression:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=8 want=8",
+      "name": "bus-regression:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "bus-regression:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\blackbox-write-gate.json",
+      "name": "blackbox-write-gate:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "blackbox-write-gate:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BLACKBOX_WRITE_GATE_OK' want='BLACKBOX_WRITE_GATE_OK'",
+      "name": "blackbox-write-gate:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "blackbox-write-gate:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=6 want=6",
+      "name": "blackbox-write-gate:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "blackbox-write-gate:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\bus-intermittent-judge.json",
+      "name": "bus-intermittent:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "bus-intermittent:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BUS_INTERMITTENT_JUDGE_OK' want='BUS_INTERMITTENT_JUDGE_OK'",
+      "name": "bus-intermittent:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "bus-intermittent:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=8 want=8",
+      "name": "bus-intermittent:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "bus-intermittent:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\evidence-window-judge.json",
+      "name": "evidence-window:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "evidence-window:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='EVIDENCE_WINDOW_JUDGE_OK' want='EVIDENCE_WINDOW_JUDGE_OK'",
+      "name": "evidence-window:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "evidence-window:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=13 want=13",
+      "name": "evidence-window:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "evidence-window:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\clock-epoch-judge.json",
+      "name": "clock-epoch:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "clock-epoch:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='CLOCK_EPOCH_JUDGE_OK' want='CLOCK_EPOCH_JUDGE_OK'",
+      "name": "clock-epoch:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "clock-epoch:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=16 want=16",
+      "name": "clock-epoch:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "clock-epoch:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\boot-contrast-judge.json",
+      "name": "boot-contrast:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "boot-contrast:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BOOT_CONTRAST_JUDGE_OK' want='BOOT_CONTRAST_JUDGE_OK'",
+      "name": "boot-contrast:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "boot-contrast:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=13 want=13",
+      "name": "boot-contrast:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "boot-contrast:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\startup-error-judge.json",
+      "name": "startup-error:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "startup-error:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='STARTUP_ERROR_JUDGE_OK' want='STARTUP_ERROR_JUDGE_OK'",
+      "name": "startup-error:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "startup-error:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=8 want=8",
+      "name": "startup-error:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "startup-error:checks_no_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\blackbox-installed-judge.json",
+      "name": "blackbox-installed:exists",
+      "status": "PASS"
+    },
+    {
+      "detail": "",
+      "name": "blackbox-installed:json_parse",
+      "status": "PASS"
+    },
+    {
+      "detail": "got='BLACKBOX_INSTALLED_JUDGE_OK' want='BLACKBOX_INSTALLED_JUDGE_OK'",
+      "name": "blackbox-installed:verdict",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=0 want=0",
+      "name": "blackbox-installed:n_fail",
+      "status": "PASS"
+    },
+    {
+      "detail": "got=10 want=10",
+      "name": "blackbox-installed:n_pass",
+      "status": "PASS"
+    },
+    {
+      "detail": "FAIL checks=0",
+      "name": "blackbox-installed:checks_no_fail",
+      "status": "PASS"
+    }
+  ],
+  "generated_at_utc": "2026-12-11T02:06:38.485854+00:00",
+  "n_fail": 0,
+  "n_pass": 216,
+  "tool": "md_audit_cli",
+  "verdict": "AUDIT_CLI_CONTRACT_OK",
+  "workspace": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15"
+}

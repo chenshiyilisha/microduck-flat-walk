@@ -1,0 +1,6 @@
+### sudo -S -p "" i2ctransfer -y 3 w2@0x29 0x01 0x01 r1 2>&1
+OUT 0x3c ERR 
+### sudo -S -p "" i2ctransfer -y 3 w2@0x29 0x01 0x00 r1 2>&1
+OUT 0x1b ERR 
+### sudo -S -p "" i2ctransfer -y 3 w2@0x29 0x01 0x02 r1 2>&1
+OUT 0x93 ERR 

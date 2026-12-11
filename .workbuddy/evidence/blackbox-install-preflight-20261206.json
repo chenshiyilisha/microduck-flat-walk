@@ -1,0 +1,37 @@
+{
+  "captured_at_epoch": 1796558898.558947,
+  "collected_at_utc": "2026-12-06T12:08:17.803074+00:00",
+  "dirs": {
+    "err": "",
+    "out": "ls: cannot access '/home/radxa/tools': No such file or directory\nls: cannot access '/home/radxa/r17': No such file or directory\nls: cannot access '/home/radxa/r17/rec': No such file or directory\ndrwx------ 6 radxa radxa 4096 Dec  3 10:04 /home/radxa",
+    "rc": 2
+  },
+  "health": {
+    "healthy": true,
+    "ticks": 69021,
+    "volts": 8.090219538072178
+  },
+  "note": "read-only; no install/enable/config change",
+  "provenance": "BLACKBOX_INSTALL_PREFLIGHT_READONLY",
+  "radxa_robotctl": {
+    "err": "",
+    "out": "/usr/local/bin/robotctl\n/usr/bin/python3",
+    "rc": 0
+  },
+  "robotctl_health": {
+    "err": "warning: robotd speaks API v43 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.",
+    "out": "{\n  \"robot\": {\n    \"healthy\": true,\n    \"battery\": {\n      \"volts\": 8.090219538072178,\n      \"percent\": 93.13872112951118\n    },\n    \"motors\": {\n      \"hottest\": \"left_hip_yaw\",\n      \"max_c\": 23.0,\n      \"mean_c\": 22.2\n    },\n    \"cpu_temp_c\": 53.125,\n    \"cpu_throttle\": {\n      \"level\": 0,\n      \"max_level\": 6,\n      \"khz\": 1800000,\n      \"max_khz\": 1800000\n    },\n    \"control_loop\": {\n      \"target_hz\": 50.0,\n      \"achieved_hz\": 50.00774502305124,\n      \"ticks\": 69015,\n      \"missed\": 1,\n      \"last_tick_age_ms\": 3\n    },\n    \"bus\": {\n      \"consecutive_errors\": 0,\n      \"startup_failures\": 0\n    },\n    \"imu\": {\n      \"ready\": true,\n      \"stale_blocks\": 0,\n      \"consecutive_stale_blocks\": 0\n    }\n  },\n  \"software\": {\n    \"robotctl\": \"0.15.1\",\n    \"robotctl_revision\": \"1fa84386f07884e27866411bc1ba166977bced95\",\n    \"services\": [\n      {\n        \"name\": \"updaterd\",\n        \"version\": null,\n        \"revision\": null,\n        \"error\": \"cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd\"\n      },\n      {\n        \"name\": \"",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "unit_conflict": {
+    "err": "",
+    "out": "ls: cannot access '/etc/systemd/system/duck-*.service': No such file or directory",
+    "rc": 0
+  },
+  "which_robotctl": {
+    "err": "",
+    "out": "/usr/local/bin/robotctl\nlrwxrwxrwx 1 root root 38 Oct  3 14:43 /usr/local/bin/robotctl -> /opt/robot/daemon/current/bin/robotctl",
+    "rc": 0
+  }
+}

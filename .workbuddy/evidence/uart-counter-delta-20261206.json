@@ -1,0 +1,60 @@
+{
+  "collected_at_utc": "2026-12-06T11:48:16.886433+00:00",
+  "delta": {
+    "1": {
+      "drx": 0,
+      "dtx": 0,
+      "mmio": "fe650000",
+      "rx0": 869,
+      "rx1": 869,
+      "tx0": 2941,
+      "tx1": 2941
+    },
+    "2": {
+      "drx": 588336,
+      "dtx": 42024,
+      "mmio": "fe660000",
+      "rx0": 2434100,
+      "rx1": 3022436,
+      "tx0": 718322,
+      "tx1": 760346
+    }
+  },
+  "interval_s": 35.0,
+  "note": "read-only; /proc/tty/driver/serial sampled twice, 35s apart",
+  "provenance": "UART_COUNTER_DELTA_READONLY",
+  "runner_rc": 0,
+  "sample0": [
+    {
+      "idx": 1,
+      "line": "1: uart:16550A mmio:0xFE650000 irq:31 tx:2941 rx:869",
+      "mmio": "fe650000",
+      "rx": 869,
+      "tx": 2941
+    },
+    {
+      "idx": 2,
+      "line": "2: uart:16550A mmio:0xFE660000 irq:32 tx:718322 rx:2434100",
+      "mmio": "fe660000",
+      "rx": 2434100,
+      "tx": 718322
+    }
+  ],
+  "sample1": [
+    {
+      "idx": 1,
+      "line": "1: uart:16550A mmio:0xFE650000 irq:31 tx:2941 rx:869",
+      "mmio": "fe650000",
+      "rx": 869,
+      "tx": 2941
+    },
+    {
+      "idx": 2,
+      "line": "2: uart:16550A mmio:0xFE660000 irq:32 tx:760346 rx:3022436",
+      "mmio": "fe660000",
+      "rx": 3022436,
+      "tx": 760346
+    }
+  ],
+  "t0": 1796557662.8663652
+}

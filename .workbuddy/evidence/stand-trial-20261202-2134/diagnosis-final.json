@@ -1,0 +1,47 @@
+{
+  "session": "2026-12-02 21:33-21:53 站立五项判据终局诊断",
+  "board": "192.168.50.216 / radxa / fanhao control.48 (robotd API v43, robotctl v37)",
+  "five_criteria": {
+    "best_valid_walk_run": "frames.ndjson / frames-release.ndjson",
+    "F1_fallen": "PASS (0/37 与 0/108 帧 fallen=true)",
+    "F2_gz": "PASS (gz ≈ -0.9996)",
+    "F3_policy": "PASS (policy=walk, held_frames=0)",
+    "F4_gain": "按原判据 FAIL (gain=None 37/37、108/108)；但 main.rs:4077 feetech 后端恒 None，属设计值非故障",
+    "F5_follow": "FAIL (max|joints-targets| 0.2826 rad / 0.2858 rad，tol=0.07 rad≈4.01°)"
+  },
+  "joint_error_breakdown": {
+    "id21_left_hip_roll": "target -10.85° / actual +3.69°，误差 14.54°",
+    "id11_right_hip_roll": "target +12.94° / actual -3.43°，误差 16.36°",
+    "others": "均 ≤5.7°；id23=5.47°、id13=5.69°为次级项"
+  },
+  "root_cause": {
+    "verdict": "左髋横滚 id21 舵机/联轴器机械卡滞；右髋 id11 为地面/手外力约束",
+    "not_software": [
+      "MODE=4 已确认 15/15 (busStatus.hd1910.registers_before_arm)",
+      "goal 寄存器写入正确，reg67 goalReadback 回读 = 目标值",
+      "torque reg40=1、reg55 unlock 均执行",
+      "speed=0 与 speed=100/300/1000 对照均不动，排除速度字段",
+      "move.requested/applied=[0,0,0] 且 limited_by=deadman，排除速度指令",
+      "IMU gz≈-1、fallen=false，排除跌倒/姿态门"
+    ],
+    "decisive_off_ground_test": {
+      "condition": "机器人整体提起、双脚离地，操作者不碰左腿；robotd 停止，直连 /dev/ttyS2",
+      "id11_right_hip_roll": "start=2027 → after=1995（HOME target=1991，差 4 counts≈0.35°），load=0x000f=15 → 正常，之前是地面/手顶住",
+      "id21_left_hip_roll": "start=2082 → speed100/300/1000 均 after=2082（HOME target=2105，差 23 counts≈2.0°），goalRB=0x0839=2105，load=0x0427=1063 → 机械卡死",
+      "conclusion": "离地且无接触仍不转、负载极高 ⇒ id21 本体/联轴器故障，软件无法绕过"
+    }
+  },
+  "tool_changes": [
+    "md_pose_home_auto.py 新增 --settle-tol 参数（默认 15 counts 不变）；以 gate 5°≈57 counts 为界，用 50 counts 仍留余量；自检 17/17 ALL_PASS"
+  ],
+  "evidence_files": [
+    "frames.ndjson (37 帧，policy=walk)",
+    "frames-release.ndjson (108 帧，F1/F2/F3 PASS)",
+    "frames-after-probe.ndjson / frames-handsfree.ndjson / frames-final.ndjson / frames-final2.ndjson (enable 被拒或 held 的对照帧)",
+    "five.json / five-release.json / five-after-probe.json / five-handsfree.json / five-final.json / five-final2.json",
+    "busstatus.ndjson"
+  ],
+  "board_state_after": "robotd 已重启且健康：50.0/50.0 Hz、0 missed、bus ok、IMU ready、7.64V 65%；未改零位/标定/策略文件；MODE=4 仍在 EEPROM",
+  "next_action": "物理检查/更换 id21 左髋横滚舵机或联轴器；修复后重跑 fold HOME 自动摆姿 → enable → 完全松手 12 秒五判据",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

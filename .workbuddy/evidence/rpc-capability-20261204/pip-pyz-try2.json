@@ -1,0 +1,29 @@
+{
+  "collected_at_utc": "2026-12-04T12:51:46.236410+00:00",
+  "import_verify": {
+    "PIL": "OK",
+    "numpy": "OK",
+    "zxingcpp": "OK"
+  },
+  "install": {
+    "err": "",
+    "out": "Pillow\n  Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (6.5 MB)\n     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 16.3 MB/s  0:00:00\nCollecting zxing-cpp\n  Downloading zxing_cpp-3.2.1-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (1.0 MB)\n     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 11.1 MB/s  0:00:00\nInstalling collected packages: zxing-cpp, Pillow, numpy\n\nSuccessfully installed Pillow-13.0.0 numpy-2.5.5 zxing-cpp-3.2.1",
+    "rc": 0
+  },
+  "pip_pyz_download": {
+    "err": "",
+    "out": "-rw-rw-r-- 1 radxa radxa 1891753 Dec  4 20:51 /tmp/md-qr/pip.pyz",
+    "rc": 0
+  },
+  "pip_pyz_version": {
+    "err": "",
+    "out": "pip 26.3 from /tmp/md-qr/pip.pyz/pip (python 3.13)",
+    "rc": 0
+  },
+  "provenance": "PIP_PYZ_TRY",
+  "rollback": "rm -rf /tmp/md-qr",
+  "runner_rc": 0,
+  "target": "/tmp/md-qr/libs",
+  "tmp": "/tmp/md-qr",
+  "verdict": "ALL_DEPS_READY"
+}

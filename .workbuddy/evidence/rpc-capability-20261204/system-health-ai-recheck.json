@@ -1,0 +1,59 @@
+{
+  "collected_at_utc": "2026-12-05T08:41:03.145943+00:00",
+  "failed_raw": {
+    "err": "",
+    "out": "UNIT LOAD ACTIVE SUB DESCRIPTION\n\n0 loaded units listed.\n",
+    "rc": 0
+  },
+  "failed_services": [],
+  "journal_errors": {
+    "all": []
+  },
+  "runner_rc": 0,
+  "sockets": [
+    "configd.sock",
+    "robotd.sock"
+  ],
+  "units": {
+    "btd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "configd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "gamesir-xboxd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "md-wifi-qr": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "mediad": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "padd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "robotd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "updaterd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n",
+      "rc": 0
+    }
+  }
+}

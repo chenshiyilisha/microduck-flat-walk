@@ -1,0 +1,162 @@
+{
+  "verdict": "UPDATE_GATE_ROLLBACK_AUDIT_OK",
+  "n_pass": 21,
+  "n_fail": 0,
+  "anchors": {
+    "rauc_advanced": {
+      "url": "https://rauc.readthedocs.io/en/latest/advanced.html",
+      "checked": "2026-12-05",
+      "facts": {
+        "app_sanity": "On boot, before starting the application, check that the current slot is 'sane'",
+        "poll_after_good": "The service only starts polling after the currently running slot is marked as good",
+        "fallback_storage": "Most bootloaders need some space to persistently store the state of the fallback logic",
+        "single_point": "The selection of which redundant system images should be booted cannot itself be implemented in a redundant component"
+      }
+    },
+    "rauc_reference": {
+      "url": "https://rauc.readthedocs.io/en/latest/reference.html",
+      "checked": "2026-12-05",
+      "facts": {
+        "mark": "Keeps a slot bootable (state == 'good'), makes it unbootable (state == 'bad') or explicitly activates it for the next boot (state == 'active')",
+        "boot_attempts": "boot-attempts defaults to 3",
+        "counter_reset": "marking good means resetting these counters",
+        "boot_status": "good / bad / unknown"
+      }
+    },
+    "bootcount_watchdog": {
+      "url": "https://gandeevan.com/blog/ab-update-rollback-u-boot-bootcount-watchdog",
+      "checked": "2026-12-05",
+      "facts": {
+        "hang_gap": "An A/B update scheme doesn't roll back a bad image. It rolls back a bad image that reboots",
+        "bootcount": "bootcount exceeds bootlimit -> altbootcmd",
+        "hw_watchdog": "a hardware watchdog that is already armed when the failure happens",
+        "open_timeout": "CONFIG_WATCHDOG_OPEN_TIMEOUT",
+        "service_wd": "per-service WatchdogSec with sd_notify WATCHDOG=1",
+        "counter_survive": "bootcount storage survives a watchdog reset"
+      }
+    }
+  },
+  "board": {
+    "out": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"bus\":{\"consecutive_errors\":0,\"startup_failures\":5594},\"control_loop\":{\"achieved_hz\":null,\"last_tick_age_ms\":6031414,\"missed\":0,\"target_hz\":50.0,\"ticks\":0},\"degraded\":true,\"healthy\":false,\"imu\":{\"consecutive_stale_blocks\":0,\"ready\":false,\"stale_blocks\":0},\"reason\":\"motor bus startup: bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10152, bad_checksums=0\"}}\n\n",
+    "healthy_false": true,
+    "degraded_true": true,
+    "bus_startup": true,
+    "ticks_zero": true,
+    "missing15": true
+  },
+  "layers": {
+    "AUDIT": 1,
+    "SAME": 8,
+    "KEY": 2,
+    "ENHANCEMENT": 3,
+    "OUR_STRENGTH": 4,
+    "BOARD": 3
+  },
+  "checks": [
+    {
+      "name": "anchors_complete",
+      "status": "PASS",
+      "detail": "三个一手源 URL+日期+fact 齐全"
+    },
+    {
+      "name": "same_three_way_verdict",
+      "status": "PASS",
+      "detail": "updater 三值判定：healthy 提交 / degraded 提交 / 其他回滚（RAUC 的 good/bad/unknown 同构）"
+    },
+    {
+      "name": "same_degraded_commits_reason",
+      "status": "PASS",
+      "detail": "degraded 提交理由：硬件故障走软件回滚会掩盖故障、连滚下一个 release、暗中换掉他人手上的代码"
+    },
+    {
+      "name": "same_health_is_app_sanity",
+      "status": "PASS",
+      "detail": "我们的 robotctl health 就是 RAUC 要求应用自判的 sanity check；RAUC 只管 slot 状态"
+    },
+    {
+      "name": "same_revert_what_net_is_for",
+      "status": "PASS",
+      "detail": "真正回滚的是 robotd unhealthy / unreachable / 读不懂的回答"
+    },
+    {
+      "name": "same_optional_hardware_not_fatal",
+      "status": "PASS",
+      "detail": "可选硬件缺失不致命——与 RAUC 的『应用 sanity check 由系统定义』同构"
+    },
+    {
+      "name": "same_probe_socket_timeout",
+      "status": "PASS",
+      "detail": "health probe 走 /run/robotd.sock，30s 超时（对应 RAUC 的 health flag + timeout）"
+    },
+    {
+      "name": "key_degraded_is_healthy_false_subset",
+      "status": "PASS",
+      "detail": "degraded 本质是 describe(false,true,...)——healthy 字段同为 false，板况不回滚靠 updater 读三值语义，不是靠 healthy 字段本身"
+    },
+    {
+      "name": "key_updater_reads_tri_state",
+      "status": "PASS",
+      "detail": "updater 的 EXCLUSIVE predicate 明确：health at gate is healthy or degraded"
+    },
+    {
+      "name": "same_boot_counter_file",
+      "status": "PASS",
+      "detail": "boot-counter 文件：更新后 2 次 boot 未达 healthy 则询问再决定（RAUC boot-attempts 同构）"
+    },
+    {
+      "name": "same_known_bad_journal",
+      "status": "PASS",
+      "detail": "known_bad 由 journal 最新结果派生，成功后自清"
+    },
+    {
+      "name": "enhancement_hang_gap_recorded",
+      "status": "PASS",
+      "detail": "bootcount 只回滚会重启的坏镜像；挂起镜像需 watchdog 强迫重启——开源一手已记录"
+    },
+    {
+      "name": "enhancement_watchdog_checklist_recorded",
+      "status": "PASS",
+      "detail": "硬件 watchdog 要点：bootloader 阶段武装 / CONFIG_WATCHDOG_OPEN_TIMEOUT 有限 / per-service WatchdogSec+sd_notify；本仓未见对应项，标 UNVERIFIED 非缺失"
+    },
+    {
+      "name": "enhancement_boot_attempts_default3",
+      "status": "PASS",
+      "detail": "RAUC boot-attempts 默认 3（2 boots 阈值与之同量级，非精确对齐）"
+    },
+    {
+      "name": "strength_board_conditions_not_in_gate",
+      "status": "PASS",
+      "detail": "update_gate 只配三阈值；battery/motor/loop/bus/imu 描述项一律不进 verdict"
+    },
+    {
+      "name": "strength_flat_battery_no_verdict",
+      "status": "PASS",
+      "detail": "一手测试断言：低电量上报但不改变 verdict，否则坏板上的新 release 永远无法验证"
+    },
+    {
+      "name": "strength_broken_loop_not_degraded",
+      "status": "PASS",
+      "detail": "控制循环真坏走 unhealthy 不走 degraded——否则回滚网在最该生效时失效"
+    },
+    {
+      "name": "strength_policy_change_error_is_unhealthy",
+      "status": "PASS",
+      "detail": "策略加载失败（bundle 错）走 unhealthy 触发回滚，正是回滚网的目的"
+    },
+    {
+      "name": "board_degraded_healthy_false_consistent",
+      "status": "PASS",
+      "detail": "板证 healthy=false + degraded=true + reason=motor bus startup：与 describe(false,true,...) 完全一致，不是矛盾读数"
+    },
+    {
+      "name": "board_bus_startup_not_rollback",
+      "status": "PASS",
+      "detail": "总线启动失败 + ticks=0 + 15 ID 全缺走 degraded，按三值规则应提交而非回滚"
+    },
+    {
+      "name": "updater_toml_anchored",
+      "status": "PASS",
+      "detail": "updater.toml 锚非空且可解析为配置文本（Absent fields are not evidence）"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+CONNECT 192.168.1.102
+FINGERPRINT SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s
+=== BOARD (rc=0) ===
+CALIB_CAPTURE frames=12 acked=0x18,0x6A,0x29 stream=VL53L5CX
+RESULT_PATH /tmp/md_tof_calib_result.json
+
+=== VERDICT ===
+{
+  "tier": "UNVERIFIED",
+  "checks": {
+    "truth": [
+      "UNVERIFIED",
+      "no_or_out_of_spec_truth"
+    ]
+  },
+  "true_mm": 0.0,
+  "target": "white",
+  "ambient": "dark"
+}
+POINT_APPENDED n=1 path=E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\.workbuddy\evidence\tof-calib-20261203\points.json
+SESSION_CLOSED

@@ -1,0 +1,17 @@
+{
+  "before": {
+    "degraded": null,
+    "health_rpc": "OK",
+    "healthy": false,
+    "home_start_guard_ready": false,
+    "homed": false,
+    "loaded_models": null,
+    "policy_enabled": false,
+    "reason": "policy unavailable: /opt/robot/policies/releases/seed-v5/deployment-contract.json: No such file or directory (os error 2)",
+    "torque_enabled": false
+  },
+  "collected_at_utc": "2026-12-05T07:23:14.020026+00:00",
+  "result": "DRY_RUN_OK",
+  "runner_rc": 0,
+  "safeToRestart": true
+}

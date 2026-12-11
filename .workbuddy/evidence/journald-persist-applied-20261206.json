@@ -1,0 +1,49 @@
+{
+  "collected_at_utc": "2026-12-06T03:25:12.057759+00:00",
+  "flush": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "mkdir": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "post": {
+    "dir": {
+      "err": "",
+      "out": "drwxr-sr-x+ 3 root systemd-journal 4096 Dec  6 11:25 /var/log/journal\n2755 root systemd-journal\n",
+      "rc": 0
+    },
+    "disk_usage": {
+      "err": "",
+      "out": "Archived and active journals take up 2.3M in the file system.\n",
+      "rc": 0
+    },
+    "journal_files": [
+      "/var/log/journal/b019317eb53d42f393fcd712a607f728/system@a1c7bf2cdad542559d22e80030855dfd-00000000000004d5-000661e368c1eed6.journal",
+      "/var/log/journal/b019317eb53d42f393fcd712a607f728/system@a1c7bf2cdad542559d22e80030855dfd-0000000000000001-000661e368a4f0bf.journal",
+      "/var/log/journal/b019317eb53d42f393fcd712a607f728/system.journal",
+      "/var/log/journal/b019317eb53d42f393fcd712a607f728/system@a1c7bf2cdad542559d22e80030855dfd-0000000000000133-000661e3689f3d32.journal"
+    ],
+    "rollback": "证据写入后不自动删除；回滚需用户拍板: journalctl --vacuum-files=0 && rmdir /var/log/journal",
+    "verified": true
+  },
+  "pre": {
+    "conf": {
+      "err": "",
+      "out": "26:Storage=persistent\n",
+      "rc": 0
+    },
+    "storage_persistent": true
+  },
+  "provenance": "JOURNALD_PERSIST_APPLY",
+  "result": "JOURNALD_PERSIST_ENABLED",
+  "runner_rc": 0,
+  "tmpfiles": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  }
+}

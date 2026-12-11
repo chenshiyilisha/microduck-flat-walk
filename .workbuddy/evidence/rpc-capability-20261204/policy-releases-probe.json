@@ -1,0 +1,57 @@
+{
+  "collected_at_utc": "2026-12-05T06:54:20.623083+00:00",
+  "note": "只读 find/ls/stat/cat；未改任何 policy 文件/配置。",
+  "provenance": "BOARD_POLICY_RELEASES_READONLY",
+  "releases": [
+    {
+      "contract": {
+        "exists": false,
+        "path": "/opt/robot/policies/releases/seed-v5/deployment-contract.json"
+      },
+      "entries": [
+        ".source",
+        "alpha_ground_pick.onnx",
+        "alpha_sitstand.onnx",
+        "alpha_stand.onnx",
+        "alpha_walking.onnx",
+        "ball_kick_left.onnx",
+        "ball_kick_right.onnx",
+        "manifest.json",
+        "roller.onnx",
+        "roller_crouch.onnx",
+        "roulade.onnx",
+        "velstand.onnx"
+      ],
+      "is_dir": true,
+      "json_files": [
+        "manifest.json"
+      ],
+      "onnx_files": [
+        "alpha_sitstand.onnx",
+        "ball_kick_left.onnx",
+        "roulade.onnx",
+        "velstand.onnx",
+        "ball_kick_right.onnx",
+        "roller.onnx",
+        "alpha_ground_pick.onnx",
+        "alpha_walking.onnx",
+        "roller_crouch.onnx",
+        "alpha_stand.onnx"
+      ],
+      "path": "/opt/robot/policies/releases/seed-v5"
+    }
+  ],
+  "robotd_toml_policy_lines": "9:[\"policy\"]\n13:\"walk\" = \"/opt/robot/policies/releases/seed-v5/alpha_stand.onnx\"\n14:\"sitstand\" = \"/opt/robot/feetech-ft5-r5/models/1c94934c6421ec72ed48079cea749668/policy.onnx\"\n15:\"stand\" = \"/opt/robot/policies/releases/seed-v5/alpha_stand.onnx\"\n16:\"ground_pick\" = \"/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx\"\n17:\"kick_left\" = \"/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx\"\n18:\"kick_right\" = \"/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx\"\n19:\"roulade\" = \"/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx\"\n26:\"skill\" = [{ \"name\" = \"roulade\", \"duration\" = 1.0, \"chain\" = true, \"command\" = [0.0, 0.0, 0.0], \"unwind\" = [0.0, 0.0, 0.0], \"unwind_s\" = 0.0, \"params\" = { \"action_scale\" = 1.0, \"gain_ratio\" = 1.0 } }, { \"name\" = \"kick_right\", \"path\" = \"/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx\", \"duration\" = 0.5, \"chain\" = false, \"command\" = [0.0, 0.0, 0.0], \"unwind\" = [0.0, 0.0, 0.0], \"unwind_s\" = 0.0, \"params\" = { \"action_scale\" = 1.0 } }, { \"name\" = \"kick_left\", \"path\" = \"/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx\", \"duration\" = 0.5, \"chain\" = false, \"command\" = [0.0, 0.0, 0.0], \"unwind\" = [0.0, 0.0, 0.0], \"unwind_s\" = 0.0, \"params\" = { \"action_scale\" = 1.0 } }, { \"name\" = \"roller_stand\", \"path\" = \"/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx\", \"duration\" = 5.0, \"chain\" = false, \"command\" = [0.0, 0.0, 0.0], \"unwind\" = [0.0, 0.0, 0.0], \"unwind_s\" = 0.0, \"params\" = { \"action_scale\" = 1.0 } }]",
+  "root": "/opt/robot/policies",
+  "root_exists": true,
+  "root_tree": {
+    "err": "",
+    "out": "d /opt/robot/policies\nd /opt/robot/policies/releases\nd /opt/robot/policies/releases/seed-v5\nf /opt/robot/policies/releases/seed-v5/alpha_ground_pick.onnx\nf /opt/robot/policies/releases/seed-v5/alpha_sitstand.onnx\nf /opt/robot/policies/releases/seed-v5/alpha_stand.onnx\nf /opt/robot/policies/releases/seed-v5/alpha_walking.onnx\nf /opt/robot/policies/releases/seed-v5/ball_kick_left.onnx\nf /opt/robot/policies/releases/seed-v5/ball_kick_right.onnx\nf /opt/robot/policies/releases/seed-v5/manifest.json\nf /opt/robot/policies/releases/seed-v5/roller_crouch.onnx\nf /opt/robot/policies/releases/seed-v5/roller.onnx\nf /opt/robot/policies/releases/seed-v5/roulade.onnx\nf /opt/robot/policies/releases/seed-v5/.source\nf /opt/robot/policies/releases/seed-v5/velstand.onnx\nl /opt/robot/policies/current",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "seed_v5_contract": {
+    "exists": false,
+    "path": "/opt/robot/policies/releases/seed-v5/deployment-contract.json"
+  }
+}

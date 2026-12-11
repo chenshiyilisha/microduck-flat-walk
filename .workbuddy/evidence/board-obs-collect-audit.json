@@ -1,0 +1,89 @@
+{
+  "verdict": "OBS_COLLECT_OK",
+  "n_pass": 16,
+  "n_fail": 0,
+  "checks": [
+    {
+      "name": "pos_rx_bytes_extracted",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "pos_crc_extracted",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "pos_joints_len_zero",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "pos_healthy_false_extracted",
+      "status": "PASS",
+      "detail": "False"
+    },
+    {
+      "name": "pos_ticks_zero_extracted",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "pos_startup_failures_int",
+      "status": "PASS",
+      "detail": "1814"
+    },
+    {
+      "name": "pos_captured_at_from_probe",
+      "status": "PASS",
+      "detail": "2026-12-06T10:19:58.164281+00:"
+    },
+    {
+      "name": "pos_net_fields_mapped",
+      "status": "PASS",
+      "detail": "banner=True ping=True svc=True tty=True"
+    },
+    {
+      "name": "neg_missing_rx_is_none",
+      "status": "PASS",
+      "detail": "None"
+    },
+    {
+      "name": "neg_missing_healthy_is_none",
+      "status": "PASS",
+      "detail": "None"
+    },
+    {
+      "name": "neg_missing_ticks_is_none",
+      "status": "PASS",
+      "detail": "None"
+    },
+    {
+      "name": "neg_missing_joints_is_none",
+      "status": "PASS",
+      "detail": "None"
+    },
+    {
+      "name": "pos_empty_joints_list_is_zero",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "pos_source_probe_from_argument",
+      "status": "PASS",
+      "detail": "source=online-probe-CONTRACT-CONTROL.json default=online-probe-20261206-1819.json"
+    },
+    {
+      "name": "neg_no_tty_probe_stays_none",
+      "status": "PASS",
+      "detail": "None"
+    },
+    {
+      "name": "neg_fake_banner_not_ssh_ok",
+      "status": "PASS",
+      "detail": "False"
+    }
+  ],
+  "captured_at_utc": "2026-12-06T10:19:58.164281+00:00",
+  "source_probe": "online-probe-20261206-1819.json"
+}

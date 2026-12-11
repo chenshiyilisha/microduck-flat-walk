@@ -1,0 +1,3033 @@
+{
+  "provenance": {
+    "hat_source": "pollen-robotics/elec_RPI_Robot_HAT@4478fdf",
+    "hat_local": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\hat-official-4478fdf-20261203",
+    "firmware_source": "fanhao control.48 local upstream tree",
+    "firmware_toml": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\deploy\\robotd.toml",
+    "note": "KiCad design facts, NOT a claim about the user's physical board; firmware source findings are not board behaviour."
+  },
+  "pcb": {
+    "components": 132,
+    "footprints": [
+      {
+        "ref": "J1",
+        "value": "Screw term.",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(J1-Pin_1)"
+          ],
+          [
+            "2",
+            "Net-(J1-Pin_2)"
+          ]
+        ]
+      },
+      {
+        "ref": "U9",
+        "value": "AP63205",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(D1-K)"
+          ],
+          [
+            "2",
+            "+BATT"
+          ],
+          [
+            "3",
+            "+BATT"
+          ],
+          [
+            "4",
+            "GND"
+          ],
+          [
+            "5",
+            "Net-(U9-SW)"
+          ],
+          [
+            "6",
+            "Net-(U9-BST)"
+          ]
+        ]
+      },
+      {
+        "ref": "C42",
+        "value": "1u",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(C42-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "C13",
+        "value": "10u",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "J5",
+        "value": "JST SH",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ],
+          [
+            "3",
+            "/Schematic/Audio/IO_02"
+          ],
+          [
+            "4",
+            "/Schematic/Audio/IO_03"
+          ],
+          [
+            "MP",
+            "GND"
+          ],
+          [
+            "MP",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "C43",
+        "value": "1u",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(C42-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "TP3",
+        "value": "TestPoint",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-+OUT_L)"
+          ]
+        ]
+      },
+      {
+        "ref": "C11",
+        "value": "100n",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R23",
+        "value": "4k7",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(J9-Pin_2)"
+          ],
+          [
+            "2",
+            "Net-(C42-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "TP2",
+        "value": "TestPoint",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U2-MICBIAS)"
+          ]
+        ]
+      },
+      {
+        "ref": "J14",
+        "value": "Dynamixel-3",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+BATT"
+          ],
+          [
+            "3",
+            "Net-(J13-Pin_3)"
+          ]
+        ]
+      },
+      {
+        "ref": "C21",
+        "value": "22u 6V3",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(D1-K)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "J9",
+        "value": "Screw term.",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(J9-Pin_2)"
+          ]
+        ]
+      },
+      {
+        "ref": "R16",
+        "value": "DNP-0R",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/ID_SC"
+          ],
+          [
+            "2",
+            "Net-(J6-Pin_4)"
+          ]
+        ]
+      },
+      {
+        "ref": "H3",
+        "value": "DNP Logo Pollen 2021",
+        "layer": "F.Cu",
+        "pads": []
+      },
+      {
+        "ref": "C41",
+        "value": "1u",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U2-MIC1LP{slash}LINE1LP)"
+          ],
+          [
+            "2",
+            "Net-(J2-Pin_2)"
+          ]
+        ]
+      },
+      {
+        "ref": "R37",
+        "value": "DNP-1M",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(J9-Pin_2)"
+          ]
+        ]
+      },
+      {
+        "ref": "J6",
+        "value": "JST SH",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ],
+          [
+            "3",
+            "Net-(J6-Pin_3)"
+          ],
+          [
+            "4",
+            "Net-(J6-Pin_4)"
+          ],
+          [
+            "MP",
+            "GND"
+          ],
+          [
+            "MP",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R28",
+        "value": "20k",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "/Schematic/Dynamixel/Dynamixel_dir"
+          ]
+        ]
+      },
+      {
+        "ref": "C40",
+        "value": "1u",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U2-MIC1RP{slash}LINE1RP)"
+          ],
+          [
+            "2",
+            "Net-(J9-Pin_2)"
+          ]
+        ]
+      },
+      {
+        "ref": "C10",
+        "value": "1u",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(C10-Pad1)"
+          ],
+          [
+            "2",
+            "Net-(U2-MIC2R{slash}LINE2R)"
+          ]
+        ]
+      },
+      {
+        "ref": "G1",
+        "value": "qwiic_Logo",
+        "layer": "F.Cu",
+        "pads": []
+      },
+      {
+        "ref": "R30",
+        "value": "0R",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(U12-SDO{slash}SA0)"
+          ]
+        ]
+      },
+      {
+        "ref": "L4",
+        "value": "6,8u 2A",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(D1-K)"
+          ],
+          [
+            "2",
+            "Net-(U9-SW)"
+          ]
+        ]
+      },
+      {
+        "ref": "R19",
+        "value": "0R",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/IO_05"
+          ],
+          [
+            "2",
+            "Net-(J6-Pin_4)"
+          ]
+        ]
+      },
+      {
+        "ref": "R22",
+        "value": "4k7",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(J2-Pin_2)"
+          ],
+          [
+            "2",
+            "Net-(C42-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "R14",
+        "value": "0R",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(U12-SDX)"
+          ]
+        ]
+      },
+      {
+        "ref": "U3",
+        "value": "XC6206P182MR",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+1V8"
+          ],
+          [
+            "3",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R27",
+        "value": "10k",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/IO_14"
+          ],
+          [
+            "2",
+            "Net-(Q1-B)"
+          ]
+        ]
+      },
+      {
+        "ref": "C19",
+        "value": "10u 63V",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "+BATT"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "Q1",
+        "value": "MMBT3906",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(Q1-B)"
+          ],
+          [
+            "2",
+            "+3V3"
+          ],
+          [
+            "3",
+            "/Schematic/Dynamixel/Dynamixel_dir"
+          ]
+        ]
+      },
+      {
+        "ref": "R12",
+        "value": "10k",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/IO_02"
+          ]
+        ]
+      },
+      {
+        "ref": "R15",
+        "value": "0R",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(U12-SCX)"
+          ]
+        ]
+      },
+      {
+        "ref": "FID2",
+        "value": "DNP Fiducial",
+        "layer": "F.Cu",
+        "pads": []
+      },
+      {
+        "ref": "MK1",
+        "value": "Microphone_MEMS",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(C10-Pad1)"
+          ],
+          [
+            "2",
+            "GND"
+          ],
+          [
+            "3",
+            "GND"
+          ],
+          [
+            "4",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "TP5",
+        "value": "TestPoint",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U12-INT2)"
+          ]
+        ]
+      },
+      {
+        "ref": "FID1",
+        "value": "DNP Fiducial",
+        "layer": "F.Cu",
+        "pads": []
+      },
+      {
+        "ref": "C23",
+        "value": "100n 6V3",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U12-VDD)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R26",
+        "value": "10k",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/IO_14"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "J3",
+        "value": "Dynamixel-4",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+BATT"
+          ],
+          [
+            "3",
+            "Net-(J11-Pin_3)"
+          ],
+          [
+            "4",
+            "Net-(J11-Pin_4)"
+          ]
+        ]
+      },
+      {
+        "ref": "J7",
+        "value": "JST SH",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ],
+          [
+            "3",
+            "/Schematic/Audio/IO_08"
+          ],
+          [
+            "4",
+            "/Schematic/Audio/IO_09"
+          ],
+          [
+            "MP",
+            "GND"
+          ],
+          [
+            "MP",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R13",
+        "value": "10k",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/IO_03"
+          ]
+        ]
+      },
+      {
+        "ref": "J13",
+        "value": "Dynamixel-3",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+BATT"
+          ],
+          [
+            "3",
+            "Net-(J13-Pin_3)"
+          ]
+        ]
+      },
+      {
+        "ref": "TP4",
+        "value": "TestPoint",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1--OUT_L)"
+          ]
+        ]
+      },
+      {
+        "ref": "J8",
+        "value": "JST SH",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ],
+          [
+            "3",
+            "/Schematic/Audio/IO_10"
+          ],
+          [
+            "4",
+            "/Schematic/Audio/IO_11"
+          ],
+          [
+            "MP",
+            "GND"
+          ],
+          [
+            "MP",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R9",
+        "value": "0R",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U12-VDD)"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R25",
+        "value": "0R",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/IO_22"
+          ],
+          [
+            "2",
+            "Net-(U12-INT1)"
+          ]
+        ]
+      },
+      {
+        "ref": "H2",
+        "value": "Logo HF 2025",
+        "layer": "F.Cu",
+        "pads": []
+      },
+      {
+        "ref": "C12",
+        "value": "10u",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "+1V8"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "U12",
+        "value": "LSM6DSV16XTR",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U12-SDO{slash}SA0)"
+          ],
+          [
+            "2",
+            "Net-(U12-SDX)"
+          ],
+          [
+            "3",
+            "Net-(U12-SCX)"
+          ],
+          [
+            "4",
+            "Net-(U12-INT1)"
+          ],
+          [
+            "5",
+            "Net-(U12-VDD)"
+          ],
+          [
+            "6",
+            "GND"
+          ],
+          [
+            "7",
+            "GND"
+          ],
+          [
+            "8",
+            "Net-(U12-VDD)"
+          ],
+          [
+            "9",
+            "Net-(U12-INT2)"
+          ],
+          [
+            "10",
+            "unconnected-(U12-OCS_Aux-Pad10)"
+          ],
+          [
+            "11",
+            "unconnected-(U12-SDO_Aux-Pad11)"
+          ],
+          [
+            "12",
+            "+3V3"
+          ],
+          [
+            "13",
+            "/Schematic/Audio/IO_03"
+          ],
+          [
+            "14",
+            "/Schematic/Audio/IO_02"
+          ]
+        ]
+      },
+      {
+        "ref": "R36",
+        "value": "DNP-1M",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(J2-Pin_2)"
+          ]
+        ]
+      },
+      {
+        "ref": "C24",
+        "value": "100n 6V3",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(U12-VDD)"
+          ]
+        ]
+      },
+      {
+        "ref": "C20",
+        "value": "100n 50V",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U9-BST)"
+          ],
+          [
+            "2",
+            "Net-(U9-SW)"
+          ]
+        ]
+      },
+      {
+        "ref": "R24",
+        "value": "10k",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/IO_06"
+          ],
+          [
+            "2",
+            "+BATT"
+          ]
+        ]
+      },
+      {
+        "ref": "J11",
+        "value": "Dynamixel-4",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+BATT"
+          ],
+          [
+            "3",
+            "Net-(J11-Pin_3)"
+          ],
+          [
+            "4",
+            "Net-(J11-Pin_4)"
+          ]
+        ]
+      },
+      {
+        "ref": "FID3",
+        "value": "DNP Fiducial",
+        "layer": "F.Cu",
+        "pads": []
+      },
+      {
+        "ref": "J2",
+        "value": "Screw term.",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(J2-Pin_2)"
+          ]
+        ]
+      },
+      {
+        "ref": "R42",
+        "value": "1k",
+        "layer": "F.Cu",
+        "pads": [
+          [
+            "1",
+            "+5V"
+          ],
+          [
+            "2",
+            "Net-(C42-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "U5",
+        "value": "74LVC1G08",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(R31-Pad2)"
+          ],
+          [
+            "2",
+            "Net-(U8-RO)"
+          ],
+          [
+            "3",
+            "GND"
+          ],
+          [
+            "4",
+            "/Schematic/Audio/IO_15"
+          ],
+          [
+            "5",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R20",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "Net-(J6-Pin_3)"
+          ]
+        ]
+      },
+      {
+        "ref": "U10",
+        "value": "LM5050-1",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U10-VS)"
+          ],
+          [
+            "2",
+            "GND"
+          ],
+          [
+            "3",
+            "unconnected-(U10-OFF-Pad3)"
+          ],
+          [
+            "4",
+            "Net-(D1-K)"
+          ],
+          [
+            "5",
+            "Net-(Q2-G)"
+          ],
+          [
+            "6",
+            "+5V"
+          ]
+        ]
+      },
+      {
+        "ref": "C34",
+        "value": "10n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-VDD)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "J4",
+        "value": "Female Header 2x20 SMD",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "+5V"
+          ],
+          [
+            "3",
+            "/Schematic/Audio/IO_02"
+          ],
+          [
+            "4",
+            "+5V"
+          ],
+          [
+            "5",
+            "/Schematic/Audio/IO_03"
+          ],
+          [
+            "6",
+            "GND"
+          ],
+          [
+            "7",
+            "/Schematic/Audio/IO_04"
+          ],
+          [
+            "8",
+            "/Schematic/Audio/IO_14"
+          ],
+          [
+            "9",
+            "GND"
+          ],
+          [
+            "10",
+            "/Schematic/Audio/IO_15"
+          ],
+          [
+            "11",
+            "unconnected-(J4-Pin_11-Pad11)"
+          ],
+          [
+            "12",
+            "/Schematic/Audio/IO_18"
+          ],
+          [
+            "13",
+            "unconnected-(J4-Pin_13-Pad13)"
+          ],
+          [
+            "14",
+            "GND"
+          ],
+          [
+            "15",
+            "/Schematic/Audio/IO_22"
+          ],
+          [
+            "16",
+            "unconnected-(J4-Pin_16-Pad16)"
+          ],
+          [
+            "17",
+            "+3V3"
+          ],
+          [
+            "18",
+            "unconnected-(J4-Pin_18-Pad18)"
+          ],
+          [
+            "19",
+            "/Schematic/Audio/IO_10"
+          ],
+          [
+            "20",
+            "GND"
+          ],
+          [
+            "21",
+            "/Schematic/Audio/IO_09"
+          ],
+          [
+            "22",
+            "unconnected-(J4-Pin_22-Pad22)"
+          ],
+          [
+            "23",
+            "/Schematic/Audio/IO_11"
+          ],
+          [
+            "24",
+            "/Schematic/Audio/IO_08"
+          ],
+          [
+            "25",
+            "GND"
+          ],
+          [
+            "26",
+            "unconnected-(J4-Pin_26-Pad26)"
+          ],
+          [
+            "27",
+            "/Schematic/Audio/ID_SD"
+          ],
+          [
+            "28",
+            "/Schematic/Audio/ID_SC"
+          ],
+          [
+            "29",
+            "/Schematic/Audio/IO_05"
+          ],
+          [
+            "30",
+            "GND"
+          ],
+          [
+            "31",
+            "/Schematic/Audio/IO_06"
+          ],
+          [
+            "32",
+            "unconnected-(J4-Pin_32-Pad32)"
+          ],
+          [
+            "33",
+            "unconnected-(J4-Pin_33-Pad33)"
+          ],
+          [
+            "34",
+            "GND"
+          ],
+          [
+            "35",
+            "/Schematic/Audio/IO_19"
+          ],
+          [
+            "36",
+            "unconnected-(J4-Pin_36-Pad36)"
+          ],
+          [
+            "37",
+            "unconnected-(J4-Pin_37-Pad37)"
+          ],
+          [
+            "38",
+            "/Schematic/Audio/IO_20"
+          ],
+          [
+            "39",
+            "GND"
+          ],
+          [
+            "40",
+            "/Schematic/Audio/IO_21"
+          ],
+          [
+            "MP",
+            "GND"
+          ],
+          [
+            "MP",
+            "GND"
+          ],
+          [
+            "MP",
+            "GND"
+          ],
+          [
+            "MP",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "C44",
+        "value": "10n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/IO_06"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "C22",
+        "value": "22u 6V3",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(D1-K)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R38",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/IO_10"
+          ]
+        ]
+      },
+      {
+        "ref": "C31",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "Q2",
+        "value": "N-Channel 5A",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(Q2-G)"
+          ],
+          [
+            "2",
+            "Net-(D1-K)"
+          ],
+          [
+            "3",
+            "+5V"
+          ]
+        ]
+      },
+      {
+        "ref": "D1",
+        "value": "BAT54W",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "unconnected-(D1-NC-Pad2)"
+          ],
+          [
+            "3",
+            "Net-(D1-K)"
+          ]
+        ]
+      },
+      {
+        "ref": "D4",
+        "value": "5V1",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(D4-K)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "U6",
+        "value": "SN74LVC1G125DBV",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Dynamixel/Dynamixel_dir"
+          ],
+          [
+            "2",
+            "Net-(R32-Pad2)"
+          ],
+          [
+            "3",
+            "GND"
+          ],
+          [
+            "4",
+            "Net-(R31-Pad2)"
+          ],
+          [
+            "5",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "C27",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R34",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/IO_08"
+          ]
+        ]
+      },
+      {
+        "ref": "C3",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(U1-VREF)"
+          ]
+        ]
+      },
+      {
+        "ref": "R40",
+        "value": "0R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Dynamixel/Dynamixel_dir"
+          ],
+          [
+            "2",
+            "Net-(U8-~{RE})"
+          ]
+        ]
+      },
+      {
+        "ref": "U1",
+        "value": "PAM8406D",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-+OUT_L)"
+          ],
+          [
+            "2",
+            "GND"
+          ],
+          [
+            "3",
+            "Net-(U1--OUT_L)"
+          ],
+          [
+            "4",
+            "+5V"
+          ],
+          [
+            "5",
+            "Net-(U1-~{MUTE})"
+          ],
+          [
+            "6",
+            "Net-(U1-VDD)"
+          ],
+          [
+            "7",
+            "Net-(U1-INL)"
+          ],
+          [
+            "8",
+            "Net-(U1-VREF)"
+          ],
+          [
+            "9",
+            "Net-(U1-MODE)"
+          ],
+          [
+            "10",
+            "Net-(U1-INR)"
+          ],
+          [
+            "11",
+            "GND"
+          ],
+          [
+            "12",
+            "Net-(U1-~{SHND})"
+          ],
+          [
+            "13",
+            "+5V"
+          ],
+          [
+            "14",
+            "Net-(U1--OUT_R)"
+          ],
+          [
+            "15",
+            "GND"
+          ],
+          [
+            "16",
+            "Net-(U1-+OUT_R)"
+          ]
+        ]
+      },
+      {
+        "ref": "C38",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(U2-~{RESET})"
+          ]
+        ]
+      },
+      {
+        "ref": "C7",
+        "value": "10u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+5V"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R32",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "Net-(R32-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "D2",
+        "value": "3V3 Zener Diode",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/IO_06"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "C39",
+        "value": "100n 6V3",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U10-VS)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R11",
+        "value": "DNP-10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/ID_SD"
+          ]
+        ]
+      },
+      {
+        "ref": "C6",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+5V"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "C36",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "C8",
+        "value": "220n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(J1-Pin_2)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "C45",
+        "value": "10u 35V",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+BATT"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R10",
+        "value": "DNP-10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/ID_SC"
+          ]
+        ]
+      },
+      {
+        "ref": "R5",
+        "value": "0R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-MODE)"
+          ],
+          [
+            "2",
+            "+5V"
+          ]
+        ]
+      },
+      {
+        "ref": "C9",
+        "value": "220n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(J1-Pin_1)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R21",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "Net-(J6-Pin_4)"
+          ]
+        ]
+      },
+      {
+        "ref": "C5",
+        "value": "10u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+5V"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "C2",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U2-RIGHT_LOP)"
+          ],
+          [
+            "2",
+            "Net-(C2-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "U8",
+        "value": "GM3088ENA",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U8-RO)"
+          ],
+          [
+            "2",
+            "Net-(U8-~{RE})"
+          ],
+          [
+            "3",
+            "/Schematic/Dynamixel/Dynamixel_dir"
+          ],
+          [
+            "4",
+            "/Schematic/Audio/IO_14"
+          ],
+          [
+            "5",
+            "GND"
+          ],
+          [
+            "6",
+            "Net-(J11-Pin_3)"
+          ],
+          [
+            "7",
+            "Net-(J11-Pin_4)"
+          ],
+          [
+            "8",
+            "+3V3"
+          ],
+          [
+            "9",
+            ""
+          ]
+        ]
+      },
+      {
+        "ref": "R18",
+        "value": "0R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/IO_04"
+          ],
+          [
+            "2",
+            "Net-(J6-Pin_3)"
+          ]
+        ]
+      },
+      {
+        "ref": "R2",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(C2-Pad2)"
+          ],
+          [
+            "2",
+            "Net-(U1-INR)"
+          ]
+        ]
+      },
+      {
+        "ref": "TH1",
+        "value": "100R thermistor",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(D4-K)"
+          ],
+          [
+            "2",
+            "Net-(J13-Pin_3)"
+          ]
+        ]
+      },
+      {
+        "ref": "C26",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+1V8"
+          ]
+        ]
+      },
+      {
+        "ref": "C1",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U2-LEFT_LOP)"
+          ],
+          [
+            "2",
+            "Net-(C1-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "C25",
+        "value": "DNP-100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R31",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "Net-(R31-Pad2)"
+          ]
+        ]
+      },
+      {
+        "ref": "C37",
+        "value": "10u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R39",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/IO_11"
+          ]
+        ]
+      },
+      {
+        "ref": "FB2",
+        "value": "2A - 120R@100MHz",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1--OUT_R)"
+          ],
+          [
+            "2",
+            "Net-(J1-Pin_2)"
+          ]
+        ]
+      },
+      {
+        "ref": "C16",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R1",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(C1-Pad2)"
+          ],
+          [
+            "2",
+            "Net-(U1-INL)"
+          ]
+        ]
+      },
+      {
+        "ref": "C18",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "C29",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "U7",
+        "value": "SN74LVC1G126DBVR",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Dynamixel/Dynamixel_dir"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/IO_14"
+          ],
+          [
+            "3",
+            "GND"
+          ],
+          [
+            "4",
+            "Net-(R32-Pad2)"
+          ],
+          [
+            "5",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "C35",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R6",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "Net-(U2-~{RESET})"
+          ]
+        ]
+      },
+      {
+        "ref": "C30",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "C28",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "C33",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-VDD)"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "C4",
+        "value": "1u",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+5V"
+          ],
+          [
+            "2",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "R33",
+        "value": "150R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(R32-Pad2)"
+          ],
+          [
+            "2",
+            "Net-(D4-K)"
+          ]
+        ]
+      },
+      {
+        "ref": "C32",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "U2",
+        "value": "TLV320AIC3104IRHBR",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U2-MCLK)"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/IO_18"
+          ],
+          [
+            "3",
+            "/Schematic/Audio/IO_19"
+          ],
+          [
+            "4",
+            "/Schematic/Audio/IO_21"
+          ],
+          [
+            "5",
+            "/Schematic/Audio/IO_20"
+          ],
+          [
+            "6",
+            "GND"
+          ],
+          [
+            "7",
+            "+3V3"
+          ],
+          [
+            "8",
+            "/Schematic/Audio/IO_03"
+          ],
+          [
+            "9",
+            "/Schematic/Audio/IO_02"
+          ],
+          [
+            "10",
+            "Net-(U2-MIC1LP{slash}LINE1LP)"
+          ],
+          [
+            "11",
+            "GND"
+          ],
+          [
+            "12",
+            "Net-(U2-MIC1RP{slash}LINE1RP)"
+          ],
+          [
+            "13",
+            "GND"
+          ],
+          [
+            "14",
+            "Net-(U2-MIC2L{slash}LINE2L{slash}MICDET)"
+          ],
+          [
+            "15",
+            "Net-(U2-MICBIAS)"
+          ],
+          [
+            "16",
+            "Net-(U2-MIC2R{slash}LINE2R)"
+          ],
+          [
+            "17",
+            "GND"
+          ],
+          [
+            "18",
+            "+3V3"
+          ],
+          [
+            "19",
+            "unconnected-(U2-HPLOUT-Pad19)"
+          ],
+          [
+            "20",
+            "unconnected-(U2-HPLCOM-Pad20)"
+          ],
+          [
+            "21",
+            "GND"
+          ],
+          [
+            "22",
+            "unconnected-(U2-HPRCOM-Pad22)"
+          ],
+          [
+            "23",
+            "unconnected-(U2-HPROUT-Pad23)"
+          ],
+          [
+            "24",
+            "+3V3"
+          ],
+          [
+            "25",
+            "+3V3"
+          ],
+          [
+            "26",
+            "GND"
+          ],
+          [
+            "27",
+            "Net-(U2-LEFT_LOP)"
+          ],
+          [
+            "28",
+            "unconnected-(U2-LEFT_LOM-Pad28)"
+          ],
+          [
+            "29",
+            "Net-(U2-RIGHT_LOP)"
+          ],
+          [
+            "30",
+            "unconnected-(U2-RIGHT_LOM-Pad30)"
+          ],
+          [
+            "31",
+            "Net-(U2-~{RESET})"
+          ],
+          [
+            "32",
+            "+1V8"
+          ],
+          [
+            "33",
+            "GND"
+          ]
+        ]
+      },
+      {
+        "ref": "U4",
+        "value": "DNP-CAT24C32HU4",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "GND"
+          ],
+          [
+            "3",
+            "GND"
+          ],
+          [
+            "4",
+            "GND"
+          ],
+          [
+            "5",
+            "/Schematic/Audio/ID_SD"
+          ],
+          [
+            "6",
+            "/Schematic/Audio/ID_SC"
+          ],
+          [
+            "7",
+            "unconnected-(U4-WP-Pad7)"
+          ],
+          [
+            "8",
+            "+3V3"
+          ],
+          [
+            "9",
+            ""
+          ]
+        ]
+      },
+      {
+        "ref": "R7",
+        "value": "0R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(U2-MIC2L{slash}LINE2L{slash}MICDET)"
+          ]
+        ]
+      },
+      {
+        "ref": "C14",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R4",
+        "value": "0R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-~{MUTE})"
+          ],
+          [
+            "2",
+            "+5V"
+          ]
+        ]
+      },
+      {
+        "ref": "C17",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R3",
+        "value": "0R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-~{SHND})"
+          ],
+          [
+            "2",
+            "+5V"
+          ]
+        ]
+      },
+      {
+        "ref": "R41",
+        "value": "DNP-0R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "Net-(U8-~{RE})"
+          ]
+        ]
+      },
+      {
+        "ref": "C15",
+        "value": "100n",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "GND"
+          ],
+          [
+            "2",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R29",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "Net-(U8-RO)"
+          ]
+        ]
+      },
+      {
+        "ref": "FB3",
+        "value": "2A - 120R@100MHz",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-+OUT_R)"
+          ],
+          [
+            "2",
+            "Net-(J1-Pin_1)"
+          ]
+        ]
+      },
+      {
+        "ref": "Y1",
+        "value": "12 MHz",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "GND"
+          ],
+          [
+            "3",
+            "Net-(U2-MCLK)"
+          ],
+          [
+            "4",
+            "+3V3"
+          ]
+        ]
+      },
+      {
+        "ref": "R17",
+        "value": "DNP-0R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "/Schematic/Audio/ID_SD"
+          ],
+          [
+            "2",
+            "Net-(J6-Pin_3)"
+          ]
+        ]
+      },
+      {
+        "ref": "FB1",
+        "value": "1.3A 600R@100MHz",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "Net-(U1-VDD)"
+          ],
+          [
+            "2",
+            "+5V"
+          ]
+        ]
+      },
+      {
+        "ref": "R8",
+        "value": "100R",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+5V"
+          ],
+          [
+            "2",
+            "Net-(U10-VS)"
+          ]
+        ]
+      },
+      {
+        "ref": "R35",
+        "value": "10k",
+        "layer": "B.Cu",
+        "pads": [
+          [
+            "1",
+            "+3V3"
+          ],
+          [
+            "2",
+            "/Schematic/Audio/IO_09"
+          ]
+        ]
+      }
+    ],
+    "net_names": [
+      "+1V8",
+      "+3V3",
+      "+5V",
+      "+BATT",
+      "/Schematic/Audio/ID_SC",
+      "/Schematic/Audio/ID_SD",
+      "/Schematic/Audio/IO_02",
+      "/Schematic/Audio/IO_03",
+      "/Schematic/Audio/IO_04",
+      "/Schematic/Audio/IO_05",
+      "/Schematic/Audio/IO_06",
+      "/Schematic/Audio/IO_08",
+      "/Schematic/Audio/IO_09",
+      "/Schematic/Audio/IO_10",
+      "/Schematic/Audio/IO_11",
+      "/Schematic/Audio/IO_14",
+      "/Schematic/Audio/IO_15",
+      "/Schematic/Audio/IO_18",
+      "/Schematic/Audio/IO_19",
+      "/Schematic/Audio/IO_20",
+      "/Schematic/Audio/IO_21",
+      "/Schematic/Audio/IO_22",
+      "/Schematic/Dynamixel/Dynamixel_dir",
+      "GND",
+      "Net-(C1-Pad2)",
+      "Net-(C10-Pad1)",
+      "Net-(C2-Pad2)",
+      "Net-(C42-Pad2)",
+      "Net-(D1-K)",
+      "Net-(D4-K)",
+      "Net-(J1-Pin_1)",
+      "Net-(J1-Pin_2)",
+      "Net-(J11-Pin_3)",
+      "Net-(J11-Pin_4)",
+      "Net-(J13-Pin_3)",
+      "Net-(J2-Pin_2)",
+      "Net-(J6-Pin_3)",
+      "Net-(J6-Pin_4)",
+      "Net-(J9-Pin_2)",
+      "Net-(Q1-B)",
+      "Net-(Q2-G)",
+      "Net-(R31-Pad2)",
+      "Net-(R32-Pad2)",
+      "Net-(U1-+OUT_L)",
+      "Net-(U1-+OUT_R)",
+      "Net-(U1--OUT_L)",
+      "Net-(U1--OUT_R)",
+      "Net-(U1-INL)",
+      "Net-(U1-INR)",
+      "Net-(U1-MODE)",
+      "Net-(U1-VDD)",
+      "Net-(U1-VREF)",
+      "Net-(U1-~{MUTE})",
+      "Net-(U1-~{SHND})",
+      "Net-(U10-VS)",
+      "Net-(U12-INT1)",
+      "Net-(U12-INT2)",
+      "Net-(U12-SCX)",
+      "Net-(U12-SDO{slash}SA0)",
+      "Net-(U12-SDX)",
+      "Net-(U12-VDD)",
+      "Net-(U2-LEFT_LOP)",
+      "Net-(U2-MCLK)",
+      "Net-(U2-MIC1LP{slash}LINE1LP)",
+      "Net-(U2-MIC1RP{slash}LINE1RP)",
+      "Net-(U2-MIC2L{slash}LINE2L{slash}MICDET)",
+      "Net-(U2-MIC2R{slash}LINE2R)",
+      "Net-(U2-MICBIAS)",
+      "Net-(U2-RIGHT_LOP)",
+      "Net-(U2-~{RESET})",
+      "Net-(U8-RO)",
+      "Net-(U8-~{RE})",
+      "Net-(U9-BST)",
+      "Net-(U9-SW)",
+      "unconnected-(D1-NC-Pad2)",
+      "unconnected-(J4-Pin_11-Pad11)",
+      "unconnected-(J4-Pin_13-Pad13)",
+      "unconnected-(J4-Pin_16-Pad16)",
+      "unconnected-(J4-Pin_18-Pad18)",
+      "unconnected-(J4-Pin_22-Pad22)",
+      "unconnected-(J4-Pin_26-Pad26)",
+      "unconnected-(J4-Pin_32-Pad32)",
+      "unconnected-(J4-Pin_33-Pad33)",
+      "unconnected-(J4-Pin_36-Pad36)",
+      "unconnected-(J4-Pin_37-Pad37)",
+      "unconnected-(U10-OFF-Pad3)",
+      "unconnected-(U12-OCS_Aux-Pad10)",
+      "unconnected-(U12-SDO_Aux-Pad11)",
+      "unconnected-(U2-HPLCOM-Pad20)",
+      "unconnected-(U2-HPLOUT-Pad19)",
+      "unconnected-(U2-HPRCOM-Pad22)",
+      "unconnected-(U2-HPROUT-Pad23)",
+      "unconnected-(U2-LEFT_LOM-Pad28)",
+      "unconnected-(U2-RIGHT_LOM-Pad30)",
+      "unconnected-(U4-WP-Pad7)"
+    ],
+    "dnp_refs": [
+      "C25",
+      "R10",
+      "R11",
+      "R16",
+      "R17",
+      "R36",
+      "R37",
+      "R41",
+      "U4"
+    ],
+    "unconnected_nets": [
+      "unconnected-(D1-NC-Pad2)",
+      "unconnected-(J4-Pin_11-Pad11)",
+      "unconnected-(J4-Pin_13-Pad13)",
+      "unconnected-(J4-Pin_16-Pad16)",
+      "unconnected-(J4-Pin_18-Pad18)",
+      "unconnected-(J4-Pin_22-Pad22)",
+      "unconnected-(J4-Pin_26-Pad26)",
+      "unconnected-(J4-Pin_32-Pad32)",
+      "unconnected-(J4-Pin_33-Pad33)",
+      "unconnected-(J4-Pin_36-Pad36)",
+      "unconnected-(J4-Pin_37-Pad37)",
+      "unconnected-(U10-OFF-Pad3)",
+      "unconnected-(U12-OCS_Aux-Pad10)",
+      "unconnected-(U12-SDO_Aux-Pad11)",
+      "unconnected-(U2-HPLCOM-Pad20)",
+      "unconnected-(U2-HPLOUT-Pad19)",
+      "unconnected-(U2-HPRCOM-Pad22)",
+      "unconnected-(U2-HPROUT-Pad23)",
+      "unconnected-(U2-LEFT_LOM-Pad28)",
+      "unconnected-(U2-RIGHT_LOM-Pad30)",
+      "unconnected-(U4-WP-Pad7)"
+    ]
+  },
+  "schematics": [
+    {
+      "file": "main.kicad_sch",
+      "dnp_refs": [
+        "C25",
+        "R10",
+        "R11",
+        "U4"
+      ],
+      "labels": [
+        "ID_SC",
+        "ID_SD",
+        "IO_02",
+        "IO_03",
+        "IO_04",
+        "IO_05",
+        "IO_06",
+        "IO_08",
+        "IO_09",
+        "IO_10",
+        "IO_11",
+        "IO_14",
+        "IO_15",
+        "IO_18",
+        "IO_19",
+        "IO_20",
+        "IO_21",
+        "IO_22"
+      ]
+    },
+    {
+      "file": "elec_RPI_Robot_HAT.kicad_sch",
+      "dnp_refs": [],
+      "labels": []
+    },
+    {
+      "file": "audio.kicad_sch",
+      "dnp_refs": [
+        "R36",
+        "R37"
+      ],
+      "labels": [
+        "IO_02",
+        "IO_03",
+        "IO_18",
+        "IO_19",
+        "IO_20",
+        "IO_21"
+      ]
+    },
+    {
+      "file": "dynamixel.kicad_sch",
+      "dnp_refs": [
+        "R41"
+      ],
+      "labels": [
+        "Dynamixel_dir",
+        "IO_14",
+        "IO_15"
+      ]
+    },
+    {
+      "file": "sensors.kicad_sch",
+      "dnp_refs": [
+        "R16",
+        "R17"
+      ],
+      "labels": [
+        "ID_SC",
+        "ID_SD",
+        "IO_02",
+        "IO_03",
+        "IO_04",
+        "IO_05",
+        "IO_08",
+        "IO_09",
+        "IO_10",
+        "IO_11",
+        "IO_22"
+      ]
+    },
+    {
+      "file": "power.kicad_sch",
+      "dnp_refs": [],
+      "labels": [
+        "IO_06"
+      ]
+    },
+    {
+      "file": "pwr_supply_charge.kicad_sch",
+      "dnp_refs": [],
+      "labels": [
+        "B+",
+        "B-",
+        "BM"
+      ]
+    }
+  ],
+  "config": {
+    "available": true,
+    "switches": [
+      {
+        "section": "control",
+        "key": "hz",
+        "value": "50",
+        "commented_out": false,
+        "line": 93
+      },
+      {
+        "section": "policy",
+        "key": "enabled",
+        "value": "true",
+        "commented_out": false,
+        "line": 156
+      },
+      {
+        "section": "safety",
+        "key": "battery_empty_shutdown",
+        "value": "true",
+        "commented_out": true,
+        "line": 327
+      },
+      {
+        "section": "audio",
+        "key": "enabled",
+        "value": "true",
+        "commented_out": true,
+        "line": 334
+      },
+      {
+        "section": "theremin",
+        "key": "enabled",
+        "value": "false",
+        "commented_out": true,
+        "line": 374
+      },
+      {
+        "section": "theremin",
+        "key": "statuses",
+        "value": "[4, 5, 6, 9, 10, 12, 13]",
+        "commented_out": true,
+        "line": 398
+      },
+      {
+        "section": "theremin",
+        "key": "hold_ms",
+        "value": "250",
+        "commented_out": true,
+        "line": 403
+      },
+      {
+        "section": "duck_detector",
+        "key": "enabled",
+        "value": "true",
+        "commented_out": true,
+        "line": 412
+      },
+      {
+        "section": "duck_detector",
+        "key": "hz",
+        "value": "2.0",
+        "commented_out": true,
+        "line": 429
+      },
+      {
+        "section": "duck_detector",
+        "key": "threshold",
+        "value": "0.35",
+        "commented_out": true,
+        "line": 435
+      },
+      {
+        "section": "head_imu",
+        "key": "enabled",
+        "value": "false",
+        "commented_out": true,
+        "line": 453
+      },
+      {
+        "section": "chorale",
+        "key": "accept",
+        "value": "false",
+        "commented_out": true,
+        "line": 467
+      },
+      {
+        "section": "media",
+        "key": "enabled",
+        "value": "false",
+        "commented_out": true,
+        "line": 539
+      }
+    ]
+  },
+  "firmware_irq": {
+    "available": true,
+    "hits": [],
+    "patterns": [
+      "IO_22",
+      "gpio22",
+      "GPIO22",
+      "imu_int",
+      "drdy"
+    ]
+  },
+  "features": [
+    {
+      "id": "HAT_ID_EEPROM",
+      "status": "NOT_POPULATED",
+      "evidence": [
+        "U4=DNP-CAT24C32HU4",
+        "U4.5=/Schematic/Audio/ID_SD U4.6=/Schematic/Audio/ID_SC",
+        "R10=DNP-10k R11=DNP-10k"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "J6_I2C0_OPTION",
+      "status": "NOT_POPULATED",
+      "evidence": [
+        "R16=DNP-0R (ID_SC<->J6.4)",
+        "R17=DNP-0R (ID_SD<->J6.3)",
+        "default J6.3->IO_04 via R18, J6.4->IO_05 via R19"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "SWITCH_OFF_DETECT_PULLDOWN",
+      "status": "NOT_POPULATED",
+      "evidence": [
+        "R36=DNP-1M J2.2=Net-(J2-Pin_2)",
+        "R37=DNP-1M J9.2=Net-(J9-Pin_2)",
+        "R22/R23 4k7 pull-up to +5V via R42 present"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "IMU_INT1",
+      "status": "ROUTED_TO_SBC",
+      "evidence": [
+        "U12.4=Net-(U12-INT1)",
+        "refs=['R25', 'U12']",
+        "R25.1=/Schematic/Audio/IO_22"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "IMU_INT1_FIRMWARE_CONSUMER",
+      "status": "NO_CONSUMER_FOUND_IN_SOURCE",
+      "evidence": [
+        "searched ['IO_22', 'gpio22', 'GPIO22', 'imu_int', 'drdy']",
+        "hits=0 (source-level only; aliases may differ)"
+      ],
+      "grade": "FIRMWARE_SOURCE"
+    },
+    {
+      "id": "IMU_INT2",
+      "status": "TESTPOINT_ONLY",
+      "evidence": [
+        "U12.9=Net-(U12-INT2)",
+        "other_refs=['TP5']"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "IMU_AUX_SENSOR_BUS",
+      "status": "NOT_ROUTED",
+      "evidence": [
+        "U12.10(OCS_Aux)=unconnected-(U12-OCS_Aux-Pad10) U12.11(SDO_Aux)=unconnected-(U12-SDO_Aux-Pad11)"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "CODEC_HEADPHONE_AND_LINE2",
+      "status": "NOT_ROUTED",
+      "evidence": [
+        "U2 unconnected pads=['19', '20', '22', '23', '28', '30']",
+        "speaker pads U2.27/29 LEFT_LOP/RIGHT_LOP are routed"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "IDEAL_DIODE_OFF_CONTROL",
+      "status": "NOT_ROUTED",
+      "evidence": [
+        "U10.3(OFF)=unconnected-(U10-OFF-Pad3)"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "SPARE_RPI_GPIO",
+      "status": "UNUSED",
+      "evidence": [
+        "J4 unconnected pins=['11', '13', '16', '18', '22', '26', '32', '33', '36', '37']"
+      ],
+      "grade": "BOARD_HARDWARE"
+    },
+    {
+      "id": "DUCK_DETECTOR",
+      "status": "OFF_BY_DEFAULT",
+      "evidence": [
+        "robotd.toml:412 [duck_detector] #enabled = true"
+      ],
+      "grade": "FIRMWARE_SOURCE"
+    },
+    {
+      "id": "HEAD_IMU_STREAM",
+      "status": "OFF_BY_DEFAULT",
+      "evidence": [
+        "robotd.toml:453 [head_imu] #enabled = false"
+      ],
+      "grade": "FIRMWARE_SOURCE"
+    },
+    {
+      "id": "CHORALE",
+      "status": "OFF_BY_DEFAULT",
+      "evidence": [
+        "robotd.toml:467 [chorale] #accept = false"
+      ],
+      "grade": "FIRMWARE_SOURCE"
+    },
+    {
+      "id": "BATTERY_EMPTY_SHUTDOWN",
+      "status": "OFF_BY_DEFAULT",
+      "evidence": [
+        "robotd.toml:327 [safety] #battery_empty_shutdown = true"
+      ],
+      "grade": "FIRMWARE_SOURCE"
+    },
+    {
+      "id": "THEREMIN",
+      "status": "OFF_BY_DEFAULT",
+      "evidence": [
+        "robotd.toml:398 [theremin] #statuses = [4, 5, 6, 9, 10, 12, 13]"
+      ],
+      "grade": "FIRMWARE_SOURCE"
+    }
+  ]
+}

@@ -1,0 +1,1156 @@
+{
+  "captured_at_epoch": 1796560618.1930401,
+  "collected_at_utc": "2026-12-06T12:36:57.094929+00:00",
+  "duration_requested": 180,
+  "interval_seconds": 5,
+  "note": "read-only; no tty config, no service change, no register write, no intent, no torque",
+  "provenance": "BOARD_UART_TIMELINE_READONLY_PROBE",
+  "runner_rc": 0,
+  "sample_count": 36,
+  "timeline": [
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560441.7721498,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 9,
+        "rx": 49119491,
+        "tx": 4053002
+      },
+      "serial_delta": null,
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4053002 rx:49119491 oe:9 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4820,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 146164,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560446.8043036,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 9,
+        "rx": 49204163,
+        "tx": 4059050
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4059050 rx:49204163 oe:9 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4751,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 146415,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560451.8435013,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49288823,
+        "tx": 4065098
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 1,
+        "pe": null,
+        "rx": 84660,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4065098 rx:49288823 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4908,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 146667,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560456.9020574,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49373789,
+        "tx": 4071170
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84966,
+        "tx": 6072
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4071170 rx:49373789 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4768,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 146920,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560461.937266,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49458167,
+        "tx": 4077194
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84378,
+        "tx": 6024
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4077194 rx:49458167 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4851,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 147172,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560466.9724724,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49542839,
+        "tx": 4083242
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4083242 rx:49542839 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4770,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 147424,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560472.0114536,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49627511,
+        "tx": 4089290
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4089290 rx:49627511 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4909,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 147675,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560477.0816846,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49712771,
+        "tx": 4095386
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 85260,
+        "tx": 6096
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4095386 rx:49712771 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4849,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 147929,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560482.1239302,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49797527,
+        "tx": 4101434
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84756,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4101434 rx:49797527 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4784,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 148181,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560487.163491,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49882199,
+        "tx": 4107482
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4107482 rx:49882199 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4777,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 148433,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560492.2027824,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 49966871,
+        "tx": 4113530
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4113530 rx:49966871 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4744,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 148685,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560497.2352824,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50051207,
+        "tx": 4119554
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84336,
+        "tx": 6024
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4119554 rx:50051207 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4803,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 148937,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560502.2931805,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50136215,
+        "tx": 4125626
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 85008,
+        "tx": 6072
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4125626 rx:50136215 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4784,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 149190,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560507.323506,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50220887,
+        "tx": 4131674
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4131674 rx:50220887 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4794,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 149441,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560512.3595858,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50305307,
+        "tx": 4137722
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84420,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4137722 rx:50305307 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4856,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 149693,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560517.3964918,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50389895,
+        "tx": 4143746
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84588,
+        "tx": 6024
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4143746 rx:50389895 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4845,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 149945,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560522.4312181,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50474567,
+        "tx": 4149794
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4149794 rx:50474567 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4849,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 150197,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560527.4661424,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50559239,
+        "tx": 4155842
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4155842 rx:50559239 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4857,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 150448,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560532.5008218,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50643807,
+        "tx": 4161890
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84568,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4161890 rx:50643807 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4934,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 150700,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560537.5367272,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50728247,
+        "tx": 4167914
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84440,
+        "tx": 6024
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4167914 rx:50728247 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4840,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 150952,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560542.5752058,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50812919,
+        "tx": 4173962
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4173962 rx:50812919 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4857,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 151204,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560547.620958,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50897825,
+        "tx": 4180034
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84906,
+        "tx": 6072
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4180034 rx:50897825 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4922,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 151456,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560552.6893294,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 50982935,
+        "tx": 4186106
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 85110,
+        "tx": 6072
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4186106 rx:50982935 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4806,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 151710,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560557.7201035,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51067439,
+        "tx": 4192154
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84504,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4192154 rx:51067439 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4729,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 151961,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560562.749032,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51151943,
+        "tx": 4198178
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84504,
+        "tx": 6024
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4198178 rx:51151943 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4715,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 152213,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560567.776838,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51236279,
+        "tx": 4204202
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84336,
+        "tx": 6024
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4204202 rx:51236279 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4716,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 152464,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560572.8064516,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51320951,
+        "tx": 4210250
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4210250 rx:51320951 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4726,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 152715,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560577.8372755,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51405287,
+        "tx": 4216274
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84336,
+        "tx": 6024
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4216274 rx:51405287 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4757,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 152967,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560582.8703089,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51489959,
+        "tx": 4222322
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4222322 rx:51489959 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4825,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 153219,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560587.905267,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51574631,
+        "tx": 4228370
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4228370 rx:51574631 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4779,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 153470,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560592.940529,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51659199,
+        "tx": 4234418
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84568,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4234418 rx:51659199 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4890,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 153722,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560597.9767575,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51743639,
+        "tx": 4240442
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84440,
+        "tx": 6024
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4240442 rx:51743639 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4854,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 153974,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560603.0140626,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51828311,
+        "tx": 4246490
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4246490 rx:51828311 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4944,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 154226,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560608.0491297,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51912983,
+        "tx": 4252538
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4252538 rx:51912983 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4914,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 154477,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560613.084903,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 51997655,
+        "tx": 4258586
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4258586 rx:51997655 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 4936,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 154729,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    },
+    {
+      "all_joints_fresh": true,
+      "epoch": 1796560618.131651,
+      "health_ok": true,
+      "phase": "control",
+      "serial_counters": {
+        "oe": 10,
+        "rx": 52082327,
+        "tx": 4264634
+      },
+      "serial_delta": {
+        "bo": null,
+        "brk": null,
+        "fe": null,
+        "oe": 0,
+        "pe": null,
+        "rx": 84672,
+        "tx": 6048
+      },
+      "serial_raw": "2: uart:16550A mmio:0xFE660000 irq:32 tx:4264634 rx:52082327 oe:10 RTS|DTR",
+      "startup_failures": 0,
+      "sync_bad_checksums": 0,
+      "sync_discarded": 0,
+      "sync_elapsed_us": 5183,
+      "sync_missing_count": 0,
+      "sync_request_sent": true,
+      "sync_rx_bytes": 336,
+      "ticks": 154981,
+      "ttyS2_holder_pids": [
+        970
+      ]
+    }
+  ]
+}

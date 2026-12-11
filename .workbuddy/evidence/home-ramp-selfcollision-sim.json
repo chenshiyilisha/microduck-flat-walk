@@ -1,0 +1,614 @@
+{
+  "verdict": "HOME_RAMP_SELFCOLLISION_SIM_OK",
+  "checks": [
+    {
+      "name": "model_load",
+      "status": "PASS",
+      "detail": "nq=21 nu=14 ngeom=140"
+    },
+    {
+      "name": "data_complete",
+      "status": "PASS",
+      "detail": "raw=15 cfg=15 names_match=True"
+    },
+    {
+      "name": "joints_mapped",
+      "status": "PASS",
+      "detail": "missing=None"
+    },
+    {
+      "name": "raw_start_selfcollision",
+      "status": "PASS",
+      "detail": "naive t=0 self_ncon=156"
+    },
+    {
+      "name": "clamp_reduces",
+      "status": "PASS",
+      "detail": "clamp t=0 self_ncon=8 vs naive 156"
+    },
+    {
+      "name": "ramp_mid_clean",
+      "status": "PASS",
+      "detail": "firm t>=0.1 ncon=[0, 0, 0, 0, 0, 0]"
+    },
+    {
+      "name": "endpoint_clean",
+      "status": "PASS",
+      "detail": "home ncon=[0, 0]"
+    },
+    {
+      "name": "naive_converges",
+      "status": "PASS",
+      "detail": "naive t=1 self_ncon=0"
+    },
+    {
+      "name": "base_invariant",
+      "status": "PASS",
+      "detail": "9 variants, first=[8, 0, 0, 0, 0]"
+    },
+    {
+      "name": "phantom_excluded",
+      "status": "PASS",
+      "detail": "neck_pitch/jaw_soft filtered (raw pairs mention jaw_soft=True)"
+    }
+  ],
+  "n_pass": 10,
+  "n_fail": 0,
+  "board_max_error_deg": 133.54296524698296,
+  "naive_t0_self_ncon": 156,
+  "clamped_t0_self_ncon": 8,
+  "naive_t0_pairs": [
+    [
+      "bearing_roll",
+      "ankle_right"
+    ],
+    [
+      "hip_l",
+      "ankle_left"
+    ],
+    [
+      "jaw_soft",
+      "leg_2"
+    ],
+    [
+      "jaw_soft",
+      "upper_leg_right"
+    ],
+    [
+      "leg",
+      "jaw_soft"
+    ],
+    [
+      "neck",
+      "bearing_roll"
+    ]
+  ],
+  "clamped_t0_pairs": [
+    [
+      "bearing_roll",
+      "ankle_right"
+    ],
+    [
+      "hip_l",
+      "ankle_left"
+    ],
+    [
+      "trunk_base",
+      "neck_pitch"
+    ],
+    [
+      "upper_leg_left",
+      "ankle_left"
+    ],
+    [
+      "upper_leg_right",
+      "ankle_right"
+    ]
+  ],
+  "firm_frames": [
+    {
+      "t": 0.0,
+      "raw_ncon": 8,
+      "self_ncon": 8,
+      "pairs": [
+        [
+          "bearing_roll",
+          "ankle_right"
+        ],
+        [
+          "hip_l",
+          "ankle_left"
+        ],
+        [
+          "trunk_base",
+          "neck_pitch"
+        ],
+        [
+          "upper_leg_left",
+          "ankle_left"
+        ],
+        [
+          "upper_leg_right",
+          "ankle_right"
+        ]
+      ]
+    },
+    {
+      "t": 0.05,
+      "raw_ncon": 1,
+      "self_ncon": 1,
+      "pairs": [
+        [
+          "upper_leg_left",
+          "ankle_left"
+        ]
+      ]
+    },
+    {
+      "t": 0.1,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.15,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.2,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.25,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.3,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.35,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.4,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.45,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.5,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.55,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.6,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.65,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.7,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.75,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.8,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.85,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.9,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.95,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 1.0,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    }
+  ],
+  "naive_frames": [
+    {
+      "t": 0.0,
+      "raw_ncon": 156,
+      "self_ncon": 156,
+      "pairs": [
+        [
+          "bearing_roll",
+          "ankle_right"
+        ],
+        [
+          "hip_l",
+          "ankle_left"
+        ],
+        [
+          "jaw_soft",
+          "leg_2"
+        ],
+        [
+          "jaw_soft",
+          "upper_leg_right"
+        ],
+        [
+          "leg",
+          "jaw_soft"
+        ],
+        [
+          "neck",
+          "bearing_roll"
+        ]
+      ]
+    },
+    {
+      "t": 0.05,
+      "raw_ncon": 133,
+      "self_ncon": 133,
+      "pairs": [
+        [
+          "jaw_soft",
+          "leg_2"
+        ],
+        [
+          "jaw_soft",
+          "upper_leg_right"
+        ],
+        [
+          "leg",
+          "jaw_soft"
+        ],
+        [
+          "neck",
+          "bearing_roll"
+        ],
+        [
+          "neck",
+          "jaw_soft"
+        ],
+        [
+          "neck",
+          "yaw_roll_motion"
+        ]
+      ]
+    },
+    {
+      "t": 0.1,
+      "raw_ncon": 119,
+      "self_ncon": 119,
+      "pairs": [
+        [
+          "jaw_soft",
+          "leg_2"
+        ],
+        [
+          "jaw_soft",
+          "upper_leg_right"
+        ],
+        [
+          "leg",
+          "jaw_soft"
+        ],
+        [
+          "neck",
+          "bearing_roll"
+        ],
+        [
+          "neck",
+          "jaw_soft"
+        ],
+        [
+          "neck",
+          "yaw_roll_motion"
+        ]
+      ]
+    },
+    {
+      "t": 0.15,
+      "raw_ncon": 92,
+      "self_ncon": 92,
+      "pairs": [
+        [
+          "jaw_soft",
+          "upper_leg_right"
+        ],
+        [
+          "neck",
+          "bearing_roll"
+        ],
+        [
+          "neck",
+          "jaw_soft"
+        ],
+        [
+          "neck",
+          "yaw_roll_motion"
+        ],
+        [
+          "neck_pitch",
+          "bearing_roll"
+        ],
+        [
+          "trunk_base",
+          "jaw_soft"
+        ]
+      ]
+    },
+    {
+      "t": 0.2,
+      "raw_ncon": 63,
+      "self_ncon": 63,
+      "pairs": [
+        [
+          "jaw_soft",
+          "upper_leg_right"
+        ],
+        [
+          "neck",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "neck_pitch"
+        ],
+        [
+          "trunk_base",
+          "yaw_roll_motion"
+        ],
+        [
+          "upper_leg_left",
+          "jaw_soft"
+        ]
+      ]
+    },
+    {
+      "t": 0.25,
+      "raw_ncon": 49,
+      "self_ncon": 49,
+      "pairs": [
+        [
+          "neck",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "neck_pitch"
+        ],
+        [
+          "trunk_base",
+          "yaw_roll_motion"
+        ]
+      ]
+    },
+    {
+      "t": 0.3,
+      "raw_ncon": 42,
+      "self_ncon": 42,
+      "pairs": [
+        [
+          "neck",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "neck_pitch"
+        ],
+        [
+          "trunk_base",
+          "yaw_roll_motion"
+        ]
+      ]
+    },
+    {
+      "t": 0.35,
+      "raw_ncon": 24,
+      "self_ncon": 24,
+      "pairs": [
+        [
+          "neck",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "neck_pitch"
+        ],
+        [
+          "trunk_base",
+          "yaw_roll_motion"
+        ]
+      ]
+    },
+    {
+      "t": 0.4,
+      "raw_ncon": 12,
+      "self_ncon": 12,
+      "pairs": [
+        [
+          "neck",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "jaw_soft"
+        ],
+        [
+          "trunk_base",
+          "neck_pitch"
+        ]
+      ]
+    },
+    {
+      "t": 0.45,
+      "raw_ncon": 4,
+      "self_ncon": 4,
+      "pairs": [
+        [
+          "trunk_base",
+          "neck_pitch"
+        ]
+      ]
+    },
+    {
+      "t": 0.5,
+      "raw_ncon": 4,
+      "self_ncon": 4,
+      "pairs": [
+        [
+          "trunk_base",
+          "neck_pitch"
+        ]
+      ]
+    },
+    {
+      "t": 0.55,
+      "raw_ncon": 3,
+      "self_ncon": 3,
+      "pairs": [
+        [
+          "trunk_base",
+          "neck_pitch"
+        ]
+      ]
+    },
+    {
+      "t": 0.6,
+      "raw_ncon": 2,
+      "self_ncon": 2,
+      "pairs": [
+        [
+          "trunk_base",
+          "neck_pitch"
+        ]
+      ]
+    },
+    {
+      "t": 0.65,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.7,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.75,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.8,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.85,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.9,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 0.95,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    },
+    {
+      "t": 1.0,
+      "raw_ncon": 0,
+      "self_ncon": 0,
+      "pairs": []
+    }
+  ],
+  "base_variants_ncon": [
+    8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "base_invariant": true,
+  "boundary": "STATIC_CONTACT_GEOMETRY_ONLY; not dynamics; no gravity/actuator/time; self-collision is rigid-body relative geometry (base-pose invariant); does NOT cover balance/fall/tolerance/ground-reaction; zero board write, zero intent, zero physical action; ship_verdict=NOT_SHIPPABLE"
+}

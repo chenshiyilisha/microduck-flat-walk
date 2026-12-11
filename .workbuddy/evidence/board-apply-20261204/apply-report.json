@@ -1,0 +1,124 @@
+{
+  "btd_groups_after": [
+    "btd",
+    "robot"
+  ],
+  "collected_at_utc": "2026-12-04T11:33:40.282705+00:00",
+  "deployed": {
+    "md_wifi_qr_decode.py": "bc5189758f05a1bdbc7a8a0c866ab3a9fb560e34d559d4ee8494c8eabb30c7c9",
+    "md_wifi_qr_ipc.py": "6f3017f1e635820b7faf60387bbd8a1324c6622b0db24c1fc34766a5f4df5d74",
+    "md_wifi_qr_parse.py": "ce92848dba83d59770b55cfd846c200b9cc2ec923e41dac87a29f526e80da548",
+    "md_wifi_qr_run.py": "8f9d12735566a5d8e97e075c276121da561d858bbde31624081578129b68385b",
+    "md_wifi_qr_state.py": "40c558ea72b9af54d3d35d71986a1eca1192c09b5e1cf68d8fc3d204b680ed8a",
+    "verify_board.py": "27804cc152819f93b6b7d57bdef91ea7e693d6b12c790bb3418b8cefbd77d22f"
+  },
+  "deployed_python": "/opt/robot/wifi-qr/.venv/bin/python",
+  "preflight": {
+    "btd_groups_before": [
+      "btd"
+    ],
+    "dst_exists": false,
+    "ensurepip": {
+      "err": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import ensurepip;print(ensurepip.version())\n    ^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'ensurepip'",
+      "out": "",
+      "rc": 1
+    },
+    "pip": {
+      "err": "/usr/bin/python3: No module named pip",
+      "out": "",
+      "rc": 1
+    },
+    "python": {
+      "err": "",
+      "out": "Python 3.13.5",
+      "rc": 0
+    },
+    "robot_gid": 989,
+    "setpriv": "/usr/bin/setpriv",
+    "src_files": {
+      "md_wifi_qr_decode.py": true,
+      "md_wifi_qr_ipc.py": true,
+      "md_wifi_qr_parse.py": true,
+      "md_wifi_qr_run.py": true,
+      "md_wifi_qr_state.py": true,
+      "verify_board.py": true
+    },
+    "venv_exists": false
+  },
+  "steps": {
+    "chmod_dir": {
+      "err": "",
+      "out": "",
+      "rc": 0
+    },
+    "chown_dir": {
+      "err": "",
+      "out": "",
+      "rc": 0
+    },
+    "mkdir": {
+      "err": "",
+      "out": "",
+      "rc": 0
+    },
+    "pip": {
+      "err": "/opt/robot/wifi-qr/.venv/bin/python: No module named pip",
+      "out": "",
+      "rc": 1
+    },
+    "pip_mirror": {
+      "err": "/opt/robot/wifi-qr/.venv/bin/python: No module named pip",
+      "out": "",
+      "rc": 1
+    },
+    "usermod": {
+      "err": "",
+      "out": "",
+      "rc": 0
+    },
+    "venv": {
+      "err": "",
+      "out": "The virtual environment was not created successfully because ensurepip is not\navailable.  On Debian/Ubuntu systems, you need to install the python3-venv\npackage using the following command.\n\n    apt install python3.13-venv\n\nYou may need to use sudo with that command.  After installing the python3-venv\npackage, recreate your virtual environment.\n\nFailing command: /opt/robot/wifi-qr/.venv/bin/python3",
+      "rc": 1
+    }
+  },
+  "verdict": {
+    "checks": {
+      "deps_import": false,
+      "deps_installed": false,
+      "media_frame": false,
+      "net_status": true,
+      "qr_decode_import": false,
+      "qr_parse": true,
+      "robot_group": true,
+      "six_files": true,
+      "usermod_rc0": true,
+      "venv_rc0": false
+    },
+    "failed": [
+      "venv_rc0",
+      "deps_installed",
+      "deps_import",
+      "media_frame",
+      "qr_decode_import"
+    ],
+    "verdict": "APPLY_PARTIAL"
+  },
+  "verify": {
+    "board": {
+      "err": "",
+      "out": "{\"decode_import\": \"FAIL:ModuleNotFoundError:No module named 'numpy'\", \"frame\": {\"error\": \"IpcError: api_version_mismatch\"}, \"net_status\": {\"ip4\": \"192.168.50.216\", \"ssid\": \"我家的WiFi\", \"state\": \"connected\"}, \"parse\": {\"auth\": \"WPA\", \"ok\": true}}",
+      "rc": 0
+    },
+    "deps": {
+      "err": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import zxingcpp,numpy,PIL;print('IMPORT_OK')\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'zxingcpp'",
+      "out": "",
+      "rc": 1
+    },
+    "id": {
+      "err": "",
+      "out": "uid=987(btd) gid=987(btd) groups=987(btd),989(robot)",
+      "rc": 0
+    }
+  }
+}

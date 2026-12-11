@@ -1,0 +1,93 @@
+Exception (client): Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+Traceback (most recent call last):
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2227, in _check_banner
+    buf = self.packetizer.readline(timeout)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\packet.py", line 395, in readline
+    buf += self._read_timeout(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\packet.py", line 663, in _read_timeout
+    x = self.__socket.recv(128)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2043, in run
+    self._check_banner()
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2231, in _check_banner
+    raise SSHException(
+paramiko.ssh_exception.SSHException: Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+
+Exception (client): Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+Traceback (most recent call last):
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2227, in _check_banner
+    buf = self.packetizer.readline(timeout)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\packet.py", line 395, in readline
+    buf += self._read_timeout(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\packet.py", line 663, in _read_timeout
+    x = self.__socket.recv(128)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2043, in run
+    self._check_banner()
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2231, in _check_banner
+    raise SSHException(
+paramiko.ssh_exception.SSHException: Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+
+Exception (client): Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+Traceback (most recent call last):
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2227, in _check_banner
+    buf = self.packetizer.readline(timeout)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\packet.py", line 395, in readline
+    buf += self._read_timeout(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\packet.py", line 663, in _read_timeout
+    x = self.__socket.recv(128)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2043, in run
+    self._check_banner()
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2231, in _check_banner
+    raise SSHException(
+paramiko.ssh_exception.SSHException: Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+
+Exception (client): Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+Traceback (most recent call last):
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2227, in _check_banner
+    buf = self.packetizer.readline(timeout)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\packet.py", line 395, in readline
+    buf += self._read_timeout(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\packet.py", line 663, in _read_timeout
+    x = self.__socket.recv(128)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2043, in run
+    self._check_banner()
+  File "E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\paramiko\transport.py", line 2231, in _check_banner
+    raise SSHException(
+paramiko.ssh_exception.SSHException: Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+
+CONNECT_RETRY 0 SSHException Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+CONNECT_RETRY 1 SSHException Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+CONNECT_RETRY 2 SSHException Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+CONNECT_RETRY 3 SSHException Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。
+CONNECT_FAILED_ALL_RETRIES

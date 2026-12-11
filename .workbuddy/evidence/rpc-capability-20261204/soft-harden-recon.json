@@ -1,0 +1,59 @@
+{
+  "collected_at_utc": "2026-12-04T13:37:20.972924+00:00",
+  "configd_unit": {
+    "err": "",
+    "out": "# /etc/systemd/system/configd.service\n# configd — wifi and the robot's identity.\n#\n# Install to /etc/systemd/system/configd.service.\n#\n# Three properties follow from why this service exists (docs/architecture.md §3.1) and must be\n# preserved:\n#\n#   1. NO dependency on robotd, in either direction. Config must be reachable when the robot is\n#      dead — provisioning wifi is exactly what a client needs when things are broken. That is\n#      the whole reason this is not part of robotd.\n#   2. NO dependency on btd either. BLE is one front door among several; btd is a client of\n#      this socket, and an SDK or robotctl must not have to go through Bluetooth.\n#   3. The socket must be group-readable by `robot`, because that is how btd, robotctl and\n#      later mediad reach it.\n\n[Unit]\nDescription=Robot config service (wifi, identity)\nDocumentation=file:///opt/robot/daemon/current/docs/architecture.md\n\n# NetworkManager is what actually owns wifi, so there is nothing to serve without it. `Wants`\n# rather than `Requires`: if NM is missing, configd starts and reports net.state=unavailable,\n# which is a diagnosable answer and tells you the board is still on netplan.\nAfter=dbus.service NetworkManager.service\nWants=NetworkManager.service\n\n# No network-online dependency on purpose. This service is how you *get* a network.\nAfter=local-fs.target\n\n[Service]\nType=exec\n# `--allow-user btd` is load-bearing, not tidy: without it every mutating call over Bluetooth\n# is refused, because SO_PEERCRED reports only a peer's *primary* gid and btd's is its own.\n# So `SupplementaryGroups=robot` in btd.service gets btd through the socket's 0660 mode and\n# no further, which is the correct two-tier split (§2.2) — but provisioning is exactly what\n# BLE exists for, so btd is named here explicitly.\n#\n# By name rather than by uid: systemd-sysusers allocates dynamically, and a number that is\n# right on one board is wrong on the next.\n#\n# Note what is NOT here: nothing grants the `robot` group as a whol",
+    "rc": 0
+  },
+  "fake_method": {
+    "error": {
+      "code": -32601,
+      "message": "unknown method \"system.noSuchMethodXYZ\""
+    },
+    "result": null,
+    "status": "RPC_ERROR"
+  },
+  "iptables_v4": {
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: 'iptables'",
+    "out": "",
+    "rc": null
+  },
+  "iptables_v6": {
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: 'ip6tables'",
+    "out": "",
+    "rc": null
+  },
+  "listening": {
+    "err": "",
+    "out": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                   \nLISTEN 0      128          0.0.0.0:8080      0.0.0.0:*    users:((\"mediad\",pid=1040,fd=6))         \nLISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:((\"sshd\",pid=905,fd=6))            \nLISTEN 0      128          0.0.0.0:8443      0.0.0.0:*    users:((\"mediad\",pid=1040,fd=19))        \nLISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*    users:((\"systemd-resolve\",pid=334,fd=19))\nLISTEN 0      4096      127.0.0.54:53        0.0.0.0:*    users:((\"systemd-resolve\",pid=334,fd=21))\nLISTEN 0      4096         0.0.0.0:5355      0.0.0.0:*    users:((\"systemd-resolve\",pid=334,fd=12))\nLISTEN 0      128             [::]:22           [::]:*    users:((\"sshd\",pid=905,fd=7))            \nLISTEN 0      4096            [::]:5355         [::]:*    users:((\"systemd-resolve\",pid=334,fd=14))",
+    "rc": 0
+  },
+  "nft": {
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: 'nft'",
+    "out": "",
+    "rc": null
+  },
+  "pairing_pin": {
+    "error": null,
+    "result": {
+      "is_default": true,
+      "pin": "<redacted:6>"
+    },
+    "status": "OK"
+  },
+  "provenance": "SOFT_HARDEN_RECON_READONLY",
+  "runner_rc": 0,
+  "set_pin_invalid_params": {
+    "error": {
+      "code": -32602,
+      "message": "a pairing PIN is exactly 6 digits, 000000 to 999999"
+    },
+    "result": null,
+    "status": "RPC_ERROR"
+  },
+  "setpriv_available": {
+    "err": "",
+    "out": "/usr/bin/setpriv",
+    "rc": 0
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "collected_at_utc": "2026-12-04T12:42:53.341651+00:00",
+  "disk_root": {
+    "err": "",
+    "out": "/dev/mmcblk1p1   57G  2.8G   55G   5% /",
+    "rc": 0
+  },
+  "modules": {
+    "PIL": "MISSING",
+    "numpy": "MISSING",
+    "zxingcpp": "MISSING"
+  },
+  "note": "只读预检；未安装任何包、未改系统 python",
+  "pip3": {
+    "err": "/usr/bin/python3: No module named pip",
+    "out": "",
+    "rc": 1
+  },
+  "provenance": "PIP_PRECHECK_READONLY",
+  "pypi_reach": {
+    "err": "",
+    "out": "curl: (28) Operation timed out after 8000 milliseconds with 34942 out of 49412948 bytes received\n200",
+    "rc": 28
+  },
+  "python3": {
+    "err": "",
+    "out": "Python 3.13.5",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "venv_available": {
+    "err": "",
+    "out": "YES",
+    "rc": 0
+  }
+}

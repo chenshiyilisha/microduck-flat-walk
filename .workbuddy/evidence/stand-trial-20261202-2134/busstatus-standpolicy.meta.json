@@ -1,0 +1,11 @@
+{
+  "captured_at_epoch": 1796220030.8204293,
+  "captured_at_iso": "2026-12-02T14:00:30Z",
+  "source": "robot.busStatus over /run/robotd.sock",
+  "host": "192.168.50.216",
+  "method": "robot.busStatus",
+  "samples": 2,
+  "ok_samples": 2,
+  "hostkey_policy": "pinned-at-connect",
+  "note": "只读；口令不落盘；每条回包独立记录，稳定帧数由取证器判定"
+}

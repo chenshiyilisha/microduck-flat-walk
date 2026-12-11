@@ -1,0 +1,26 @@
+{
+  "verdict": "BUS_TXRX_JUDGE_OK",
+  "rootcause": "TX_SENT_RX_SILENT",
+  "broken_layer": "B2_PHYSICAL_RX_NO_REPLY",
+  "request_sent": true,
+  "rx_bytes": 0,
+  "attempt": 3240,
+  "i2c3_acks": [
+    "18",
+    "29",
+    "6a"
+  ],
+  "i2c3_unexpected_acks": [],
+  "i2c_clean": true,
+  "can_write_low_risk_software": false,
+  "next": [
+    "power off, measure HAT servo input voltage and DATA/GND continuity",
+    "inspect servos and half-duplex line; request_sent=true/rx_bytes=0 means software TX is fine",
+    "do not issue intent/torque/HOME/0x0B/register writes to workaround"
+  ],
+  "n_pass": 6,
+  "n_fail": 0,
+  "failed_checks": [],
+  "provenance": "BUS_TXRX_JUDGE",
+  "source_probe": "bus-rootcause-probe-20261206.json"
+}

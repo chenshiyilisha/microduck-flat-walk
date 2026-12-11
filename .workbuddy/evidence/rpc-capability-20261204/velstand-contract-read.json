@@ -1,0 +1,299 @@
+{
+  "collected_at_utc": "2026-12-05T06:56:34.644576+00:00",
+  "contract": {
+    "action_filter": {
+      "control_hz": 50.0,
+      "enabled": false,
+      "formula": "filtered = alpha * target + (1 - alpha) * previous_filtered",
+      "head_alpha": 1.0,
+      "head_joints": [
+        "neck_pitch",
+        "head_pitch",
+        "head_yaw",
+        "head_roll"
+      ],
+      "leg_joints": [
+        "left_hip_yaw",
+        "left_hip_roll",
+        "left_hip_pitch",
+        "left_knee",
+        "left_ankle",
+        "right_hip_yaw",
+        "right_hip_roll",
+        "right_hip_pitch",
+        "right_knee",
+        "right_ankle"
+      ],
+      "legs_alpha": 1.0,
+      "onnx": "external_filter_not_baked_into_graph",
+      "previous_action_observation": "raw_policy_output",
+      "reset": "first_target_passthrough_per_environment",
+      "stage": "joint_position_target_after_home_and_scale",
+      "update": "once_per_policy_step",
+      "version": 1
+    },
+    "control_hz": 50.0,
+    "deployment_verified": false,
+    "hardware_adapter_required": "HD1910 + 本机IMU；官方XL330驱动不能直接驱动本机",
+    "hardware_calibration": {
+      "changes": {
+        "imu_changed": false,
+        "joints": [
+          {
+            "fields": {
+              "zero_raw": {
+                "after": 1599,
+                "before": 568
+              }
+            },
+            "id": 33,
+            "name": "head_roll"
+          }
+        ]
+      },
+      "data": {
+        "current_ma_per_count": 0.0,
+        "imu_mount_quat": [
+          0.037577263,
+          0.701353391,
+          -0.035866967,
+          0.710918372
+        ],
+        "imu_mount_verified": true,
+        "joints": [
+          {
+            "calibrated": true,
+            "direction": 1,
+            "id": 20,
+            "max_rad": 0.5235987755982988,
+            "min_rad": -0.4363323129985824,
+            "name": "left_hip_yaw",
+            "zero_raw": 2035
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 21,
+            "max_rad": 0.3839724354387525,
+            "min_rad": -0.3839724354387525,
+            "name": "left_hip_roll",
+            "zero_raw": 2176
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 22,
+            "max_rad": 1.5707963267948966,
+            "min_rad": -1.5707963267948966,
+            "name": "left_hip_pitch",
+            "zero_raw": 1977
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 23,
+            "max_rad": 1.5707963267948966,
+            "min_rad": -1.5707963267948966,
+            "name": "left_knee",
+            "zero_raw": 1392
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 24,
+            "max_rad": 1.2217304763960306,
+            "min_rad": -1.2217304763960306,
+            "name": "left_ankle",
+            "zero_raw": 1893
+          },
+          {
+            "calibrated": true,
+            "direction": 1,
+            "id": 30,
+            "max_rad": 1.2217304763960306,
+            "min_rad": -1.5707963267948966,
+            "name": "neck_pitch",
+            "zero_raw": 2100
+          },
+          {
+            "calibrated": true,
+            "direction": 1,
+            "id": 31,
+            "max_rad": 1.5707963267948966,
+            "min_rad": -1.5707963267948966,
+            "name": "head_pitch",
+            "zero_raw": 1742
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 32,
+            "max_rad": 2.9670597283903604,
+            "min_rad": -2.9670597283903604,
+            "name": "head_yaw",
+            "zero_raw": 1952
+          },
+          {
+            "calibrated": true,
+            "direction": 1,
+            "id": 33,
+            "max_rad": 0.3490658503988659,
+            "min_rad": -0.3490658503988659,
+            "name": "head_roll",
+            "zero_raw": 1599
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 34,
+            "max_rad": 0.5235987755982988,
+            "min_rad": -0.08726646259971647,
+            "name": "mouth",
+            "zero_raw": 1372
+          },
+          {
+            "calibrated": true,
+            "direction": 1,
+            "id": 10,
+            "max_rad": 0.4363323129985824,
+            "min_rad": -0.5235987755982988,
+            "name": "right_hip_yaw",
+            "zero_raw": 1974
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 11,
+            "max_rad": 0.3839724354387525,
+            "min_rad": -0.3839724354387525,
+            "name": "right_hip_roll",
+            "zero_raw": 1760
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 12,
+            "max_rad": 1.5707963267948966,
+            "min_rad": -1.5707963267948966,
+            "name": "right_hip_pitch",
+            "zero_raw": 1799
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 13,
+            "max_rad": 1.5707963267948966,
+            "min_rad": -1.5707963267948966,
+            "name": "right_knee",
+            "zero_raw": 1908
+          },
+          {
+            "calibrated": true,
+            "direction": -1,
+            "id": 14,
+            "max_rad": 1.2217304763960306,
+            "min_rad": -1.2217304763960306,
+            "name": "right_ankle",
+            "zero_raw": 1611
+          }
+        ],
+        "motion_enabled": false,
+        "units_verified": false
+      },
+      "imported_at": 1790956669.5204604,
+      "note": "只保存到训练台；不写入实机。机械限位与模型限位分别保留，不静默相互覆盖。",
+      "provenance": "从 ZERO SSH 读取已保存的完整标定",
+      "source": "radxa@192.168.6.151:/etc/robot/feetech-ft5/hd1910-calibration.toml",
+      "source_sha256": "b56de58938860fa066737caa987cc0aec68a6b903ce3c74887d039c1308385aa",
+      "sync": {
+        "environment_rechecked": false,
+        "simulation_unchanged": true
+      },
+      "zero_target": "radxa@192.168.6.151"
+    },
+    "input_dim": 61,
+    "onnx_metadata": {
+      "action_scale": "1.0",
+      "command_names": "twist,head_pose,body_pose",
+      "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+      "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+      "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+      "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+      "microduck.action_filter": "{\"control_hz\": 50.0, \"enabled\": false, \"formula\": \"filtered = alpha * target + (1 - alpha) * previous_filtered\", \"head_alpha\": 1.0, \"head_joints\": [\"neck_pitch\", \"head_pitch\", \"head_yaw\", \"head_roll\"], \"leg_joints\": [\"left_hip_yaw\", \"left_hip_roll\", \"left_hip_pitch\", \"left_knee\", \"left_ankle\", \"right_hip_yaw\", \"right_hip_roll\", \"right_hip_pitch\", \"right_knee\", \"right_ankle\"], \"legs_alpha\": 1.0, \"onnx\": \"external_filter_not_baked_into_graph\", \"previous_action_observation\": \"raw_policy_output\", \"reset\": \"first_target_passthrough_per_environment\", \"stage\": \"joint_position_target_after_home_and_scale\", \"update\": \"once_per_policy_step\", \"version\": 1}",
+      "microduck.deployment": "{\"export_contract_revision\": 2, \"normalization\": \"embedded_in_onnx_once\", \"required_policy_settings\": {\"action_scale\": 1.0, \"head_lowpass\": 1.0, \"legs_lowpass\": 1.0}, \"runtime_only_settings\": {\"gain_and_gain_ratios\": {\"export_behavior\": \"inherit_existing_runtime_configuration\", \"keys\": [\"gain\", \"standing_gain_ratio\", \"ground_pick_gain_ratio\", \"roulade_gain_ratio\"], \"note\": \"训练BAM的实际kp_fw见hardware_command和training_physics；不能凭空推导固件增益或翻译层寄存器映射。\"}, \"voltage_adapt\": {\"export_behavior\": \"inherit_existing_runtime_configuration\", \"note\": \"供电随机化/负载掉压属于BAM训练物理；不等于运行端动态动作倍率补偿。导出不强制开启或关闭。\", \"training_action_compensation\": \"not_present_in_training_action_term\"}}, \"training_snapshot_sha256\": \"8cffcba0f44bbbbab35803c933dda485a240703b3b9fb20df482d804af130c8e\"}",
+      "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command",
+      "run_path": "/home/radxa/microduck-training-studio/engines/official_0151/logs/rsl_rl/velstand/2026-10-07_00-14-46_console_20261007_001438_ac58f8/model_9599.pt"
+    },
+    "output_dim": 14,
+    "previous_action_observation": "raw_policy_output_before_scaling_and_filtering",
+    "required_policy_settings": {
+      "action_scale": 1.0,
+      "head_lowpass": 1.0,
+      "legs_lowpass": 1.0
+    },
+    "robot_mode": "feet",
+    "role": "joint",
+    "schema": "microduck-deployment-contract/v1",
+    "slot": "walk",
+    "target_firmware": {
+      "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+      "version": "0.15.1"
+    },
+    "task": "Mjlab-VelStand-Rough-Backlash-MicroDuck",
+    "trained_action_scale": 1.0
+  },
+  "dir": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60",
+  "has_manifest_sha_field": true,
+  "manifest": {
+    "action_len": 14,
+    "model_api": 1,
+    "obs_len": 61,
+    "onnx_sha256": "1cbf8730eadd75a5704332c9f3c10f60bfa9412135b907831c9dbd731ce1795f",
+    "robot": {
+      "control_hz": 50,
+      "hw_rev": 1,
+      "model": "microduck",
+      "servos": "hd1910"
+    },
+    "schema_version": 2,
+    "task": "Mjlab-VelStand-Rough-Backlash-MicroDuck"
+  },
+  "manifest_keys": [
+    "action_filter",
+    "action_len",
+    "action_scale",
+    "checkpoint",
+    "command",
+    "deployment_verified",
+    "description",
+    "duration_s",
+    "entry_pose",
+    "export_contract_revision",
+    "export_source_revision",
+    "gear_backlash",
+    "kind",
+    "model_api",
+    "model_origin",
+    "name",
+    "normalization",
+    "obs_len",
+    "onnx_sha256",
+    "required_policy_settings",
+    "robot",
+    "runtime_only_settings",
+    "schema_version",
+    "slot",
+    "source_revision",
+    "target_firmware",
+    "task",
+    "teacher_only",
+    "training",
+    "training_snapshot_sha256"
+  ],
+  "manifest_sha_matches_onnx": true,
+  "manifest_task_matches_contract": true,
+  "note": "只读；未改任何文件。sha/task 绑定按 deployment.rs Contract::load() 规则核对。",
+  "onnx_sha256_actual": "1cbf8730eadd75a5704332c9f3c10f60bfa9412135b907831c9dbd731ce1795f",
+  "provenance": "BOARD_VELSTAND_CONTRACT_READONLY",
+  "runner_rc": 0
+}

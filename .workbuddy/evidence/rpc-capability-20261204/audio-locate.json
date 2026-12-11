@@ -1,0 +1,40 @@
+{
+  "bank_candidates": [
+    {
+      "exists": false,
+      "path": "/opt/robot/feetech-ft5/sounds"
+    },
+    {
+      "exists": false,
+      "path": "/opt/robot/feetech-ft5-r5/sounds"
+    },
+    {
+      "exists": false,
+      "path": "/opt/robot/sounds"
+    },
+    {
+      "exists": false,
+      "path": "/opt/robot/voices"
+    },
+    {
+      "exists": false,
+      "path": "/usr/share/robot/sounds"
+    },
+    {
+      "exists": false,
+      "path": "/opt/robot/fanhao/sounds"
+    }
+  ],
+  "collected_at_utc": "2026-12-04T12:23:01.891144+00:00",
+  "note": "只读定位；不改配置/文件",
+  "provenance": "BOARD_AUDIO_LOCATE_READONLY",
+  "quack_help": "Play this robot's quack. The loudest way to tell ducks apart: every robot's voice is generated from its SoC serial, so the one that answers — in a voice that is only its own — is the one you're SSH'd into\n\nUsage: robotctl quack [OPTIONS]\n\nOptions:\n      --socket <SOCKET>\n          Path to the updaterd socket\n          \n          [default: /run/updaterd.sock]\n\n      --robot-socket <ROBOT_SOCKET>\n          Path to the robotd socket. Used by `health` and `version`, the two commands that ask the robot about itself rather than telling the update engine to do something\n          \n          [default: /run/robotd.sock]\n\n      --pad-config <PAD_CONFIG>\n          Where the pad's button bindings live — the same file everything else is configured in\n          \n          [default: /etc/robot/robotd.toml]",
+  "runner_rc": 0,
+  "toml": "/etc/robot/feetech-ft5/robotd.toml",
+  "toml_audio_lines": [
+    "[\"audio\"]",
+    "\"bank\" = \"/opt/robot/feetech-ft5-r5/voice-bank\""
+  ],
+  "toml_has_[audio]": false,
+  "wav_files_found": "/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_j.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_c.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_g.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_a.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_d.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_b.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_i.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_f.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_e.wav\n/opt/robot/feetech-ft5-r5/voice-bank/inquire/inquire_h.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_b.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_a.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_c.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_h.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_d.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_g.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_e.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_f.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_j.wav\n/opt/robot/feetech-ft5-r5/voice-bank/peck/peck_i.wav\n/opt/robot/feetech-ft5-r5/voice-bank/coo/coo_c.wav\n/opt/robot/feetech-ft5-r5/voice-bank/coo/coo_b.wav\n/opt/robot/feetech-ft5-r5/voice-bank/coo/coo_j.wav\n/opt/robot/feetech-ft5-r5/voice-bank/coo/coo_f.wav\n/opt/robot/feetech-ft5-r5/voice-bank/coo/coo_e.wav\n/opt/robot/feetech-ft5-r5/voice-bank/coo/coo_d.wav\n/opt/robot/feetech-ft5-r5/voice-bank/coo/coo_h.wav\n/opt/robot/feetech-ft5-"
+}

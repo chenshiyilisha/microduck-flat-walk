@@ -1,0 +1,208 @@
+{
+  "verdict": "ONNX_BOUND_UNBOUNDED_FEEDBACK_STABLE",
+  "checks": [
+    {
+      "name": "obs_dim_61",
+      "status": "PASS",
+      "detail": "obs dim=61"
+    },
+    {
+      "name": "action_dim_14",
+      "status": "PASS",
+      "detail": "action dim=14"
+    },
+    {
+      "name": "output_bound_class",
+      "status": "WARN",
+      "detail": "last_op=Gemm ⇒ UNBOUNDED_LINEAR"
+    },
+    {
+      "name": "normalization_baked",
+      "status": "PASS",
+      "detail": "算子=['Div', 'Elu', 'Gemm', 'Sub']"
+    },
+    {
+      "name": "model_api_1",
+      "status": "PASS",
+      "detail": "model_api=1"
+    },
+    {
+      "name": "no_state_inputs",
+      "status": "PASS",
+      "detail": "feedforward 不应有 h_in/c_in；图=False"
+    },
+    {
+      "name": "probe_normal_range",
+      "status": "PASS",
+      "detail": "normal abs_max=25.729"
+    },
+    {
+      "name": "extreme_grows",
+      "status": "PASS",
+      "detail": "+10 max=27.18 +100 max=315.52 (无界则近似线性增长)"
+    },
+    {
+      "name": "raw_feedback_not_diverged",
+      "status": "PASS",
+      "detail": "raw 200步 max=1.237 last=1.237"
+    },
+    {
+      "name": "clamped_feedback_not_diverged",
+      "status": "PASS",
+      "detail": "clamped 200步 max=1.167 last=1.167"
+    }
+  ],
+  "n_pass": 9,
+  "n_warn": 1,
+  "n_fail": 0,
+  "graph": {
+    "inputs": {
+      "obs": [
+        1,
+        61
+      ]
+    },
+    "outputs": {
+      "actions": [
+        1,
+        14
+      ]
+    },
+    "nodes": [
+      {
+        "op": "Sub",
+        "in": [
+          "obs",
+          "obs_normalizer._mean"
+        ],
+        "out": [
+          "/obs_normalizer/Sub_output_0"
+        ]
+      },
+      {
+        "op": "Div",
+        "in": [
+          "/obs_normalizer/Sub_output_0",
+          "onnx::Div_24"
+        ],
+        "out": [
+          "/obs_normalizer/Div_output_0"
+        ]
+      },
+      {
+        "op": "Gemm",
+        "in": [
+          "/obs_normalizer/Div_output_0",
+          "mlp.0.weight",
+          "mlp.0.bias"
+        ],
+        "out": [
+          "/mlp/mlp.0/Gemm_output_0"
+        ]
+      },
+      {
+        "op": "Elu",
+        "in": [
+          "/mlp/mlp.0/Gemm_output_0"
+        ],
+        "out": [
+          "/mlp/mlp.1/Elu_output_0"
+        ]
+      },
+      {
+        "op": "Gemm",
+        "in": [
+          "/mlp/mlp.1/Elu_output_0",
+          "mlp.2.weight",
+          "mlp.2.bias"
+        ],
+        "out": [
+          "/mlp/mlp.2/Gemm_output_0"
+        ]
+      },
+      {
+        "op": "Elu",
+        "in": [
+          "/mlp/mlp.2/Gemm_output_0"
+        ],
+        "out": [
+          "/mlp/mlp.1_1/Elu_output_0"
+        ]
+      },
+      {
+        "op": "Gemm",
+        "in": [
+          "/mlp/mlp.1_1/Elu_output_0",
+          "mlp.4.weight",
+          "mlp.4.bias"
+        ],
+        "out": [
+          "/mlp/mlp.4/Gemm_output_0"
+        ]
+      },
+      {
+        "op": "Elu",
+        "in": [
+          "/mlp/mlp.4/Gemm_output_0"
+        ],
+        "out": [
+          "/mlp/mlp.1_2/Elu_output_0"
+        ]
+      },
+      {
+        "op": "Gemm",
+        "in": [
+          "/mlp/mlp.1_2/Elu_output_0",
+          "mlp.6.weight",
+          "mlp.6.bias"
+        ],
+        "out": [
+          "actions"
+        ]
+      }
+    ],
+    "n_nodes": 9,
+    "initializers": [
+      "mlp.0.bias",
+      "mlp.0.weight",
+      "mlp.2.bias",
+      "mlp.2.weight",
+      "mlp.4.bias",
+      "mlp.4.weight",
+      "mlp.6.bias",
+      "mlp.6.weight",
+      "obs_normalizer._mean",
+      "onnx::Div_24"
+    ],
+    "last_op": "Gemm",
+    "bounded": false,
+    "has_state_inputs": false,
+    "op_types": [
+      "Div",
+      "Elu",
+      "Gemm",
+      "Sub"
+    ]
+  },
+  "probe": {
+    "normal_dist_abs_max": 25.72882652282715,
+    "normal_dist_mean_abs_max": 3.8106354267895224,
+    "normal_dist_p99_abs_max": 15.278645086288442,
+    "extreme_abs_max": {
+      "plus10": 27.17778205871582,
+      "plus100": 315.52239990234375
+    },
+    "raw_feedback": {
+      "first": 0.8411877751350403,
+      "last": 1.2373296022415161,
+      "max": 1.2373299598693848,
+      "diverged": false
+    },
+    "clamped_feedback": {
+      "first": 1.0890929698944092,
+      "last": 1.1670763492584229,
+      "max": 1.1670763492584229,
+      "diverged": false
+    }
+  }
+}

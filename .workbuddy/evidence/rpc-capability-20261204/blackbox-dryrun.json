@@ -1,0 +1,10 @@
+{
+  "before": {
+    "duck-journal.service": "inactive",
+    "duck-rec.service": "inactive"
+  },
+  "collected_at_utc": "2026-12-05T08:23:05.685799+00:00",
+  "result": "DRY_RUN_OK",
+  "robotd_healthy": true,
+  "runner_rc": 0
+}

@@ -1,0 +1,109 @@
+{
+  "verdict": "OPENSOURCE_GAP_AUDIT_OK",
+  "n_pass": 10,
+  "n_fail": 0,
+  "checks": [
+    {
+      "name": "src_battery_empty_const",
+      "status": "PASS",
+      "detail": "model.rs BATTERY_EMPTY_V=6.6"
+    },
+    {
+      "name": "src_battery_shutdown_gate",
+      "status": "PASS",
+      "detail": "main.rs battery_empty = shutdown_flag && v>0 && v<=EMPTY"
+    },
+    {
+      "name": "src_sit_then_off",
+      "status": "PASS",
+      "detail": "main.rs sit-then-power-off sequence"
+    },
+    {
+      "name": "src_ema_smoothing",
+      "status": "PASS",
+      "detail": "main.rs ~10s EMA"
+    },
+    {
+      "name": "deploy_defaults_documented",
+      "status": "PASS",
+      "detail": "deploy/robotd.toml documents battery_empty_shutdown"
+    },
+    {
+      "name": "board_toml_read_ok",
+      "status": "PASS",
+      "detail": "rc=0 bytes=2193"
+    },
+    {
+      "name": "board_safety_parsed",
+      "status": "PASS",
+      "detail": "safety=\"limp_fall\" = false\n\"battery_empty_shutdown\" = false"
+    },
+    {
+      "name": "board_battery_shutdown_off",
+      "status": "PASS",
+      "detail": "battery_empty_shutdown=false"
+    },
+    {
+      "name": "board_health_consistent",
+      "status": "PASS",
+      "detail": "unhealthy=True bus_all_missing=True"
+    },
+    {
+      "name": "gap_taxonomy_complete",
+      "status": "PASS",
+      "detail": "classes=['DISABLED', 'ENHANCEMENT', 'MISSING', 'N/A', 'SAME']"
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "低电量坐下断力-核心",
+      "class": "SAME",
+      "detail": "control48 有 BATTERY_EMPTY_V=6.6 + EMA + 坐下断力；与 EasyDuck 同源同机制"
+    },
+    {
+      "topic": "低电量坐下断力-板级启用",
+      "class": "DISABLED",
+      "detail": "板上 [safety] battery_empty_shutdown=false（EasyDuck 泰山派板级显式 true）"
+    },
+    {
+      "topic": "低电量 6.2V 早触发+6.6V/3s 恢复滞回",
+      "class": "MISSING",
+      "detail": "EasyDuck low_battery_sit/voltage 与恢复计时为独有增强；control48 只有单一 6.6V empty"
+    },
+    {
+      "topic": "PS5 开机自动重连 timer",
+      "class": "MISSING",
+      "detail": "板上无 gamepad reconnect timer（EasyDuck 有 easyduck-gamepad-reconnect.timer）"
+    },
+    {
+      "topic": "IMU 多型号(LSM6DSV16X/BNO085)",
+      "class": "N/A",
+      "detail": "板上 bus IMU 已闭环(B19)、无 0x6B(B6 硬件缺)；型号扩展属硬件不属代码差距"
+    },
+    {
+      "topic": "deadman 按住才动",
+      "class": "SAME",
+      "detail": "ROS2 teleop require_enable_button=true 与 padd Select-release-stop 语义不同但均有 deadman"
+    },
+    {
+      "topic": "加速度级 CBF-QP 安全滤波",
+      "class": "ENHANCEMENT",
+      "detail": "control48 有 target_raw clamp+validate+唯一写句柄，无 CBF-QP；物理门未开时不适用"
+    }
+  ],
+  "provenance": {
+    "EasyDuck-low-battery": "https://github.com/jlckfb/easyduck/blob/main/docs/zh-CN/low-battery.md",
+    "EasyDuck-connection": "https://github.com/jlckfb/easyduck/blob/main/docs/zh-CN/connection-setup.md",
+    "EasyDuck-imu": "https://github.com/jlckfb/easyduck/blob/main/docs/zh-CN/imu-drivers.md",
+    "ROS2-teleop-ps5": "https://raw.githubusercontent.com/ros2/teleop_twist_joy/rolling/config/ps5.config.yaml",
+    "ACC-CBF-QP": "https://arxiv.org/abs/2607.14488",
+    "fetched": "2026-12-05"
+  },
+  "board_state": {
+    "unhealthy": true,
+    "bus_all_15_missing": true,
+    "gamepad_reconnect_timer": false,
+    "battery_empty_shutdown": "false"
+  },
+  "boundary": "OFFLINE_SOURCE_COMPARISON; no board write; no intent; DISABLED means source-present-board-off, not absent; MISSING needs product decision + physical validation; bus currently fully down => no physical action; ship_verdict=NOT_SHIPPABLE"
+}

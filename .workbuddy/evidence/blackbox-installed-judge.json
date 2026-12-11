@@ -1,0 +1,30 @@
+{
+  "verdict": "BLACKBOX_INSTALLED_JUDGE_OK",
+  "rootcause": "BLACKBOX_FULLY_VERIFIED",
+  "services": {
+    "duck-journal.service": "active",
+    "duck-rec.service": "active"
+  },
+  "units_enabled": {
+    "duck-journal.service": "enabled",
+    "duck-rec.service": "enabled"
+  },
+  "recording": {
+    "run_good_lines": 3010,
+    "run_has_joints": true,
+    "run_rec_error_lines": 0,
+    "health_rows": 117,
+    "journal_lines": 3757
+  },
+  "zero_intent_logged": true,
+  "n_pass": 10,
+  "n_fail": 0,
+  "failed_checks": [],
+  "next": [
+    "keep services enabled; they are read-only subscribe + journal copy",
+    "rollback if needed: bash /home/radxa/rollback-blackbox.sh",
+    "single user authorization only; do NOT auto-install on other boards"
+  ],
+  "can_write_low_risk_software": false,
+  "provenance": "BLACKBOX_INSTALLED_JUDGE"
+}

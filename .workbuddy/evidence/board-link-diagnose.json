@@ -1,0 +1,160 @@
+{
+  "verdict": "BOARD_LINK_DIAG_OK",
+  "n_pass": 21,
+  "n_fail": 0,
+  "diag": {
+    "verdict": "BOARD_LINK_BROKEN",
+    "broken_layer": "L0_TCP",
+    "broken_detail": "L0_PROXY_FAKE_OPEN",
+    "can_write_low_risk_software": false,
+    "physical_gate_separate": true,
+    "next": "unreachable private IP also answers TCP OPEN: local proxy/network-layer fake OPEN, board not on link; disable proxy / use real LAN route, then re-probe; do NOT write board",
+    "layers": [
+      {
+        "layer": "L0_TCP",
+        "status": "FAIL",
+        "detail": "L0_PROXY_FAKE_OPEN tcp22=True neg9999_closed=False fake_ip_open=True ping_loss=100 proxy=True"
+      },
+      {
+        "layer": "L1_SSH_BANNER",
+        "status": "SKIP",
+        "detail": "L1_SKIPPED_L0 banner='' err='Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。'"
+      },
+      {
+        "layer": "L2_AUTH_HOSTKEY",
+        "status": "SKIP",
+        "detail": "L2_SKIPPED_UPSTREAM auth=False hostkey=False"
+      },
+      {
+        "layer": "L3_SERVICE_BUS",
+        "status": "SKIP",
+        "detail": "L3_SKIPPED_UPSTREAM services=None bus_fresh=None"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "audit_sources_nonempty",
+      "status": "PASS",
+      "detail": "sources=['paramiko', 'rfc4253']"
+    },
+    {
+      "name": "audit_source_sha_match",
+      "status": "PASS",
+      "detail": "ac={'rfc4253': True, 'paramiko': True}"
+    },
+    {
+      "name": "rfc4253_must_send_id_string",
+      "status": "PASS",
+      "detail": "both sides MUST send an\n   identificatio"
+    },
+    {
+      "name": "rfc4253_id_string_format",
+      "status": "PASS",
+      "detail": "SSH-protoversion-softwareversion SP comm"
+    },
+    {
+      "name": "paramiko_banner_error_wrapper",
+      "status": "PASS",
+      "detail": "\"Error reading SSH protocol banner\" + st"
+    },
+    {
+      "name": "obs_has_host",
+      "status": "PASS",
+      "detail": "192.168.50.216"
+    },
+    {
+      "name": "stage_l0_tcp_pretend_open",
+      "status": "PASS",
+      "detail": "tcp22=True (proxy fake OPEN, not board)"
+    },
+    {
+      "name": "stage_l0_fake_ip_control",
+      "status": "PASS",
+      "detail": "unreachable IP also OPEN => proxy fake OPEN"
+    },
+    {
+      "name": "stage_l0_ping_loss",
+      "status": "PASS",
+      "detail": "ping_loss=100"
+    },
+    {
+      "name": "stage_l0_proxy_env",
+      "status": "PASS",
+      "detail": "proxy_env=True"
+    },
+    {
+      "name": "stage_l0_neg_control_open",
+      "status": "PASS",
+      "detail": "neg9999_closed=False (OPEN under proxy)"
+    },
+    {
+      "name": "stage_l1_banner_empty",
+      "status": "PASS",
+      "detail": "banner=''"
+    },
+    {
+      "name": "stage_l1_reset_evidence",
+      "status": "PASS",
+      "detail": "err='Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。'"
+    },
+    {
+      "name": "broken_at_l0",
+      "status": "PASS",
+      "detail": "broken=L0_TCP detail=L0_PROXY_FAKE_OPEN"
+    },
+    {
+      "name": "broken_detail_proxy_fake_open",
+      "status": "PASS",
+      "detail": "L0_PROXY_FAKE_OPEN"
+    },
+    {
+      "name": "verdict_broken",
+      "status": "PASS",
+      "detail": "BOARD_LINK_BROKEN"
+    },
+    {
+      "name": "write_not_allowed",
+      "status": "PASS",
+      "detail": "can_write=False"
+    },
+    {
+      "name": "physical_gate_separate",
+      "status": "PASS",
+      "detail": "physical gate independent"
+    },
+    {
+      "name": "next_is_instruction",
+      "status": "PASS",
+      "detail": "unreachable private IP also answers TCP OPEN: local proxy/network-layer fake OPE"
+    },
+    {
+      "name": "downstream_skipped",
+      "status": "PASS",
+      "detail": "['FAIL', 'SKIP', 'SKIP', 'SKIP']"
+    },
+    {
+      "name": "no_write_token_in_next",
+      "status": "PASS",
+      "detail": "next has no write intent token"
+    }
+  ],
+  "observation": {
+    "host": "192.168.50.216",
+    "observed_at": "2026-12-06T13:20:35+08:00",
+    "tcp22_open": true,
+    "neg_port_9999_closed": false,
+    "fake_ip_tcp22_open": true,
+    "fake_ip_checked": "192.168.50.254 and 10.255.255.1 (both nonexistent) -> 22/9999 OPEN",
+    "ping_loss_pct": 100,
+    "proxy_env_set": true,
+    "banner": "",
+    "banner_error": "Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。",
+    "ssh_auth_ok": false,
+    "hostkey_verified": false,
+    "services_active": null,
+    "bus_fresh": null,
+    "capture": "socket.create_connection + ping, read-only; 13:20:35 retry",
+    "root_cause_note": "unreachable private IPs also answer TCP OPEN => local proxy/network-layer fake OPEN; prior 'tcp22 OPEN means board online' conclusion retracted"
+  }
+}

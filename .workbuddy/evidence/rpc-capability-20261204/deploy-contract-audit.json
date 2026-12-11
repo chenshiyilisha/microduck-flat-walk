@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "detail": "expect 'microduck-deployment-contract/v1', got 'microduck-deployment-contract/v1'",
+      "name": "schema",
+      "status": "PASS"
+    },
+    {
+      "detail": "expect 61/14, got 61/14",
+      "name": "obs_action_dim",
+      "status": "PASS"
+    },
+    {
+      "detail": "'Mjlab-VelStand-Rough-Backlash-MicroDuck'",
+      "name": "task",
+      "status": "PASS"
+    },
+    {
+      "detail": "raw_policy_output",
+      "name": "prev_action_semantics",
+      "status": "PASS"
+    },
+    {
+      "detail": "baked_in_onnx",
+      "name": "obs_normalizer",
+      "status": "PASS"
+    },
+    {
+      "detail": "未提供 --manifest",
+      "name": "manifest_fetch_gates",
+      "status": "SKIP"
+    },
+    {
+      "detail": "未提供 --onnx/--manifest",
+      "name": "onnx_sha256",
+      "status": "SKIP"
+    },
+    {
+      "detail": "未提供 --manifest",
+      "name": "manifest_task_binding",
+      "status": "SKIP"
+    },
+    {
+      "detail": "未提供 --plant-fingerprint（当前 bundle 未绑定 plant）",
+      "name": "plant_identity",
+      "status": "SKIP"
+    },
+    {
+      "detail": "未提供 --joint-table",
+      "name": "joint_soft_inside_hard",
+      "status": "SKIP"
+    },
+    {
+      "detail": "未提供 --joint-table",
+      "name": "joint_roll_mirror",
+      "status": "SKIP"
+    }
+  ],
+  "n_hard_fail": 0,
+  "n_pass": 5,
+  "verdict": "CONTRACT_AUDIT_OK"
+}

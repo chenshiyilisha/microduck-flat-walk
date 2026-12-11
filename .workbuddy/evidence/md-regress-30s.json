@@ -1,0 +1,34 @@
+{
+  "verdict": "FAIL",
+  "frames": 269,
+  "checks": {
+    "F1_fallen": [
+      "FAIL",
+      "fallen_true_frames=106/269"
+    ],
+    "F2_gz": [
+      "FAIL",
+      "gz_min=-0.9998 gz_max=0.5729 worst|gz+1|=1.5729"
+    ],
+    "F3_policy": [
+      "PASS",
+      "policy=['stand'] held_frames=0"
+    ],
+    "F4_gain": [
+      "PASS",
+      "gain=None 帧=269/269；feetech 后端设计值 PASS_BY_DESIGN (main.rs:4077)"
+    ],
+    "F5_follow": [
+      "FAIL",
+      "max|joints-targets|=4.5732 rad (tol=0.07, 项目判据 12-01；非一手源码常量)"
+    ]
+  },
+  "bad_safety_frames": 0,
+  "gain_policy": "feetech_design_pass_by_declaration",
+  "evidence": {
+    "frames_file": "E:\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-2134\\frames-standpolicy-30s.ndjson",
+    "sha256": "042257651ac0df63838077392f76e8e7422ee5fc036ab7c0445af37f3d369045",
+    "captured_at": "2026-12-03 11:40:26"
+  },
+  "ship_verdict_unchanged": "NOT_SHIPPABLE"
+}

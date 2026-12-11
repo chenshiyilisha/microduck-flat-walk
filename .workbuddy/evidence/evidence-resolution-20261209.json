@@ -1,0 +1,581 @@
+{
+  "verdict": "RESOLUTION_INSUFFICIENT_FOR_TICK_CLAIMS",
+  "n_pass": 17,
+  "n_fail": 3,
+  "n_unverified": 19,
+  "segments": [
+    {
+      "name": "fall30",
+      "verdict": "RESOLUTION_INSUFFICIENT_FOR_TICK_CLAIMS",
+      "n_pass": 5,
+      "n_fail": 1,
+      "n_unverified": 7,
+      "stats": {
+        "frames": 269,
+        "capture_p50_ms": 119.085,
+        "capture_p95_ms": 120.483,
+        "capture_max_ms": 121.855,
+        "capture_hz": 8.397,
+        "loop_hz_mean": 50.0,
+        "sensor_lag_spread_ms": 81.942,
+        "observability": {
+          "readback_10ms": {
+            "observable": false,
+            "budget_ms": 10.0,
+            "capture_p95_ms": 120.483,
+            "source": "CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+          },
+          "telemetry_20ms": {
+            "observable": false,
+            "budget_ms": 20.0,
+            "capture_p95_ms": 120.483,
+            "source": "TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+          },
+          "imu_max_age_50ms": {
+            "observable": false,
+            "budget_ms": 50.0,
+            "capture_p95_ms": 120.483,
+            "source": "HOST_IMU_MAX_AGE / trunk_imu settle"
+          },
+          "joint_holding_80ms": {
+            "observable": false,
+            "budget_ms": 80.0,
+            "capture_p95_ms": 120.483,
+            "source": "JOINT_COAST holding window"
+          },
+          "sample_hard_gate_100ms": {
+            "observable": false,
+            "budget_ms": 100.0,
+            "capture_p95_ms": 120.483,
+            "source": "complete sample no older than 100ms feetech.rs:1913"
+          },
+          "fall_onset_600ms": {
+            "observable": true,
+            "budget_ms": 600.0,
+            "capture_p95_ms": 120.483,
+            "source": "5-frame baseline at observed 8.4Hz capture"
+          }
+        },
+        "tick_level_claim_allowed": false,
+        "baseline_5_frames_ms": 595.4
+      },
+      "checks": [
+        {
+          "name": "timestamps_present",
+          "status": "PASS",
+          "detail": "n=269 帧带有效 t"
+        },
+        {
+          "name": "timestamps_monotonic",
+          "status": "PASS",
+          "detail": "t 严格递增"
+        },
+        {
+          "name": "capture_interval_measured",
+          "status": "PASS",
+          "detail": "p50=119.1ms p95=120.5ms max=121.9ms ⇒ capture=8.40Hz"
+        },
+        {
+          "name": "sensor_to_frame_lag",
+          "status": "UNVERIFIED",
+          "detail": "传感器读→帧组装陈旧度抖动 81.942ms（同刻≤2.0ms，超50ms 预算即非同刻快照）"
+        },
+        {
+          "name": "two_layer_sampling",
+          "status": "PASS",
+          "detail": "控制环 50.00Hz ≠ 落盘 8.40Hz（节流层），禁止混用"
+        },
+        {
+          "name": "observable_readback_10ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.5ms >10ms CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+        },
+        {
+          "name": "observable_telemetry_20ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.5ms >20ms TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+        },
+        {
+          "name": "observable_imu_max_age_50ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.5ms >50ms HOST_IMU_MAX_AGE / trunk_imu settle"
+        },
+        {
+          "name": "observable_joint_holding_80ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.5ms >80ms JOINT_COAST holding window"
+        },
+        {
+          "name": "observable_sample_hard_gate_100ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.5ms >100ms complete sample no older than 100ms feetech.rs:1913"
+        },
+        {
+          "name": "observable_fall_onset_600ms",
+          "status": "PASS",
+          "detail": "可见 p95=120.5ms <=600ms 5-frame baseline at observed 8.4Hz capture"
+        },
+        {
+          "name": "tick_level_claim",
+          "status": "FAIL",
+          "detail": "p95=120.5ms loop=50.00Hz ⇒ 禁止用本帧声称 tick 级稳定"
+        },
+        {
+          "name": "lead_time_precision",
+          "status": "UNVERIFIED",
+          "detail": "相邻信号 onset 的时间差分辨率 ≥ p95=120.5ms，禁止声称亚采样精度"
+        }
+      ]
+    },
+    {
+      "name": "post_enable",
+      "verdict": "RESOLUTION_INSUFFICIENT_FOR_TICK_CLAIMS",
+      "n_pass": 6,
+      "n_fail": 1,
+      "n_unverified": 6,
+      "stats": {
+        "frames": 108,
+        "capture_p50_ms": 119.073,
+        "capture_p95_ms": 120.588,
+        "capture_max_ms": 121.188,
+        "capture_hz": 8.398,
+        "loop_hz_mean": 49.996,
+        "sensor_lag_spread_ms": 3.267,
+        "observability": {
+          "readback_10ms": {
+            "observable": false,
+            "budget_ms": 10.0,
+            "capture_p95_ms": 120.588,
+            "source": "CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+          },
+          "telemetry_20ms": {
+            "observable": false,
+            "budget_ms": 20.0,
+            "capture_p95_ms": 120.588,
+            "source": "TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+          },
+          "imu_max_age_50ms": {
+            "observable": false,
+            "budget_ms": 50.0,
+            "capture_p95_ms": 120.588,
+            "source": "HOST_IMU_MAX_AGE / trunk_imu settle"
+          },
+          "joint_holding_80ms": {
+            "observable": false,
+            "budget_ms": 80.0,
+            "capture_p95_ms": 120.588,
+            "source": "JOINT_COAST holding window"
+          },
+          "sample_hard_gate_100ms": {
+            "observable": false,
+            "budget_ms": 100.0,
+            "capture_p95_ms": 120.588,
+            "source": "complete sample no older than 100ms feetech.rs:1913"
+          },
+          "fall_onset_600ms": {
+            "observable": true,
+            "budget_ms": 600.0,
+            "capture_p95_ms": 120.588,
+            "source": "5-frame baseline at observed 8.4Hz capture"
+          }
+        },
+        "tick_level_claim_allowed": false,
+        "baseline_5_frames_ms": 595.4
+      },
+      "checks": [
+        {
+          "name": "timestamps_present",
+          "status": "PASS",
+          "detail": "n=108 帧带有效 t"
+        },
+        {
+          "name": "timestamps_monotonic",
+          "status": "PASS",
+          "detail": "t 严格递增"
+        },
+        {
+          "name": "capture_interval_measured",
+          "status": "PASS",
+          "detail": "p50=119.1ms p95=120.6ms max=121.2ms ⇒ capture=8.40Hz"
+        },
+        {
+          "name": "sensor_to_frame_lag",
+          "status": "PASS",
+          "detail": "传感器读→帧组装陈旧度抖动 3.267ms（同刻≤2.0ms，超50ms 预算即非同刻快照）"
+        },
+        {
+          "name": "two_layer_sampling",
+          "status": "PASS",
+          "detail": "控制环 50.00Hz ≠ 落盘 8.40Hz（节流层），禁止混用"
+        },
+        {
+          "name": "observable_readback_10ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.6ms >10ms CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+        },
+        {
+          "name": "observable_telemetry_20ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.6ms >20ms TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+        },
+        {
+          "name": "observable_imu_max_age_50ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.6ms >50ms HOST_IMU_MAX_AGE / trunk_imu settle"
+        },
+        {
+          "name": "observable_joint_holding_80ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.6ms >80ms JOINT_COAST holding window"
+        },
+        {
+          "name": "observable_sample_hard_gate_100ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.6ms >100ms complete sample no older than 100ms feetech.rs:1913"
+        },
+        {
+          "name": "observable_fall_onset_600ms",
+          "status": "PASS",
+          "detail": "可见 p95=120.6ms <=600ms 5-frame baseline at observed 8.4Hz capture"
+        },
+        {
+          "name": "tick_level_claim",
+          "status": "FAIL",
+          "detail": "p95=120.6ms loop=50.00Hz ⇒ 禁止用本帧声称 tick 级稳定"
+        },
+        {
+          "name": "lead_time_precision",
+          "status": "UNVERIFIED",
+          "detail": "相邻信号 onset 的时间差分辨率 ≥ p95=120.6ms，禁止声称亚采样精度"
+        }
+      ]
+    },
+    {
+      "name": "pre_enable",
+      "verdict": "RESOLUTION_INSUFFICIENT_FOR_TICK_CLAIMS",
+      "n_pass": 6,
+      "n_fail": 1,
+      "n_unverified": 6,
+      "stats": {
+        "frames": 28,
+        "capture_p50_ms": 101.85,
+        "capture_p95_ms": 120.072,
+        "capture_max_ms": 120.184,
+        "capture_hz": 9.818,
+        "loop_hz_mean": 49.991,
+        "sensor_lag_spread_ms": 1.301,
+        "observability": {
+          "readback_10ms": {
+            "observable": false,
+            "budget_ms": 10.0,
+            "capture_p95_ms": 120.072,
+            "source": "CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+          },
+          "telemetry_20ms": {
+            "observable": false,
+            "budget_ms": 20.0,
+            "capture_p95_ms": 120.072,
+            "source": "TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+          },
+          "imu_max_age_50ms": {
+            "observable": false,
+            "budget_ms": 50.0,
+            "capture_p95_ms": 120.072,
+            "source": "HOST_IMU_MAX_AGE / trunk_imu settle"
+          },
+          "joint_holding_80ms": {
+            "observable": false,
+            "budget_ms": 80.0,
+            "capture_p95_ms": 120.072,
+            "source": "JOINT_COAST holding window"
+          },
+          "sample_hard_gate_100ms": {
+            "observable": false,
+            "budget_ms": 100.0,
+            "capture_p95_ms": 120.072,
+            "source": "complete sample no older than 100ms feetech.rs:1913"
+          },
+          "fall_onset_600ms": {
+            "observable": true,
+            "budget_ms": 600.0,
+            "capture_p95_ms": 120.072,
+            "source": "5-frame baseline at observed 8.4Hz capture"
+          }
+        },
+        "tick_level_claim_allowed": false,
+        "baseline_5_frames_ms": 509.3
+      },
+      "checks": [
+        {
+          "name": "timestamps_present",
+          "status": "PASS",
+          "detail": "n=28 帧带有效 t"
+        },
+        {
+          "name": "timestamps_monotonic",
+          "status": "PASS",
+          "detail": "t 严格递增"
+        },
+        {
+          "name": "capture_interval_measured",
+          "status": "PASS",
+          "detail": "p50=101.9ms p95=120.1ms max=120.2ms ⇒ capture=9.82Hz"
+        },
+        {
+          "name": "sensor_to_frame_lag",
+          "status": "PASS",
+          "detail": "传感器读→帧组装陈旧度抖动 1.301ms（同刻≤2.0ms，超50ms 预算即非同刻快照）"
+        },
+        {
+          "name": "two_layer_sampling",
+          "status": "PASS",
+          "detail": "控制环 49.99Hz ≠ 落盘 9.82Hz（节流层），禁止混用"
+        },
+        {
+          "name": "observable_readback_10ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.1ms >10ms CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+        },
+        {
+          "name": "observable_telemetry_20ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.1ms >20ms TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+        },
+        {
+          "name": "observable_imu_max_age_50ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.1ms >50ms HOST_IMU_MAX_AGE / trunk_imu settle"
+        },
+        {
+          "name": "observable_joint_holding_80ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.1ms >80ms JOINT_COAST holding window"
+        },
+        {
+          "name": "observable_sample_hard_gate_100ms",
+          "status": "UNVERIFIED",
+          "detail": "不可见(非不存在) p95=120.1ms >100ms complete sample no older than 100ms feetech.rs:1913"
+        },
+        {
+          "name": "observable_fall_onset_600ms",
+          "status": "PASS",
+          "detail": "可见 p95=120.1ms <=600ms 5-frame baseline at observed 8.4Hz capture"
+        },
+        {
+          "name": "tick_level_claim",
+          "status": "FAIL",
+          "detail": "p95=120.1ms loop=49.99Hz ⇒ 禁止用本帧声称 tick 级稳定"
+        },
+        {
+          "name": "lead_time_precision",
+          "status": "UNVERIFIED",
+          "detail": "相邻信号 onset 的时间差分辨率 ≥ p95=120.1ms，禁止声称亚采样精度"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "fall30/timestamps_present",
+      "status": "PASS",
+      "detail": "n=269 帧带有效 t"
+    },
+    {
+      "name": "fall30/timestamps_monotonic",
+      "status": "PASS",
+      "detail": "t 严格递增"
+    },
+    {
+      "name": "fall30/capture_interval_measured",
+      "status": "PASS",
+      "detail": "p50=119.1ms p95=120.5ms max=121.9ms ⇒ capture=8.40Hz"
+    },
+    {
+      "name": "fall30/sensor_to_frame_lag",
+      "status": "UNVERIFIED",
+      "detail": "传感器读→帧组装陈旧度抖动 81.942ms（同刻≤2.0ms，超50ms 预算即非同刻快照）"
+    },
+    {
+      "name": "fall30/two_layer_sampling",
+      "status": "PASS",
+      "detail": "控制环 50.00Hz ≠ 落盘 8.40Hz（节流层），禁止混用"
+    },
+    {
+      "name": "fall30/observable_readback_10ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.5ms >10ms CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+    },
+    {
+      "name": "fall30/observable_telemetry_20ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.5ms >20ms TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+    },
+    {
+      "name": "fall30/observable_imu_max_age_50ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.5ms >50ms HOST_IMU_MAX_AGE / trunk_imu settle"
+    },
+    {
+      "name": "fall30/observable_joint_holding_80ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.5ms >80ms JOINT_COAST holding window"
+    },
+    {
+      "name": "fall30/observable_sample_hard_gate_100ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.5ms >100ms complete sample no older than 100ms feetech.rs:1913"
+    },
+    {
+      "name": "fall30/observable_fall_onset_600ms",
+      "status": "PASS",
+      "detail": "可见 p95=120.5ms <=600ms 5-frame baseline at observed 8.4Hz capture"
+    },
+    {
+      "name": "fall30/tick_level_claim",
+      "status": "FAIL",
+      "detail": "p95=120.5ms loop=50.00Hz ⇒ 禁止用本帧声称 tick 级稳定"
+    },
+    {
+      "name": "fall30/lead_time_precision",
+      "status": "UNVERIFIED",
+      "detail": "相邻信号 onset 的时间差分辨率 ≥ p95=120.5ms，禁止声称亚采样精度"
+    },
+    {
+      "name": "post_enable/timestamps_present",
+      "status": "PASS",
+      "detail": "n=108 帧带有效 t"
+    },
+    {
+      "name": "post_enable/timestamps_monotonic",
+      "status": "PASS",
+      "detail": "t 严格递增"
+    },
+    {
+      "name": "post_enable/capture_interval_measured",
+      "status": "PASS",
+      "detail": "p50=119.1ms p95=120.6ms max=121.2ms ⇒ capture=8.40Hz"
+    },
+    {
+      "name": "post_enable/sensor_to_frame_lag",
+      "status": "PASS",
+      "detail": "传感器读→帧组装陈旧度抖动 3.267ms（同刻≤2.0ms，超50ms 预算即非同刻快照）"
+    },
+    {
+      "name": "post_enable/two_layer_sampling",
+      "status": "PASS",
+      "detail": "控制环 50.00Hz ≠ 落盘 8.40Hz（节流层），禁止混用"
+    },
+    {
+      "name": "post_enable/observable_readback_10ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.6ms >10ms CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+    },
+    {
+      "name": "post_enable/observable_telemetry_20ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.6ms >20ms TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+    },
+    {
+      "name": "post_enable/observable_imu_max_age_50ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.6ms >50ms HOST_IMU_MAX_AGE / trunk_imu settle"
+    },
+    {
+      "name": "post_enable/observable_joint_holding_80ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.6ms >80ms JOINT_COAST holding window"
+    },
+    {
+      "name": "post_enable/observable_sample_hard_gate_100ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.6ms >100ms complete sample no older than 100ms feetech.rs:1913"
+    },
+    {
+      "name": "post_enable/observable_fall_onset_600ms",
+      "status": "PASS",
+      "detail": "可见 p95=120.6ms <=600ms 5-frame baseline at observed 8.4Hz capture"
+    },
+    {
+      "name": "post_enable/tick_level_claim",
+      "status": "FAIL",
+      "detail": "p95=120.6ms loop=50.00Hz ⇒ 禁止用本帧声称 tick 级稳定"
+    },
+    {
+      "name": "post_enable/lead_time_precision",
+      "status": "UNVERIFIED",
+      "detail": "相邻信号 onset 的时间差分辨率 ≥ p95=120.6ms，禁止声称亚采样精度"
+    },
+    {
+      "name": "pre_enable/timestamps_present",
+      "status": "PASS",
+      "detail": "n=28 帧带有效 t"
+    },
+    {
+      "name": "pre_enable/timestamps_monotonic",
+      "status": "PASS",
+      "detail": "t 严格递增"
+    },
+    {
+      "name": "pre_enable/capture_interval_measured",
+      "status": "PASS",
+      "detail": "p50=101.9ms p95=120.1ms max=120.2ms ⇒ capture=9.82Hz"
+    },
+    {
+      "name": "pre_enable/sensor_to_frame_lag",
+      "status": "PASS",
+      "detail": "传感器读→帧组装陈旧度抖动 1.301ms（同刻≤2.0ms，超50ms 预算即非同刻快照）"
+    },
+    {
+      "name": "pre_enable/two_layer_sampling",
+      "status": "PASS",
+      "detail": "控制环 49.99Hz ≠ 落盘 9.82Hz（节流层），禁止混用"
+    },
+    {
+      "name": "pre_enable/observable_readback_10ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.1ms >10ms CONTROL_READBACK_DEADLINE_MS feetech.rs:142"
+    },
+    {
+      "name": "pre_enable/observable_telemetry_20ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.1ms >20ms TELEMETRY_DEADLINE_MS feetech.rs:135 (50Hz tick)"
+    },
+    {
+      "name": "pre_enable/observable_imu_max_age_50ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.1ms >50ms HOST_IMU_MAX_AGE / trunk_imu settle"
+    },
+    {
+      "name": "pre_enable/observable_joint_holding_80ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.1ms >80ms JOINT_COAST holding window"
+    },
+    {
+      "name": "pre_enable/observable_sample_hard_gate_100ms",
+      "status": "UNVERIFIED",
+      "detail": "不可见(非不存在) p95=120.1ms >100ms complete sample no older than 100ms feetech.rs:1913"
+    },
+    {
+      "name": "pre_enable/observable_fall_onset_600ms",
+      "status": "PASS",
+      "detail": "可见 p95=120.1ms <=600ms 5-frame baseline at observed 8.4Hz capture"
+    },
+    {
+      "name": "pre_enable/tick_level_claim",
+      "status": "FAIL",
+      "detail": "p95=120.1ms loop=49.99Hz ⇒ 禁止用本帧声称 tick 级稳定"
+    },
+    {
+      "name": "pre_enable/lead_time_precision",
+      "status": "UNVERIFIED",
+      "detail": "相邻信号 onset 的时间差分辨率 ≥ p95=120.1ms，禁止声称亚采样精度"
+    }
+  ],
+  "conclusions": {
+    "tick_level_claim_allowed": false,
+    "two_layer_sampling": true,
+    "lead_time_precision_limited": true
+  },
+  "can_claim_motion_stable": false,
+  "ship_verdict_unchanged": "NOT_SHIPPABLE"
+}

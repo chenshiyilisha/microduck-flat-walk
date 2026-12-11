@@ -1,0 +1,91 @@
+{
+  "verdict": "STALE_CONTEXT_JUDGE_OK",
+  "n_pass": 15,
+  "n_fail": 0,
+  "failed": [],
+  "layers": {
+    "audit": 4,
+    "same": 5,
+    "strength": 2,
+    "enhancement": 1,
+    "board": 2,
+    "ctx": 1
+  },
+  "checks": [
+    {
+      "name": "audit_bridge_sources_nonempty",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "audit_bridge_sha_match",
+      "status": "PASS",
+      "detail": "ac={'stale_no_hide': True, 'liveness_threshold': True, 'no_question': True, 'evidence_first': True}"
+    },
+    {
+      "name": "audit_source_paths_dated",
+      "status": "PASS",
+      "detail": "sources=4"
+    },
+    {
+      "name": "audit_no_webfetch_summary_as_anchor",
+      "status": "PASS",
+      "detail": "verbatim bridge text, not fetched summary"
+    },
+    {
+      "name": "same_stale_not_hidden",
+      "status": "PASS",
+      "detail": "栈工过期不隐藏 + 我们 STALE→next 前置 re-probe"
+    },
+    {
+      "name": "same_stale_hours_bounded",
+      "status": "PASS",
+      "detail": "栈工 STALE_HOURS=24 + 我们 age_days>=2 阈值"
+    },
+    {
+      "name": "same_timestamp_signal",
+      "status": "PASS",
+      "detail": "Anthropic timestamps signal + asof/age_days/freshness"
+    },
+    {
+      "name": "same_stale_indexing_bypass",
+      "status": "PASS",
+      "detail": "just-in-time 绕开 stale indexing + 过期强制重探"
+    },
+    {
+      "name": "same_imperative_next",
+      "status": "PASS",
+      "detail": "工具返回值不用反问句/下指令 + 我们 next 是命令式短句"
+    },
+    {
+      "name": "strength_injectable_today",
+      "status": "PASS",
+      "detail": "today 注入 + STALE/FRESH 两侧负对照，不依赖真实日期"
+    },
+    {
+      "name": "strength_write_token_denylist",
+      "status": "PASS",
+      "detail": "v3 快照仍受写意图 token 白名单约束"
+    },
+    {
+      "name": "enhancement_day_granularity",
+      "status": "PASS",
+      "detail": "v3 age_days 是日粒度；栈工 24h 是小时粒度 ⇒ ENHANCEMENT 非缺失"
+    },
+    {
+      "name": "board_ssh_banner_unstable",
+      "status": "PASS",
+      "detail": "TCP22 OPEN 但 banner 空 / paramiko 10054 ⇒ 本轮未写板"
+    },
+    {
+      "name": "board_snapshot_still_offline",
+      "status": "PASS",
+      "detail": "no live board ⇒ ground must stay offline_evidence"
+    },
+    {
+      "name": "ctx_v3_shape",
+      "status": "PASS",
+      "detail": "落盘快照必须是 v3 且带 age_days/freshness"
+    }
+  ]
+}

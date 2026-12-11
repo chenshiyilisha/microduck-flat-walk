@@ -1,0 +1,55 @@
+{
+  "checks": {
+    "boot_id": {
+      "err": "",
+      "out": "b980b7\n",
+      "rc": 0
+    },
+    "duck_units": {
+      "err": "",
+      "out": "microduck-setup.service                      enabled         enabled\n",
+      "rc": 0
+    },
+    "home_duck": {
+      "err": "",
+      "out": "ls: cannot access '/home/duck': No such file or directory\nls: cannot access '/home/duck/tools': No such file or directory\nls: cannot access '/home/duck/r17/rec': No such file or directory\n",
+      "rc": 0
+    },
+    "home_radxa": {
+      "err": "",
+      "out": "drwx------ 6 radxa radxa 4096 Dec  3 10:04 /home/radxa\n",
+      "rc": 0
+    },
+    "id_duck": {
+      "err": "",
+      "out": "id: ‘duck’: no such user\nNO_DUCK_USER\n",
+      "rc": 0
+    },
+    "journald_persist": {
+      "err": "",
+      "out": "--- Storage ---\nStorage not set (default=auto)\n--- /var/log/journal ---\ntotal 12\ndrwxr-sr-x+ 3 root systemd-journal 4096 Dec  6 11:25 .\ndrwxr-xr-x  4 root root            4096 Dec  6 11:48 ..\ndrwxr-sr-x+ 2 root systemd-journal 4096 Dec  6 13:11 b019317eb53d42f393fcd712a607f728\n--- disk usage ---\n23M\t/var/log/journal/\n",
+      "rc": 0
+    },
+    "sock": {
+      "err": "",
+      "out": "srw-rw---- 1 root robot 0 Dec  6 13:11 /run/robotd.sock\n660 root:robot\n",
+      "rc": 0
+    }
+  },
+  "collected_at_utc": "2026-12-06T11:51:13.493109+00:00",
+  "fake_method_control": {
+    "classification": "ABSENT",
+    "code": -32601,
+    "message": "unknown method \"robot.thisSubscribeDoesNotExist_9f3a\"",
+    "status": "RPC_ERROR"
+  },
+  "method": "robot.subscribe illegal-param probe (one frame, no stream) + read-only fs/user checks",
+  "provenance": "BOARD_BLACKBOX_FEASIBILITY_PROBE",
+  "runner_rc": 0,
+  "subscribe": {
+    "classification": "PRESENT",
+    "code": -32602,
+    "message": "unknown field `__probe_illegal__`, expected `hz`",
+    "status": "RPC_ERROR"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "evidence_level": "SOURCE_FIRSTHAND + OFFLINE_TOOL_VERIFIED + BOARD_UNVERIFIED",
+  "manifest_sha256": "9b150be2d45d1bb62623cdb7b061a9d1a7bbadfe0cea1bfa45dcf9df8ce9c77f",
+  "report": {
+    "checks": {
+      "required_ids_exact": true,
+      "unique_ids": true,
+      "vocab_status": true,
+      "vocab_change": true,
+      "vocab_authority": true,
+      "vocab_scope": true,
+      "no_fake_applied": true,
+      "board_offline_declared": true,
+      "ship_verdict_not_shippable": true,
+      "authority_sources_known": true,
+      "sources_present": true,
+      "writes_have_rollback": true,
+      "forbidden_writes_absent": true,
+      "robotd_saved_pair": true,
+      "register_map_valid": true
+    },
+    "counts": {
+      "items": 21,
+      "by_scope": {
+        "config": 8,
+        "firmware": 3,
+        "image": 3,
+        "register": 7
+      }
+    },
+    "sources": {
+      "SRC-REG": {
+        "path": ".upstream/fanhao-master-20261202/tools/FeeTech_HD1910M_Servo/src/registers.rs",
+        "sha256": "7644888ab814a401a61a24afc335786817ff83bb4b7438bc64ac6e2867fd6052"
+      },
+      "SRC-IMU-DOC": {
+        "path": ".upstream/control48-source-20261202/docs/IMU-MODULE.md",
+        "sha256": "fd87d931770082c0b0645c597e1c3f3eaa744e3493f8506253fd54b581f6741d"
+      },
+      "SRC-IMU-IMPL": {
+        "path": ".upstream/control48-source-20261202/docs/trunk-imu-i2c.zh-CN.md",
+        "sha256": "90f189922d0301b701d1c37bfab95eb216ce25a3831a7484b6d0d571eabf6d4c"
+      },
+      "SRC-PARAMS": {
+        "path": ".upstream/control48-source-20261202/docs/lib.rs",
+        "sha256": "513c68b82bbf7e6019f4e41c3e73e42be35fbad93fff70dd8db688a567dd26db"
+      },
+      "SRC-TOML": {
+        "path": ".upstream/control48-source-20261202/microduck-hd1910/firmware/deploy/robotd.toml",
+        "sha256": "58caf054d5998190f0f1dc6af9033bd6aee110f9350a4316a207af4675161ae0"
+      },
+      "SRC-INSTALLER": {
+        "path": ".upstream/control48-source-20261202/microduck-hd1910/firmware/deploy/imu-module-install.sh",
+        "sha256": "0946abedaa8b8d14d26afb000d146ec4e9e465c22442fe60e76a67512925e09f"
+      },
+      "SRC-REBUILD": {
+        "path": "microduck-software/.upstream/kissqy-firmware/microduck-hd1910/firmware/packaging/rebuild-config.py",
+        "sha256": "44a79b166f2104ed09da67e0fe7ba58f325a36c612df4b68d7ed8146b479fa35"
+      },
+      "SRC-IMAGE-BASELINE": {
+        "path": "microduck-software/tools/hd1910/v112_image_baseline.json",
+        "sha256": "208a19809f5ab68c47e2e530dea13bb61907415bd0de0bf49d7ead0d0cc218b0"
+      },
+      "SRC-CARD-SCRIPT": {
+        "path": "microduck-software/.upstream/replica/tools/radxa/kissqy-r1-v112.sh",
+        "sha256": "22424b35d7800feb60ce86d70ead5c0426d70aa7c495bd7e54ec79dc95fb9314"
+      },
+      "SRC-REZERO": {
+        "path": ".workbuddy/scripts/microduck-stand-walk/md_rezero_0x0b.py",
+        "sha256": "a1ceb75bc57f6d29e60a398b0340afd062503a33841deb184e57b94deb5d3170"
+      },
+      "SRC-IMU-AUDIT": {
+        "path": ".workbuddy/evidence/imu-i2c-20261204/imu-i2c-audit.json",
+        "sha256": "5126f0bd82826711e9f7d9d89254068b668ae39ed7e3646d9a4259e313dad7ef"
+      }
+    },
+    "errors": [],
+    "verdict": "MANIFEST_OK"
+  },
+  "note": "清单只说明上板要改什么；任何条目生效前必须先做 board_if_online 的只读核对。"
+}

@@ -1,0 +1,100 @@
+{
+  "verdict": "BOOT_CONTRAST_JUDGE_OK",
+  "rootcause": "THIS_BOOT_STARTUP_BUS_NO_ANSWER",
+  "past_boot": {
+    "idx": -3,
+    "takeoff": 1,
+    "open_wait": 0,
+    "journal_lines": 30
+  },
+  "current_boot": {
+    "idx": 0,
+    "takeoff": 1,
+    "open_wait": 219,
+    "attempt_span": 6540
+  },
+  "silent_duration_s": 7073,
+  "past_clean": true,
+  "current_waiting": true,
+  "attempt_span_consistent": true,
+  "not_by_design": true,
+  "this_boot_anomaly": true,
+  "classification": "本次启动期舵机总线无响应（非设计使然）",
+  "rootcause_detail": "本次 boot 特有的启动期舵机无应答；具体是供电时序还是固件握手条件仍 UNVERIFIED，不做物理动作",
+  "can_write_low_risk_software": false,
+  "next": "历史 boot 开机即握手成功 ⇒ 长等待非设计使然；本次 boot attempt 0→6540 与真实 1h58m 互证。根因需 17:47-19:45 重叠窗口内核计数；当前门全关。",
+  "checks": [
+    {
+      "name": "verdict_stable",
+      "status": "PASS",
+      "detail": "BOOT_CONTRAST_JUDGE_OK"
+    },
+    {
+      "name": "past_boot_exists",
+      "status": "PASS",
+      "detail": "idx=-3"
+    },
+    {
+      "name": "past_boot_takeoff_clean",
+      "status": "PASS",
+      "detail": "past open_wait=0"
+    },
+    {
+      "name": "past_start_complete",
+      "status": "PASS",
+      "detail": "lines=30"
+    },
+    {
+      "name": "current_boot_exists",
+      "status": "PASS",
+      "detail": "idx=0"
+    },
+    {
+      "name": "current_boot_waiting",
+      "status": "PASS",
+      "detail": "cur open_wait=219 span=6540"
+    },
+    {
+      "name": "attempt_span_consistent",
+      "status": "PASS",
+      "detail": "span=6540s silent=7073s"
+    },
+    {
+      "name": "not_by_design",
+      "status": "PASS",
+      "detail": "past_clean=True cur_waiting=True"
+    },
+    {
+      "name": "single_long_wait_confirmed",
+      "status": "PASS",
+      "detail": "single_long_wait=True"
+    },
+    {
+      "name": "this_boot_anomaly",
+      "status": "PASS",
+      "detail": "THIS_BOOT_STARTUP_BUS_NO_ANSWER"
+    },
+    {
+      "name": "rootcause_still_unverified",
+      "status": "PASS",
+      "detail": "供电时序 vs 固件握手条件 未定，需重叠窗口证据"
+    },
+    {
+      "name": "no_physical_action",
+      "status": "PASS",
+      "detail": "不因启动等待触发上电/断电/寄存器/HOME/intent"
+    },
+    {
+      "name": "can_write_false",
+      "status": "PASS",
+      "detail": "read-only offline judge"
+    }
+  ],
+  "n_pass": 13,
+  "n_fail": 0,
+  "provenance": "BOOT_CONTRAST_JUDGE",
+  "sources": {
+    "history": "boot-history-20261206.json",
+    "epoch": "clock-epoch-judge.json"
+  }
+}

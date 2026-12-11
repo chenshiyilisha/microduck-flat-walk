@@ -1,0 +1,78 @@
+{
+  "all_from_base": true,
+  "collected_at_utc": "2026-12-04T13:17:27.867610+00:00",
+  "has_supported_set": true,
+  "imports": {
+    "PIL": {
+      "file": "/opt/robot/wifi-qr/libs/PIL/__init__.py",
+      "from_base": true,
+      "ok": true
+    },
+    "decode": {
+      "file": "/opt/robot/wifi-qr/md_wifi_qr_decode.py",
+      "from_base": true,
+      "ok": true
+    },
+    "ipc": {
+      "file": "/opt/robot/wifi-qr/md_wifi_qr_ipc.py",
+      "from_base": true,
+      "ok": true
+    },
+    "numpy": {
+      "file": "/opt/robot/wifi-qr/libs/numpy/__init__.py",
+      "from_base": true,
+      "ok": true
+    },
+    "parse": {
+      "file": "/opt/robot/wifi-qr/md_wifi_qr_parse.py",
+      "from_base": true,
+      "ok": true
+    },
+    "run": {
+      "file": "/opt/robot/wifi-qr/md_wifi_qr_run.py",
+      "from_base": true,
+      "ok": true
+    },
+    "state": {
+      "file": "/opt/robot/wifi-qr/md_wifi_qr_state.py",
+      "from_base": true,
+      "ok": true
+    },
+    "zxingcpp": {
+      "file": "/opt/robot/wifi-qr/libs/zxingcpp/__init__.py",
+      "from_base": true,
+      "ok": true
+    }
+  },
+  "media_frame": {
+    "bytes": 1843200,
+    "header_ok": true,
+    "height": 720,
+    "rotate": 90,
+    "status": "OK",
+    "width": 1280
+  },
+  "negative_control": {
+    "error": "IpcError",
+    "status": "REJECTED"
+  },
+  "net_status": {
+    "ip4": "192.168.50.216",
+    "state": "connected",
+    "status": "OK"
+  },
+  "provenance": "PERSIST_VERIFY_TMP_HIDDEN",
+  "runner_rc": 0,
+  "sys_path": [
+    "/opt/robot/wifi-qr",
+    "/opt/robot/wifi-qr/libs",
+    "/usr/lib/python313.zip",
+    "/usr/lib/python3.13",
+    "/usr/lib/python3.13/lib-dynload",
+    "/usr/local/lib/python3.13/dist-packages",
+    "/usr/lib/python3/dist-packages"
+  ],
+  "tmp_hidden": true,
+  "tmp_restored": true,
+  "verdict": "PERSIST_CHAIN_PASS"
+}

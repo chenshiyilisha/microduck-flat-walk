@@ -1,0 +1,856 @@
+{
+  "bus_raw_len": 5931,
+  "bus_summary": {
+    "_type": "dict",
+    "native.all_joints_fresh": false,
+    "native.held_joint_ids": [],
+    "native.imu_ready": false,
+    "native.joints_len": 0,
+    "native.joints_sample": null,
+    "native.torque_state_confirmed": null,
+    "native_keys": [
+      "all_joints_fresh",
+      "backend",
+      "calibration_complete",
+      "command_clamps_total",
+      "configured_imu_profile",
+      "current_available",
+      "gain_mode",
+      "hd1910",
+      "held_joint_ids",
+      "imu_age_ms",
+      "imu_age_upper_bound_ms",
+      "imu_mount_verified",
+      "imu_observation",
+      "imu_ready",
+      "imu_sequence",
+      "imu_source",
+      "imu_status",
+      "joints",
+      "motion_enabled",
+      "partial_samples_total",
+      "read_timing_revision",
+      "sample_age_ms",
+      "servo_observations",
+      "stale_joint_ids",
+      "sync",
+      "telemetry",
+      "torque_enabled",
+      "torque_state_confirmed",
+      "velocity_rad_s_per_count",
+      "velocity_source"
+    ],
+    "native_type": "dict",
+    "top_keys": [
+      "build",
+      "configured_imu_profile",
+      "error",
+      "mode",
+      "native",
+      "phase",
+      "port"
+    ]
+  },
+  "captured_at_epoch": 1796551369.6162121,
+  "collected_at_utc": "2026-12-06T10:02:48.495097+00:00",
+  "note": "只读 RPC；未停服务、未碰串口写、未改配置；缺失字段一律不猜。",
+  "provenance": "BOARD_ONLINE_READONLY_PROBE",
+  "rpc": {
+    "robot.busStatus": {
+      "result": {
+        "build": "replica-imu-verify-control.48",
+        "configured_imu_profile": "legacy",
+        "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10169, bad_checksums=0",
+        "mode": "motion",
+        "native": {
+          "all_joints_fresh": false,
+          "backend": "feetech_ft6",
+          "calibration_complete": true,
+          "command_clamps_total": 0,
+          "configured_imu_profile": "legacy",
+          "current_available": false,
+          "gain_mode": "hd1910_model_contract_p_restore_on_relax_native_d_torque_limit_preserved",
+          "hd1910": {
+            "acceleration_policy": "preserve_register_41_never_written",
+            "goal_address": 42,
+            "goal_length": 6,
+            "goal_speed_raw": 0,
+            "profile": "hd1910-selftrained",
+            "registers_before_arm": [],
+            "restore_pending": false,
+            "servo_parameters": null,
+            "temporary_gains_applied": false
+          },
+          "held_joint_ids": [],
+          "imu_age_ms": null,
+          "imu_age_upper_bound_ms": null,
+          "imu_mount_verified": true,
+          "imu_observation": {
+            "age_ms": 842,
+            "attempted": true,
+            "error": "bus transaction failed: DXL2 IMU200 response timeout (0 checksum errors)",
+            "info": null,
+            "responding": false,
+            "sample_fresh": null,
+            "sample_valid": null,
+            "sensor_ready": null,
+            "sequence": null,
+            "source": "bus"
+          },
+          "imu_ready": false,
+          "imu_sequence": null,
+          "imu_source": "bus",
+          "imu_status": null,
+          "joints": [],
+          "motion_enabled": true,
+          "partial_samples_total": 0,
+          "read_timing_revision": "r15-read-timing.2",
+          "sample_age_ms": null,
+          "servo_observations": {
+            "age_ms": 842,
+            "attempted": true,
+            "rows": [
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 20,
+                "load_raw": null,
+                "name": "left_hip_yaw",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 21,
+                "load_raw": null,
+                "name": "left_hip_roll",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 22,
+                "load_raw": null,
+                "name": "left_hip_pitch",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 23,
+                "load_raw": null,
+                "name": "left_knee",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 24,
+                "load_raw": null,
+                "name": "left_ankle",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 30,
+                "load_raw": null,
+                "name": "neck_pitch",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 31,
+                "load_raw": null,
+                "name": "head_pitch",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 32,
+                "load_raw": null,
+                "name": "head_yaw",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 33,
+                "load_raw": null,
+                "name": "head_roll",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 34,
+                "load_raw": null,
+                "name": "mouth",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 10,
+                "load_raw": null,
+                "name": "right_hip_yaw",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 11,
+                "load_raw": null,
+                "name": "right_hip_roll",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 12,
+                "load_raw": null,
+                "name": "right_hip_pitch",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 13,
+                "load_raw": null,
+                "name": "right_knee",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              },
+              {
+                "check_age_ms": 70,
+                "current_raw": null,
+                "feedback_age_ms": null,
+                "id": 14,
+                "load_raw": null,
+                "name": "right_ankle",
+                "position_raw": null,
+                "reply_age_ms": null,
+                "responding": false,
+                "speed_raw": null,
+                "temperature_c": null,
+                "volts": null
+              }
+            ]
+          },
+          "stale_joint_ids": [],
+          "sync": {
+            "address": 0,
+            "bad_checksums": 0,
+            "complete_but_late": false,
+            "deadline_exceeded": false,
+            "discarded": 0,
+            "elapsed_us": 0,
+            "length": 0,
+            "missing_ids": [],
+            "partial_received": false,
+            "request_sent": false,
+            "rx_bytes": 0
+          },
+          "telemetry": {
+            "accepted_complete_but_late": 0,
+            "complete_but_late": 0,
+            "failed_reads": 0,
+            "last_complete_but_late": null,
+            "last_error": null,
+            "last_failure": null,
+            "last_missing_read_by_id": {},
+            "missing_by_id": {},
+            "session": "970-1796551368710280322",
+            "total_reads": 0
+          },
+          "torque_enabled": false,
+          "torque_state_confirmed": null,
+          "velocity_rad_s_per_count": 0.07669903939428206,
+          "velocity_source": "hd1910_native_register_50_steps_per_second"
+        },
+        "phase": "waiting_for_bus",
+        "port": "/dev/ttyS2"
+      },
+      "status": "OK"
+    },
+    "robot.health": {
+      "result": {
+        "bus": {
+          "consecutive_errors": 0,
+          "startup_failures": 859
+        },
+        "control_loop": {
+          "achieved_hz": null,
+          "last_tick_age_ms": 926051,
+          "missed": 0,
+          "target_hz": 50.0,
+          "ticks": 0
+        },
+        "degraded": true,
+        "healthy": false,
+        "imu": {
+          "consecutive_stale_blocks": 0,
+          "ready": false,
+          "stale_blocks": 0
+        },
+        "reason": "motor bus startup: bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10169, bad_checksums=0"
+      },
+      "status": "OK"
+    },
+    "robot.hello": {
+      "error": {
+        "code": -32601,
+        "message": "unknown method \"robot.hello\""
+      },
+      "status": "RPC_ERROR"
+    },
+    "robot.model": {
+      "result": {
+        "asset": "alpha",
+        "frames_at_zero": {
+          "camera": {
+            "pos": [
+              0.08159999999999995,
+              1.0999999999969368e-06,
+              0.12738549999999996
+            ],
+            "quat": [
+              0.49999999999999983,
+              -0.49999999999999983,
+              0.49999999999999983,
+              -0.49999999999999983
+            ]
+          },
+          "head_imu": {
+            "pos": [
+              0.05935999999999998,
+              0.00020354699999999693,
+              0.12711779999999995
+            ],
+            "quat": [
+              0.7071067811865474,
+              0.0,
+              -0.7071067811865474,
+              0.0
+            ]
+          },
+          "tof": {
+            "pos": [
+              0.08159999999999996,
+              0.022501099999999996,
+              0.12993549999999995
+            ],
+            "quat": [
+              0.9999999999999997,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "head_joints": [
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll"
+        ],
+        "joint_names": [
+          "left_hip_yaw",
+          "left_hip_roll",
+          "left_hip_pitch",
+          "left_knee",
+          "left_ankle",
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll",
+          "mouth",
+          "right_hip_yaw",
+          "right_hip_roll",
+          "right_hip_pitch",
+          "right_knee",
+          "right_ankle"
+        ],
+        "skeleton": [
+          {
+            "name": "trunk_base"
+          },
+          {
+            "name": "yaw2roll",
+            "parent": 0
+          },
+          {
+            "name": "hip_l",
+            "parent": 1
+          },
+          {
+            "name": "left_upper_leg",
+            "parent": 2
+          },
+          {
+            "name": "leg",
+            "parent": 3
+          },
+          {
+            "name": "ankle_left",
+            "parent": 4
+          },
+          {
+            "name": "neck",
+            "parent": 0
+          },
+          {
+            "name": "neck_pitch",
+            "parent": 6
+          },
+          {
+            "name": "yaw_roll_motion",
+            "parent": 7
+          },
+          {
+            "name": "bottom_head_shell",
+            "parent": 8
+          },
+          {
+            "name": "bearing_roll",
+            "parent": 0
+          },
+          {
+            "name": "hip_l_2",
+            "parent": 10
+          },
+          {
+            "name": "right_upper_leg",
+            "parent": 11
+          },
+          {
+            "name": "leg_2",
+            "parent": 12
+          },
+          {
+            "name": "ankle_right",
+            "parent": 13
+          }
+        ],
+        "tof_beams": [
+          [
+            0.8865052266813686,
+            0.31719664208182274,
+            0.33688985339222005
+          ],
+          [
+            0.913327169487371,
+            0.2287765463450208,
+            0.33688985339222005
+          ],
+          [
+            0.9313532723757928,
+            0.1381532074049347,
+            0.33688985339222005
+          ],
+          [
+            0.9404099341217479,
+            0.046199377555313705,
+            0.33688985339222005
+          ],
+          [
+            0.9404099341217479,
+            -0.046199377555313705,
+            0.33688985339222005
+          ],
+          [
+            0.9313532723757928,
+            -0.1381532074049347,
+            0.33688985339222005
+          ],
+          [
+            0.913327169487371,
+            -0.2287765463450208,
+            0.33688985339222005
+          ],
+          [
+            0.8865052266813686,
+            -0.31719664208182274,
+            0.33688985339222005
+          ],
+          [
+            0.913327169487371,
+            0.3267936866745814,
+            0.24298017990326387
+          ],
+          [
+            0.9409606321741775,
+            0.2356983684129988,
+            0.24298017990326387
+          ],
+          [
+            0.9595321295917418,
+            0.1423331460177646,
+            0.24298017990326387
+          ],
+          [
+            0.9688628080677196,
+            0.04759717761916705,
+            0.24298017990326387
+          ],
+          [
+            0.9688628080677196,
+            -0.04759717761916705,
+            0.24298017990326387
+          ],
+          [
+            0.9595321295917418,
+            -0.1423331460177646,
+            0.24298017990326387
+          ],
+          [
+            0.9409606321741775,
+            -0.2356983684129988,
+            0.24298017990326387
+          ],
+          [
+            0.913327169487371,
+            -0.3267936866745814,
+            0.24298017990326387
+          ],
+          [
+            0.9313532723757928,
+            0.33324352942106295,
+            0.14673047445536175
+          ],
+          [
+            0.9595321295917418,
+            0.24035028634732516,
+            0.14673047445536175
+          ],
+          [
+            0.9784701678661045,
+            0.1451423386272312,
+            0.14673047445536175
+          ],
+          [
+            0.9879850035377137,
+            0.048536590843283836,
+            0.14673047445536175
+          ],
+          [
+            0.9879850035377137,
+            -0.048536590843283836,
+            0.14673047445536175
+          ],
+          [
+            0.9784701678661045,
+            -0.1451423386272312,
+            0.14673047445536175
+          ],
+          [
+            0.9595321295917418,
+            -0.24035028634732516,
+            0.14673047445536175
+          ],
+          [
+            0.9313532723757928,
+            -0.33324352942106295,
+            0.14673047445536175
+          ],
+          [
+            0.9404099341217479,
+            0.33648405480977606,
+            0.049067674327418015
+          ],
+          [
+            0.9688628080677196,
+            0.2426874996352953,
+            0.049067674327418015
+          ],
+          [
+            0.9879850035377137,
+            0.14655373117284443,
+            0.049067674327418015
+          ],
+          [
+            0.9975923633360985,
+            0.0490085701647803,
+            0.049067674327418015
+          ],
+          [
+            0.9975923633360985,
+            -0.0490085701647803,
+            0.049067674327418015
+          ],
+          [
+            0.9879850035377137,
+            -0.14655373117284443,
+            0.049067674327418015
+          ],
+          [
+            0.9688628080677196,
+            -0.2426874996352953,
+            0.049067674327418015
+          ],
+          [
+            0.9404099341217479,
+            -0.33648405480977606,
+            0.049067674327418015
+          ],
+          [
+            0.9404099341217479,
+            0.33648405480977606,
+            -0.049067674327418015
+          ],
+          [
+            0.9688628080677196,
+            0.2426874996352953,
+            -0.049067674327418015
+          ],
+          [
+            0.9879850035377137,
+            0.14655373117284443,
+            -0.049067674327418015
+          ],
+          [
+            0.9975923633360985,
+            0.0490085701647803,
+            -0.049067674327418015
+          ],
+          [
+            0.9975923633360985,
+            -0.0490085701647803,
+            -0.049067674327418015
+          ],
+          [
+            0.9879850035377137,
+            -0.14655373117284443,
+            -0.049067674327418015
+          ],
+          [
+            0.9688628080677196,
+            -0.2426874996352953,
+            -0.049067674327418015
+          ],
+          [
+            0.9404099341217479,
+            -0.33648405480977606,
+            -0.049067674327418015
+          ],
+          [
+            0.9313532723757928,
+            0.33324352942106295,
+            -0.14673047445536175
+          ],
+          [
+            0.9595321295917418,
+            0.24035028634732516,
+            -0.14673047445536175
+          ],
+          [
+            0.9784701678661045,
+            0.1451423386272312,
+            -0.14673047445536175
+          ],
+          [
+            0.9879850035377137,
+            0.048536590843283836,
+            -0.14673047445536175
+          ],
+          [
+            0.9879850035377137,
+            -0.048536590843283836,
+            -0.14673047445536175
+          ],
+          [
+            0.9784701678661045,
+            -0.1451423386272312,
+            -0.14673047445536175
+          ],
+          [
+            0.9595321295917418,
+            -0.24035028634732516,
+            -0.14673047445536175
+          ],
+          [
+            0.9313532723757928,
+            -0.33324352942106295,
+            -0.14673047445536175
+          ],
+          [
+            0.913327169487371,
+            0.3267936866745814,
+            -0.24298017990326387
+          ],
+          [
+            0.9409606321741775,
+            0.2356983684129988,
+            -0.24298017990326387
+          ],
+          [
+            0.9595321295917418,
+            0.1423331460177646,
+            -0.24298017990326387
+          ],
+          [
+            0.9688628080677196,
+            0.04759717761916705,
+            -0.24298017990326387
+          ],
+          [
+            0.9688628080677196,
+            -0.04759717761916705,
+            -0.24298017990326387
+          ],
+          [
+            0.9595321295917418,
+            -0.1423331460177646,
+            -0.24298017990326387
+          ],
+          [
+            0.9409606321741775,
+            -0.2356983684129988,
+            -0.24298017990326387
+          ],
+          [
+            0.913327169487371,
+            -0.3267936866745814,
+            -0.24298017990326387
+          ],
+          [
+            0.8865052266813686,
+            0.31719664208182274,
+            -0.33688985339222005
+          ],
+          [
+            0.913327169487371,
+            0.2287765463450208,
+            -0.33688985339222005
+          ],
+          [
+            0.9313532723757928,
+            0.1381532074049347,
+            -0.33688985339222005
+          ],
+          [
+            0.9404099341217479,
+            0.046199377555313705,
+            -0.33688985339222005
+          ],
+          [
+            0.9404099341217479,
+            -0.046199377555313705,
+            -0.33688985339222005
+          ],
+          [
+            0.9313532723757928,
+            -0.1381532074049347,
+            -0.33688985339222005
+          ],
+          [
+            0.913327169487371,
+            -0.2287765463450208,
+            -0.33688985339222005
+          ],
+          [
+            0.8865052266813686,
+            -0.31719664208182274,
+            -0.33688985339222005
+          ]
+        ],
+        "tof_fov_deg": 45.0,
+        "trunk_height_m": 0.12
+      },
+      "status": "OK"
+    },
+    "robot.safeToRestart": {
+      "result": {
+        "safe": true
+      },
+      "status": "OK"
+    }
+  },
+  "runner_rc": 0,
+  "sock": "/run/robotd.sock"
+}

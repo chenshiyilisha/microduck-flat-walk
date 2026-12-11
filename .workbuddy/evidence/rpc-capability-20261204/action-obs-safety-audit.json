@@ -1,0 +1,148 @@
+{
+  "verdict": "ACTION_OBS_SAFETY_AUDIT_OK",
+  "checks": [
+    {
+      "name": "prev_action_raw",
+      "status": "PASS",
+      "detail": "raw_policy_output_before_scaling_and_filtering"
+    },
+    {
+      "name": "action_filter_prev_raw",
+      "status": "PASS",
+      "detail": "raw_policy_output"
+    },
+    {
+      "name": "actions_clip_null",
+      "status": "PASS",
+      "detail": "actions.joint_pos.clip=None"
+    },
+    {
+      "name": "obs_actions_clip_null",
+      "status": "PASS",
+      "detail": "observations.terms.actions.clip=None"
+    },
+    {
+      "name": "req_action_scale",
+      "status": "PASS",
+      "detail": "action_scale=1.0"
+    },
+    {
+      "name": "req_head_lowpass",
+      "status": "PASS",
+      "detail": "head_lowpass=1.0"
+    },
+    {
+      "name": "req_legs_lowpass",
+      "status": "PASS",
+      "detail": "legs_lowpass=1.0"
+    },
+    {
+      "name": "input_dim_61",
+      "status": "PASS",
+      "detail": "61"
+    },
+    {
+      "name": "output_dim_14",
+      "status": "PASS",
+      "detail": "14"
+    },
+    {
+      "name": "toml_active_present",
+      "status": "PASS",
+      "detail": "1"
+    },
+    {
+      "name": "toml_saved_present",
+      "status": "PASS",
+      "detail": "1"
+    },
+    {
+      "name": "toml_sha_match",
+      "status": "PASS",
+      "detail": "9a00a14d8031 vs 9a00a14d8031"
+    },
+    {
+      "name": "policy_custom_only",
+      "status": "PASS",
+      "detail": "True"
+    },
+    {
+      "name": "policy_stand_none",
+      "status": "PASS",
+      "detail": "none"
+    },
+    {
+      "name": "policy_walk_set",
+      "status": "PASS",
+      "detail": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx"
+    },
+    {
+      "name": "action_scale_override_note",
+      "status": "PASS",
+      "detail": "toml action_scale=0.7 由 contract runtime_execution_profile 覆盖（一手 selftrained_profile.rs::configure）"
+    },
+    {
+      "name": "src_obs_prev_action_copy",
+      "status": "PASS",
+      "detail": "obs.rs 上一动作直接拷贝"
+    },
+    {
+      "name": "src_infer_raw_last_action",
+      "status": "PASS",
+      "detail": "control.rs last_action=infer 原始输出"
+    },
+    {
+      "name": "src_run_no_clamp",
+      "status": "PASS",
+      "detail": "policy.rs run 只查 finite/len"
+    },
+    {
+      "name": "src_deadman_twist_only",
+      "status": "PASS",
+      "detail": "deadman 只归零 twist"
+    },
+    {
+      "name": "src_deadman_500ms",
+      "status": "PASS",
+      "detail": "deadman 默认 500ms"
+    },
+    {
+      "name": "src_nan_refused",
+      "status": "PASS",
+      "detail": "NaN 拒写"
+    },
+    {
+      "name": "src_range_clamp",
+      "status": "PASS",
+      "detail": "每 tick clamp 到舵机行程"
+    },
+    {
+      "name": "obs_last_action_callable",
+      "status": "PASS",
+      "detail": "mjlab.envs.mdp.observations.last_action"
+    },
+    {
+      "name": "obs_last_action_no_action_name",
+      "status": "PASS",
+      "detail": "params={} (默认无 action_name ⇒ 返回 manager.action=raw)"
+    },
+    {
+      "name": "mjlab_last_action_returns_raw",
+      "status": "PASS",
+      "detail": "mjlab last_action 返回 manager.action"
+    },
+    {
+      "name": "mjlab_manager_action_is_raw",
+      "status": "PASS",
+      "detail": "manager._action=raw policy 输出"
+    },
+    {
+      "name": "mjlab_clip_only_in_processed",
+      "status": "PASS",
+      "detail": "clip 只在 processed 分支"
+    }
+  ],
+  "n_pass": 28,
+  "n_fail": 0,
+  "n_skip": 0
+}

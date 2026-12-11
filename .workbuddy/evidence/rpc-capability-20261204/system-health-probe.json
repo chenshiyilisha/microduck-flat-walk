@@ -1,0 +1,58 @@
+{
+  "collected_at_utc": "2026-12-05T08:02:38.026153+00:00",
+  "failed_raw": {
+    "err": "",
+    "out": "UNIT                  LOAD   ACTIVE SUB    DESCRIPTION\ngamesir-xboxd.service loaded failed failed GameSir Nova 2 Lite Bluetooth to Xbox input bridge\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed.\n",
+    "rc": 0
+  },
+  "failed_services": [
+    "gamesir-xboxd.service"
+  ],
+  "journal_errors": {
+    "all": [
+      "Dec 05 16:02:35 microduck robotd[5236]: 2026-12-05T08:02:35.079660Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [20, 23] consecutive=1 also=0"
+    ]
+  },
+  "runner_rc": 0,
+  "sockets": [
+    "configd.sock",
+    "robotd.sock"
+  ],
+  "units": {
+    "btd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "configd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "md-wifi-qr": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "mediad": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "padd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "robotd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "updaterd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n",
+      "rc": 0
+    }
+  }
+}

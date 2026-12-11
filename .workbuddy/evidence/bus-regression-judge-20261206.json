@@ -1,0 +1,39 @@
+{
+  "verdict": "BUS_REGRESSION_JUDGE_OK",
+  "rootcause": "HEALTHY_TO_SILENT_REGRESSION",
+  "ordered_timeline": [
+    {
+      "source": "online-probe-live-20261206.json",
+      "ts": 1796527008.419877,
+      "healthy": true,
+      "phase": "control",
+      "rx_bytes": 336,
+      "request_sent": true,
+      "elapsed_us": 4754,
+      "all_joints_fresh": true
+    },
+    {
+      "source": "online-probe-20261206-1835.json",
+      "ts": 1796553685.6823282,
+      "healthy": false,
+      "phase": "waiting_for_bus",
+      "rx_bytes": 0,
+      "request_sent": false,
+      "elapsed_us": 0,
+      "all_joints_fresh": false
+    }
+  ],
+  "first_healthy_ts": 1796527008.419877,
+  "regression_count": 1,
+  "stale_healthy_blocked": true,
+  "n_pass": 8,
+  "n_fail": 0,
+  "failed_checks": [],
+  "next": [
+    "do NOT use the earlier healthy snapshot for gate decisions; it is neutralized",
+    "re-probe live bus; request_sent=true/rx_bytes=0 means physical RX silence",
+    "power off, measure HAT servo voltage and DATA/GND continuity"
+  ],
+  "can_write_low_risk_software": false,
+  "provenance": "BUS_REGRESSION_JUDGE"
+}

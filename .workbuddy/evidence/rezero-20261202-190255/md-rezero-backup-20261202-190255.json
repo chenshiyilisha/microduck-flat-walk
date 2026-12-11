@@ -1,0 +1,96 @@
+{
+  "created": "2026-12-02 19:02:55",
+  "port": "ttyS2",
+  "before": {
+    "20": {
+      "pos": 1925,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "21": {
+      "pos": -115,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "22": {
+      "pos": -1246,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "23": {
+      "pos": -986,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "24": {
+      "pos": 223,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "30": {
+      "pos": 3387,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "31": {
+      "pos": 1964,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "32": {
+      "pos": 158,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "33": {
+      "pos": 3809,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "34": {
+      "pos": 3792,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "10": {
+      "pos": 1907,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "11": {
+      "pos": 446,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "12": {
+      "pos": 1454,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "13": {
+      "pos": 2020,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    },
+    "14": {
+      "pos": 2568,
+      "offset": 0,
+      "lock": 1,
+      "torque": 0
+    }
+  }
+}

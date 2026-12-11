@@ -1,0 +1,190 @@
+{
+  "btd_chain": {
+    "all_from_base": true,
+    "groups_actual": [
+      987,
+      989
+    ],
+    "imports": {
+      "PIL": {
+        "file": "/opt/robot/wifi-qr/libs/PIL/__init__.py",
+        "from_base": true,
+        "ok": true
+      },
+      "decode": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_decode.py",
+        "from_base": true,
+        "ok": true
+      },
+      "ipc": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_ipc.py",
+        "from_base": true,
+        "ok": true
+      },
+      "numpy": {
+        "file": "/opt/robot/wifi-qr/libs/numpy/__init__.py",
+        "from_base": true,
+        "ok": true
+      },
+      "parse": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_parse.py",
+        "from_base": true,
+        "ok": true
+      },
+      "run": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_run.py",
+        "from_base": true,
+        "ok": true
+      },
+      "state": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_state.py",
+        "from_base": true,
+        "ok": true
+      },
+      "zxingcpp": {
+        "file": "/opt/robot/wifi-qr/libs/zxingcpp/__init__.py",
+        "from_base": true,
+        "ok": true
+      }
+    },
+    "media_frame": {
+      "bytes": 1843200,
+      "header_ok": true,
+      "height": 720,
+      "rotate": 90,
+      "status": "OK",
+      "width": 1280
+    },
+    "negative_control": {
+      "error": "IpcError",
+      "status": "REJECTED"
+    },
+    "net_status": {
+      "ip4": "192.168.50.216",
+      "state": "connected",
+      "status": "OK"
+    },
+    "robot_gid_actual": 989,
+    "robot_group_present": true,
+    "subprocess_rc": 0,
+    "sys_path": [
+      "/opt/robot/wifi-qr",
+      "/opt/robot/wifi-qr/libs",
+      "/usr/lib/python313.zip",
+      "/usr/lib/python3.13",
+      "/usr/lib/python3.13/lib-dynload",
+      "/usr/local/lib/python3.13/dist-packages",
+      "/usr/lib/python3/dist-packages"
+    ],
+    "uid_actual": 987,
+    "uid_target": 987,
+    "user": "btd"
+  },
+  "collected_at_utc": "2026-12-04T13:28:26.491402+00:00",
+  "id_btd": {
+    "err": "",
+    "out": "uid=987(btd) gid=987(btd) groups=987(btd),989(robot)",
+    "rc": 0
+  },
+  "id_nG_btd": {
+    "err": "",
+    "out": "btd robot",
+    "rc": 0
+  },
+  "main_pid": 779,
+  "main_pid_query": {
+    "err": "",
+    "out": "779",
+    "rc": 0
+  },
+  "nobody_chain": {
+    "all_from_base": true,
+    "groups_actual": [
+      65534
+    ],
+    "imports": {
+      "PIL": {
+        "file": "/opt/robot/wifi-qr/libs/PIL/__init__.py",
+        "from_base": true,
+        "ok": true
+      },
+      "decode": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_decode.py",
+        "from_base": true,
+        "ok": true
+      },
+      "ipc": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_ipc.py",
+        "from_base": true,
+        "ok": true
+      },
+      "numpy": {
+        "file": "/opt/robot/wifi-qr/libs/numpy/__init__.py",
+        "from_base": true,
+        "ok": true
+      },
+      "parse": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_parse.py",
+        "from_base": true,
+        "ok": true
+      },
+      "run": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_run.py",
+        "from_base": true,
+        "ok": true
+      },
+      "state": {
+        "file": "/opt/robot/wifi-qr/md_wifi_qr_state.py",
+        "from_base": true,
+        "ok": true
+      },
+      "zxingcpp": {
+        "file": "/opt/robot/wifi-qr/libs/zxingcpp/__init__.py",
+        "from_base": true,
+        "ok": true
+      }
+    },
+    "media_frame": {
+      "error": "IpcError: connect_failed",
+      "status": "ERROR"
+    },
+    "negative_control": {
+      "error": "IpcError",
+      "status": "REJECTED"
+    },
+    "net_status": {
+      "error": "IpcError: connect_failed",
+      "status": "ERROR"
+    },
+    "robot_gid_actual": 989,
+    "robot_group_present": false,
+    "subprocess_rc": 0,
+    "sys_path": [
+      "/opt/robot/wifi-qr",
+      "/opt/robot/wifi-qr/libs",
+      "/usr/lib/python313.zip",
+      "/usr/lib/python3.13",
+      "/usr/lib/python3.13/lib-dynload",
+      "/usr/local/lib/python3.13/dist-packages",
+      "/usr/lib/python3/dist-packages"
+    ],
+    "uid_actual": 65534,
+    "uid_target": 65534,
+    "user": "nobody"
+  },
+  "proc_groups": [
+    103,
+    987,
+    989
+  ],
+  "proc_name": "btd",
+  "process_has_robot_group": true,
+  "provenance": "BTD_RUNTIME_READONLY",
+  "robot_gid": 989,
+  "robot_members": [
+    "radxa",
+    "btd"
+  ],
+  "runner_rc": 0,
+  "service_user_lines": []
+}

@@ -1,0 +1,137 @@
+{
+  "robot": {
+    "healthy": true,
+    "battery": {
+      "volts": 7.967518164032955,
+      "percent": 85.46988525205975
+    },
+    "motors": {
+      "hottest": "left_hip_yaw",
+      "max_c": 17.0,
+      "mean_c": 16.866666666666667
+    },
+    "cpu_temp_c": 48.333,
+    "cpu_throttle": {
+      "level": 0,
+      "max_level": 6,
+      "khz": 1800000,
+      "max_khz": 1800000
+    },
+    "control_loop": {
+      "target_hz": 50.0,
+      "achieved_hz": 49.953886168968616,
+      "ticks": 28300,
+      "missed": 0,
+      "last_tick_age_ms": 7
+    },
+    "bus": {
+      "consecutive_errors": 0,
+      "startup_failures": 0
+    },
+    "imu": {
+      "ready": true,
+      "stale_blocks": 0,
+      "consecutive_stale_blocks": 0
+    }
+  },
+  "software": {
+    "robotctl": "0.15.1",
+    "robotctl_revision": "1fa84386f07884e27866411bc1ba166977bced95",
+    "services": [
+      {
+        "name": "updaterd",
+        "version": null,
+        "revision": null,
+        "error": "cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd"
+      },
+      {
+        "name": "robotd",
+        "version": "0.15.1",
+        "revision": null
+      },
+      {
+        "name": "configd",
+        "version": "0.15.1",
+        "revision": "1fa84386f07884e27866411bc1ba166977bced95"
+      }
+    ],
+    "units": [
+      {
+        "unit": "updaterd.service",
+        "state": "inactive"
+      },
+      {
+        "unit": "robotd.service",
+        "state": "active",
+        "identity": {
+          "service": "robotd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/fanhao/robotd",
+          "pid": 1031
+        }
+      },
+      {
+        "unit": "configd.service",
+        "state": "active",
+        "identity": {
+          "service": "configd",
+          "version": "0.15.1",
+          "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/configd",
+          "pid": 889
+        }
+      },
+      {
+        "unit": "btd.service",
+        "state": "active",
+        "identity": {
+          "service": "btd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/btd",
+          "pid": 811
+        }
+      },
+      {
+        "unit": "padd.service",
+        "state": "active",
+        "identity": {
+          "service": "padd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/feetech-ft5-r5/padd",
+          "pid": 1049
+        }
+      },
+      {
+        "unit": "mediad.service",
+        "state": "active",
+        "identity": {
+          "service": "mediad",
+          "version": "0.15.1",
+          "revision": "1fa8438-feetech-media-demand.1",
+          "exe": "/opt/robot/feetech-ft5-r5/mediad",
+          "pid": 1040
+        }
+      },
+      {
+        "unit": "tofd.service",
+        "state": "active",
+        "identity": {
+          "service": "tofd",
+          "version": "0.15.1",
+          "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/tofd",
+          "pid": 664
+        }
+      }
+    ],
+    "components": [],
+    "warnings": [
+      "updaterd could not be asked what it is running: cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd"
+    ]
+  },
+  "remote": {
+    "service": "https://pollen-robotics-reachy-mini-central.hf.space",
+    "since": 1796047210,
+    "state": "signed_out"
+  }
+}

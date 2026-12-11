@@ -1,0 +1,48 @@
+{
+  "collected_at_utc": "2026-12-04T13:49:36.394449+00:00",
+  "is_active": {
+    "err": "",
+    "out": "active",
+    "rc": 0
+  },
+  "journal": {
+    "err": "",
+    "out": "Dec 04 21:45:23 microduck systemd[1]: Started md-wifi-qr.service - MicroDuck WiFi QR provisioning daemon (explicit trigger only).\nDec 04 21:45:24 microduck python3[15591]: {\"event\": \"daemon_start\", \"phase\": \"CONNECTED\"}\nDec 04 21:46:01 microduck systemd[1]: Stopping md-wifi-qr.service - MicroDuck WiFi QR provisioning daemon (explicit trigger only)...\nDec 04 21:46:01 microduck systemd[1]: md-wifi-qr.service: Deactivated successfully.\nDec 04 21:46:01 microduck systemd[1]: Stopped md-wifi-qr.service - MicroDuck WiFi QR provisioning daemon (explicit trigger only).\nDec 04 21:46:01 microduck systemd[1]: md-wifi-qr.service: Consumed 1.001s CPU time, 15.3M memory peak.\nDec 04 21:46:01 microduck systemd[1]: Started md-wifi-qr.service - MicroDuck WiFi QR provisioning daemon (explicit trigger only).\n",
+    "rc": 0
+  },
+  "main_pid": {
+    "err": "",
+    "out": "15886",
+    "rc": 0
+  },
+  "negative_control": {
+    "err": "",
+    "out": "{\"parse_error\": \"/usr/bin/python3: can't open file '/opt/robot/wifi-qr/md_wifi_qr_trigger.py': [Errno 13] Permission denied\"}",
+    "rc": 0,
+    "reply": {
+      "parse_error": "/usr/bin/python3: can't open file '/opt/robot/wifi-qr/md_wifi_qr_trigger.py': [Errno 13] Permission denied"
+    }
+  },
+  "proc_groups": "Groups:\t987 989 ",
+  "provenance": "QR_DAEMON_VERIFY_READONLY",
+  "runner_rc": 0,
+  "socket": {
+    "err": "",
+    "out": "/run/wifi-qr/scan.sock 600 btd:btd",
+    "rc": 0
+  },
+  "trigger_as_btd": {
+    "err": "",
+    "out": "{\"accepted\": true, \"action\": \"rejected\", \"password\": null, \"phase\": \"CONNECTED\", \"reason\": \"not_armed\", \"ssid\": null}",
+    "rc": 0,
+    "reply": {
+      "accepted": true,
+      "action": "rejected",
+      "password": null,
+      "phase": "CONNECTED",
+      "reason": "not_armed",
+      "ssid": null
+    }
+  },
+  "verdict": "QR_DAEMON_VERIFY_PASS"
+}

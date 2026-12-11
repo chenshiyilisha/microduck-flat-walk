@@ -1,0 +1,223 @@
+CONNECT 192.168.1.102
+FINGERPRINT SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s
+
+=== BOARD (rc=0) ===
+round 1/8 acked=0x18,0x6A,0x52 (no tofd socket)
+round 2/8 acked=0x18,0x6A,0x52 (no tofd socket)
+round 3/8 acked=0x18,0x6A,0x52 (no tofd socket)
+round 4/8 acked=0x18,0x6A,0x52 (no tofd socket)
+round 5/8 acked=0x18,0x6A,0x52 (no tofd socket)
+round 6/8 acked=0x18,0x6A,0x52 (no tofd socket)
+round 7/8 acked=0x18,0x6A,0x52 (no tofd socket)
+round 8/8 acked=0x18,0x6A,0x52 (no tofd socket)
+
+RESULT [{"acked": ["0x18", "0x6A", "0x52"], "scan_error": null, "stream": {"accepted": true, "cols": 8, "hz": 15, "rows": 8, "unavailable": "something at 0x52 answered with device 0x00 revision 0x00, which is neither a VL53L5CX nor a VL53L8CX"}, "stream_error": "socket_fail:timed out", "frames": []}, {"acked": ["0x18", "0x6A", "0x52"], "scan_error": null, "stream": null, "stream_error": null, "frames": []}, {"acked": ["0x18", "0x6A", "0x52"], "scan_error": null, "stream": null, "stream_error": null, "frames": []}, {"acked": ["0x18", "0x6A", "0x52"], "scan_error": null, "stream": null, "stream_error": null, "frames": []}, {"acked": ["0x18", "0x6A", "0x52"], "scan_error": null, "stream": null, "stream_error": null, "frames": []}, {"acked": ["0x18", "0x6A", "0x52"], "scan_error": null, "stream": null, "stream_error": null, "frames": []}, {"acked": ["0x18", "0x6A", "0x52"], "scan_error": null, "stream": null, "stream_error": null, "frames": []}, {"acked": ["0x18", "0x6A", "0x52"], "scan_error": null, "stream": null, "stream_error": null, "frames": []}]
+
+=== VERDICT ===
+{
+  "verdict": "FAIL",
+  "detail": "sensor_not_confirmed",
+  "rounds": [
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "PASS",
+          "tof_present"
+        ],
+        "sensor": [
+          "FAIL",
+          "sensor_none:something at 0x52 answered with device 0x00 revision 0x00, which is neither a VL53L5CX nor a VL53L8CX"
+        ],
+        "frames": [
+          "UNVERIFIED",
+          "no_frame_collected"
+        ],
+        "ranging": [
+          "UNVERIFIED",
+          "no_valid_zone"
+        ]
+      },
+      "tier": "FAIL"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "PASS",
+          "tof_present"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "UNVERIFIED",
+          "no_frame_collected"
+        ],
+        "ranging": [
+          "UNVERIFIED",
+          "no_valid_zone"
+        ]
+      },
+      "tier": "UNVERIFIED"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "PASS",
+          "tof_present"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "UNVERIFIED",
+          "no_frame_collected"
+        ],
+        "ranging": [
+          "UNVERIFIED",
+          "no_valid_zone"
+        ]
+      },
+      "tier": "UNVERIFIED"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "PASS",
+          "tof_present"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "UNVERIFIED",
+          "no_frame_collected"
+        ],
+        "ranging": [
+          "UNVERIFIED",
+          "no_valid_zone"
+        ]
+      },
+      "tier": "UNVERIFIED"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "PASS",
+          "tof_present"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "UNVERIFIED",
+          "no_frame_collected"
+        ],
+        "ranging": [
+          "UNVERIFIED",
+          "no_valid_zone"
+        ]
+      },
+      "tier": "UNVERIFIED"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "PASS",
+          "tof_present"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "UNVERIFIED",
+          "no_frame_collected"
+        ],
+        "ranging": [
+          "UNVERIFIED",
+          "no_valid_zone"
+        ]
+      },
+      "tier": "UNVERIFIED"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "PASS",
+          "tof_present"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "UNVERIFIED",
+          "no_frame_collected"
+        ],
+        "ranging": [
+          "UNVERIFIED",
+          "no_valid_zone"
+        ]
+      },
+      "tier": "UNVERIFIED"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "PASS",
+          "tof_present"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "UNVERIFIED",
+          "no_frame_collected"
+        ],
+        "ranging": [
+          "UNVERIFIED",
+          "no_valid_zone"
+        ]
+      },
+      "tier": "UNVERIFIED"
+    }
+  ]
+}
+SESSION_CLOSED

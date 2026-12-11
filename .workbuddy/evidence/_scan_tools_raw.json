@@ -1,0 +1,1254 @@
+[
+ {
+  "dir": "microduck-audit-cli",
+  "scripts": 1,
+  "sh": [],
+  "entries": [
+   {
+    "name": "md_audit_cli.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": []
+ },
+ {
+  "dir": "microduck-board-apply",
+  "scripts": 3,
+  "sh": [],
+  "entries": [
+   {
+    "name": "md_board_apply.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_board_apply_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": [
+   "board-apply-20261204",
+   "board-change-20261204",
+   "board-live-20261204",
+   "board-recon-20261204"
+  ]
+ },
+ {
+  "dir": "microduck-board-change",
+  "scripts": 1,
+  "sh": [
+   "selftest_all.sh"
+  ],
+  "entries": [
+   {
+    "name": "md_board_change_manifest.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": [
+   "board-apply-20261204",
+   "board-change-20261204",
+   "board-live-20261204",
+   "board-recon-20261204"
+  ]
+ },
+ {
+  "dir": "microduck-board-recon",
+  "scripts": 3,
+  "sh": [],
+  "entries": [
+   {
+    "name": "md_board_recon.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_board_recon_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   }
+  ],
+  "evidence_hint": [
+   "board-apply-20261204",
+   "board-change-20261204",
+   "board-live-20261204",
+   "board-recon-20261204"
+  ]
+ },
+ {
+  "dir": "microduck-hat-inventory",
+  "scripts": 1,
+  "sh": [],
+  "entries": [
+   {
+    "name": "md_hat_inventory.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": [
+   "hat-inventory-20261204"
+  ]
+ },
+ {
+  "dir": "microduck-imu-i2c",
+  "scripts": 1,
+  "sh": [
+   "selftest_all.sh"
+  ],
+  "entries": [
+   {
+    "name": "md_imu_i2c_audit.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": [
+   "imu-i2c-20261204"
+  ]
+ },
+ {
+  "dir": "microduck-live-monitor",
+  "scripts": 7,
+  "sh": [
+   "selftest_all.sh"
+  ],
+  "entries": [
+   {
+    "name": "md_estop_judge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_live_verify.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_model_pkg_judge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_monitor_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_record_robotd.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": []
+ },
+ {
+  "dir": "microduck-openmv-contrast",
+  "scripts": 1,
+  "sh": [],
+  "entries": [
+   {
+    "name": "md_openmv_contrast_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": [
+   "openmv-contrast-20261208"
+  ]
+ },
+ {
+  "dir": "microduck-rpc-capability",
+  "scripts": 80,
+  "sh": [],
+  "entries": [
+   {
+    "name": "md_ai_control_gateway.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_ai_control_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_ai_intent_surface_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_audio_bank_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_audio_locate_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_audio_precondition_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_blackbox_enable_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_blackbox_feasibility_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_blackbox_feasibility_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_blackbox_install_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_blackbox_install_preflight.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_blackbox_install_selfcontained.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_blackbox_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_blackbox_verify_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_board_runner.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_boot_history_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_btd_group_change_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_btd_runtime_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_btd_runtime_probe_board.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_btd_socket_verify_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_bus_rootcause_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_bus_stability_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_cli_health_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_clock_jump_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_deepdive_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_deps_install_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_detector_socket_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_dump_json_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_fetch_onnx_board.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_gamesir_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_gate_cli_audit.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_imu_verify_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_imu_verify_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_journald_persist_apply_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_journald_persist_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_mediad_hello_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_online_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_online_state_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_padd_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_padd_restart_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_persist_baseline_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_persist_deploy_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_persist_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_persist_recon_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_persist_venv_check_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_persist_venv_detail_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_persist_verify_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_phase_timeline_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_pin_change_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_pin_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_pip_precheck_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_policy_dirs_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_policy_manifest_read_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_policy_releases_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_policy_slot_repair_board.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_policy_slot_repair_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_power_readback_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_ps5_pad_stack_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_recovery_window_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_rezero_preflight_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_rezero_preflight_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_robotd_config_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_robotd_restart_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_robotd_saved_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_rpc_capability.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_rpc_capability_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_soft_harden_recon_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_sound_probe.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_sound_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_startup_error_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_startup_gate_restart_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_system_health_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_system_health_probe_board.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_tty_console_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_uart_reader_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_uart_timeline_probe_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_velstand_contract_read_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_wifiqr_board_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": [
+   "rpc-capability-20261204"
+  ]
+ },
+ {
+  "dir": "microduck-servo-diag",
+  "scripts": 2,
+  "sh": [
+   "selftest_all.sh"
+  ],
+  "entries": [
+   {
+    "name": "md_dir_drag_judge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   }
+  ],
+  "evidence_hint": []
+ },
+ {
+  "dir": "microduck-stable-motion",
+  "scripts": 1,
+  "sh": [],
+  "entries": [
+   {
+    "name": "md_stable_motion_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": []
+ },
+ {
+  "dir": "microduck-stand-walk",
+  "scripts": 82,
+  "sh": [
+   "selftest_all.sh"
+  ],
+  "entries": [
+   {
+    "name": "md_action_obs_safety_audit.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_agent_context_safety_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_blackbox_installed_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_blackbox_write_gate_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_board_discover.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_board_link_diagnose.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_board_obs_collect.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_board_quick_diag.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_boot_contrast_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_bus_blackout_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_bus_fault_semantics_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_bus_intermittent_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_bus_regression_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_bus_txrx_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_calib_forensics.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_capture_busstatus.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_capture_calibration.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_capture_frames.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_clock_epoch_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_config_freeze.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_confirm_gate_thresholds.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_deploy_contract_audit.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_estop_fault_domain_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_evidence_window_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_gate_forensics.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_health_forensics.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_home_ramp_kinematic_audit.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_home_ramp_selfcollision_sim.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_include_audit.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_install_calib.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_intent_gate_escalation_audit.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_joint_limit_authority_audit.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_journald_persist_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_make_calib_toml.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_make_policy_bundle.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_mcp_exposure_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_onboard_runbook.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_onnx_action_bound_audit.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_opensource_gap_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_plan_freshness_judge.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_pose_home_auto.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_pose_stand.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_preflight_rezero.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_ps5_remote_feasibility_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_ps5_remote_gateway.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_ps5_remote_judge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_push_readiness.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_recover_plan.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_release_provenance_audit.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_rezero_0x0b.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_rezero_fold.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_runtime_consistency.py",
+    "selftest": false,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_servo_reboot_protocol.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_set_mode4.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_stale_context_judge.py",
+    "selftest": true,
+    "board": true,
+    "argparse": true
+   },
+   {
+    "name": "md_stand_judge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_stand_walk.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_startup_error_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_state_parse.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_tty_console_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_update_gate_rollback_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_verify_five.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_zero_calibration_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "wsl_proxy_bridge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": [
+   "stand-trial-20261202-1947",
+   "stand-trial-20261202-2134"
+  ]
+ },
+ {
+  "dir": "microduck-tof-wire",
+  "scripts": 11,
+  "sh": [
+   "selftest_all.sh",
+   "selftest_calib.sh",
+   "selftest_touch.sh"
+  ],
+  "entries": [
+   {
+    "name": "md_i2c_scan_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_calib.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_calib_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_calib_judge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_judge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_touch.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_touch_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_touch_judge.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_verify.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_tof_verify_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   }
+  ],
+  "evidence_hint": []
+ },
+ {
+  "dir": "microduck-webrtc-live",
+  "scripts": 2,
+  "sh": [
+   "selftest_all.sh"
+  ],
+  "entries": [
+   {
+    "name": "md_webrtc_live_consumer.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_webrtc_live_hello.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": [
+   "webrtc-live-20261204"
+  ]
+ },
+ {
+  "dir": "microduck-wifi-qr",
+  "scripts": 11,
+  "sh": [
+   "selftest_all.sh"
+  ],
+  "entries": [
+   {
+    "name": "md_qr_daemon_deploy_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_qr_daemon_judge.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_qr_daemon_verify_board.py",
+    "selftest": false,
+    "board": false,
+    "argparse": false
+   },
+   {
+    "name": "md_wifi_qr_board_probe.py",
+    "selftest": false,
+    "board": true,
+    "argparse": false
+   },
+   {
+    "name": "md_wifi_qr_daemon.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_wifi_qr_decode.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_wifi_qr_ipc.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_wifi_qr_parse.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_wifi_qr_run.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_wifi_qr_state.py",
+    "selftest": true,
+    "board": false,
+    "argparse": true
+   },
+   {
+    "name": "md_wifi_qr_trigger.py",
+    "selftest": false,
+    "board": false,
+    "argparse": true
+   }
+  ],
+  "evidence_hint": []
+ }
+]

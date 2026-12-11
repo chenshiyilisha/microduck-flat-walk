@@ -1,0 +1,16 @@
+{
+  "after": {
+    "duck-journal.service": "active",
+    "duck-rec.service": "active"
+  },
+  "before": {
+    "duck-journal.service": "active",
+    "duck-rec.service": "active"
+  },
+  "captured_at_epoch": 1796559195.9606385,
+  "collected_at_utc": "2026-12-06T12:13:14.914364+00:00",
+  "note": "user-authorized; read-only subscribe+journal services only; zero intent/torque",
+  "provenance": "BLACKBOX_INSTALL_BOARD",
+  "result": "ALREADY_ACTIVE",
+  "runner_rc": 0
+}

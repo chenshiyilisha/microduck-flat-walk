@@ -1,0 +1,73 @@
+{
+  "verdict": "HELD_STATIC_STABLE",
+  "mode": "HELD_STATIC",
+  "n_frames": 109,
+  "n_pass": 8,
+  "n_fail": 0,
+  "n_unverified": 0,
+  "motion_info": {
+    "applied_nonzero_frames": 0,
+    "held_frames": 0,
+    "odom_moved": true
+  },
+  "metrics": {
+    "pos_drift_m": 0.000696436785753186,
+    "yaw_drift_rad": 0.0025176160607538467
+  },
+  "can_claim_motion_stable": false,
+  "motion_stable_note": "HELD 态或 Absent 字段：运动中稳定性 NOT_ASSESSABLE",
+  "checks": [
+    {
+      "name": "fallen_all_false",
+      "status": "PASS",
+      "detail": "fallen_true=0/109"
+    },
+    {
+      "name": "gz_upright",
+      "status": "PASS",
+      "detail": "gz_min=-0.9989 gz_max=-0.9985 worst|gz+1|=0.0015 tol=0.050"
+    },
+    {
+      "name": "gz_steady",
+      "status": "PASS",
+      "detail": "gz_pstdev=0.0000 tol=0.050"
+    },
+    {
+      "name": "tracking_error",
+      "status": "INFO",
+      "detail": "HELD 态 policy 未执行，跟踪误差不作稳定判据 max=0.1500 rad"
+    },
+    {
+      "name": "velocity_jitter",
+      "status": "PASS",
+      "detail": "per_frame_max|v| pstdev=0.0103 rad/s tol=3.0"
+    },
+    {
+      "name": "control_rate",
+      "status": "PASS",
+      "detail": "mean_hz=50.00 min=49.93226089622297 floor=45.0"
+    },
+    {
+      "name": "loop_missed_monotonic",
+      "status": "PASS",
+      "detail": "missed 回退次数=0（累计量应单调不减）"
+    },
+    {
+      "name": "position_drift",
+      "status": "PASS",
+      "detail": "max|Δpos|=0.0007 m tol=0.150"
+    },
+    {
+      "name": "yaw_drift",
+      "status": "PASS",
+      "detail": "max|Δyaw|=0.0025 rad tol=0.100"
+    }
+  ],
+  "evidence": {
+    "frames_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-2134\\frames-standpolicy.ndjson",
+    "non_state_lines": 0,
+    "captured_at": "2026-12-09 20:13:21",
+    "sha256": "07300fc8147db2e9ecacab8332d8e6fc6e3c0f7f2e1213a7ba27584a8abf9cd8"
+  },
+  "ship_verdict_unchanged": "NOT_SHIPPABLE"
+}

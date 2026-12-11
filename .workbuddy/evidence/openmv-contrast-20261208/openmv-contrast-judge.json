@@ -1,0 +1,106 @@
+{
+  "verdict": "OPENMV_CONTRAST_OK",
+  "n_pass": 9,
+  "n_fail": 0,
+  "layers": {
+    "AUDIT": 3,
+    "OUR_STRENGTH": 1,
+    "SAME": 2,
+    "DIFFERENT": 3
+  },
+  "checks": [
+    {
+      "name": "sources_present",
+      "layer": "AUDIT",
+      "status": "PASS",
+      "detail": "5 一手源非空且 sha256 匹配"
+    },
+    {
+      "name": "openmv_anchor_verbatim",
+      "layer": "AUDIT",
+      "status": "PASS",
+      "detail": "README 含 GPL/RPC/AE3 三条逐字锚"
+    },
+    {
+      "name": "our_anchor_verbatim",
+      "layer": "AUDIT",
+      "status": "PASS",
+      "detail": "本地 architecture / decode / tof 三条逐字锚"
+    },
+    {
+      "name": "license_boundary_avoided",
+      "layer": "OUR_STRENGTH",
+      "status": "PASS",
+      "detail": "我们 zxingcpp(Apache-2.0) 避开 OpenMV 的 GPL ZBAR"
+    },
+    {
+      "name": "rpc_layer_isomorphism",
+      "layer": "SAME",
+      "status": "PASS",
+      "detail": "视觉结果外送/电机留主控 ≡ Intents, not motor writes"
+    },
+    {
+      "name": "authority_on_safety",
+      "layer": "SAME",
+      "status": "PASS",
+      "detail": "安全裁决权保留在主控，与 OpenMV 主控分工同构"
+    },
+    {
+      "name": "ae3_integrated_vs_distributed",
+      "layer": "DIFFERENT",
+      "status": "PASS",
+      "detail": "AE3 一体化 8×8+NPU vs 我们独立 VL53L5CX，能力同层拓扑不同"
+    },
+    {
+      "name": "stack_layer_mismatch",
+      "layer": "DIFFERENT",
+      "status": "PASS",
+      "detail": "OpenMV=STM32/MicroPython，我们=Linux/Python venv，不可整搬"
+    },
+    {
+      "name": "no_transplant_claim",
+      "layer": "DIFFERENT",
+      "status": "PASS",
+      "detail": "借鉴结论仅作选型/设计信号，不构成移植或板写动作"
+    }
+  ],
+  "failed": [],
+  "sources": {
+    "openmv_readme": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\openmv-contrast-20261208\\openmv-README.md",
+      "exists": true,
+      "bytes": 9255,
+      "sha256": "c13775bfc834cbb72e805de4dee45b8c9b630179e50ad3e676a2191c1024a41f",
+      "sha256_expected": "c13775bfc834cbb72e805de4dee45b8c9b630179e50ad3e676a2191c1024a41f",
+      "sha_match": true
+    },
+    "zxingcpp_license": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\openmv-contrast-20261208\\zxingcpp-LICENSE",
+      "exists": true,
+      "bytes": 11358,
+      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+      "sha256_expected": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+      "sha_match": true
+    },
+    "our_decode": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\scripts\\microduck-wifi-qr\\md_wifi_qr_decode.py",
+      "exists": true,
+      "bytes": 7945,
+      "sha256": "bc5189758f05a1bdbc7a8a0c866ab3a9fb560e34d559d4ee8494c8eabb30c7c9"
+    },
+    "our_arch": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\firmware-deep-dive-20261202\\pollen-v0.15.1-full\\docs\\design\\architecture.md",
+      "exists": true,
+      "bytes": 37555,
+      "sha256": "01d17fb48d048a55c2975297847fd1aa8df2d26df097a5c82bc76a0afcfecdc2"
+    },
+    "our_tof": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\scripts\\microduck-tof-wire\\md_tof_calib.py",
+      "exists": true,
+      "bytes": 13841,
+      "sha256": "3d215c8e3ba9278669f3880b4b44cde3f66707b4b444fc015eecd9448484b378"
+    }
+  },
+  "evidence_dir": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\openmv-contrast-20261208",
+  "note": "借鉴结论仅作选型/设计信号；未移植 OpenMV 代码、未写板、未提交 git；AE3 8x8 传感器型号未核实，按 UNVERIFIED 处理。"
+}

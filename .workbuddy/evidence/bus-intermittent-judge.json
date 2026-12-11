@@ -1,0 +1,43 @@
+{
+  "verdict": "BUS_INTERMITTENT_JUDGE_OK",
+  "rootcause": "INTERMITTENT_BUS_RX_REACHES_KERNEL",
+  "ttyS2_uart_delta": {
+    "drx": 588336,
+    "dtx": 42024,
+    "rx0": 2434100,
+    "rx1": 3022436
+  },
+  "silent_snapshot": {
+    "healthy": false,
+    "phase": "waiting_for_bus",
+    "all_fresh": false,
+    "rx_bytes": 0,
+    "cycle": null
+  },
+  "recovery_snapshot": {
+    "healthy": true,
+    "phase": "control",
+    "all_fresh": true,
+    "rx_bytes": 336,
+    "cycle": 16483
+  },
+  "forbid_physical_gate": true,
+  "n_pass": 8,
+  "n_fail": 0,
+  "failed_checks": [],
+  "next": [
+    "do NOT conclude 'physical RX silence' from a single rx_bytes=0 snapshot",
+    "kernel UART rx grew: bytes reach the driver; investigate read/handshake/protocol layer",
+    "re-probe live; a healthy window is usable only with a FRESH health=true snapshot"
+  ],
+  "can_write_low_risk_software": false,
+  "evidence_window_verified": false,
+  "claim_status": "DOWNGRADED_UNVERIFIED",
+  "superseded_by": "md_evidence_window_judge.py",
+  "provenance": "BUS_INTERMITTENT_JUDGE",
+  "sources": {
+    "silent": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/online-probe-20261206-1943.json",
+    "delta": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/uart-counter-delta-20261206.json",
+    "recover": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/health-now-20261206.json"
+  }
+}

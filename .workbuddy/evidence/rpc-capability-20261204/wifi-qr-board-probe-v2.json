@@ -1,0 +1,43 @@
+{
+  "API_VERSION": 37,
+  "CONFIG_SOCKET": "/run/configd.sock",
+  "MEDIA_SOCKET": "/run/mediad/media.sock",
+  "collected_at_utc": "2026-12-04T13:03:59.747985+00:00",
+  "dep_path": "/tmp/md-qr/libs",
+  "dep_status": "OK",
+  "impl": {
+    "ip4": "192.168.50.216",
+    "ssid": "我家的WiFi",
+    "state": "connected"
+  },
+  "media_frame": {
+    "error": "AttributeError: 'Frame' object has no attribute 'captured_at'",
+    "status": "IPC_ERROR"
+  },
+  "module_imports": {
+    "decode": "OK",
+    "ipc": "OK",
+    "parse": "OK",
+    "run": "OK",
+    "state": "OK"
+  },
+  "negative_control": {
+    "bogus": "/tmp/md-no-such-socket-999.sock",
+    "error": "IpcError: connect_failed",
+    "status": "REJECTED"
+  },
+  "net_status": {
+    "result": {
+      "iface": "wlan0",
+      "ip4": "192.168.50.216",
+      "ip6": "fe80::db50:3d05:337:48df",
+      "mac": "CC:C8:37:E3:F2:1A",
+      "signal": 82,
+      "ssid": "我家的WiFi",
+      "state": "connected"
+    },
+    "status": "OK"
+  },
+  "provenance": "BOARD_REAL_IPC_READONLY",
+  "runner_rc": 0
+}

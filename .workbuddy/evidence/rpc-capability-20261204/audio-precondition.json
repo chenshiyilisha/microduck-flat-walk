@@ -1,0 +1,21 @@
+{
+  "aplay_devices": "**** List of PLAYBACK Hardware Devices ****\ncard 0: rockchiphdmi0 [rockchip-hdmi0], device 0: fe400000.i2s-i2s-hifi i2s-hifi-0 [fe400000.i2s-i2s-hifi i2s-hifi-0]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 1: aic3104 [aic3104], device 0: fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0 [fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0",
+  "audio": {
+    "bank": null,
+    "device": null,
+    "enabled": null,
+    "has_audio_section": false,
+    "readable": true
+  },
+  "bank": {
+    "bank": null,
+    "count": 0,
+    "tags": {}
+  },
+  "collected_at_utc": "2026-12-04T12:18:22.209321+00:00",
+  "note": "只读；has_voice 最终以 robot.sound 的 IntentResult 为准",
+  "provenance": "BOARD_AUDIO_PRECONDITION_READONLY",
+  "robotd_execstart": "ExecStart={ path=/opt/robot/fanhao/robotd ; argv[]=/opt/robot/fanhao/robotd --socket /run/robotd.sock --params /etc/robot/feetech-ft5/robotd.toml --port /dev/ttyS2 ; ignore_errors=no ; start_time=[Thu 2026-12-03 20:00:03 CST] ; stop_time=[n/a] ; pid=1032 ; code=(null) ; status=0/0 }",
+  "runner_rc": 0,
+  "toml": "/etc/robot/feetech-ft5/robotd.toml"
+}

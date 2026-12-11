@@ -1,0 +1,30 @@
+{
+  "verdict": "BLACKBOX_WRITE_GATE_OK",
+  "rootcause": "BLACKBOX_WRITE_REFUSED_UNHEALTHY",
+  "blockers": [
+    "ROBOTD_UNHEALTHY",
+    "BUS_NO_DATA_FOR_50HZ"
+  ],
+  "preconditions_met": false,
+  "can_write_low_risk_software": false,
+  "human_decision_required": true,
+  "n_pass": 6,
+  "n_fail": 0,
+  "failed_checks": [],
+  "next": [
+    "do NOT install duck-rec/duck-journal while robotd unhealthy: it only records rec_error",
+    "journald already persisted; duck-journal adds little until bus data returns",
+    "after bus recovers, installing services still needs explicit human approval"
+  ],
+  "provenance": "BLACKBOX_WRITE_GATE_JUDGE",
+  "facts": {
+    "subscribe_class": "PRESENT",
+    "fake_method_class": "ABSENT",
+    "duck_user": false,
+    "radxa_user": true,
+    "journald_persist": true,
+    "healthy": false,
+    "bus_rx_bytes": 0,
+    "all_joints_fresh": false
+  }
+}

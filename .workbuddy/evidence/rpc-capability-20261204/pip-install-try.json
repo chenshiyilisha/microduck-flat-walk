@@ -1,0 +1,15 @@
+{
+  "collected_at_utc": "2026-12-04T12:43:32.715683+00:00",
+  "index": "https://pypi.org/simple",
+  "note": "venv 无 pip（ensurepip 未随 python3-venv 提供）；需 apt install python3-pip/venv，属系统写入，本脚本未做",
+  "pip_in_venv": "MISSING",
+  "provenance": "PIP_INSTALL_TRY_ISOLATED",
+  "runner_rc": 0,
+  "venv_create": {
+    "err": "",
+    "out": "The virtual environment was not created successfully because ensurepip is not\navailable.  On Debian/Ubuntu systems, you need to install the python3-venv\npackage using the following command.\n\n    apt install python3.13-venv\n\nYou may need to use sudo with that command.  After installing the python3-venv\npackage, recreate your virtual environment.\n\nFailing command: /tmp/md-qr-venv/bin/python3",
+    "rc": 1
+  },
+  "venv_path": "/tmp/md-qr-venv",
+  "verdict": "VENV_NO_PIP"
+}

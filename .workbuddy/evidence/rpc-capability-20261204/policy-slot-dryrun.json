@@ -1,0 +1,15 @@
+{
+  "action": "dry-run",
+  "backup_path": "/etc/robot/feetech-ft5/robotd.toml.bak-20261205-policy-slot",
+  "changed_lines": [
+    "\"walk\" = \"/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx\"",
+    "\"stand\" = \"none\""
+  ],
+  "collected_at_utc": "2026-12-05T07:22:25.515334+00:00",
+  "config_sha_after": "9a00a14d80311eeaa0651fef0f98cd5e74e5fb631cc732e234e43a6e6074914d",
+  "config_sha_before": "339f4cad94215565fb8cda0fbf2ad11ce6e979d15214ba3a5ea9df3ffc57eb55",
+  "result": "DRY_RUN_OK",
+  "runner_rc": 0,
+  "target_firmware_p": 5.0,
+  "target_task": "Mjlab-VelStand-Rough-Backlash-MicroDuck"
+}

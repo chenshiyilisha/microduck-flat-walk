@@ -1,0 +1,166 @@
+{
+  "mode": "DRY_RUN_NO_BOARD_WRITE",
+  "events": [
+    {
+      "button": "Start"
+    },
+    {
+      "button": "South"
+    },
+    {
+      "button": "LeftTrigger"
+    },
+    {
+      "button": "Select"
+    },
+    {
+      "button": "DPadRight"
+    },
+    {
+      "axis": "left_y",
+      "value": 0.7
+    },
+    {
+      "axis": "right_x",
+      "value": -0.5
+    },
+    {
+      "axis": "RightTrigger2",
+      "value": 0.8
+    }
+  ],
+  "plan": [
+    {
+      "event": {
+        "button": "Start"
+      },
+      "mapping_note": "padd 第一段（未 up 时）",
+      "verdict": "BLOCKED",
+      "reason": "safety_gate_closed",
+      "blockers": [
+        "torque_off",
+        "not_homed",
+        "policy_off"
+      ],
+      "method": "robot.init",
+      "params": {},
+      "risk": "actuation"
+    },
+    {
+      "event": {
+        "button": "South"
+      },
+      "mapping_note": "padd A=bindings.a 默认 ground_pick",
+      "verdict": "BLOCKED",
+      "reason": "safety_gate_closed",
+      "blockers": [
+        "torque_off",
+        "not_homed",
+        "policy_off"
+      ],
+      "method": "robot.do",
+      "params": {
+        "skill": "ground_pick"
+      },
+      "risk": "motion"
+    },
+    {
+      "event": {
+        "button": "LeftTrigger"
+      },
+      "mapping_note": "padd LB=bindings.lb（gilrs 叫 LeftTrigger）",
+      "verdict": "BLOCKED",
+      "reason": "safety_gate_closed",
+      "blockers": [
+        "torque_off",
+        "not_homed",
+        "policy_off"
+      ],
+      "method": "robot.do",
+      "params": {
+        "skill": "kick_left"
+      },
+      "risk": "motion"
+    },
+    {
+      "event": {
+        "button": "Select"
+      },
+      "mapping_note": "padd Select 短按释放=急停；长按2s=shutdown（本网关只映射短按）",
+      "verdict": "BLOCKED",
+      "reason": "safety_gate_closed",
+      "blockers": [
+        "torque_off",
+        "not_homed",
+        "policy_off"
+      ],
+      "method": "robot.relax",
+      "params": {},
+      "risk": "actuation"
+    },
+    {
+      "event": {
+        "button": "DPadRight"
+      },
+      "mapping_note": "padd DPadRight 重启舵机",
+      "verdict": "BLOCKED",
+      "reason": "method_absent_on_board",
+      "method": "robot.rebootMotors",
+      "risk": "motion"
+    },
+    {
+      "event": {
+        "axis": "left_y",
+        "value": 0.7
+      },
+      "after_deadzone": 0.7,
+      "formula": "vx=left_y*max_linear(后退单独限幅),vy=0",
+      "verdict": "BLOCKED",
+      "reason": "safety_gate_closed",
+      "blockers": [
+        "torque_off",
+        "not_homed",
+        "policy_off"
+      ],
+      "method": "robot.move",
+      "params": {},
+      "risk": "motion"
+    },
+    {
+      "event": {
+        "axis": "right_x",
+        "value": -0.5
+      },
+      "after_deadzone": -0.5,
+      "formula": "vyaw=-right_x*max_angular",
+      "verdict": "BLOCKED",
+      "reason": "safety_gate_closed",
+      "blockers": [
+        "torque_off",
+        "not_homed",
+        "policy_off"
+      ],
+      "method": "robot.move",
+      "params": {},
+      "risk": "motion"
+    },
+    {
+      "event": {
+        "axis": "RightTrigger2",
+        "value": 0.8
+      },
+      "after_deadzone": 0.8,
+      "formula": "RT 上升沿 chirp",
+      "verdict": "PLAN_ONLY",
+      "reason": "harmless_intent_dryrun",
+      "method": "robot.sound",
+      "params": {},
+      "risk": "harmless"
+    }
+  ],
+  "summary": {
+    "blocked": 7,
+    "plan_only": 1,
+    "unrecognized": 0
+  }
+}

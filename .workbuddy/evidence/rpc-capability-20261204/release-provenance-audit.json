@@ -1,0 +1,228 @@
+{
+  "verdict": "PROVENANCE_AUDIT_OK",
+  "checks": [
+    {
+      "name": "policies_present",
+      "status": "PASS",
+      "detail": "['walk', 'ground_pick', 'stand']"
+    },
+    {
+      "name": "path_safe_walk",
+      "status": "PASS",
+      "detail": "logs/rsl_rl/microduck_velocity_hd1910/2026-11-07_22-12-33_p8head_030_4096x3000_resume2999/2026-11-07_22-12-33_p8head_030_4096x3000_resume2999.onnx"
+    },
+    {
+      "name": "sha_format_walk",
+      "status": "PASS",
+      "detail": "e1b035c581dcc77e8a0fc8c16a88e107a4f0934b54d40c7936ef8c9b0c4a2e4d"
+    },
+    {
+      "name": "provenance_bound_walk",
+      "status": "PASS",
+      "detail": "run='p8head_030_4096x3000_resume2999' export_iteration=2999"
+    },
+    {
+      "name": "hash_recomputed_walk",
+      "status": "PASS",
+      "detail": "sha256(logs/rsl_rl/microduck_velocity_hd1910/2026-11-07_22-12-33_p8head_030_4096x3000_resume2999/2026-11-07_22-12-33_p8head_030_4096x3000_resume2999.onnx) vs recorded"
+    },
+    {
+      "name": "path_safe_ground_pick",
+      "status": "PASS",
+      "detail": "logs/rsl_rl/microduck_groundpick_hd1910/2026-11-06_22-17-10_hd1910_groundpick_4096x4000_1106_2216/2026-11-06_22-17-10_hd1910_groundpick_4096x4000_1106_2216.onnx"
+    },
+    {
+      "name": "sha_format_ground_pick",
+      "status": "PASS",
+      "detail": "ee834cce889f49fc8e181abf0277e9368fceb09b3480d5a1c8fa92a254091221"
+    },
+    {
+      "name": "provenance_bound_ground_pick",
+      "status": "PASS",
+      "detail": "run='hd1910_groundpick_4096x4000_1106_2216' export_iteration=None"
+    },
+    {
+      "name": "hash_recomputed_ground_pick",
+      "status": "PASS",
+      "detail": "sha256(logs/rsl_rl/microduck_groundpick_hd1910/2026-11-06_22-17-10_hd1910_groundpick_4096x4000_1106_2216/2026-11-06_22-17-10_hd1910_groundpick_4096x4000_1106_2216.onnx) vs recorded"
+    },
+    {
+      "name": "path_safe_stand",
+      "status": "PASS",
+      "detail": "logs/rsl_rl/microduck_standup_hd1910/2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308/2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308.onnx"
+    },
+    {
+      "name": "sha_format_stand",
+      "status": "PASS",
+      "detail": "90bd0b1f282264d4927c5669adda2809c428c390f5f94eac6b191cb07390ddf4"
+    },
+    {
+      "name": "provenance_bound_stand",
+      "status": "PASS",
+      "detail": "run='p8_standup_4096x4000_1108_0308' export_iteration=None"
+    },
+    {
+      "name": "hash_recomputed_stand",
+      "status": "PASS",
+      "detail": "sha256(logs/rsl_rl/microduck_standup_hd1910/2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308/2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308.onnx) vs recorded"
+    },
+    {
+      "name": "path_safe_robotd_toml",
+      "status": "PASS",
+      "detail": "out/robotd_hd1910_mode0.toml"
+    },
+    {
+      "name": "sha_format_robotd_toml",
+      "status": "PASS",
+      "detail": "2b054f7893db85f5977092dcc093eabc9a774182e2cc4a4163bf58501d83ae9a"
+    },
+    {
+      "name": "hash_recomputed_robotd_toml",
+      "status": "PASS",
+      "detail": "sha256(out/robotd_hd1910_mode0.toml) vs recorded"
+    },
+    {
+      "name": "report_path_safe_walk",
+      "status": "PASS",
+      "detail": "out/deploy_check_walk7999.json"
+    },
+    {
+      "name": "report_readable_walk",
+      "status": "PASS",
+      "detail": "out/deploy_check_walk7999.json"
+    },
+    {
+      "name": "report_verdict_derived_walk",
+      "status": "PASS",
+      "detail": "derived='PASS' stored='PASS'"
+    },
+    {
+      "name": "report_bundle_verdict_walk",
+      "status": "PASS",
+      "detail": "bundle='PASS' report='PASS'"
+    },
+    {
+      "name": "report_stage_coverage_walk",
+      "status": "PASS",
+      "detail": "full=['contract', 'bundle', 'numeric', 'inference', 'toml'] stages=['bundle', 'contract', 'inference', 'numeric', 'toml']"
+    },
+    {
+      "name": "report_skipped_consistency_walk",
+      "status": "PASS",
+      "detail": "declared=[] derived=[]"
+    },
+    {
+      "name": "report_onnx_aligned_walk",
+      "status": "PASS",
+      "detail": "report=logs\\rsl_rl\\microduck_velocity_hd1910\\2026-11-07_22-12-33_p8head_030_4096x3000_resume2999\\2026-11-07_22-12-33_p8head_030_4096x3000_resume2999.onnx bundle=logs/rsl_rl/microduck_velocity_hd1910/2026-11-07_22-12-33_p8head_030_4096x3000_"
+    },
+    {
+      "name": "report_path_safe_ground_pick",
+      "status": "PASS",
+      "detail": "out/deploy_check_groundpick3999.json"
+    },
+    {
+      "name": "report_readable_ground_pick",
+      "status": "PASS",
+      "detail": "out/deploy_check_groundpick3999.json"
+    },
+    {
+      "name": "report_verdict_derived_ground_pick",
+      "status": "PASS",
+      "detail": "derived='PASS' stored='PASS'"
+    },
+    {
+      "name": "report_bundle_verdict_ground_pick",
+      "status": "PASS",
+      "detail": "bundle='PASS' report='PASS'"
+    },
+    {
+      "name": "report_stage_coverage_ground_pick",
+      "status": "PASS",
+      "detail": "full=['contract', 'bundle', 'numeric', 'inference', 'toml'] stages=['bundle', 'contract', 'inference', 'numeric', 'toml']"
+    },
+    {
+      "name": "report_skipped_consistency_ground_pick",
+      "status": "PASS",
+      "detail": "declared=[] derived=[]"
+    },
+    {
+      "name": "report_onnx_aligned_ground_pick",
+      "status": "PASS",
+      "detail": "report=logs\\rsl_rl\\microduck_groundpick_hd1910\\2026-11-06_22-17-10_hd1910_groundpick_4096x4000_1106_2216\\2026-11-06_22-17-10_hd1910_groundpick_4096x4000_1106_2216.onnx bundle=logs/rsl_rl/microduck_groundpick_hd1910/2026-11-06_22-17-10_hd191"
+    },
+    {
+      "name": "report_path_safe_stand",
+      "status": "PASS",
+      "detail": "out/deploy_check_standup_kp8native.json"
+    },
+    {
+      "name": "report_readable_stand",
+      "status": "PASS",
+      "detail": "out/deploy_check_standup_kp8native.json"
+    },
+    {
+      "name": "report_verdict_derived_stand",
+      "status": "PASS",
+      "detail": "derived='PASS' stored='PASS'"
+    },
+    {
+      "name": "report_bundle_verdict_stand",
+      "status": "PASS",
+      "detail": "bundle='PASS' report='PASS'"
+    },
+    {
+      "name": "report_stage_coverage_stand",
+      "status": "PASS",
+      "detail": "full=['contract', 'bundle', 'numeric', 'inference', 'toml'] stages=['bundle', 'contract', 'inference', 'numeric', 'toml']"
+    },
+    {
+      "name": "report_skipped_consistency_stand",
+      "status": "PASS",
+      "detail": "declared=[] derived=[]"
+    },
+    {
+      "name": "report_onnx_aligned_stand",
+      "status": "PASS",
+      "detail": "report=logs\\rsl_rl\\microduck_standup_hd1910\\2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308\\2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308.onnx bundle=logs/rsl_rl/microduck_standup_hd1910/2026-11-08_03-08-50_p8_standup_4096x4000_1108"
+    },
+    {
+      "name": "eval_present_walk",
+      "status": "PASS",
+      "detail": "model_7999, mean_reward 98.63, episode_len 827, fell_over low, heading_tracking 1.93"
+    },
+    {
+      "name": "rehearsal_walk",
+      "status": "PASS",
+      "detail": "True"
+    },
+    {
+      "name": "eval_present_ground_pick",
+      "status": "PASS",
+      "detail": "success 0.969 (iqr 0.96-0.98), fall 0.031"
+    },
+    {
+      "name": "rehearsal_ground_pick",
+      "status": "PASS",
+      "detail": "True"
+    },
+    {
+      "name": "eval_present_stand",
+      "status": "PASS",
+      "detail": "success 1.00 (iqr 1.00-1.00), fall 0.0"
+    },
+    {
+      "name": "rehearsal_stand",
+      "status": "PASS",
+      "detail": "True"
+    },
+    {
+      "name": "hardware_tested_honest",
+      "status": "PASS",
+      "detail": "False"
+    }
+  ],
+  "n_pass": 44,
+  "n_fail": 0,
+  "n_skip": 0
+}

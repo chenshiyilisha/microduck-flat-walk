@@ -1,0 +1,33 @@
+### sudo -S -p "" i2cdump -y 3 0x29 b 2>&1 | head -10
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f    0123456789abcdef
+00: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+10: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+20: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+30: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+40: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+50: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+60: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+70: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+80: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+
+### sudo -S -p "" i2cget -y 3 0x29 0xc0 b 2>&1; sudo -S -p "" i2
+Error: Read failed
+Error: Read failed
+
+### grep -niE "tof|0x52|0x29|address" /etc/robot/robotd.toml 2>&
+5:# always robotd: [media] and [duck_detector] are mediad's and [head_imu] is tofd's. The two
+317:# The ToF theremin: a hand's distance in front of the beak becomes a note, and the mouth
+319:# switch is only whether it *can* be, so a duck with a known-bad ToF can refuse outright.
+325:# Nothing else changes with it: `tofd` runs and polls the sensor either way, so
+326:# `robotctl monitor`'s ToF grid works the same whichever way this is set.
+331:# tofd's depth stream.
+332:# socket = "/run/tofd/tof.sock"
+393:# The BMI088 on the head module, read by tofd and served as `head_imu.stream` — gyro,
+402:# Turn it on when something reads it. `tofd --imu-hz 50` is the other lever: the cost is linear
+403:# in the rate. Depth is unaffected either way — tofd ranges the ToF regardless, so
+
+### systemctl is-active tofd; systemctl show tofd -p NRestarts -
+active
+NRestarts=0
+ActiveEnterTimestamp=Thu 2026-12-03 10:00:51 CST
+

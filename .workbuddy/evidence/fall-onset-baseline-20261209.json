@@ -1,0 +1,237 @@
+{
+  "verdict": "ONSET_BASELINE_NOT_CLEAN",
+  "n_checks": 8,
+  "n_pass": 2,
+  "n_fail": 3,
+  "n_unverified": 0,
+  "segments": [
+    {
+      "name": "fall30",
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-2134\\frames-standpolicy-30s.ndjson",
+      "sha256": "042257651ac0df63838077392f76e8e7422ee5fc036ab7c0445af37f3d369045",
+      "status": "ANALYZED",
+      "frames": 269,
+      "line_stats": {
+        "lines": 269,
+        "state_frames": 269,
+        "nonstate_lines": 0
+      },
+      "baseline_window_frames": 5,
+      "baseline_status": "DIRTY",
+      "baseline_reasons": [
+        "frame0 gz=-0.6417 偏离0.3583",
+        "frame0 track_err=0.2041 rad",
+        "frame1 gz=-0.6030 偏离0.3970",
+        "frame1 track_err=0.6451 rad",
+        "frame1 vmax=3.298 rad/s",
+        "frame2 gz=-0.6525 偏离0.3475",
+        "frame2 track_err=0.7046 rad",
+        "frame2 vmax=3.145 rad/s",
+        "frame3 gz=-0.7509 偏离0.2491",
+        "frame3 track_err=0.9315 rad",
+        "frame3 vmax=4.985 rad/s",
+        "frame4 gz=-0.7390 偏离0.2610",
+        "frame4 track_err=1.0650 rad",
+        "frame4 vmax=9.281 rad/s"
+      ],
+      "onset_markers": {
+        "fallen": {
+          "idx": 37,
+          "t": 313.171820584
+        },
+        "joint_range": {
+          "idx": 31,
+          "t": 312.511070544
+        },
+        "deadman": {
+          "idx": 0,
+          "t": 309.010803592
+        },
+        "gz_depart": {
+          "idx": 0,
+          "t": 309.010803592,
+          "gz": -0.6417268976890587
+        },
+        "track_err": {
+          "idx": 0,
+          "t": 309.010803592,
+          "err_rad": 0.2041
+        },
+        "vel_spike": {
+          "idx": 1,
+          "t": 309.111040815,
+          "vmax_rad_s": 3.2981
+        }
+      },
+      "fallen_frames": 106,
+      "joint_range_lead_seconds": 0.661,
+      "diagnosis_evidence": "COLLECTED_ONLY_NOT_PASS",
+      "precursor_claim": "NOT_ASSESSABLE_BASELINE_NOT_CLEAN",
+      "onset_order": [
+        "deadman",
+        "gz_depart",
+        "track_err",
+        "vel_spike",
+        "joint_range",
+        "fallen"
+      ]
+    },
+    {
+      "name": "post_enable",
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-1947\\md-monitor-post-enable.ndjson",
+      "sha256": "8a5879b54c46faafe4f39c6beeca52987856a27cdf42e56bc8eb01fc61399ebc",
+      "status": "ANALYZED",
+      "frames": 108,
+      "line_stats": {
+        "lines": 108,
+        "state_frames": 108,
+        "nonstate_lines": 0
+      },
+      "baseline_window_frames": 5,
+      "baseline_status": "DIRTY",
+      "baseline_reasons": [
+        "frame0 gz=-0.9411 偏离0.0589",
+        "frame0 track_err=2.8836 rad",
+        "frame0 vmax=5.676 rad/s",
+        "frame1 gz=-0.9155 偏离0.0845",
+        "frame1 track_err=2.4763 rad",
+        "frame1 vmax=10.584 rad/s",
+        "frame2 track_err=0.5779 rad",
+        "frame2 vmax=11.658 rad/s",
+        "frame3 track_err=2.2232 rad",
+        "frame3 vmax=3.451 rad/s",
+        "frame4 gz=-0.9416 偏离0.0584",
+        "frame4 track_err=2.3589 rad",
+        "frame4 vmax=10.891 rad/s"
+      ],
+      "onset_markers": {
+        "fallen": {
+          "idx": 15,
+          "t": 116.970963408
+        },
+        "joint_range": {
+          "idx": 74,
+          "t": 123.530404202
+        },
+        "deadman": {
+          "idx": 0,
+          "t": 115.231231608
+        },
+        "gz_depart": {
+          "idx": 0,
+          "t": 115.231231608,
+          "gz": -0.9410702885773886
+        },
+        "track_err": {
+          "idx": 0,
+          "t": 115.231231608,
+          "err_rad": 2.8836
+        },
+        "vel_spike": {
+          "idx": 0,
+          "t": 115.231231608,
+          "vmax_rad_s": 5.6757
+        }
+      },
+      "fallen_frames": 34,
+      "joint_range_lead_seconds": -6.559,
+      "diagnosis_evidence": "COLLECTED_ONLY_NOT_PASS",
+      "precursor_claim": "NOT_ASSESSABLE_BASELINE_NOT_CLEAN",
+      "onset_order": [
+        "deadman",
+        "gz_depart",
+        "track_err",
+        "vel_spike",
+        "fallen",
+        "joint_range"
+      ]
+    },
+    {
+      "name": "pre_enable",
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-1947\\md-monitor-pre-enable.ndjson",
+      "sha256": "7f28e7a039f70a1f5c618e703af4ca7e505e605d97a2ba509bc8ead0b6f14343",
+      "status": "ANALYZED",
+      "frames": 28,
+      "line_stats": {
+        "lines": 28,
+        "state_frames": 28,
+        "nonstate_lines": 0
+      },
+      "baseline_window_frames": 5,
+      "baseline_status": "CLEAN",
+      "baseline_reasons": [],
+      "onset_markers": {
+        "fallen": null,
+        "joint_range": null,
+        "deadman": {
+          "idx": 0,
+          "t": 431.061475045
+        },
+        "gz_depart": null,
+        "track_err": {
+          "idx": 0,
+          "t": 431.061475045,
+          "err_rad": 0.6839
+        },
+        "vel_spike": null
+      },
+      "fallen_frames": 0,
+      "joint_range_lead_seconds": null,
+      "diagnosis_evidence": "COLLECTED_ONLY_NOT_PASS",
+      "precursor_claim": "NOT_ASSESSABLE_NO_FALL",
+      "onset_order": [
+        "deadman",
+        "track_err"
+      ]
+    }
+  ],
+  "conclusions": {
+    "precursor_assessable": false,
+    "note": "基线不洁片段的提前量是跌倒后信号时间差，不是跌倒前预警"
+  },
+  "can_claim_motion_stable": false,
+  "ship_verdict_unchanged": "NOT_SHIPPABLE",
+  "captured_at": "2026-12-11 10:07:24",
+  "checks": [
+    {
+      "name": "segments_readable",
+      "status": "PASS",
+      "detail": "可读=3/3"
+    },
+    {
+      "name": "baseline_fall30",
+      "status": "FAIL",
+      "detail": "fall30: 起始5帧不在干净基线 ⇒ 提前量 NOT_ASSESSABLE: frame0 gz=-0.6417 偏离0.3583; frame0 track_err=0.2041 rad; frame1 gz=-0.6030 偏离0.3970"
+    },
+    {
+      "name": "baseline_post_enable",
+      "status": "FAIL",
+      "detail": "post_enable: 起始5帧不在干净基线 ⇒ 提前量 NOT_ASSESSABLE: frame0 gz=-0.9411 偏离0.0589; frame0 track_err=2.8836 rad; frame0 vmax=5.676 rad/s"
+    },
+    {
+      "name": "baseline_pre_enable",
+      "status": "PASS",
+      "detail": "pre_enable: 起始5帧基线干净，fall=NOT_ASSESSABLE_NO_FALL"
+    },
+    {
+      "name": "precursor_eligibility",
+      "status": "FAIL",
+      "detail": "含基线不洁片段 ['fall30', 'post_enable'] ⇒ 其提前量不得用于预警/触发"
+    },
+    {
+      "name": "onset_order_fall30",
+      "status": "INFO",
+      "detail": "fall30: ['deadman', 'gz_depart', 'track_err', 'vel_spike', 'joint_range', 'fallen']"
+    },
+    {
+      "name": "onset_order_post_enable",
+      "status": "INFO",
+      "detail": "post_enable: ['deadman', 'gz_depart', 'track_err', 'vel_spike', 'fallen', 'joint_range']"
+    },
+    {
+      "name": "onset_order_pre_enable",
+      "status": "INFO",
+      "detail": "pre_enable: ['deadman', 'track_err']"
+    }
+  ]
+}

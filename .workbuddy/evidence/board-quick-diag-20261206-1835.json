@@ -1,0 +1,80 @@
+{
+  "verdict": "BOARD_QUICK_DIAG_OK",
+  "diag": {
+    "verdict": "BOARD_NOT_READY_BUS",
+    "link": {
+      "verdict": "BOARD_LINK_BROKEN",
+      "broken_layer": "L3_SERVICE_BUS",
+      "broken_detail": "L3_SERVICE_BUS",
+      "next": "wait services active and bus fresh before any write intent"
+    },
+    "bus": {
+      "verdict": "BUS_BLACKOUT",
+      "broken_layer": "B2_BUS_NO_REPLY",
+      "broken_detail": "B2_ALL_IDS_SILENT_RX0",
+      "root_cause": "UNVERIFIED_ELECTRICAL_OR_WIRING",
+      "next": "MEASURE at the servo bus: (1) battery/servo-rail voltage at HAT input (expect 7.4V nominal, <6.6V = cutoff); (2) continuity of DATA/GND between HAT J13/J14 and first servo. Power off before probing. Keep all physical interventions closed until the bus replies."
+    },
+    "can_write_low_risk_software": false,
+    "physical_gate_separate": true,
+    "next_steps": [
+      "wait services active and bus fresh before any write intent",
+      "MEASURE at the servo bus: (1) battery/servo-rail voltage at HAT input (expect 7.4V nominal, <6.6V = cutoff); (2) continuity of DATA/GND between HAT J13/J14 and first servo. Power off before probing. Keep all physical interventions closed until the bus replies."
+    ],
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "checks": [
+    {
+      "name": "obs_link_has_host",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "obs_bus_has_host",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "pos_both_ok_ready",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "pos_both_ok_can_write",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "neg_link_bad_blocks_write",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "neg_bus_bad_blocks_write",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "neg_missing_field_not_ready",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "physical_gate_always_separate",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "ship_always_not_shippable",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "no_write_token_in_verdict",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "n_pass": 10,
+  "n_fail": 0
+}

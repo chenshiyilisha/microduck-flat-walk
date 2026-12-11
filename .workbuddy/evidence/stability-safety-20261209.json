@@ -1,0 +1,154 @@
+{
+  "verdict": "STABILITY_SAFETY_NET_OK",
+  "n_pass": 24,
+  "n_fail": 0,
+  "total": 24,
+  "checks": [
+    {
+      "name": "filter_control_hz_50",
+      "status": "PASS",
+      "detail": "deployment.rs :: 目标滤波必须 50Hz",
+      "pattern": "filter\\[\"control_hz\"\\]\\s*!=\\s*50\\.0"
+    },
+    {
+      "name": "filter_stage_after_home_scale",
+      "status": "PASS",
+      "detail": "deployment.rs :: 滤波阶段在 home+scale 之后",
+      "pattern": "filter\\[\"stage\"\\]\\s*!=\\s*\"joint_position_target_after_home_and_scale\""
+    },
+    {
+      "name": "filter_reset_first_passthrough",
+      "status": "PASS",
+      "detail": "deployment.rs :: 每环境首帧直通，避免滤波残差",
+      "pattern": "filter\\[\"reset\"\\]\\s*!=\\s*\"first_target_passthrough_per_environment\""
+    },
+    {
+      "name": "filter_update_once_per_step",
+      "status": "PASS",
+      "detail": "deployment.rs :: 每 policy step 更新一次",
+      "pattern": "filter\\[\"update\"\\]\\s*!=\\s*\"once_per_policy_step\""
+    },
+    {
+      "name": "filter_prev_raw_policy_output",
+      "status": "PASS",
+      "detail": "deployment.rs :: 前一动作观测=原始 policy 输出，不喂滤波后目标",
+      "pattern": "filter\\[\"previous_action_observation\"\\]\\s*!=\\s*\"raw_policy_output\""
+    },
+    {
+      "name": "filter_onnx_external",
+      "status": "PASS",
+      "detail": "deployment.rs :: 滤波在图外，不烘进 ONNX",
+      "pattern": "filter\\[\"onnx\"\\]\\s*!=\\s*\"external_filter_not_baked_into_graph\""
+    },
+    {
+      "name": "global_action_scale_gate",
+      "status": "PASS",
+      "detail": "deployment.rs :: 走路用训练 scale、恢复用官方 scale 的分流函数",
+      "pattern": "pub fn uses_global_action_scale\\(&self\\)"
+    },
+    {
+      "name": "recovery_base_scale_direct",
+      "status": "PASS",
+      "detail": "deployment.rs :: 恢复教师用 base scale 1.0 + direct，不重复乘",
+      "pattern": "base scale 1\\.0 and direct"
+    },
+    {
+      "name": "joint_coast_ticks_3",
+      "status": "PASS",
+      "detail": "feetech.rs :: 丢帧 3 tick 后进入 holding",
+      "pattern": "const JOINT_COAST_TICKS:\\s*u32\\s*=\\s*3"
+    },
+    {
+      "name": "joint_coast_age_80ms",
+      "status": "PASS",
+      "detail": "feetech.rs :: 丢帧 80ms 后进入 holding",
+      "pattern": "JOINT_COAST_MAX_AGE:\\s*Duration\\s*=\\s*Duration::from_millis\\(80\\)"
+    },
+    {
+      "name": "hold_last_measured_pose",
+      "status": "PASS",
+      "detail": "feetech.rs :: 丢帧保持最后测量姿态，拒绝 hold 会释放扭矩→摔倒",
+      "pattern": "command the last measured pose until reads recover"
+    },
+    {
+      "name": "target_requires_sample",
+      "status": "PASS",
+      "detail": "feetech.rs :: 写目标必须有完成样本",
+      "pattern": "target write requires a completed sample"
+    },
+    {
+      "name": "target_must_be_finite",
+      "status": "PASS",
+      "detail": "feetech.rs :: 目标必须有限，防 NaN 写入",
+      "pattern": "target must be finite"
+    },
+    {
+      "name": "clamps_counted",
+      "status": "PASS",
+      "detail": "feetech.rs :: 限幅次数累计，可观测",
+      "pattern": "command_clamps_total\\s*=\\s*self\\.command_clamps_total\\.saturating_add\\(clamps\\)"
+    },
+    {
+      "name": "imu_fresh_50ms",
+      "status": "PASS",
+      "detail": "feetech.rs :: 板侧 IMU 新鲜度 50ms 窗口",
+      "pattern": "<= 50_000"
+    },
+    {
+      "name": "host_imu_max_age_50ms",
+      "status": "PASS",
+      "detail": "trunk_imu.rs :: 主机 IMU 最老可用样本 50ms",
+      "pattern": "HOST_IMU_MAX_AGE:\\s*Duration\\s*=\\s*Duration::from_millis\\(50\\)"
+    },
+    {
+      "name": "host_imu_settle_1s",
+      "status": "PASS",
+      "detail": "trunk_imu.rs :: IMU epoch 重启后 1s 稳定期，防假 gravity",
+      "pattern": "HOST_IMU_SETTLE:\\s*Duration\\s*=\\s*Duration::from_secs\\(1\\)"
+    },
+    {
+      "name": "host_imu_repeats_3",
+      "status": "PASS",
+      "detail": "trunk_imu.rs :: 连续 3 次重复=流冻结",
+      "pattern": "HOST_IMU_REPEATS:\\s*u64\\s*=\\s*3"
+    },
+    {
+      "name": "host_imu_epoch_settle_check",
+      "status": "PASS",
+      "detail": "trunk_imu.rs :: epoch 稳定期检查真实存在",
+      "pattern": "now\\.saturating_duration_since\\(sample\\.epoch_started_at\\)"
+    },
+    {
+      "name": "imu_refusal_unified_prefix",
+      "status": "PASS",
+      "detail": "trunk_imu.rs :: 主机/板侧 IMU 拒绝统一前缀，故障同处理",
+      "pattern": "Feetech IMU not ready or stale"
+    },
+    {
+      "name": "battery_full_8v2",
+      "status": "PASS",
+      "detail": "model.rs :: 满电 8.2V（负载下，2S Li-ion）",
+      "pattern": "BATTERY_FULL_V:\\s*f64\\s*=\\s*8\\.2"
+    },
+    {
+      "name": "battery_empty_6v6",
+      "status": "PASS",
+      "detail": "model.rs :: 可用下限 6.6V（sag floor，非电芯保护点）",
+      "pattern": "BATTERY_EMPTY_V:\\s*f64\\s*=\\s*6\\.6"
+    },
+    {
+      "name": "battery_bus_sag_aware",
+      "status": "PASS",
+      "detail": "model.rs :: 电压测量来自舵机总线，负载下 sag——低电压是稳的隐藏变量",
+      "pattern": "sags under load and recovers when the robot stands still"
+    },
+    {
+      "name": "battery_no_fuel_gauge",
+      "status": "PASS",
+      "detail": "model.rs :: 无电量计/ADC，唯一测量是舵机上报的供电电压",
+      "pattern": "There is no fuel gauge and no ADC"
+    }
+  ],
+  "source_root": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\duck-control\\src",
+  "source_note": "control48-source-20261202（板上 build 锚；pollen v0.15.1 误判，勿混用）"
+}

@@ -1,0 +1,194 @@
+{
+  "case_ok": 8,
+  "case_total": 8,
+  "cases": [
+    {
+      "baseline": "PIN_CHANGE_VERIFIED",
+      "flag": "--run",
+      "mutations": [
+        {
+          "name": "plaintext_pin",
+          "red": true,
+          "verdict": "PIN_EVIDENCE_LEAK"
+        },
+        {
+          "name": "nobody_wrote",
+          "red": true,
+          "verdict": "EVIDENCE_INVALID"
+        },
+        {
+          "name": "verify_mismatch",
+          "red": true,
+          "verdict": "PIN_CHANGE_NOT_VERIFIED"
+        },
+        {
+          "name": "baseline_not_default",
+          "red": true,
+          "verdict": "PIN_CHANGE_ABORTED_INVALID"
+        }
+      ],
+      "name": "pin",
+      "ok": true,
+      "pass_verdict": "PIN_CHANGE_VERIFIED",
+      "script": "md_pin_judge.py"
+    },
+    {
+      "baseline": "QR_DAEMON_DEPLOY_VERIFIED",
+      "flag": "--run-deploy",
+      "mutations": [
+        {
+          "name": "loose_socket",
+          "red": true,
+          "verdict": "DEPLOY_NOT_VERIFIED"
+        },
+        {
+          "name": "no_robot_group",
+          "red": true,
+          "verdict": "DEPLOY_NOT_VERIFIED"
+        },
+        {
+          "name": "partial_copy",
+          "red": true,
+          "verdict": "DEPLOY_NOT_VERIFIED"
+        }
+      ],
+      "name": "qr_daemon_deploy",
+      "ok": true,
+      "pass_verdict": "QR_DAEMON_DEPLOY_VERIFIED",
+      "script": "md_qr_daemon_judge.py"
+    },
+    {
+      "baseline": "QR_DAEMON_VERIFY_VERIFIED",
+      "flag": "--run-verify",
+      "mutations": [
+        {
+          "name": "nobody_triggered",
+          "red": true,
+          "verdict": "EVIDENCE_INVALID"
+        },
+        {
+          "name": "gate_bypass",
+          "red": true,
+          "verdict": "VERIFY_NOT_VERIFIED"
+        },
+        {
+          "name": "traceback",
+          "red": true,
+          "verdict": "VERIFY_NOT_VERIFIED"
+        }
+      ],
+      "name": "qr_daemon_verify",
+      "ok": true,
+      "pass_verdict": "QR_DAEMON_VERIFY_VERIFIED",
+      "script": "md_qr_daemon_judge.py"
+    },
+    {
+      "baseline": "BTD_RUNTIME_FULL_PASS",
+      "flag": "--run",
+      "mutations": [
+        {
+          "name": "proc_groups_not_list",
+          "red": true,
+          "verdict": "EVIDENCE_INVALID"
+        },
+        {
+          "name": "main_pid_rc_fail",
+          "red": true,
+          "verdict": "EVIDENCE_INVALID"
+        },
+        {
+          "name": "process_group_stale",
+          "red": true,
+          "verdict": "BTD_RUNTIME_CHAIN_PASS_PROCESS_STALE"
+        }
+      ],
+      "name": "btd_runtime",
+      "ok": true,
+      "pass_verdict": "BTD_RUNTIME_FULL_PASS",
+      "script": "md_btd_runtime_judge.py"
+    },
+    {
+      "baseline": "WIFI_QR_BOARD_PASS",
+      "flag": "--run",
+      "mutations": [
+        {
+          "name": "neg_control_ok",
+          "red": true,
+          "verdict": "EVIDENCE_INVALID"
+        },
+        {
+          "name": "frame_error",
+          "red": true,
+          "verdict": "UNVERIFIED"
+        }
+      ],
+      "name": "wifiqr_board",
+      "ok": true,
+      "pass_verdict": "WIFI_QR_BOARD_PASS",
+      "script": "md_wifiqr_board_judge.py"
+    },
+    {
+      "baseline": "PERSIST_CHAIN_PASS",
+      "flag": "--run",
+      "mutations": [
+        {
+          "name": "neg_control_ok",
+          "red": true,
+          "verdict": "EVIDENCE_INVALID"
+        },
+        {
+          "name": "frame_bytes_wrong",
+          "red": true,
+          "verdict": "UNVERIFIED"
+        },
+        {
+          "name": "not_from_base",
+          "red": true,
+          "verdict": "UNVERIFIED"
+        }
+      ],
+      "name": "persist",
+      "ok": true,
+      "pass_verdict": "PERSIST_CHAIN_PASS",
+      "script": "md_persist_judge.py"
+    },
+    {
+      "baseline": "SOUND_MOUTH_PROBE_PASS",
+      "flag": "--run",
+      "mutations": [
+        {
+          "name": "neg_call_broken",
+          "red": true,
+          "verdict": "NEGATIVE_CONTROL_FAIL"
+        },
+        {
+          "name": "accept_call_broken",
+          "red": true,
+          "verdict": "WRITE_PATH_REJECTED"
+        }
+      ],
+      "name": "sound_probe",
+      "ok": true,
+      "pass_verdict": "SOUND_MOUTH_PROBE_PASS",
+      "script": "md_sound_probe.py"
+    },
+    {
+      "baseline": "DETECTOR_DAEMON_INACTIVE",
+      "flag": "--detector",
+      "mutations": [
+        {
+          "name": "neg_not_method_not_found",
+          "red": true,
+          "verdict": "EVIDENCE_INVALID"
+        }
+      ],
+      "name": "detector",
+      "ok": true,
+      "pass_verdict": "DETECTOR_DAEMON_INACTIVE",
+      "script": "md_deepdive_judge.py"
+    }
+  ],
+  "mutations_red": 21,
+  "mutations_total": 21,
+  "verdict": "CLI_AUDIT_ALL_RED"
+}

@@ -1,0 +1,38 @@
+{
+  "after": {
+    "duck-journal.service": "active",
+    "duck-rec.service": "active"
+  },
+  "before": {
+    "duck-journal.service": "inactive",
+    "duck-rec.service": "inactive"
+  },
+  "captured_at_epoch": 1796559107.0479636,
+  "collected_at_utc": "2026-12-06T12:11:55.871339+00:00",
+  "daemon_reload": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "enable_rc": {
+    "duck-journal.service": {
+      "err": "Created symlink '/etc/systemd/system/multi-user.target.wants/duck-journal.service' → '/etc/systemd/system/duck-journal.service'.",
+      "out": "",
+      "rc": 0
+    },
+    "duck-rec.service": {
+      "err": "Created symlink '/etc/systemd/system/multi-user.target.wants/duck-rec.service' → '/etc/systemd/system/duck-rec.service'.",
+      "out": "",
+      "rc": 0
+    }
+  },
+  "note": "user-authorized; read-only subscribe+journal services only; zero intent/torque",
+  "provenance": "BLACKBOX_INSTALL_BOARD",
+  "result": "BLACKBOX_ENABLED",
+  "rollback_script": "/home/radxa/rollback-blackbox.sh",
+  "runner_rc": 0,
+  "unit_adapted": [
+    "duck-journal.service",
+    "duck-rec.service"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "provenance": "BOARD_WS_HANDSHAKE",
+  "generated_at": "2026-12-04T11:05:35.966956+00:00",
+  "host": "192.168.50.216",
+  "port": 8443,
+  "verdict": "LAN_SIGNALLING_REACHABLE",
+  "result": {
+    "uri": "ws://192.168.50.216:8443",
+    "frames": [
+      {
+        "type": "welcome",
+        "peerId": "58f96ce1-c25d-405f-af3b-eb099898054c"
+      },
+      {
+        "type": "list",
+        "producers": [
+          {
+            "id": "ce206734-116a-4090-b6ec-60bba08f467d",
+            "meta": {
+              "api_version": "40",
+              "name": "duck-6a07",
+              "release": "0.15.1 (rev 1fa8438-feetech-media-demand.1)",
+              "serial": "c72927d8ba6070f9"
+            }
+          }
+        ]
+      }
+    ],
+    "producer_ids": [
+      "ce206734-116a-4090-b6ec-60bba08f467d"
+    ],
+    "producer_meta": [
+      {
+        "api_version": "40",
+        "name": "duck-6a07",
+        "release": "0.15.1 (rev 1fa8438-feetech-media-demand.1)",
+        "serial": "c72927d8ba6070f9"
+      }
+    ],
+    "verified": true
+  },
+  "boundary": "LAN 信令可达；SDP/ICE/DTLS-SRTP 媒体面未验证，INTEROP 仍 UNVERIFIED。"
+}

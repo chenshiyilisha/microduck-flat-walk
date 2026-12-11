@@ -1,0 +1,32 @@
+{
+  "verdict": "FAIL",
+  "frames": 108,
+  "checks": {
+    "F1_fallen": [
+      "PASS",
+      "fallen_true_frames=0/108"
+    ],
+    "F2_gz": [
+      "PASS",
+      "gz_min=-0.9998 gz_max=-0.9993 worst|gz+1|=0.0007"
+    ],
+    "F3_policy": [
+      "PASS",
+      "policy=['walk'] held_frames=0"
+    ],
+    "F4_gain": [
+      "FAIL",
+      "gain=None 帧=108/108（首次写入前）"
+    ],
+    "F5_follow": [
+      "FAIL",
+      "max|joints-targets|=0.2858 rad (tol=0.07, 一手 pose_not_reached)"
+    ]
+  },
+  "evidence": {
+    "frames_file": "e:\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-2134\\frames-release.ndjson",
+    "sha256": "b8ddea405e01aceede1d1f1cd5f19928b24b8a92ed96d66fc5588de4a902d3e2",
+    "captured_at": "2026-12-02 21:41:48"
+  },
+  "ship_verdict_unchanged": "NOT_SHIPPABLE"
+}

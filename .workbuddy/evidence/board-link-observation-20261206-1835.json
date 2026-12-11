@@ -1,0 +1,17 @@
+{
+  "host": "192.168.50.216",
+  "observed_at": "2026-12-06T18:47:07.826298+08:00",
+  "tcp22_open": true,
+  "neg_port_9999_closed": true,
+  "fake_ip_tcp22_open": false,
+  "ping_loss_pct": 0,
+  "proxy_env_set": true,
+  "banner": "SSH-2.0-OpenSSH_10.0p2 Debian-7",
+  "banner_error": "",
+  "ssh_auth_ok": true,
+  "hostkey_verified": true,
+  "services_active": true,
+  "bus_fresh": false,
+  "capture": "direct socket/ping 2026-12-06 18:47; ping 2/2 loss=0; ssh_auth_ok+hostkey_verified from md_board_runner HOSTKEY MATCH and successful board probe; bus_fresh from online-probe-20261206-1835.json",
+  "note": "network layer real; bus layer silent; robotd active proven by successful RPC probe, padd/gamesir-xboxd failed but not required for bus layer"
+}

@@ -1,0 +1,26 @@
+{
+  "after": {
+    "out": "ExecMainStatus=0\nActiveState=active\nSubState=running\n",
+    "rc": 0,
+    "state": {
+      "active": true,
+      "failed": false
+    }
+  },
+  "before": {
+    "out": "ExecMainStatus=78\nActiveState=failed\nSubState=failed\n",
+    "rc": 0,
+    "state": {
+      "active": false,
+      "failed": true
+    }
+  },
+  "collected_at_utc": "2026-12-05T08:04:40.454211+00:00",
+  "journal_tail": "Dec 04 22:00:33 microduck systemd[1]: Starting gamesir-xboxd.service - GameSir Nova 2 Lite Bluetooth to Xbox input bridge...\nDec 04 22:00:33 microduck systemd[1]: Started gamesir-xboxd.service - GameSir Nova 2 Lite Bluetooth to Xbox input bridge.\nDec 04 22:00:34 microduck python3[1036]: robotd 第 3/4 步失败：/opt/robot/policies/releases/seed-v5/deployment-contract.json: No such file or directory (os error 2)\nDec 04 22:00:34 microduck systemd[1]: gamesir-xboxd.service: Main process exited, code=exited, status=78/CONFIG\nDec 04 22:00:34 microduck systemd[1]: gamesir-xboxd.service: Failed with result 'exit-code'.\nDec 05 16:04:39 microduck systemd[1]: Starting gamesir-xboxd.service - GameSir Nova 2 Lite Bluetooth to Xbox input bridge...\nDec 05 16:04:39 microduck systemd[1]: Started gamesir-xboxd.service - GameSir Nova 2 Lite Bluetooth to Xbox input bridge.\nDec 05 16:04:39 microduck python3[9955]: robotd 四步已完成；启动 gamesir-xboxd\nDec 05 16:04:39 microduck python3[9955]: waiting for GameSir-Nova 2 Lite over Bluetooth\n",
+  "result": "RESTART_OK",
+  "robotd_healthy": true,
+  "robotd_reason": null,
+  "runner_rc": 0,
+  "systemctl_rc": 0,
+  "unit": "gamesir-xboxd.service"
+}

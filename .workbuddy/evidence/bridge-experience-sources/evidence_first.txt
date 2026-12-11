@@ -1,0 +1,6 @@
+o>/contents/<dir>` 拿**真实目录结构**（因为路径本身也可能是错的 ——
+> 例如 `main/audio_processing/audio_processor.cc` **根本不存在**，真实文件是
+> `main/audio/engines/afe_audio_engine.cc`）。
+> **一手源码一小时内就能把根因钉死；二手转述只会让你在错误的方向上反复下"无法定论"的结论。**
+
+### 7.2 ★ `quick_lookup` 无卡

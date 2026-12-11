@@ -1,0 +1,98 @@
+{
+  "calls": [
+    {
+      "expect": "ACCEPT",
+      "label": "sound_greet_ok",
+      "match": true,
+      "method": "robot.sound",
+      "params": {
+        "tag": "greet"
+      },
+      "result": {
+        "accepted": true
+      },
+      "status": "OK"
+    },
+    {
+      "code": -32602,
+      "expect": "REJECT",
+      "label": "sound_bogus_tag",
+      "match": true,
+      "message": "unknown variant `definitely_not_a_tag`, expected one of `alarm`, `greet`, `inquire`, `peck`, `chirp`, `coo`, `wheee`",
+      "method": "robot.sound",
+      "params": {
+        "tag": "definitely_not_a_tag"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "code": -32602,
+      "expect": "REJECT",
+      "label": "sound_extra_field",
+      "match": true,
+      "message": "unknown field `bogus`, expected `tag` or `hold`",
+      "method": "robot.sound",
+      "params": {
+        "bogus": 1,
+        "tag": "chirp"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "expect": "ACCEPT",
+      "label": "sound_chirp_ok",
+      "match": true,
+      "method": "robot.sound",
+      "params": {
+        "tag": "chirp"
+      },
+      "result": {
+        "accepted": true
+      },
+      "status": "OK"
+    },
+    {
+      "expect": "ACCEPT",
+      "label": "sound_coo_ok",
+      "match": true,
+      "method": "robot.sound",
+      "params": {
+        "tag": "coo"
+      },
+      "result": {
+        "accepted": true
+      },
+      "status": "OK"
+    },
+    {
+      "expect": "ACCEPT",
+      "label": "mouth_half_ok",
+      "match": true,
+      "method": "robot.mouth",
+      "params": {
+        "open": 0.5
+      },
+      "result": {
+        "accepted": true
+      },
+      "status": "OK"
+    },
+    {
+      "code": -32602,
+      "expect": "REJECT",
+      "label": "mouth_bad_type",
+      "match": true,
+      "message": "invalid type: string \"not_a_number\", expected f64",
+      "method": "robot.mouth",
+      "params": {
+        "open": "not_a_number"
+      },
+      "status": "RPC_ERROR"
+    }
+  ],
+  "collected_at_utc": "2026-12-04T12:25:33.518910+00:00",
+  "note": "用户授权的最小写类调用；未碰 move/enable/net/config；听感需用户确认",
+  "provenance": "BOARD_SOUND_MOUTH_WRITE_PROBE",
+  "runner_rc": 0,
+  "socket": "/run/robotd.sock"
+}

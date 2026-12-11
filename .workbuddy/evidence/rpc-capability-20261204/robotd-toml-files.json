@@ -1,0 +1,94 @@
+{
+  "collected_at_utc": "2026-12-05T07:35:51.813927+00:00",
+  "files": [
+    {
+      "path": "/etc/robot/robotd.toml",
+      "policy": {
+        "action_scale": null,
+        "custom_only": null,
+        "enabled": true,
+        "stand": null,
+        "walk": null
+      },
+      "sha256": "1363eb4474ca334b203255b0d3b196240939e703c639f6a18d32715314a3576f"
+    },
+    {
+      "path": "/etc/robot/updater.toml",
+      "policy": {
+        "action_scale": null,
+        "custom_only": null,
+        "enabled": null,
+        "stand": null,
+        "walk": null
+      },
+      "sha256": "1cb658645fd61947d9da11c409408ff05ca2c659a5506e5a6a790140d6157061"
+    },
+    {
+      "path": "/etc/robot/feetech-ft5/hd1910-calibration.previous.toml",
+      "policy": {
+        "action_scale": null,
+        "custom_only": null,
+        "enabled": null,
+        "stand": null,
+        "walk": null
+      },
+      "sha256": "1b58068ea7d60a777c9dd45ed216671f8ef0970106b6d225f8aac4487c16ea71"
+    },
+    {
+      "path": "/etc/robot/feetech-ft5/hd1910-calibration.saved.toml",
+      "policy": {
+        "action_scale": null,
+        "custom_only": null,
+        "enabled": null,
+        "stand": null,
+        "walk": null
+      },
+      "sha256": "6e92b7fe8fe8cd1f00708853d6f0aae4ac61ba6e398d1ce74d4f6fa867a618bc"
+    },
+    {
+      "path": "/etc/robot/feetech-ft5/hd1910-calibration.toml",
+      "policy": {
+        "action_scale": null,
+        "custom_only": null,
+        "enabled": null,
+        "stand": null,
+        "walk": null
+      },
+      "sha256": "7cda3f7ec2546f1cc3703a8cb6c82887614e2177e36771cb320d34348c23a4de"
+    },
+    {
+      "path": "/etc/robot/feetech-ft5/robotd.previous.toml",
+      "policy": {
+        "action_scale": 0.7,
+        "custom_only": true,
+        "enabled": true,
+        "stand": "/opt/robot/policies/releases/seed-v5/alpha_stand.onnx",
+        "walk": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx"
+      },
+      "sha256": "75c46a69c85b11a97ce1c4ac7b87a0ce4d8202e4d141148b53fb97ac9fc49b67"
+    },
+    {
+      "path": "/etc/robot/feetech-ft5/robotd.saved.toml",
+      "policy": {
+        "action_scale": 0.7,
+        "custom_only": true,
+        "enabled": true,
+        "stand": "none",
+        "walk": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx"
+      },
+      "sha256": "9a00a14d80311eeaa0651fef0f98cd5e74e5fb631cc732e234e43a6e6074914d"
+    },
+    {
+      "path": "/etc/robot/feetech-ft5/robotd.toml",
+      "policy": {
+        "action_scale": 0.7,
+        "custom_only": true,
+        "enabled": true,
+        "stand": "none",
+        "walk": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx"
+      },
+      "sha256": "9a00a14d80311eeaa0651fef0f98cd5e74e5fb631cc732e234e43a6e6074914d"
+    }
+  ],
+  "runner_rc": 0
+}

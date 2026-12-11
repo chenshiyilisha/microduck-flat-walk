@@ -1,0 +1,367 @@
+{
+  "collected_at_utc": "2026-12-04T12:04:13.544267+00:00",
+  "judgement": {
+    "board_absent": [
+      "detector.check",
+      "net.status",
+      "pad.status",
+      "robot.state",
+      "system.info",
+      "system.pairingPin",
+      "system.services"
+    ],
+    "board_present": [
+      "robot.busStatus",
+      "robot.health",
+      "robot.model",
+      "robot.policies",
+      "robot.skills"
+    ],
+    "detail": {
+      "detector.check": {
+        "code": -32601,
+        "message": "detector.check is not served by robotd",
+        "status": "METHOD_NOT_FOUND",
+        "verdict": "BOARD_ABSENT"
+      },
+      "net.status": {
+        "code": -32601,
+        "message": "net.status is not served by robotd",
+        "status": "METHOD_NOT_FOUND",
+        "verdict": "BOARD_ABSENT"
+      },
+      "pad.status": {
+        "code": -32601,
+        "message": "pad.status is not served by robotd",
+        "status": "METHOD_NOT_FOUND",
+        "verdict": "BOARD_ABSENT"
+      },
+      "robot.busStatus": {
+        "code": null,
+        "message": null,
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.health": {
+        "code": null,
+        "message": null,
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.model": {
+        "code": null,
+        "message": null,
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.policies": {
+        "code": null,
+        "message": null,
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.skills": {
+        "code": null,
+        "message": null,
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.state": {
+        "code": -32601,
+        "message": "unknown method \"robot.state\"",
+        "status": "METHOD_NOT_FOUND",
+        "verdict": "BOARD_ABSENT"
+      },
+      "system.info": {
+        "code": -32601,
+        "message": "system.info is not served by robotd",
+        "status": "METHOD_NOT_FOUND",
+        "verdict": "BOARD_ABSENT"
+      },
+      "system.pairingPin": {
+        "code": -32601,
+        "message": "system.pairingPin is not served by robotd",
+        "status": "METHOD_NOT_FOUND",
+        "verdict": "BOARD_ABSENT"
+      },
+      "system.services": {
+        "code": -32601,
+        "message": "system.services is not served by robotd",
+        "status": "METHOD_NOT_FOUND",
+        "verdict": "BOARD_ABSENT"
+      }
+    },
+    "negative_control": "METHOD_NOT_FOUND",
+    "source_note": "OK 或 RPC_ERROR_PRECONDITION 算板上路由存在；METHOD_NOT_FOUND 算板上无；负对照已通过",
+    "unverified": [],
+    "verdict": "BOARD_CAPABILITY_MAPPED"
+  },
+  "methods": [
+    {
+      "code": -32601,
+      "message": "system.info is not served by robotd",
+      "method": "system.info",
+      "source_anchor": "SYSTEM_INFO",
+      "status": "METHOD_NOT_FOUND"
+    },
+    {
+      "code": -32601,
+      "message": "system.services is not served by robotd",
+      "method": "system.services",
+      "source_anchor": "SYSTEM_SERVICES",
+      "status": "METHOD_NOT_FOUND"
+    },
+    {
+      "code": -32601,
+      "message": "system.pairingPin is not served by robotd",
+      "method": "system.pairingPin",
+      "source_anchor": "SYSTEM_PAIRING_PIN",
+      "status": "METHOD_NOT_FOUND"
+    },
+    {
+      "method": "robot.skills",
+      "result": {
+        "built_in": [
+          "ground_pick",
+          "sit_toggle"
+        ],
+        "skills": [
+          {
+            "action_scale": 1.0,
+            "chain": true,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 1.0,
+            "gain_ratio": 1.0,
+            "name": "roulade",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 0.5,
+            "name": "kick_left",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 0.5,
+            "name": "kick_right",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 5.0,
+            "name": "roller_stand",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          }
+        ]
+      },
+      "result_bytes": 1082,
+      "source_anchor": "ROBOT_SKILLS",
+      "status": "OK"
+    },
+    {
+      "method": "robot.health",
+      "result": {
+        "bus": {
+          "consecutive_errors": 0,
+          "startup_failures": 5919
+        },
+        "control_loop": {
+          "achieved_hz": null,
+          "last_tick_age_ms": 6381581,
+          "missed": 0,
+          "target_hz": 50.0,
+          "ticks": 0
+        },
+        "degraded": true,
+        "healthy": false,
+        "imu": {
+          "consecutive_stale_blocks": 0,
+          "ready": false,
+          "stale_blocks": 0
+        },
+        "reason": "motor bus startup: bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10143, bad_checksums=0"
+      },
+      "result_bytes": 561,
+      "source_anchor": "ROBOT_HEALTH",
+      "status": "OK"
+    },
+    {
+      "method": "robot.model",
+      "result": {
+        "_len": 5568,
+        "_truncated": true
+      },
+      "result_bytes": 5568,
+      "source_anchor": "ROBOT_MODEL",
+      "status": "OK"
+    },
+    {
+      "method": "robot.policies",
+      "result": {
+        "enabled": true,
+        "homed": false,
+        "mode": "walk",
+        "sitting": false,
+        "skills": [
+          "roulade",
+          "kick_left",
+          "kick_right",
+          "roller_stand"
+        ],
+        "slots": [
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/policies/releases/seed-v5/alpha_stand.onnx",
+            "slot": "walk"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/policies/releases/seed-v5/alpha_stand.onnx",
+            "slot": "stand"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/1c94934c6421ec72ed48079cea749668/policy.onnx",
+            "slot": "sitstand"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx",
+            "slot": "ground_pick"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx",
+            "slot": "kick_left"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx",
+            "slot": "kick_right"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx",
+            "slot": "roulade"
+          }
+        ]
+      },
+      "result_bytes": 1249,
+      "source_anchor": "ROBOT_POLICIES",
+      "status": "OK"
+    },
+    {
+      "code": -32601,
+      "message": "unknown method \"robot.state\"",
+      "method": "robot.state",
+      "source_anchor": "ROBOT_STATE",
+      "status": "METHOD_NOT_FOUND"
+    },
+    {
+      "method": "robot.busStatus",
+      "result": {
+        "_len": 5932,
+        "_truncated": true
+      },
+      "result_bytes": 5932,
+      "source_anchor": null,
+      "status": "OK"
+    },
+    {
+      "code": -32601,
+      "message": "net.status is not served by robotd",
+      "method": "net.status",
+      "source_anchor": "NET_STATUS",
+      "status": "METHOD_NOT_FOUND"
+    },
+    {
+      "code": -32601,
+      "message": "pad.status is not served by robotd",
+      "method": "pad.status",
+      "source_anchor": "PAD_STATUS",
+      "status": "METHOD_NOT_FOUND"
+    },
+    {
+      "code": -32601,
+      "message": "detector.check is not served by robotd",
+      "method": "detector.check",
+      "source_anchor": "DETECTOR_CHECK",
+      "status": "METHOD_NOT_FOUND"
+    }
+  ],
+  "negative_control": {
+    "code": -32601,
+    "message": "unknown method \"system.thisMethodDoesNotExist_9f3a\"",
+    "method": "system.thisMethodDoesNotExist_9f3a",
+    "source_anchor": "NEGATIVE_CONTROL",
+    "status": "METHOD_NOT_FOUND"
+  },
+  "note": "只读方法；假方法负对照必须 METHOD_NOT_FOUND；不改配置/寄存器/固件",
+  "provenance": "BOARD_RPC_CAPABILITY_READONLY",
+  "socket": "/run/robotd.sock"
+}

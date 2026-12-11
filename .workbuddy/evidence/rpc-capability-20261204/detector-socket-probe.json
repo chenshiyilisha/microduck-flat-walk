@@ -1,0 +1,39 @@
+{
+  "collected_at_utc": "2026-12-04T12:34:54.640409+00:00",
+  "detector_check_probes": [
+    {
+      "code": -32601,
+      "message": "detector.check is not served by robotd",
+      "socket": "/run/robotd.sock",
+      "status": "RPC_ERROR"
+    },
+    {
+      "code": -32601,
+      "message": "detector.check is not served by configd",
+      "socket": "/run/configd.sock",
+      "status": "RPC_ERROR"
+    }
+  ],
+  "negative_control": {
+    "code": -32601,
+    "message": "unknown method \"system.noSuchDetectorMethod_7b2c\"",
+    "status": "RPC_ERROR"
+  },
+  "note": "只读探测 /run 下 socket 的 detector.check 路由；不写任何东西",
+  "provenance": "DETECTOR_SOCKET_READONLY",
+  "runner_rc": 0,
+  "sockets": [
+    {
+      "gid": 989,
+      "mode": "0o660",
+      "path": "/run/robotd.sock",
+      "uid": 0
+    },
+    {
+      "gid": 989,
+      "mode": "0o660",
+      "path": "/run/configd.sock",
+      "uid": 0
+    }
+  ]
+}

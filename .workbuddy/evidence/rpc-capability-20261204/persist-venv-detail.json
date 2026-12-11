@@ -1,0 +1,26 @@
+{
+  "collected_at_utc": "2026-12-04T13:15:11.064339+00:00",
+  "exists": true,
+  "imports": {
+    "PIL": {
+      "err": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import PIL; print(getattr(PIL,'__version__','?'))\n    ^^^^^^^^^^\nModuleNotFoundError: No module named 'PIL'",
+      "rc": 1,
+      "version": ""
+    },
+    "numpy": {
+      "err": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import numpy; print(getattr(numpy,'__version__','?'))\n    ^^^^^^^^^^^^\nModuleNotFoundError: No module named 'numpy'",
+      "rc": 1,
+      "version": ""
+    },
+    "zxingcpp": {
+      "err": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import zxingcpp; print(getattr(zxingcpp,'__version__','?'))\n    ^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'zxingcpp'",
+      "rc": 1,
+      "version": ""
+    }
+  },
+  "provenance": "PERSIST_VENV_DETAIL_READONLY",
+  "python": "/opt/robot/wifi-qr/.venv/bin/python3",
+  "runner_rc": 0,
+  "site_packages": [],
+  "site_packages_count": 0
+}

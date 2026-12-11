@@ -1,0 +1,46 @@
+{
+  "collected_at_utc": "2026-12-06T03:19:48.483894+00:00",
+  "journal": {
+    "err": "",
+    "out": "emd[1]: Created slice user-1000.slice - User Slice of UID 1000.\nDec 06 11:19:37 microduck systemd[1]: Starting user-runtime-dir@1000.service - User Runtime Directory /run/user/1000...\nDec 06 11:19:37 microduck systemd-logind[659]: New session 13 of user radxa.\nDec 06 11:19:37 microduck systemd[1]: Finished user-runtime-dir@1000.service - User Runtime Directory /run/user/1000.\nDec 06 11:19:37 microduck systemd[1]: Starting user@1000.service - User Manager for UID 1000...\nDec 06 11:19:37 microduck (systemd)[2308]: pam_unix(systemd-user:session): session opened for user radxa(uid=1000) by radxa(uid=0)\nDec 06 11:19:37 microduck systemd-logind[659]: New session 14 of user radxa.\nDec 06 11:19:38 microduck systemd[2308]: Queued start job for default target default.target.\nDec 06 11:19:38 microduck systemd[2308]: Created slice app.slice - User Application Slice.\nDec 06 11:19:38 microduck systemd[2308]: Reached target paths.target - Paths.\nDec 06 11:19:38 microduck systemd[2308]: Reached target timers.target - Timers.\nDec 06 11:19:38 microduck systemd[2308]: Starting dbus.socket - D-Bus User Message Bus Socket...\nDec 06 11:19:38 microduck systemd[2308]: Listening on keyboxd.socket - GnuPG public key management service.\nDec 06 11:19:38 microduck systemd[2308]: Starting ssh-agent.socket - OpenSSH Agent socket...\nDec 06 11:19:38 microduck systemd[2308]: Listening on dbus.socket - D-Bus User Message Bus Socket.\nDec 06 11:19:38 microduck systemd[2308]: Listening on ssh-agent.socket - OpenSSH Agent socket.\nDec 06 11:19:38 microduck systemd[2308]: Reached target sockets.target - Sockets.\nDec 06 11:19:38 microduck systemd[2308]: Reached target basic.target - Basic System.\nDec 06 11:19:38 microduck systemd[1]: Started user@1000.service - User Manager for UID 1000.\nDec 06 11:19:38 microduck systemd[2308]: Started mpris-proxy.service - Bluetooth mpris proxy.\nDec 06 11:19:38 microduck systemd[2308]: Reached target default.target - Main User Target.\nDec 06 11:19:38 microduck systemd[2308]: Startup finished in 505ms.\nDec 06 11:19:38 microduck systemd[1]: Started session-13.scope - Session 13 of User radxa.\nDec 06 11:19:38 microduck systemd[2308]: Created slice session.slice - User Core Session Slice.\nDec 06 11:19:38 microduck systemd[2308]: Starting dbus.service - D-Bus User Message Bus...\nDec 06 11:19:38 microduck systemd[2308]: Started dbus.service - D-Bus User Message Bus.\nDec 06 11:19:40 microduck sudo[2491]:    radxa : PWD=/home/radxa ; USER=root ; COMMAND=/usr/bin/python3 -u /tmp/md_blackbox_probe_board.py\nDec 06 11:19:40 microduck sudo[2491]: pam_unix(sudo:session): session opened for user root(uid=0) by radxa(uid=1000)\nDec 06 11:19:41 microduck mediad[1019]: 2026-12-06T03:19:41.235013Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b\"\"))\nDec 06 11:19:42 microduck systemd[1]: Configuration file /usr/lib/systemd/system/rkaiq_3A.service is marked world-writable. Please remove world writability permission bits. Proceeding anyway.\n",
+    "rc": 0
+  },
+  "list": {
+    "err": "",
+    "out": "    enabled\nremote-fs-pre.target                         static          -\nremote-fs.target                             enabled         enabled\nrescue-ssh.target                            static          -\nrescue.target                                static          -\nrpcbind.target                               static          -\nrunlevel0.target                             alias           -\nrunlevel1.target                             alias           -\nrunlevel2.target                             alias           -\nrunlevel3.target                             alias           -\nrunlevel4.target                             alias           -\nrunlevel5.target                             alias           -\nrunlevel6.target                             alias           -\nshutdown.target                              static          -\nsigpwr.target                                static          -\nsleep.target                                 static          -\nslices.target                                static          -\nsmartcard.target                             static          -\nsockets.target                               static          -\nsoft-reboot.target                           static          -\nsound.target                                 static          -\nssh-access.target                            static          -\nstorage-target-mode.target                   static          -\nsuspend-then-hibernate.target                static          -\nsuspend.target                               static          -\nswap.target                                  static          -\nsysinit.target                               static          -\nsystem-update-pre.target                     static          -\nsystem-update.target                         static          -\ntime-set.target                              static          -\ntime-sync.target                             static          -\ntimers.target                                static          -\ntpm2.target                                  static          -\numount.target                                static          -\nusb-gadget.target                            static          -\nwg-quick.target                              static          -\napt-daily-upgrade.timer                      masked          enabled\napt-daily.timer                              masked          enabled\narmbian-disable-autologin.timer              disabled        enabled\ndpkg-db-backup.timer                         enabled         enabled\ne2scrub_all.timer                            enabled         enabled\nfake-hwclock-save.timer                      enabled         enabled\nfstrim.timer                                 enabled         enabled\nlogrotate.timer                              enabled         enabled\nman-db.timer                                 enabled         enabled\nrobot-boot-check.timer                       disabled        enabled\nsystemd-tmpfiles-clean.timer                 static          -\n\n308 unit files listed.\n",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "scripts": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "search": {
+    "err": "",
+    "out": "-rw-r--r--  1 root root  340 Oct 12 10:09 microduck-setup.service\n",
+    "rc": 0
+  },
+  "units": {
+    "duck-journal.service": {
+      "err": "",
+      "out": "Result=success\nLoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "rc": 0
+    },
+    "duck-rec.service": {
+      "err": "",
+      "out": "Result=success\nLoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "rc": 0
+    },
+    "duck_journal.service": {
+      "err": "",
+      "out": "Result=success\nLoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "rc": 0
+    },
+    "duck_rec.service": {
+      "err": "",
+      "out": "Result=success\nLoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "rc": 0
+    }
+  }
+}

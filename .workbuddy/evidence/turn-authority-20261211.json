@@ -1,0 +1,47 @@
+{
+  "verdict": "UNVERIFIED_RESOLUTION",
+  "n_pass": 1,
+  "n_fail": 0,
+  "n_unverified": 4,
+  "frames": 106,
+  "frames_with_fields": 106,
+  "capture_p95_ms": 120.30342399999938,
+  "turn_frames": null,
+  "yaw": null,
+  "joint": null,
+  "checks": [
+    {
+      "name": "fields_present",
+      "status": "PASS",
+      "detail": "move.requested[2]+odom.yaw+joints[15]+targets[15]+t 齐全 106/106"
+    },
+    {
+      "name": "capture_resolution",
+      "status": "UNVERIFIED",
+      "detail": "帧间隔 p95=120.3 ms，15~30ms 有效对 0/105"
+    },
+    {
+      "name": "turn_frames",
+      "status": "UNVERIFIED",
+      "detail": "落盘分辨率不足，不做 tick 级转向结论"
+    },
+    {
+      "name": "yaw_authority",
+      "status": "UNVERIFIED",
+      "detail": "落盘分辨率不足，不做 tick 级转向结论"
+    },
+    {
+      "name": "joint_amplitude",
+      "status": "UNVERIFIED",
+      "detail": "落盘分辨率不足，不做 tick 级转向结论"
+    },
+    {
+      "name": "reverse_turn",
+      "status": "INFO",
+      "detail": "落盘分辨率不足"
+    }
+  ],
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "上游 §6.1 的转向弱在其板上未解决；本工具只离线复算，不证明我方转向已修好",
+  "source_frame": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/stand-trial-20261202-2134/frames-final.ndjson"
+}

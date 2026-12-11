@@ -1,0 +1,53 @@
+{
+  "verdict": "MCP_EXPOSURE_DEFERRED_OK",
+  "n_pass": 8,
+  "n_fail": 0,
+  "layers": {
+    "SPEC": 4,
+    "RISK": 2,
+    "VERDICT": 2
+  },
+  "checks": [
+    {
+      "name": "spec_model_controlled",
+      "status": "PASS",
+      "detail": "MCP tools 是 model-controlled：模型可自动发现并调用，不是显式用户逐条确认"
+    },
+    {
+      "name": "spec_annotations_untrusted",
+      "status": "PASS",
+      "detail": "clients MUST 把 tool annotations 视为不可信（除非来自可信 server）——readOnlyHint 不能当安全保证"
+    },
+    {
+      "name": "spec_human_in_loop",
+      "status": "PASS",
+      "detail": "规范 SHOULD 保留 human in the loop 可拒绝调用——写类物理动作必须人工确认"
+    },
+    {
+      "name": "spec_server_duties",
+      "status": "PASS",
+      "detail": "Servers MUST 校验输入/访问控制/限流/清洗输出——裸 socket RPC 包装成 MCP 不自动满足"
+    },
+    {
+      "name": "risk_toggle_escalation_anchored",
+      "status": "PASS",
+      "detail": "B22 反例：robot.enable toggle=true 在 guard 拒绝时仍走 request_init → set_torque → Homing 物理动作"
+    },
+    {
+      "name": "risk_physical_gate_closed",
+      "status": "PASS",
+      "detail": "物理门仍全关（homed/policy_enabled/torque_enabled 全 false）——现在写类调用动不了，但暴露 MCP 会给未来埋雷；样机零位指纹另由零位审计覆盖"
+    },
+    {
+      "name": "verdict_no_write_mcp",
+      "status": "PASS",
+      "detail": "写类 intent 绝不暴露为 MCP 工具（model-controlled + toggle 升级反例）；已部署则判红"
+    },
+    {
+      "name": "verdict_readonly_deferred",
+      "status": "PASS",
+      "detail": "只读能力面当前也不做：无第二客户端动态发现需求，本地脚本+runner 已覆盖；若未来有需求，须独立 server + 白名单只读 + 人工确认，不复用写句柄"
+    }
+  ],
+  "decision": "NO_WRITE_MCP / READONLY_DEFERRED"
+}

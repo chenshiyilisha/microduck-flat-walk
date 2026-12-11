@@ -1,0 +1,18 @@
+{
+  "collected_at_utc": "2026-12-05T07:47:10.270430+00:00",
+  "journal": {
+    "err": "",
+    "out": "Dec 04 22:00:33 microduck systemd[1]: Starting padd.service - Robot gamepad intent client...\nDec 04 22:00:34 microduck systemd[1]: Started padd.service - Robot gamepad intent client.\nDec 04 22:00:34 microduck python3[1044]: robotd 第 3/4 步失败：/opt/robot/policies/releases/seed-v5/deployment-contract.json: No such file or directory (os error 2)\nDec 04 22:00:34 microduck systemd[1]: padd.service: Main process exited, code=exited, status=78/CONFIG\nDec 04 22:00:34 microduck systemd[1]: padd.service: Failed with result 'exit-code'.\n",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "show": {
+    "err": "",
+    "out": "Result=exit-code\nExecStart={ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 /opt/robot/feetech-ft5-r5/startup_gate.py --timeout 60 --exec /opt/robot/feetech-ft5-r5/padd --socket /run/robotd.sock --config /etc/robot/feetech-ft5/robotd.toml --max-head 2.5 --input-settings /etc/robot/feetech-ft5/pad-settings.json ; ignore_errors=no ; start_time=[Fri 2026-12-04 22:00:33 CST] ; stop_time=[Fri 2026-12-04 22:00:34 CST] ; pid=1044 ; code=exited ; status=78 }\nActiveState=failed\nSubState=failed\n",
+    "rc": 0
+  },
+  "state": {
+    "active": false,
+    "failed": true
+  }
+}

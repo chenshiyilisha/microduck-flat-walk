@@ -1,0 +1,48 @@
+{
+  "before": {
+    "is_default": true,
+    "pin_length": 6,
+    "status": "OK"
+  },
+  "collected_at_utc": "2026-12-04T13:39:58.568751+00:00",
+  "negative_control": {
+    "rpc": {
+      "error": "PermissionError: [Errno 13] Permission denied",
+      "status": "TRANSPORT_ERROR"
+    },
+    "subprocess_rc": 0,
+    "uid": 65534,
+    "user": "nobody"
+  },
+  "note": "PIN 明文仅在本会话回复中告知用户，未落盘证据/日志/记忆",
+  "pin": "<redacted:6>",
+  "provenance": "PAIRING_PIN_CHANGE",
+  "rollback": "以 btd 用户调 system.setPairingPin {\"pin\":\"000000\"}",
+  "runner_rc": 0,
+  "verdict": "PIN_CHANGED",
+  "verify_as_btd": {
+    "is_default": false,
+    "matches_expected": true,
+    "pin_length": 6,
+    "rpc": {
+      "error": null,
+      "status": "OK"
+    },
+    "subprocess_rc": 0,
+    "uid": 987,
+    "user": "btd"
+  },
+  "write_as_btd": {
+    "rpc": {
+      "error": null,
+      "result": {
+        "is_default": false,
+        "pin": "<redacted:6>"
+      },
+      "status": "OK"
+    },
+    "subprocess_rc": 0,
+    "uid": 987,
+    "user": "btd"
+  }
+}

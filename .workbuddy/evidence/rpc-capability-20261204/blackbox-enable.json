@@ -1,0 +1,18 @@
+{
+  "after": {
+    "duck-journal.service": "inactive",
+    "duck-rec.service": "inactive"
+  },
+  "before": {
+    "duck-journal.service": "inactive",
+    "duck-rec.service": "inactive"
+  },
+  "collected_at_utc": "2026-12-05T08:23:23.907175+00:00",
+  "enable_rc": {
+    "duck-journal.service": 1,
+    "duck-rec.service": 1
+  },
+  "result": "BLACKBOX_NEEDS_REVIEW",
+  "robotd_healthy": true,
+  "runner_rc": 0
+}

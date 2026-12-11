@@ -1,0 +1,122 @@
+{
+  "verdict": "BUS_BLACKOUT_JUDGE_OK",
+  "diag": {
+    "verdict": "BUS_BLACKOUT",
+    "broken_layer": "B2_BUS_NO_REPLY",
+    "broken_detail": "B2_ALL_IDS_SILENT_RX0",
+    "layers": [
+      {
+        "layer": "B0_NETWORK",
+        "status": "PASS"
+      },
+      {
+        "layer": "B1_TTY",
+        "status": "PASS"
+      },
+      {
+        "layer": "B2_BUS_NO_REPLY",
+        "status": "FAIL"
+      }
+    ],
+    "next": "MEASURE at the servo bus: (1) battery/servo-rail voltage at HAT input (expect 7.4V nominal, <6.6V = cutoff); (2) continuity of DATA/GND between HAT J13/J14 and first servo. Power off before probing. Keep all physical interventions closed until the bus replies.",
+    "can_write_low_risk_software": false,
+    "physical_gate_separate": true,
+    "root_cause": "UNVERIFIED_ELECTRICAL_OR_WIRING"
+  },
+  "checks": [
+    {
+      "name": "obs_has_host",
+      "status": "PASS",
+      "detail": "192.168.50.216"
+    },
+    {
+      "name": "sbc_reachable",
+      "status": "PASS",
+      "detail": "banner=True ping=True"
+    },
+    {
+      "name": "robotd_active",
+      "status": "PASS",
+      "detail": "True"
+    },
+    {
+      "name": "ttyS2_present",
+      "status": "PASS",
+      "detail": "True"
+    },
+    {
+      "name": "no_joint_reply",
+      "status": "PASS",
+      "detail": "joints_len=0 rx=0 any_reply=False"
+    },
+    {
+      "name": "rx_bytes_zero",
+      "status": "PASS",
+      "detail": "rx=0"
+    },
+    {
+      "name": "no_bad_checksum",
+      "status": "PASS",
+      "detail": "crc=0"
+    },
+    {
+      "name": "broken_at_bus",
+      "status": "PASS",
+      "detail": "broken=B2_BUS_NO_REPLY"
+    },
+    {
+      "name": "detail_all_silent",
+      "status": "PASS",
+      "detail": "B2_ALL_IDS_SILENT_RX0"
+    },
+    {
+      "name": "verdict_blackout",
+      "status": "PASS",
+      "detail": "BUS_BLACKOUT"
+    },
+    {
+      "name": "root_unverified",
+      "status": "PASS",
+      "detail": "UNVERIFIED_ELECTRICAL_OR_WIRING"
+    },
+    {
+      "name": "no_write_when_blackout",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "next_is_measure_instruction",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "next_no_write_token",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "physical_gate_separate",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "n_pass": 15,
+  "n_fail": 0,
+  "observation": {
+    "host": "192.168.50.216",
+    "observed_at": "2026-12-06T17:49:00+08:00",
+    "ssh_banner_ok": true,
+    "ping_ok": true,
+    "robotd_active": true,
+    "ttyS2_present": true,
+    "any_joint_reply": false,
+    "joints_len": 0,
+    "rx_bytes": 0,
+    "bad_checksums": 0,
+    "healthy": false,
+    "ticks": 0,
+    "startup_failures": 106,
+    "phase": "waiting_for_bus",
+    "capture": "md_online_probe_board.py + md_system_health_probe_board.py via md_board_runner.py, read-only; ttyS2 existed with stty 1000000 (design baud)"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "collected_at_utc": "2026-12-05T08:04:01.219560+00:00",
+  "journal": {
+    "err": "",
+    "out": "Dec 04 22:00:33 microduck systemd[1]: Starting gamesir-xboxd.service - GameSir Nova 2 Lite Bluetooth to Xbox input bridge...\nDec 04 22:00:33 microduck systemd[1]: Started gamesir-xboxd.service - GameSir Nova 2 Lite Bluetooth to Xbox input bridge.\nDec 04 22:00:34 microduck python3[1036]: robotd 第 3/4 步失败：/opt/robot/policies/releases/seed-v5/deployment-contract.json: No such file or directory (os error 2)\nDec 04 22:00:34 microduck systemd[1]: gamesir-xboxd.service: Main process exited, code=exited, status=78/CONFIG\nDec 04 22:00:34 microduck systemd[1]: gamesir-xboxd.service: Failed with result 'exit-code'.\n",
+    "rc": 0
+  },
+  "kv": {
+    "ActiveState": "failed",
+    "Documentation": "",
+    "ExecMainStatus": "78",
+    "ExecStart": "{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 /opt/robot/feetech-ft5-r5/startup_gate.py --timeout 60 --exec /usr/local/sbin/gamesir-xboxd ; ignore_errors=no ; start_time=[Fri 2026-12-04 22:00:33 CST] ; stop_time=[Fri 2026-12-04 22:00:34 CST] ; pid=1036 ; code=exited ; status=78 }",
+    "Result": "exit-code",
+    "SubState": "failed"
+  },
+  "runner_rc": 0,
+  "show": {
+    "err": "",
+    "out": "Result=exit-code\nExecMainStatus=78\nExecStart={ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 /opt/robot/feetech-ft5-r5/startup_gate.py --timeout 60 --exec /usr/local/sbin/gamesir-xboxd ; ignore_errors=no ; start_time=[Fri 2026-12-04 22:00:33 CST] ; stop_time=[Fri 2026-12-04 22:00:34 CST] ; pid=1036 ; code=exited ; status=78 }\nDocumentation=\nActiveState=failed\nSubState=failed\n",
+    "rc": 0
+  }
+}

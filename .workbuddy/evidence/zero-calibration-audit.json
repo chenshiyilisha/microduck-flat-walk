@@ -1,0 +1,95 @@
+{
+  "verdict": "ZERO_CALIBRATION_AUDIT_OK",
+  "n_pass": 16,
+  "n_fail": 0,
+  "layers": {
+    "AUDIT": 1,
+    "SAME": 7,
+    "ENHANCEMENT": 3,
+    "OUR_STRENGTH": 2,
+    "BOARD": 3
+  },
+  "checks": [
+    {
+      "name": "sources_present",
+      "status": "PASS",
+      "detail": "lerobot=55552 feetech=213552 anchors_ok=True"
+    },
+    {
+      "name": "same_calibration_state_check",
+      "status": "PASS",
+      "detail": "两边都有校准状态校验：lerobot is_calibrated vs 我们 calibration_complete"
+    },
+    {
+      "name": "same_by_name_not_id",
+      "status": "PASS",
+      "detail": "两边都不靠裸 ID：lerobot 按 name 匹配，我们 validate 按 name+顺序校验"
+    },
+    {
+      "name": "same_missing_calib_blocks",
+      "status": "PASS",
+      "detail": "无校准都拒绝写：lerobot RuntimeError vs 我们 target_raw Err"
+    },
+    {
+      "name": "same_range_validation",
+      "status": "PASS",
+      "detail": "限位非法都拒绝：lerobot min==max ValueError vs 我们 complete finite min_rad/max_rad"
+    },
+    {
+      "name": "same_homing_offset",
+      "status": "PASS",
+      "detail": "两边都有零点偏移：lerobot Homing_Offset vs 我们 zero_raw"
+    },
+    {
+      "name": "same_manual_pose",
+      "status": "PASS",
+      "detail": "都需人摆姿：lerobot 扭矩关闭人工搬动 vs 我们 fold 基准脚本(FOLD_READY) + limits 覆盖 home"
+    },
+    {
+      "name": "same_imu_bind_guard",
+      "status": "PASS",
+      "detail": "IMU 绑定不符要求 redo（我们 validate_bus_mount，lerobot 无对应概念——单边锚只记 SAME 语义）"
+    },
+    {
+      "name": "enh_lerobot_readback_cmp",
+      "status": "PASS",
+      "detail": "lerobot 从电机 read_calibration 回读比对缓存；我们 calibration_complete 只看配置 j.calibrated 布尔位——固件不回读零位，样机指纹靠外部 preflight，判 ENHANCEMENT 非缺失"
+    },
+    {
+      "name": "enh_sign_magnitude_clamp",
+      "status": "PASS",
+      "detail": "lerobot sign-magnitude clamp 明确留一步误差；我们 reg31 符号-幅值 ±2047（已固化 md_rezero_0x0b）同源"
+    },
+    {
+      "name": "enh_drive_mode_reg_vs_sw",
+      "status": "PASS",
+      "detail": "Feetech drive_mode 在软件应用 vs 我们 direction 字段同构；Dynamixel 有寄存器写，我们不走该路径"
+    },
+    {
+      "name": "strength_startup_validate",
+      "status": "PASS",
+      "detail": "我们启动时 validate() 全量结构校验（单圈边界/覆盖 home/重复ID），比 lerobot 缓存比对更早拦截"
+    },
+    {
+      "name": "strength_all_15_order",
+      "status": "PASS",
+      "detail": "我们强制 15 关节官方 policy 顺序，lerobot 按 name 灵活配置（各适配形态，非优劣绝对）"
+    },
+    {
+      "name": "board_fingerprint_documented",
+      "status": "PASS",
+      "detail": "样机零位指纹 2176/1372/1599 出自文档一手（fanhao 踩坑记录），非板证读数——文档锚须含三数"
+    },
+    {
+      "name": "board_unhealthy_degraded_consistent",
+      "status": "PASS",
+      "detail": "板况 healthy=false 必须伴 degraded=true（三值语义，来自 update_gate 审计）"
+    },
+    {
+      "name": "board_no_physical_action",
+      "status": "PASS",
+      "detail": "本审计零板写零意图；accepted 语义属 intent 层，不在此证据面"
+    }
+  ],
+  "sha256_head": "98d3deabe6b00bdb98c1e15dc5c13ef4"
+}

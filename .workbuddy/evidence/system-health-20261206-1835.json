@@ -1,0 +1,77 @@
+{
+  "collected_at_utc": "2026-12-06T10:41:36.855581+00:00",
+  "failed_raw": {
+    "err": "",
+    "out": "UNIT                  LOAD   ACTIVE SUB    DESCRIPTION\ngamesir-xboxd.service loaded failed failed GameSir Nova 2 Lite Bluetooth to Xbox input bridge\npadd.service          loaded failed failed Robot gamepad intent client\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n2 loaded units listed.\n",
+    "rc": 0
+  },
+  "failed_services": [
+    "gamesir-xboxd.service",
+    "padd.service"
+  ],
+  "journal_errors": {
+    "all": [
+      "zation waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed",
+      "Dec 06 18:34:50 microduck robotd[970]: 2026-12-06T10:34:50.432928Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:35:22 microduck robotd[970]: 2026-12-06T10:35:22.784341Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:35:55 microduck robotd[970]: 2026-12-06T10:35:55.162576Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:36:27 microduck robotd[970]: 2026-12-06T10:36:27.517702Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:36:59 microduck robotd[970]: 2026-12-06T10:36:59.863349Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:37:32 microduck robotd[970]: 2026-12-06T10:37:32.215983Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:38:04 microduck robotd[970]: 2026-12-06T10:38:04.561599Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:38:36 microduck robotd[970]: 2026-12-06T10:38:36.929778Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:39:09 microduck robotd[970]: 2026-12-06T10:39:09.279169Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:39:41 microduck robotd[970]: 2026-12-06T10:39:41.657257Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:40:14 microduck robotd[970]: 2026-12-06T10:40:14.006084Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:40:46 microduck robotd[970]: 2026-12-06T10:40:46.361445Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1",
+      "Dec 06 18:41:18 microduck robotd[970]: 2026-12-06T10:41:18.716041Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [1"
+    ]
+  },
+  "runner_rc": 0,
+  "sockets": [
+    "configd.sock",
+    "robotd.sock"
+  ],
+  "units": {
+    "btd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "configd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "gamesir-xboxd": {
+      "err": "",
+      "out": "Result=exit-code\nExecMainStatus=78\nActiveState=failed\nSubState=failed\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "md-wifi-qr": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "mediad": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "padd": {
+      "err": "",
+      "out": "Result=exit-code\nExecMainStatus=78\nActiveState=failed\nSubState=failed\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "robotd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "updaterd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n",
+      "rc": 0
+    }
+  }
+}

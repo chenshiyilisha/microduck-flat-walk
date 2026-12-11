@@ -1,0 +1,107 @@
+{
+  "verdict": "WUXIANGUANGHE_CONTRAST_OK",
+  "n_pass": 14,
+  "n_fail": 0,
+  "layers": {
+    "AUDIT": 2,
+    "SAME": 1,
+    "DIFFERENT": 1,
+    "MISSING": 1,
+    "ENHANCEMENT": 5,
+    "OUR_STRENGTH": 2,
+    "BOARD": 2
+  },
+  "checks": [
+    {
+      "name": "AUDIT_sources_present",
+      "status": "PASS",
+      "detail": "缺源或首锚不符: []"
+    },
+    {
+      "name": "AUDIT_sha256_match",
+      "status": "PASS",
+      "detail": "sha 不符(注入): []"
+    },
+    {
+      "name": "SAME_50hz_capture_need",
+      "status": "PASS",
+      "detail": "上游 50Hz 录制 + 我方已识别控制环50Hz/落盘8.4Hz 分层 —— 需求同构，已造 evidence-resolution"
+    },
+    {
+      "name": "DIFFERENT_offline_vs_board_capture",
+      "status": "PASS",
+      "detail": "上游分析脚本只读录像、不连鸭子；我方判定器也纯离线 —— 取向一致但落点不同(DIFFERENT/scoped)，非缺陷"
+    },
+    {
+      "name": "MISSING_tree_has_path_but_no_file",
+      "status": "PASS",
+      "detail": "本地 12-02 tree.json 记录了 gait-analysis 路径 —— 证明早知道存在，但工具目录无实体文件(MISSING/未拉取)，非新发明"
+    },
+    {
+      "name": "ENHANCEMENT_target_jitter_fft",
+      "status": "PASS",
+      "detail": "上游量化『目标抖动 RMS + >4Hz 高频能量占比』——我方 stability-series 判了跟踪误差/速度抖动，但未做 FFT 频段能量，可吸收"
+    },
+    {
+      "name": "ENHANCEMENT_tracking_lag_ms",
+      "status": "PASS",
+      "detail": "上游互相关估计滞后 ms —— 我方 deadline 预算用微秒日志，但未在落盘帧上算跟踪滞后，可吸收"
+    },
+    {
+      "name": "ENHANCEMENT_step_freq",
+      "status": "PASS",
+      "detail": "上游左右膝差主频作步频 —— 我方无步频判据，可吸收"
+    },
+    {
+      "name": "ENHANCEMENT_checkup_metrics",
+      "status": "PASS",
+      "detail": "上游体检页量化前后左右倾/转向/每脚撑地时长与蹬距 —— 我方仅 gz pstdev，接地/蹬距维度缺，可吸收"
+    },
+    {
+      "name": "ENHANCEMENT_auto_rollback_gate",
+      "status": "PASS",
+      "detail": "上游『带不起走路模型算安装失败自动换回』—— 我方写板闸门有回滚脚本，但无『装后自动跑走路验证』环节，可吸收"
+    },
+    {
+      "name": "OUR_STRENGTH_negative_control",
+      "status": "PASS",
+      "detail": "我方每工具带负对照 selftest + ship_verdict 铁律；上游脚本无自检门禁 —— 亮点"
+    },
+    {
+      "name": "OUR_STRENGTH_absent_is_not_evidence",
+      "status": "PASS",
+      "detail": "我方明确 Absent≠evidence / 上游有≠板上有；上游 README 无此纪律声明 —— 亮点"
+    },
+    {
+      "name": "BOARD_upstream_self_declares_unverified",
+      "status": "PASS",
+      "detail": "上游 12.8 自述站立/走路/起身未在真鸭全面验证 ⇒ 借鉴指标≠借结论，不得称『上游验证过所以能稳走』"
+    },
+    {
+      "name": "BOARD_ship_verdict_unchanged",
+      "status": "PASS",
+      "detail": "本审计纯离线对照，不改物理门状态，ship_verdict 维持 NOT_SHIPPABLE"
+    }
+  ],
+  "failed": [],
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "借鉴指标、不借结论；上游未验证项只作 ENHANCEMENT 候选，物理门仍关",
+  "source_evidence": {
+    "gait_readme": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\wuxianguanghe-contrast-20261211\\gait-analysis\\README.md",
+      "sha256": "0ef281d78bc9ffa4c1428cb05909ab69d2096680202e4a7e73b215c02d290dd8"
+    },
+    "gait_quality": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\wuxianguanghe-contrast-20261211\\gait-analysis\\gait_quality.py",
+      "sha256": "48bac49f6445ea581121b55b63e3e1fc385feca0d305f7a6f4169199b4fb514d"
+    },
+    "duck_rec": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\wuxianguanghe-contrast-20261211\\onboard\\duck_rec.py",
+      "sha256": "6a5c70f29c2ffb5576ba5bdda79c5ca8ef7c30a52e71060b50a2437006133ef6"
+    },
+    "release": {
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\wuxianguanghe-contrast-20261211\\release-2026128-body.md",
+      "sha256": "918f4861d55ac57530f697d348c20c3a6f4a21ceab63a4b16e599116d26c2f5c"
+    }
+  }
+}

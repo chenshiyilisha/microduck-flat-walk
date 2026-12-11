@@ -1,0 +1,25 @@
+{
+  "after": {
+    "out": "ExecMainStatus=0\nActiveState=active\nSubState=running\n",
+    "rc": 0,
+    "state": {
+      "active": true,
+      "failed": false
+    }
+  },
+  "before": {
+    "out": "ExecMainStatus=78\nActiveState=failed\nSubState=failed\n",
+    "rc": 0,
+    "state": {
+      "active": false,
+      "failed": true
+    }
+  },
+  "collected_at_utc": "2026-12-05T07:48:05.183268+00:00",
+  "journal_tail": "Dec 04 22:00:33 microduck systemd[1]: Starting padd.service - Robot gamepad intent client...\nDec 04 22:00:34 microduck systemd[1]: Started padd.service - Robot gamepad intent client.\nDec 04 22:00:34 microduck python3[1044]: robotd 第 3/4 步失败：/opt/robot/policies/releases/seed-v5/deployment-contract.json: No such file or directory (os error 2)\nDec 04 22:00:34 microduck systemd[1]: padd.service: Main process exited, code=exited, status=78/CONFIG\nDec 04 22:00:34 microduck systemd[1]: padd.service: Failed with result 'exit-code'.\nDec 05 15:48:04 microduck systemd[1]: Starting padd.service - Robot gamepad intent client...\nDec 05 15:48:04 microduck systemd[1]: Started padd.service - Robot gamepad intent client.\nDec 05 15:48:04 microduck python3[7808]: robotd 四步已完成；启动 padd\nDec 05 15:48:04 microduck python3[7808]: 2026-12-05T07:48:04.782250Z  WARN padd: starting service=\"padd\" build=0.15.1 (rev unknown, not a CI build) exe=/opt/robot/feetech-ft5-r5/padd pid=7808\nDec 05 15:48:04 microduck python3[7808]: 2026-12-05T07:48:04.800505Z  WARN padd: driving — Start once stands up, Start again toggles the policy, Y head mode, B body pose, A ground pick, LB/RB kicks, DPad-Down sit, triggers mouth, DPad-Right reboot servos, DPad-Up (3s) walk/roller, roller DPad-Left (2s) crouch/spin, Select (release) torque off, Select (2s) sit and shutdown socket=/run/robotd.sock hz=50 roller=false\nDec 05 15:48:04 microduck python3[7808]: 2026-12-05T07:48:04.810163Z  INFO padd: button bindings a=ground_pick x=roulade lb=kick_left rb=kick_right dpad_down=sit_toggle pad_imu_head_control=false pad_imu_head_gain=1.0\n",
+  "result": "PADD_RESTART_OK",
+  "robotd_healthy": true,
+  "robotd_reason": null,
+  "runner_rc": 0,
+  "systemctl_rc": 0
+}

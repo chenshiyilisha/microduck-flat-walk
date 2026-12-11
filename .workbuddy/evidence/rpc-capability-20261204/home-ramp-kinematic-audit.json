@@ -1,0 +1,131 @@
+{
+ "verdict": "HOME_RAMP_KINEMATIC_AUDIT_OK",
+ "checks": [
+  {
+   "name": "data_board_15_joints",
+   "status": "PASS",
+   "detail": "preflight joints=15"
+  },
+  {
+   "name": "data_toml_15_joints",
+   "status": "PASS",
+   "detail": "toml joints=15"
+  },
+  {
+   "name": "data_names_match",
+   "status": "PASS",
+   "detail": "all board joint names found in calibration.toml"
+  },
+  {
+   "name": "data_board_err_present",
+   "status": "PASS",
+   "detail": "home_start_guard.max_joint_error_deg=133.54296524698296"
+  },
+  {
+   "name": "reproduce_max_error",
+   "status": "PASS",
+   "detail": "calc=133.54 board=133.54296524698296 worst=head_pitch"
+  },
+  {
+   "name": "reproduce_worst_is_head_pitch",
+   "status": "PASS",
+   "detail": "worst=head_pitch"
+  },
+  {
+   "name": "out_of_limit_detected",
+   "status": "PASS",
+   "detail": "out=[('neck_pitch', 80.47), ('head_pitch', 63.54)]"
+  },
+  {
+   "name": "out_of_limit_head_pair",
+   "status": "PASS",
+   "detail": "names=['neck_pitch', 'head_pitch']"
+  },
+  {
+   "name": "first_frame_clamp_large",
+   "status": "PASS",
+   "detail": "max jump=80.47 deg"
+  },
+  {
+   "name": "mjcf_range_corroborates",
+   "status": "PASS",
+   "detail": "mjcf out=[('neck_pitch', 60.0), ('head_pitch', 90.0)]"
+  },
+  {
+   "name": "mjcf_ranges_parsed",
+   "status": "PASS",
+   "detail": "parsed=14"
+  },
+  {
+   "name": "home_frame_parsed",
+   "status": "PASS",
+   "detail": "patterns=13"
+  },
+  {
+   "name": "home_frame_matches_firmware",
+   "status": "PASS",
+   "detail": "diffs=[]"
+  },
+  {
+   "name": "src_position_rad",
+   "status": "PASS",
+   "detail": "position_rad formula in feetech.rs"
+  },
+  {
+   "name": "src_target_raw_clamp",
+   "status": "PASS",
+   "detail": "target_raw clamps before raw_position"
+  },
+  {
+   "name": "src_validate_15",
+   "status": "PASS",
+   "detail": "validate enforces 15 joints"
+  },
+  {
+   "name": "src_home_ramp_2s",
+   "status": "PASS",
+   "detail": "HOME_RAMP = 2s"
+  },
+  {
+   "name": "src_homing_linear",
+   "status": "PASS",
+   "detail": "per-joint linear interpolation"
+  },
+  {
+   "name": "src_homing_no_pathplan",
+   "status": "PASS",
+   "detail": "no path planning in homing_target body"
+  }
+ ],
+ "n_pass": 19,
+ "n_fail": 0,
+ "reproduced_max_error_deg": 133.543,
+ "board_max_error_deg": 133.54296524698296,
+ "out_of_limit": [
+  {
+   "joint": "neck_pitch",
+   "deg": 150.47,
+   "hi_deg": 70.0,
+   "lo_deg": -90.0,
+   "jump_deg": 80.47
+  },
+  {
+   "joint": "head_pitch",
+   "deg": 153.54,
+   "hi_deg": 90.0,
+   "lo_deg": -90.0,
+   "jump_deg": 63.54
+  }
+ ],
+ "max_first_frame_clamp_deg": 80.47,
+ "mjcf_corroboration": [
+  [
+   "neck_pitch",
+   60.0
+  ],
+  [
+   "head_pitch",
+   90.0
+  ]
+ ]
+}

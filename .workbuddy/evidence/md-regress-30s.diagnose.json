@@ -1,0 +1,27 @@
+{
+  "evidence": "COLLECTED_ONLY_NOT_PASS",
+  "note": "只读观测；joint_range 提前于 fallen 是相关性，非判据/因果",
+  "frames": 269,
+  "first_fallen": {
+    "idx": 37,
+    "t": 313.171820584
+  },
+  "first_joint_range": {
+    "idx": 31,
+    "t": 312.511070544
+  },
+  "first_deadman": {
+    "idx": 0,
+    "t": 309.010803592
+  },
+  "limited_by_counts": {
+    "deadman": 269,
+    "joint_range": 11
+  },
+  "fallen_frames": 106,
+  "maxerr_min": 0.0,
+  "maxerr_max": 4.573158720272852,
+  "loop_missed_min": 12.0,
+  "loop_missed_max": 16.0,
+  "joint_range_lead_seconds": 0.661
+}

@@ -1,0 +1,294 @@
+{
+  "captured_at": "2026-12-02 19:57:09",
+  "host": "192.168.50.216",
+  "hostkey": "MATCH",
+  "sequence": [
+    "robotctl robot init (rc=0, standing up ~2s)",
+    "monitor 3s (policy=held)"
+  ],
+  "monitor_file": "E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/stand-trial-20261202-1947/md-monitor-pre-enable.ndjson",
+  "monitor_sha256": "4e994375fb4d2362ec042c7befa8a86a4dcf86057d6c1fd0b7fe5fb999477339",
+  "monitor_frames": 28,
+  "policy": "held",
+  "safety": {
+    "fallen": false,
+    "gain": null,
+    "gravity": [
+      0.13159470247208852,
+      -0.0051687241101516165,
+      -0.9912901283541341
+    ],
+    "limp": false
+  },
+  "max_joint_err_deg": 39.2,
+  "per_joint": [
+    {
+      "id": 20,
+      "joint_rad": -0.0844,
+      "target_rad": 0.0,
+      "err_rad": 0.0844,
+      "err_deg": 4.8
+    },
+    {
+      "id": 21,
+      "joint_rad": -0.0399,
+      "target_rad": -0.0873,
+      "err_rad": 0.0474,
+      "err_deg": 2.7
+    },
+    {
+      "id": 22,
+      "joint_rad": -0.9741,
+      "target_rad": -0.4579,
+      "err_rad": 0.5162,
+      "err_deg": 29.6
+    },
+    {
+      "id": 23,
+      "joint_rad": -0.6888,
+      "target_rad": -0.0049,
+      "err_rad": 0.6839,
+      "err_deg": 39.2
+    },
+    {
+      "id": 24,
+      "joint_rad": 0.0368,
+      "target_rad": 0.453,
+      "err_rad": 0.4162,
+      "err_deg": 23.8
+    },
+    {
+      "id": 30,
+      "joint_rad": 0.0046,
+      "target_rad": 0.3491,
+      "err_rad": 0.3445,
+      "err_deg": 19.7
+    },
+    {
+      "id": 31,
+      "joint_rad": -0.0031,
+      "target_rad": 0.3491,
+      "err_rad": 0.3522,
+      "err_deg": 20.2
+    },
+    {
+      "id": 32,
+      "joint_rad": -0.0522,
+      "target_rad": 0.0,
+      "err_rad": 0.0522,
+      "err_deg": 3.0
+    },
+    {
+      "id": 33,
+      "joint_rad": -0.0767,
+      "target_rad": 0.0,
+      "err_rad": 0.0767,
+      "err_deg": 4.4
+    },
+    {
+      "id": 34,
+      "joint_rad": 0.0046,
+      "target_rad": -0.0873,
+      "err_rad": 0.0919,
+      "err_deg": 5.3
+    },
+    {
+      "id": 10,
+      "joint_rad": -0.0031,
+      "target_rad": 0.0,
+      "err_rad": 0.0031,
+      "err_deg": 0.2
+    },
+    {
+      "id": 11,
+      "joint_rad": 0.0169,
+      "target_rad": 0.0873,
+      "err_rad": 0.0704,
+      "err_deg": 4.0
+    },
+    {
+      "id": 12,
+      "joint_rad": 0.8866,
+      "target_rad": 0.4579,
+      "err_rad": 0.4287,
+      "err_deg": 24.6
+    },
+    {
+      "id": 13,
+      "joint_rad": 0.5829,
+      "target_rad": 0.0049,
+      "err_rad": 0.578,
+      "err_deg": 33.1
+    },
+    {
+      "id": 14,
+      "joint_rad": -0.1104,
+      "target_rad": -0.453,
+      "err_rad": 0.3426,
+      "err_deg": 19.6
+    }
+  ],
+  "gate": {
+    "ready": false,
+    "tilt_deg": 7.5,
+    "tilt_tol": 10.0,
+    "max_joint_error_deg": 39.18,
+    "joint_tol": 5.0
+  },
+  "diagnosis": "torque ON + homed=True, but hips/knees physically held at ~half-squat; daemon HOME wants knees ~0deg and hips +/-26deg; enable gate refuses >5deg; no register writes this round",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "retries": [
+    {
+      "at": "2026-12-02 20:03:25",
+      "label": "用户伸直后",
+      "maxerr_deg": 45.51,
+      "tilt_deg": 7.53
+    },
+    {
+      "at": "2026-12-02 20:03:25",
+      "label": "用户重新调整后",
+      "maxerr_deg": 23.41,
+      "tilt_deg": 7.67,
+      "remaining_over_5deg": [
+        {
+          "joint": "L ankle(24)",
+          "actual_deg": 2.55,
+          "target_deg": 25.95,
+          "err_deg": 23.41
+        },
+        {
+          "joint": "head(31)",
+          "actual_deg": -0.18,
+          "target_deg": 20.0,
+          "err_deg": 20.18
+        },
+        {
+          "joint": "neck(30)",
+          "actual_deg": 0.26,
+          "target_deg": 20.0,
+          "err_deg": 19.74
+        },
+        {
+          "joint": "R ankle(14)",
+          "actual_deg": -6.33,
+          "target_deg": -25.95,
+          "err_deg": 19.63
+        },
+        {
+          "joint": "R knee(13)",
+          "actual_deg": -5.01,
+          "target_deg": 0.28,
+          "err_deg": 5.29
+        }
+      ]
+    }
+  ],
+  "gate_source": "control48-source-20261202/.../robotd/src/home_start.rs:105-121 observe(): max|actual-target| over all joints except MOUTH_INDEX, 排除嘴; 连续3帧 + 80ms",
+  "full_auto_attempt": {
+    "at": "2026-12-02 20:33:49",
+    "verdict": "INCONCLUSIVE_JOINT_NOT_RESPONDING_TO_GOAL",
+    "tool": "md_pose_home_auto.py (本地14/14 + 板上14/14, sha36af6fb0/76101e97)",
+    "home_targets_vs_monitor": {
+      "id24_L_ankle": {
+        "our_raw": 1753,
+        "daemon_write_raw": 1753,
+        "match": true
+      },
+      "id30_neck": {
+        "our_raw": 1820,
+        "daemon_write_raw": 1820,
+        "match": true
+      },
+      "id32_head_yaw": {
+        "our_raw": 2048,
+        "daemon_write_raw": 2048,
+        "match": true
+      },
+      "id12_R_hip_pitch": {
+        "our_raw": 1749,
+        "daemon_write_raw": 1749,
+        "match": true
+      },
+      "note": "daemon init 写回的 goal 与工具算的逐颗一致 ⇒ 换算与写入格式均正确"
+    },
+    "experiments_all_no_motion": [
+      "单点写2字节 goal → reg42 回读正确但 pos 不变",
+      "6字节 goal(42..47) → 同",
+      "解锁reg55+限速reg46=3000 → 同",
+      "torque 0→1 完整序列 → 同",
+      "20ms 连续 ramp 100步 → 同",
+      "sync_write 广播 0x83 → 同",
+      "复现 arm P/D/limit → 同",
+      "daemon 自身 robot init(HOME_RAMP=2s) → 同"
+    ],
+    "joint_state": {
+      "torque_reg40": 1,
+      "goal_written": true,
+      "load_raw": 0,
+      "pos_unchanged": true,
+      "bus_voltage": 7.5,
+      "feedback_fresh": true,
+      "occasional_sync_read_timeout_ids": [
+        20,
+        23,
+        24,
+        30
+      ]
+    },
+    "interpretation": "舵机收到正确 goal 但不执行；用户全程手扶站姿固定关节，是最大嫌疑（待用户松手/轻推验证），其次 arm 状态或硬件保护",
+    "actions_taken": [
+      "stop/start robotd (已恢复 active)",
+      "写 goal 到 id32/24/30 等（均为 HOME 目标值，未改 offset/零位/标定）",
+      "写 reg46/48/50/51/55 于 id32 做探针（均为 RAM，非持久；reg55 已复原 1）"
+    ],
+    "next": "请用户完全松手（或只轻托身体不握关节），重跑 robot init 观察关节是否回弹；若仍不动再查 arm/硬件",
+    "ship_verdict": "NOT_SHIPPABLE",
+    "followup": {
+      "at": "2026-12-02 20:42:59",
+      "user_released_hands": true,
+      "result": "关节仍不动（raw 恒定、load≈0）⇒ 排除「人手固定」假设",
+      "clean_restart_init": "stop/start robotd 后 init，日志确认 arm 执行（temporary P confirmed; D=0; limit=1000），goal 写入正确，关节仍不动",
+      "servo_health": "reg49=03 无告警；温度 21~23C；电压 7.5V；偶发 Sync Read timeout missing [20,23,24]",
+      "head_neck_load": "neck load 恒 +9 / head load 恒 -9（持续受力但不位移），其余关节 load≈0",
+      "conclusion": "软件写入链路全线验证正确（换算/字节数/扭矩/arm/限速/广播/ramp），故障定位到舵机执行层：收到目标但不跟随。可能需要 reboot-motors 或物理检查（联轴器/供电/舵机使能脚），非工具判据问题",
+      "final_state": "robotd active, torque=False, homed=False, 未改零位/标定/offset"
+    }
+  },
+  "reboot_motors_attempt": {
+    "at": "2026-12-02 20:49:58",
+    "command": "robotctl robot reboot-motors --json",
+    "cli_result": "{\"accepted\":true}  (rc=0)",
+    "daemon_log": "WARN duck_control::safety: rebooting servo id=20; WARN robotd: robot.rebootMotors: failed part-way error=\"HD1910 reboot is not supported by this native backend\" ids=[all 15]",
+    "verdict": "FALSE_GREEN — CLI accepted:true 但 daemon 实际未重启任何舵机（同 accepted!=executed 类型）",
+    "after": {
+      "err_deg": 23.41,
+      "torque": true,
+      "homed": true,
+      "raw_unchanged": true
+    }
+  },
+  "new_findings_20261202_2044": {
+    "api_version_mismatch": "robotctl warns: robotd speaks API v43 and this robotctl speaks v37; /usr/local/bin/robotctl older than daemon. CLI 与 daemon 非同版本构建。",
+    "at_home_pose_is_time_only": "control48 main.rs:3410 + :1730 — Bringup::Homing 仅按 HOME_RAMP=2s 计时判定完成并打日志 \"at the home pose\"，不检查关节是否真的到位；故该日志不代表姿态合格。",
+    "hold_home_unavailable": "BusCommand::HoldHome 可经 daemon 驱动 15 关节到 HOME 并报 max_error_deg，但要求 robotd commissioning 模式；板上二进制 robotd 0.15.1 的 --help 与 strings 均无 commissioning，--commissioning 报 unexpected argument ⇒ 此路不可用。",
+    "reboot_not_supported": "HD1910 native backend 不支持 reboot（daemon 原文），reboot-motors 不是可行恢复手段。",
+    "final_state": "robotd active, torque=True, homed=True, err=23.41deg, tilt=7.57deg, 未改零位/标定/offset",
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "ROOT_CAUSE_FOUND": {
+    "at": "2026-12-02 21:22:44",
+    "root_cause": "舵机 reg33 MODE=0（力矩/手动模式），位置环未启用，goal 寄存器不被执行环装载；control48 源码诊断期望 mode=4。",
+    "evidence": "_probe_mode.py 板上 id31 对照：MODE=0/1 写 goal 1820 → pos 恒 1001 不动；MODE=2 → pos 冲到 289；MODE=4 → pos 293 瞬间跳到 1828 且 goalRB e903→1c07，稳定跟随。MODE=5 读回 04（同 4）。",
+    "register_map_correction": "按 fanhao tools/servo-web/feetech.py REGISTERS：reg33=运行模式(EEPROM), reg21/22/23=位置环P/D/I, reg48=转矩限制(非P增益), reg42=目标位置, reg67=目标位置回读(执行环), reg56=当前位置。此前写 reg48 当 P 增益是错的。",
+    "excluded": [
+      "欠压（断电后8.1V仍不动）",
+      "扭矩（reg40=1 ack=0，外力可转动且load响应）",
+      "速度字段（speed非0只在MODE=4下才follow）",
+      "P增益（reg48实为转矩限制）",
+      "reboot（协议0x08全部reboot后仍不动，因mode仍0）",
+      "REG_WRITE+ACTION（执行环未装载）"
+    ],
+    "fix": "把 15 颗舵机 reg33 设为 4（位置伺服模式），然后摆姿到 HOME → init → enable → 五项判据",
+    "ship_verdict": "PENDING_FIX"
+  }
+}

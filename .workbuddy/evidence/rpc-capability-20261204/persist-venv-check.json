@@ -1,0 +1,24 @@
+{
+  "collected_at_utc": "2026-12-04T13:14:32.992334+00:00",
+  "ipc_has_hardcode_check": true,
+  "ipc_has_supported_set": false,
+  "ipc_size": 11372,
+  "module_sha": {
+    "md_wifi_qr_decode.py": "bc5189758f05a1bd",
+    "md_wifi_qr_ipc.py": "6f3017f1e635820b",
+    "md_wifi_qr_parse.py": "ce92848dba83d597",
+    "md_wifi_qr_run.py": "8f9d12735566a5d8",
+    "md_wifi_qr_state.py": "40c558ea72b9af54",
+    "verify_board.py": "27804cc152819f93"
+  },
+  "provenance": "PERSIST_VENV_CHECK_READONLY",
+  "runner_rc": 0,
+  "venv_deps": {
+    "err": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import json,importlib; o={}; [o.__setitem__(m,getattr(importlib.import_module(m),'__version__','?')) for m in ('numpy','PI",
+    "out": "",
+    "rc": 1
+  },
+  "venv_python_exists": true,
+  "venv_pyvenv_cfg": "home = /usr/bin\ninclude-system-site-packages = false\nversion = 3.13.5\nexecutable = /usr/bin/python3.13\ncommand = /usr/bin/python3 -m venv /opt/robot/wifi-qr/.venv\n",
+  "verify_board_src": "#!/usr/bin/env python3\n\"\"\"板侧验收：以当前用户（btd）只读实跑 net.status + media.frame + QR 解析/导入。\n\n绝不调用 net.connect；不回显帧内容，只回显几何与 sha256 前缀。\n\"\"\"\nimport hashlib\nimport json\nimport sys\n\nsys.path.insert(0, \"/opt/robot/wifi-qr\")\n\nout = {}\n\ntry:\n    import md_wifi_qr_ipc as ipc\n    st = ipc.net_status()\n    out[\"net_status\"] = {\"state\": st.get(\"state\"), \"ssid\": st.get(\"ssid\"),\n                         \"ip4\": st.get(\"ip4\")}\nexcept Exception as e:\n    out[\"net_status\"] = {\"error\": \"%s: %s\" % (type(e).__name__, str(e)[:160])}\n\ntry:\n    import md_wifi_qr_ipc as ipc\n    fr = ipc.fetch_frame()\n    out[\"frame\"] = {\"width\": fr.width, \"height\": fr.height, \"rotate\": fr.rotate,\n                    \"bytes\": len(fr.data),\n                    \"sha256_16\": hashlib.sha256(fr.data).hexdigest()[:16]}\nexcept Exception as e:\n    out[\"frame\"] = {\"error\": \"%s: %s\" % (type(e).__name__, str(e)[:160])}\n\ntry:\n    import md_wifi_qr_parse as par\n    payload = \"WIFI:T:WPA;S:probe-ssid;P:probe-pass;;\"\n    creds = par.parse_wifi_qr(payload)\n    out[\"parse\"] = {\"ok\": creds.get(\"ssid\") == \"probe-ssid\",\n                    \"auth\": creds.get(\"auth\")}\nexcept Exception as e:\n    out[\"parse\"] = {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, str(e)[:160])}\n\ntry:\n    import numpy  # noqa: F401\n    import zxingcpp  # noqa: F401\n    import md_wifi_qr_decode  # noqa: F401\n    out[\"decode_import\"] = \"OK\"\nexcept Exception as e:\n    out[\"decode_import\"] = \"FAIL:%s:%s\" % (type(e).__name__, str(e)[:160])\n\nprint(json.dumps(out, ensure_ascii=False, sort_keys=True))\n"
+}

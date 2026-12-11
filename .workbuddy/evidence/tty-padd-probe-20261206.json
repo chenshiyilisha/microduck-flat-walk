@@ -1,0 +1,29 @@
+{
+  "boot_time": {
+    "err": "",
+    "out": "2026-12-06 17:47:09\n",
+    "rc": 0
+  },
+  "collected_at_utc": "2026-12-06T09:51:16.159821+00:00",
+  "dev_ttyS2": {
+    "err": "",
+    "out": "crw-rw---- 1 root dialout 4, 66 Dec  6 17:51 /dev/ttyS2\n",
+    "rc": 0
+  },
+  "padd_journal": {
+    "err": "",
+    "out": "Dec 06 13:11:13 microduck systemd[1]: Starting padd.service - Robot gamepad intent client...\nDec 06 13:11:13 microduck systemd[1]: Started padd.service - Robot gamepad intent client.\nDec 06 17:48:24 microduck python3[1032]: robotd 启动等待超时；第 2/4 步：bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]；未停止或重启 robotd\nDec 06 17:48:24 microduck systemd[1]: padd.service: Main process exited, code=exited, status=78/CONFIG\nDec 06 17:48:24 microduck systemd[1]: padd.service: Failed with result 'exit-code'.\n",
+    "rc": 0
+  },
+  "padd_status": {
+    "err": "",
+    "out": "× padd.service - Robot gamepad intent client\n     Loaded: loaded (/etc/systemd/system/padd.service; enabled; preset: enabled)\n    Drop-In: /etc/systemd/system/padd.service.d\n             └─zzzz-r17-0151.conf\n     Active: failed (Result: exit-code) since Sun 2026-12-06 17:48:24 CST; 2min 52s ago\n   Duration: 4h 37min 10.475s\n Invocation: 1b6e56858487467487ad253e99bc1235\n       Docs: file:///opt/robot/daemon/current/docs/architecture.md\n    Process: 1032 ExecStart=/usr/bin/python3 /opt/robot/feetech-ft5-r5/startup_gate.py --timeout 60 --exec /opt/robot/feetech-ft5-r5/padd --socket /run/robotd.sock --config /etc/robot/feetech-ft5/robotd.toml --max-head 2.5 --input-settings /etc/robot/feetech-ft5/pad-settings.json (code=exited, status=78)\n   Main PID: 1032 (code=exited, status=78)\n   Mem peak: 6.7M\n        CPU: 654ms\n\nDec 06 13:11:13 microduck systemd[1]: Starting padd.service - Robot gamepad intent client...\nDec 06 13:11:13 microduck systemd[1]: Started padd.service - Robot gamepad intent client.\nDec 06 17:48:24 microduck python3[1032]: robotd 启动等待超时；第 2/4 步：bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]；未停止或重启 robotd\nDec 06 17:48:24 microduck systemd[1]: padd.service: Main process exited, code=exited, status=78/CONFIG\nDec 06 17:48:24 microduck systemd[1]: padd.service: Failed with result 'exit-code'.\n",
+    "rc": 3
+  },
+  "runner_rc": 0,
+  "serial_xfer": {
+    "err": "",
+    "out": "stty_rc=0\n",
+    "rc": 0
+  }
+}

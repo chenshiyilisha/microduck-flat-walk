@@ -1,0 +1,12 @@
+{
+  "cleanup": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "collected_at_utc": "2026-12-04T12:46:41.877366+00:00",
+  "provenance": "PIP_PYZ_TRY",
+  "runner_rc": 0,
+  "target": "/tmp/md-qr/libs",
+  "tmp": "/tmp/md-qr"
+}

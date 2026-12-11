@@ -1,0 +1,18 @@
+{
+  "stale_no_hide": {
+    "sha256_head": "a50dafc4c500",
+    "chars": 253
+  },
+  "liveness_threshold": {
+    "sha256_head": "369d9b54f6ed",
+    "chars": 119
+  },
+  "no_question": {
+    "sha256_head": "42ae3e7f67fc",
+    "chars": 218
+  },
+  "evidence_first": {
+    "sha256_head": "3bfb8cfa5d10",
+    "chars": 235
+  }
+}

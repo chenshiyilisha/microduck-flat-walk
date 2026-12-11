@@ -1,0 +1,149 @@
+{
+ "verdict": "JOINT_LIMIT_AUTHORITY_PRESENT_HOMEPATH_UNPLANNED",
+ "checks": [
+  {
+   "name": "src_target_raw_exists",
+   "status": "PASS",
+   "detail": "写目标钳到实测机械限位"
+  },
+  {
+   "name": "src_target_raw_nan",
+   "status": "PASS",
+   "detail": "非有限角度拒写"
+  },
+  {
+   "name": "src_target_raw_encoder",
+   "status": "PASS",
+   "detail": "单圈编码器边界校验"
+  },
+  {
+   "name": "src_target_raw_clamp_flag",
+   "status": "PASS",
+   "detail": "返回是否发生 clamp"
+  },
+  {
+   "name": "src_validate_15",
+   "status": "PASS",
+   "detail": "validate 要求 15 关节"
+  },
+  {
+   "name": "src_validate_limits",
+   "status": "PASS",
+   "detail": "validate 要求有限且 min<max"
+  },
+  {
+   "name": "src_validate_home",
+   "status": "PASS",
+   "detail": "validate 要求 HOME 落在限位内"
+  },
+  {
+   "name": "src_validate_encoder",
+   "status": "PASS",
+   "detail": "validate 拒绝跨编码器边界"
+  },
+  {
+   "name": "src_apply_clamp_counter",
+   "status": "PASS",
+   "detail": "apply 累计 clamp 次数"
+  },
+  {
+   "name": "src_commission_limits",
+   "status": "PASS",
+   "detail": "commissioning 拒绝超限 raw 目标"
+  },
+  {
+   "name": "src_ramp_linear",
+   "status": "PASS",
+   "detail": "HOME ramp 逐关节线性插值"
+  },
+  {
+   "name": "src_ramp_2s",
+   "status": "PASS",
+   "detail": "ramp 固定 2 秒"
+  },
+  {
+   "name": "src_ramp_no_path_planning",
+   "status": "PASS",
+   "detail": "ramp 函数体无碰撞/路径规划（端点钳制≠中间构型安全）"
+  },
+  {
+   "name": "toml_15_joints",
+   "status": "PASS",
+   "detail": "joints=15"
+  },
+  {
+   "name": "toml_all_calibrated",
+   "status": "PASS",
+   "detail": "calibrated=15/15"
+  },
+  {
+   "name": "toml_finite_minmax",
+   "status": "PASS",
+   "detail": "finite min<max=15/15"
+  },
+  {
+   "name": "toml_zero_raw_range",
+   "status": "PASS",
+   "detail": "zero_raw in 0..4095=15/15"
+  },
+  {
+   "name": "toml_direction_pm1",
+   "status": "PASS",
+   "detail": "direction in {-1,1}=15/15"
+  },
+  {
+   "name": "toml_imu_quat_unit",
+   "status": "PASS",
+   "detail": "quat norm=1.000000"
+  },
+  {
+   "name": "toml_motion_disabled",
+   "status": "PASS",
+   "detail": "motion_enabled=false（安全默认）"
+  },
+  {
+   "name": "board_build_control48",
+   "status": "PASS",
+   "detail": "build=replica-imu-verify-control.48"
+  },
+  {
+   "name": "board_clamps_exposed",
+   "status": "PASS",
+   "detail": "command_clamps_total=0"
+  },
+  {
+   "name": "board_clamps_zero_idle",
+   "status": "PASS",
+   "detail": "clamps=0（policy/ ramp 未启，限位从未触发；非'限位无效'）"
+  },
+  {
+   "name": "board_15_fresh",
+   "status": "PASS",
+   "detail": "fresh=True joints=15"
+  },
+  {
+   "name": "board_torque_off",
+   "status": "PASS",
+   "detail": "torque=None"
+  },
+  {
+   "name": "board_guard_not_ready",
+   "status": "PASS",
+   "detail": "guard.ready=False max_err=133.54296524698296"
+  },
+  {
+   "name": "board_healthy_implies_validate",
+   "status": "PASS",
+   "detail": "healthy=True ⇒ 固件 validate() 已接受限位表与 HOME"
+  },
+  {
+   "name": "prior_no_authority_obsolete",
+   "status": "WARN",
+   "detail": "B20 基于 pollen v0.15.1 的'无上位机权威表'结论已由 control48 feetech.rs 推翻"
+  }
+ ],
+ "n_pass": 27,
+ "n_fail": 0,
+ "n_warn": 1,
+ "note": "权威表存在且写路径钳制；HOME ramp 无中间构型规划；未实跑，物理门仍关"
+}

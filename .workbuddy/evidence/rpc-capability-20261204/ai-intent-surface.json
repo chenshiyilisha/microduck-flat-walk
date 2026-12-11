@@ -1,0 +1,333 @@
+{
+  "absent": [
+    "state",
+    "autonomous",
+    "nonexistent__9f3a"
+  ],
+  "calls": [
+    {
+      "classification": "PRESENT",
+      "code": -32602,
+      "expect": "PRESENT",
+      "label": "move",
+      "match": true,
+      "message": "invalid type: string \"NOT_A_NUMBER\", expected f64",
+      "method": "robot.move",
+      "params_illegal": {
+        "vx": "NOT_A_NUMBER"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "PRESENT",
+      "code": -32602,
+      "expect": "PRESENT",
+      "label": "head",
+      "match": true,
+      "message": "invalid type: string \"NOT_A_NUMBER\", expected f64",
+      "method": "robot.head",
+      "params_illegal": {
+        "neck_pitch": "NOT_A_NUMBER"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "PRESENT",
+      "code": -32602,
+      "expect": "PRESENT",
+      "label": "look",
+      "match": true,
+      "message": "invalid type: string \"NOT_A_NUMBER\", expected f64",
+      "method": "robot.look",
+      "params_illegal": {
+        "x": "NOT_A_NUMBER"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "PRESENT",
+      "expect": "PRESENT",
+      "label": "stop",
+      "match": true,
+      "method": "robot.stop",
+      "params_illegal": {
+        "__probe_illegal__": 1
+      },
+      "result": {
+        "accepted": true
+      },
+      "status": "OK"
+    },
+    {
+      "classification": "PRESENT",
+      "code": -32602,
+      "expect": "PRESENT",
+      "label": "enable",
+      "match": true,
+      "message": "invalid type: string \"NOT_A_BOOL\", expected a boolean",
+      "method": "robot.enable",
+      "params_illegal": {
+        "on": "NOT_A_BOOL"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "PRESENT",
+      "expect": "PRESENT",
+      "label": "init",
+      "match": true,
+      "method": "robot.init",
+      "params_illegal": {
+        "__probe_illegal__": 1
+      },
+      "result": {
+        "accepted": true
+      },
+      "status": "OK"
+    },
+    {
+      "classification": "PRESENT",
+      "expect": "PRESENT",
+      "label": "relax",
+      "match": true,
+      "method": "robot.relax",
+      "params_illegal": {
+        "__probe_illegal__": 1
+      },
+      "result": {
+        "accepted": true
+      },
+      "status": "OK"
+    },
+    {
+      "classification": "PRESENT",
+      "code": -32602,
+      "expect": "PRESENT",
+      "label": "do",
+      "match": true,
+      "message": "unknown field `name`, expected `skill`",
+      "method": "robot.do",
+      "params_illegal": {
+        "name": "NOT_A_SKILL__PROBE"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "PRESENT",
+      "code": -32602,
+      "expect": "PRESENT",
+      "label": "pose",
+      "match": true,
+      "message": "unknown field `__probe_illegal__`, expected one of `z`, `roll`, `pitch`, `active`",
+      "method": "robot.pose",
+      "params_illegal": {
+        "__probe_illegal__": 1
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "PRESENT",
+      "code": -32602,
+      "expect": "PRESENT",
+      "label": "mouth",
+      "match": true,
+      "message": "invalid type: string \"NOT_A_NUMBER\", expected f64",
+      "method": "robot.mouth",
+      "params_illegal": {
+        "open": "NOT_A_NUMBER"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "PRESENT",
+      "code": -32602,
+      "expect": "PRESENT",
+      "label": "sound",
+      "match": true,
+      "message": "unknown variant `__PROBE_NOT_A_TAG__`, expected one of `alarm`, `greet`, `inquire`, `peck`, `chirp`, `coo`, `wheee`",
+      "method": "robot.sound",
+      "params_illegal": {
+        "tag": "__PROBE_NOT_A_TAG__"
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "PRESENT",
+      "expect": "PRESENT",
+      "label": "setMode",
+      "match": true,
+      "method": "robot.setMode",
+      "params_illegal": {
+        "mode": "__PROBE_NOT_A_MODE__"
+      },
+      "result": {
+        "accepted": false,
+        "reason": "mode must be walk, roller, roller_crouch or roller_spin"
+      },
+      "status": "OK"
+    },
+    {
+      "classification": "PRESENT",
+      "expect": "PRESENT",
+      "label": "skills",
+      "match": true,
+      "method": "robot.skills",
+      "params_illegal": {
+        "__probe_illegal__": 1
+      },
+      "result": {
+        "built_in": [
+          "ground_pick",
+          "sit_toggle"
+        ],
+        "skills": [
+          {
+            "action_scale": 1.0,
+            "chain": true,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 1.0,
+            "gain_ratio": 1.0,
+            "name": "roulade",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 0.5,
+            "name": "kick_left",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 0.5,
+            "name": "kick_right",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 5.0,
+            "name": "roller_stand",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          }
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "classification": "ABSENT",
+      "code": -32601,
+      "expect": "ABSENT",
+      "label": "state",
+      "match": true,
+      "message": "unknown method \"robot.state\"",
+      "method": "robot.state",
+      "params_illegal": {
+        "__probe_illegal__": 1
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "ABSENT",
+      "code": -32601,
+      "expect": "ABSENT",
+      "label": "autonomous",
+      "match": true,
+      "message": "unknown method \"robot.autonomous\"",
+      "method": "robot.autonomous",
+      "params_illegal": {
+        "active": true
+      },
+      "status": "RPC_ERROR"
+    },
+    {
+      "classification": "ABSENT",
+      "code": -32601,
+      "expect": "ABSENT",
+      "label": "nonexistent__9f3a",
+      "match": true,
+      "message": "unknown method \"robot.thisMethodDoesNotExist_9f3a\"",
+      "method": "robot.thisMethodDoesNotExist_9f3a",
+      "params_illegal": {},
+      "status": "RPC_ERROR"
+    }
+  ],
+  "collected_at_utc": "2026-12-05T08:46:05.077569+00:00",
+  "expectation_mismatch": [],
+  "gate_after_probe": {
+    "all_joints_fresh": true,
+    "healthy": true,
+    "homed": false,
+    "policy_enabled": false,
+    "safe_to_actuate": false,
+    "torque_enabled": false
+  },
+  "method": "illegal-params only; no register write; gate snapshot proves accept != actuation",
+  "present": [
+    "move",
+    "head",
+    "look",
+    "stop",
+    "enable",
+    "init",
+    "relax",
+    "do",
+    "pose",
+    "mouth",
+    "sound",
+    "setMode",
+    "skills"
+  ],
+  "provenance": "BOARD_AI_INTENT_SURFACE_PROBE",
+  "runner_rc": 0,
+  "socket": "/run/robotd.sock",
+  "unknown_or_dangerous": []
+}

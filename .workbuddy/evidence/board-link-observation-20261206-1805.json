@@ -1,0 +1,17 @@
+{
+  "host": "192.168.50.216",
+  "observed_at": "2026-12-06T18:05:10+08:00",
+  "tcp22_open": true,
+  "neg_port_9999_closed": true,
+  "fake_ip_tcp22_open": false,
+  "ping_loss_pct": 0,
+  "proxy_env_set": true,
+  "banner": "SSH-2.0-OpenSSH_10.0p2 Debian-7",
+  "banner_error": "",
+  "ssh_auth_ok": true,
+  "hostkey_verified": true,
+  "services_active": true,
+  "bus_fresh": false,
+  "capture": "ping 2/2 + socket banner + fake-IP control via runner, read-only; proxy env still set but board IP in real LAN route, fake IPs 22 timeout",
+  "note": "network layer REAL (banner genuine, fake-IP 22 timeout, ping 0 loss); bus NOT fresh = board-link L3; root cause belongs to bus layer"
+}

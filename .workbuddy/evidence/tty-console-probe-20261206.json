@@ -1,0 +1,45 @@
+{
+  "boot_files": {
+    "/boot/armbianEnv.txt": [
+      "console=display",
+      "overlay_prefix=rk3568",
+      "overlays=uart2-m0 i2c3-pihat aic3104-i2c3 radxa-zero3-rpi-camera-v2 npu-enable i2c4-m0"
+    ],
+    "/boot/extlinux/extlinux.conf": [
+      "fdtoverlays /boot/dtb/rockchip/overlay/rk3568-uart2-m0.dtbo /boot/dtb/rockchip/overlay/rk3568-i2c3-pihat.dtbo /boot/dtb/rockchip/overlay/rk3568-aic3104-i2c3.dtbo /boot/dtb/rockchip/overlay/rk3568-radxa-zero3-rpi-camera-v2.dtbo /boot/dtb/rockchip/overlay/rk3568-npu-enable.dtbo /boot/dtb/rockchip/overlay/rk3568-i2c4-m0.dtbo",
+      "append root=UUID=34d3c17e-5271-473f-acb6-7f5d55b3bb28 rootwait rw console=tty1 consoleblank=0 cma=256M"
+    ],
+    "/boot/uEnv.txt": null,
+    "/etc/default/u-boot": null
+  },
+  "captured_at_epoch": 1796554712.5638256,
+  "collected_at_utc": "2026-12-06T10:58:31.471991+00:00",
+  "console_tokens": [
+    "console=tty1"
+  ],
+  "dmesg_tty_console_lines": [
+    "[   12.108923] Kernel command line: root=UUID=34d3c17e-5271-473f-acb6-7f5d55b3bb28 rootwait rw console=tty1 consoleblank=0 cma=256M androidboot.fwver=ddr-v1.25-5b48980fd7,bl31-v1.46,uboot-17.09-64-3-07/24/2026",
+    "[   12.400720] Console: colour dummy device 80x25",
+    "[   12.401611] printk: console [tty1] enabled",
+    "[   12.485220] ramoops: console\t0x80000@0x0000000000130000",
+    "[   12.486047] printk: console [ramoops-1] enabled",
+    "[   14.070365] fe660000.serial: ttyS2 at MMIO 0xfe660000 (irq = 32, base_baud = 1500000) is a 16550A",
+    "[   19.233047] systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.",
+    "[   19.344950] systemd[1]: Starting keyboard-setup.service - Set the console keyboard layout...",
+    "[   19.793225] systemd[1]: Finished keyboard-setup.service - Set the console keyboard layout.",
+    "[   20.603188] systemd[1]: Starting console-setup.service - Set console font and keymap...",
+    "[   20.727236] systemd[1]: Finished console-setup.service - Set console font and keymap."
+  ],
+  "fuser_ttyS2": {
+    "err": "",
+    "out": "",
+    "rc": 1
+  },
+  "getty_processes": null,
+  "kernel_cmdline": "root=UUID=34d3c17e-5271-473f-acb6-7f5d55b3bb28 rootwait rw console=tty1 consoleblank=0 cma=256M androidboot.fwver=ddr-v1.25-5b48980fd7,bl31-v1.46,uboot-17.09-64-3-07/24/2026",
+  "note": "read-only; no u-boot/cmdline/config change; no service stop; no bus write",
+  "provenance": "BOARD_TTY_CONSOLE_READONLY_PROBE",
+  "runner_rc": 0,
+  "serial_getty_active": "inactive",
+  "serial_getty_enabled": "masked"
+}

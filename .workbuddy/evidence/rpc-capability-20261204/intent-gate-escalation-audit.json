@@ -1,0 +1,139 @@
+{
+ "verdict": "INTENT_ESCALATION_STATIC_PROVEN",
+ "checks": [
+  {
+   "name": "src_enable_bus_gate",
+   "status": "PASS",
+   "detail": "enable RPC 有总线启动拒绝门"
+  },
+  {
+   "name": "src_enable_home_guard",
+   "status": "PASS",
+   "detail": "enable RPC 有 HOME guard 拒绝门"
+  },
+  {
+   "name": "src_enable_imu_gate",
+   "status": "PASS",
+   "detail": "enable RPC 有 IMU ready 拒绝门"
+  },
+  {
+   "name": "src_enable_policy_gate",
+   "status": "PASS",
+   "detail": "enable RPC 有 policy 可用拒绝门"
+  },
+  {
+   "name": "src_toggle_escalates",
+   "status": "PASS",
+   "detail": "guard 拒绝 + toggle 会入队 Init"
+  },
+  {
+   "name": "src_nontoggle_refuses",
+   "status": "PASS",
+   "detail": "guard 拒绝 + 非 toggle 直接 refused"
+  },
+  {
+   "name": "src_toggle_reason",
+   "status": "PASS",
+   "detail": "toggle 分支返回 accepted:true + 回 HOME 理由"
+  },
+  {
+   "name": "src_refusal_reason",
+   "status": "PASS",
+   "detail": "guard 拒绝理由含 HOME 未确认"
+  },
+  {
+   "name": "src_init_poweroff_guard",
+   "status": "PASS",
+   "detail": "Init 在关机中被忽略"
+  },
+  {
+   "name": "src_init_sets_torque",
+   "status": "PASS",
+   "detail": "Init 在 Limp 下真开 torque"
+  },
+  {
+   "name": "src_init_ramp_home",
+   "status": "PASS",
+   "detail": "Init 开 torque 后 ramp to home"
+  },
+  {
+   "name": "src_init_no_policy_need",
+   "status": "PASS",
+   "detail": "Init 不需要 policy（注释一手）"
+  },
+  {
+   "name": "src_escalation_chain",
+   "status": "PASS",
+   "detail": "enable(toggle) refused -> request_init -> torque on 链路成立"
+  },
+  {
+   "name": "board_build_control48",
+   "status": "PASS",
+   "detail": "build=replica-imu-verify-control.48"
+  },
+  {
+   "name": "board_guard_not_ready",
+   "status": "PASS",
+   "detail": "guard.ready=False max_err=133.54296524698296"
+  },
+  {
+   "name": "board_guard_reason_home",
+   "status": "PASS",
+   "detail": "guard reason=尚未完成回 HOME，或正在卸力 / 关机"
+  },
+  {
+   "name": "board_phase_control",
+   "status": "PASS",
+   "detail": "phase=control (非 configuring/waiting/error)"
+  },
+  {
+   "name": "board_policy_off",
+   "status": "PASS",
+   "detail": "policy_enabled=False"
+  },
+  {
+   "name": "board_not_homed",
+   "status": "PASS",
+   "detail": "homed=False"
+  },
+  {
+   "name": "board_torque_not_on",
+   "status": "PASS",
+   "detail": "torque_enabled=None"
+  },
+  {
+   "name": "board_joints_fresh",
+   "status": "PASS",
+   "detail": "all_joints_fresh=True"
+  },
+  {
+   "name": "board_imu_ready",
+   "status": "PASS",
+   "detail": "imu_ready=True"
+  },
+  {
+   "name": "board_escalation_preconditions",
+   "status": "PASS",
+   "detail": "guard 未 ready 且总线非启动相位 => toggle 走 request_init 分支"
+  },
+  {
+   "name": "gw_stand_up_actuation",
+   "status": "PASS",
+   "detail": "网关把 enable 分类为 actuation"
+  },
+  {
+   "name": "gw_stand_up_nontoggle",
+   "status": "PASS",
+   "detail": "stand_up 用 on:true（guard 直接 refused），非 toggle: \"on\": True"
+  },
+  {
+   "name": "gw_toggle_path_coverage",
+   "status": "WARN",
+   "detail": "网关未映射 toggle 型 enable；源码升级路径存在但当前无 AI 文本意图触达（WARN 非 FAIL）"
+  }
+ ],
+ "n_pass": 25,
+ "n_fail": 0,
+ "n_warn": 1,
+ "note": "静态源码+已落板证；未上板发 toggle（会造成物理动作），board_untested=True"
+}

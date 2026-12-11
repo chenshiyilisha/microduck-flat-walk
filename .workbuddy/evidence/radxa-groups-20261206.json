@@ -1,0 +1,20 @@
+{
+  "collected_at_utc": "2026-12-06T11:55:18.627589+00:00",
+  "getent_robot": {
+    "err": "",
+    "out": "robot:x:989:radxa,btd",
+    "rc": 0
+  },
+  "id_radxa": {
+    "err": "",
+    "out": "uid=1000(radxa) gid=1000(radxa) groups=1000(radxa),5(tty),6(disk),20(dialout),27(sudo),29(audio),44(video),46(plugdev),60(games),100(users),999(systemd-journal),995(input),991(render),102(netdev),103(bluetooth),104(docker),989(robot)",
+    "rc": 0
+  },
+  "provenance": "RADXA_GROUPS_READONLY",
+  "runner_rc": 0,
+  "test_sock_read": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  }
+}

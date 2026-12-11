@@ -1,0 +1,122 @@
+{
+  "candidates": {
+    "/etc/robot": {
+      "exists": true,
+      "gid": 0,
+      "group": "root",
+      "is_dir": true,
+      "mode": "0o755",
+      "owner": "root",
+      "uid": 0
+    },
+    "/home/radxa": {
+      "exists": true,
+      "gid": 1000,
+      "group": "radxa",
+      "is_dir": true,
+      "mode": "0o700",
+      "owner": "radxa",
+      "uid": 1000
+    },
+    "/home/radxa/.local": {
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/radxa/.local'",
+      "exists": false
+    },
+    "/opt/robot": {
+      "exists": true,
+      "gid": 0,
+      "group": "root",
+      "is_dir": true,
+      "mode": "0o755",
+      "owner": "root",
+      "uid": 0
+    },
+    "/opt/robot/wifi-qr": {
+      "exists": true,
+      "gid": 989,
+      "group": "robot",
+      "is_dir": true,
+      "mode": "0o755",
+      "owner": "btd",
+      "uid": 987
+    },
+    "/var/lib": {
+      "exists": true,
+      "gid": 0,
+      "group": "root",
+      "is_dir": true,
+      "mode": "0o755",
+      "owner": "root",
+      "uid": 0
+    }
+  },
+  "collected_at_utc": "2026-12-04T13:13:05.924449+00:00",
+  "disk": {
+    "free_gb": 58.2,
+    "total_gb": 61.2
+  },
+  "provenance": "PERSIST_PATH_RECON_READONLY",
+  "python": {
+    "exe": "/usr/bin/python3",
+    "version": "3.13.5"
+  },
+  "robot_gid": 989,
+  "runner_rc": 0,
+  "tmp_deps": {
+    "/tmp/md-deps/libs": {
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/md-deps/libs'",
+      "exists": false
+    },
+    "/tmp/md-qr/libs": {
+      "exists": true,
+      "gid": 1000,
+      "group": "radxa",
+      "is_dir": true,
+      "mode": "0o775",
+      "owner": "radxa",
+      "uid": 1000
+    }
+  },
+  "tmp_deps_import": {
+    "PIL": {
+      "ok": true,
+      "version": "13.0.0"
+    },
+    "numpy": {
+      "ok": true,
+      "version": "2.5.5"
+    },
+    "zxingcpp": {
+      "ok": true,
+      "version": "?"
+    }
+  },
+  "tmp_deps_size": {
+    "bytes": 88033073,
+    "files": 1584
+  },
+  "user": {
+    "gid": 1000,
+    "groups": [
+      "tty",
+      "disk",
+      "dialout",
+      "sudo",
+      "audio",
+      "video",
+      "plugdev",
+      "games",
+      "users",
+      "netdev",
+      "bluetooth",
+      "docker",
+      "robot",
+      "render",
+      "input",
+      "systemd-journal",
+      "radxa"
+    ],
+    "name": "radxa",
+    "uid": 1000
+  }
+}

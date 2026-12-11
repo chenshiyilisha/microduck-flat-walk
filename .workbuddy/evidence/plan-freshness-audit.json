@@ -1,0 +1,99 @@
+{
+  "verdict": "PLAN_FRESHNESS_OK",
+  "n_pass": 15,
+  "n_fail": 0,
+  "failed": [],
+  "layers": {
+    "audit": 2,
+    "same": 3,
+    "strength": 2,
+    "enhancement": 1,
+    "board": 2,
+    "plan": 5
+  },
+  "status": {
+    "bound": true,
+    "age_days": 0,
+    "freshness": "FRESH",
+    "dryrun": true,
+    "safe_to_replay": true,
+    "verdict": "PLAN_FRESHNESS_OK"
+  },
+  "checks": [
+    {
+      "name": "audit_sources_nonempty",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "audit_source_sha_match",
+      "status": "PASS",
+      "detail": "ac={'stale_no_hide': True, 'evidence_first': True}"
+    },
+    {
+      "name": "same_timestamp_signal",
+      "status": "PASS",
+      "detail": "Anthropic timestamps signal + plan.surface_asof"
+    },
+    {
+      "name": "same_stale_not_hidden",
+      "status": "PASS",
+      "detail": "过期不隐藏 + STALE 必须禁止重放"
+    },
+    {
+      "name": "same_evidence_first",
+      "status": "PASS",
+      "detail": "一手证据优先 + 计划绑定证据指纹"
+    },
+    {
+      "name": "strength_injectable_today",
+      "status": "PASS",
+      "detail": "today 参数可注入，负对照不依赖真实日期"
+    },
+    {
+      "name": "strength_fingerprint_bound",
+      "status": "PASS",
+      "detail": "网关生成规范指纹，计划携带 64-hex sha256"
+    },
+    {
+      "name": "enhancement_day_granularity",
+      "status": "PASS",
+      "detail": "asof 日粒度；小时粒度属 ENHANCEMENT 非缺失"
+    },
+    {
+      "name": "board_ssh_banner_unstable",
+      "status": "PASS",
+      "detail": "TCP22 OPEN 但 banner 空 / paramiko 10054 ⇒ 本轮未写板"
+    },
+    {
+      "name": "board_plan_still_offline",
+      "status": "PASS",
+      "detail": "无实时板证，计划仍须标 offline_evidence"
+    },
+    {
+      "name": "plan_sha_bound",
+      "status": "PASS",
+      "detail": "sha=8cc8ff66ceb5a360"
+    },
+    {
+      "name": "plan_asof_bound",
+      "status": "PASS",
+      "detail": "asof=2026-12-05 want=2026-12-05"
+    },
+    {
+      "name": "plan_fresh_safe",
+      "status": "PASS",
+      "detail": "freshness=FRESH recorded=FRESH safe=True"
+    },
+    {
+      "name": "plan_stale_red",
+      "status": "PASS",
+      "detail": "注入 +2 天必须变 STALE 且禁止重放"
+    },
+    {
+      "name": "plan_no_write_tokens",
+      "status": "PASS",
+      "detail": "PLAN_ONLY 行不得携带写 intent token（BLOCKED 行的解释不算）"
+    }
+  ]
+}

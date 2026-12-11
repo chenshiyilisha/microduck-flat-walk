@@ -1,0 +1,17 @@
+{
+  "host": "192.168.50.216",
+  "observed_at": "2026-12-06T17:49:00+08:00",
+  "ssh_banner_ok": true,
+  "ping_ok": true,
+  "robotd_active": true,
+  "ttyS2_present": true,
+  "any_joint_reply": false,
+  "joints_len": 0,
+  "rx_bytes": 0,
+  "bad_checksums": 0,
+  "healthy": false,
+  "ticks": 0,
+  "startup_failures": 106,
+  "phase": "waiting_for_bus",
+  "capture": "md_online_probe_board.py + md_system_health_probe_board.py via md_board_runner.py, read-only; ttyS2 existed with stty 1000000 (design baud)"
+}

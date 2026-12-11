@@ -1,0 +1,58 @@
+{
+  "backup_suffix": ".bak-20261204-214559",
+  "collected_at_utc": "2026-12-04T13:46:04.151541+00:00",
+  "copied": {
+    "md_wifi_qr_daemon.py": {
+      "bytes": 5072,
+      "dst": "/opt/robot/wifi-qr/md_wifi_qr_daemon.py",
+      "gid": 989,
+      "mode": "0o750",
+      "status": "OK",
+      "uid": 987
+    },
+    "md_wifi_qr_trigger.py": {
+      "bytes": 1287,
+      "dst": "/opt/robot/wifi-qr/md_wifi_qr_trigger.py",
+      "gid": 989,
+      "mode": "0o750",
+      "status": "OK",
+      "uid": 987
+    }
+  },
+  "daemon_reload": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "enable": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "is_active": {
+    "err": "",
+    "out": "active",
+    "rc": 0
+  },
+  "main_pid": {
+    "err": "",
+    "out": "15886",
+    "rc": 0
+  },
+  "proc_groups": "Groups:\t987 989 ",
+  "provenance": "QR_DAEMON_DEPLOY",
+  "restart": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "rollback": "systemctl disable --now md-wifi-qr.service; rm /etc/systemd/system/md-wifi-qr.service; systemctl daemon-reload; restore .bak files if needed",
+  "runner_rc": 0,
+  "socket": {
+    "err": "",
+    "out": "/run/wifi-qr/scan.sock 600 btd:btd",
+    "rc": 0
+  },
+  "unit_installed": true,
+  "verdict": "QR_DAEMON_DEPLOY_OK"
+}

@@ -1,0 +1,16 @@
+{
+  "before": {
+    "out": "ExecMainStatus=78\nActiveState=failed\nSubState=failed\n",
+    "rc": 0,
+    "state": {
+      "active": false,
+      "failed": true
+    }
+  },
+  "collected_at_utc": "2026-12-05T08:04:34.431618+00:00",
+  "result": "DRY_RUN_OK",
+  "robotd_healthy": true,
+  "robotd_reason": null,
+  "runner_rc": 0,
+  "unit": "gamesir-xboxd.service"
+}

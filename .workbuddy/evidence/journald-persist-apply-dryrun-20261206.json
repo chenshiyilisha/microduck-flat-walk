@@ -1,0 +1,20 @@
+{
+  "collected_at_utc": "2026-12-06T03:24:48.031642+00:00",
+  "pre": {
+    "conf": {
+      "err": "",
+      "out": "26:Storage=persistent\n",
+      "rc": 0
+    },
+    "storage_persistent": true
+  },
+  "provenance": "JOURNALD_PERSIST_APPLY",
+  "result": "DRY_RUN_OK",
+  "runner_rc": 0,
+  "tmpfiles_line": "z /var/log/journal 2755 root systemd-journal - -",
+  "would_do": [
+    "mkdir -p /var/log/journal",
+    "systemd-tmpfiles --create --prefix /var/log/journal",
+    "journalctl --flush"
+  ]
+}

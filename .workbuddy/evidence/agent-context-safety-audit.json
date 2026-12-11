@@ -1,0 +1,125 @@
+{
+  "verdict": "AGENT_CONTEXT_SAFETY_AUDIT_OK",
+  "n_pass": 22,
+  "n_fail": 0,
+  "layers": {
+    "AUDIT": 4,
+    "SAME": 8,
+    "DIFFERENT": 2,
+    "ENHANCEMENT": 2,
+    "OUR_STRENGTH": 3,
+    "BOARD": 3
+  },
+  "checks": [
+    {
+      "name": "audit_sources_nonempty",
+      "status": "PASS",
+      "detail": "empty=[]"
+    },
+    {
+      "name": "audit_anchors_sha_match",
+      "status": "PASS",
+      "detail": "ac={'anthropic': True, 'langgraph': True, 'mcp': True, 'openai': True}"
+    },
+    {
+      "name": "audit_urls_and_dates_recorded",
+      "status": "PASS",
+      "detail": "sources=4"
+    },
+    {
+      "name": "audit_raw_files_exist",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "same_smallest_high_signal",
+      "status": "PASS",
+      "detail": "anthropic token principle + our token budget"
+    },
+    {
+      "name": "same_token_efficient_tool",
+      "status": "PASS",
+      "detail": "tool output must be token efficient"
+    },
+    {
+      "name": "same_timestamp_signal",
+      "status": "PASS",
+      "detail": "timestamps are important signals + our asof"
+    },
+    {
+      "name": "same_human_approval_gate",
+      "status": "PASS",
+      "detail": "pause before critical action + plan-only"
+    },
+    {
+      "name": "same_model_controlled",
+      "status": "PASS",
+      "detail": "MCP tools model-controlled + our write-token denylist"
+    },
+    {
+      "name": "same_annotations_untrusted",
+      "status": "PASS",
+      "detail": "annotations untrusted + our forced contract check"
+    },
+    {
+      "name": "same_human_in_loop",
+      "status": "PASS",
+      "detail": "human in the loop + human pose step"
+    },
+    {
+      "name": "same_attention_budget",
+      "status": "PASS",
+      "detail": "finite attention budget + bounded tokens"
+    },
+    {
+      "name": "different_persistent_resume_not_missing",
+      "status": "PASS",
+      "detail": "LangGraph durable resume is framework design, not our missing safety gate"
+    },
+    {
+      "name": "different_jit_reference_paradigm",
+      "status": "PASS",
+      "detail": "just-in-time identifiers paradigm documented (see ENHANCEMENT)"
+    },
+    {
+      "name": "enhancement_snapshot_has_no_evidence_ref",
+      "status": "PASS",
+      "detail": "our snapshot carries result not ref; can add just-in-time ref"
+    },
+    {
+      "name": "enhancement_openai_unverified_not_missing",
+      "status": "PASS",
+      "detail": "OpenAI page landed as JS shell; UNVERIFIED, not judged MISSING"
+    },
+    {
+      "name": "strength_write_token_denylist",
+      "status": "PASS",
+      "detail": "forced denylist stronger than trusting annotations"
+    },
+    {
+      "name": "strength_dynamic_next_negative",
+      "status": "PASS",
+      "detail": "next tracks blockers with negative control"
+    },
+    {
+      "name": "strength_gate_open_still_dryrun",
+      "status": "PASS",
+      "detail": "even gate-open must stay plan-only"
+    },
+    {
+      "name": "board_gate_closed",
+      "status": "PASS",
+      "detail": "offline board evidence: gate closed"
+    },
+    {
+      "name": "board_offline_ground_labeled",
+      "status": "PASS",
+      "detail": "snapshot declares offline ground + asof"
+    },
+    {
+      "name": "board_absent_live_field_not_evidence",
+      "status": "PASS",
+      "detail": "absence of live field is not evidence board unreachable/reachable"
+    }
+  ]
+}

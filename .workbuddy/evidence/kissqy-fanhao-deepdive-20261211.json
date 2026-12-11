@@ -1,0 +1,43 @@
+{
+  "asof": "2026-12-11",
+  "scope": "kissqy/fanhao 深挖：一手源码与 10-15 原文 §4/§5.5/§6.1",
+  "sources": [
+    "https://raw.githubusercontent.com/fanhao375/microduck-replica/master/docs/HD1910-20261015-IMU乱跳根因与陀螺融合上机.md",
+    "https://raw.githubusercontent.com/fanhao375/microduck-replica/master/tools/radxa/onboard-analysis/judge_block.py",
+    "https://raw.githubusercontent.com/fanhao375/microduck-replica/master/tools/radxa/onboard-analysis/duck_rec.py",
+    "https://raw.githubusercontent.com/fanhao375/microduck-replica/master/docs/HD1910-20261023-总线IMU自动识别.md",
+    "https://api.github.com/repos/fanhao375/microduck-replica/releases?per_page=5"
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "title": "IMU 判据静默 bug（已修）",
+      "detail": "旧版读 imu.gravity 且用上一帧 gyro；上游 duck_rec 实为 safety.gravity，judge_block 要求 publish 本帧 gyro / shadow 下一帧 gyro，只数 0.015<dt<0.030 的直立走路帧。"
+    },
+    {
+      "id": "F2",
+      "title": "判据自身被滤波延迟骗（已固化为负对照）",
+      "detail": "陀螺三点中值晚一帧、fusion.fused 未过中值；错帧在快转时会造成 >5° 假红。硬判定 realign_long/realign_gap/fallback/follow 一次即退回 chip；accepted/rejected/slew 摔倒前 1s 或倾角≥30° 豁免，其余≥3 次退回。"
+    },
+    {
+      "id": "F3",
+      "title": "融合状态机参数（一手，未照搬）",
+      "detail": "θ<6° 信芯片、τ=0.66s；θ≥6° 不信；连续不信 0.5s 静止一步对齐/运动中≤5°/s slew；只管倾斜不管航向；用报告序号×10ms 不用主机时间；陀螺断档>100ms 后等芯片平稳 0.5s。100Hz 原始日志已录但门限未重定。"
+    },
+    {
+      "id": "F4",
+      "title": "转向弱量化指纹（已固化新判据）",
+      "detail": "原地右转 58→15°/s、左转 84→19°/s、边走边转 61~79→-4~11°/s（含反向）；关节 std 比髋偏航 57~95%、髋横滚 31~56%、膝 48~55%、髋俯仰 45~67%；上游标未解决、推断与 IMU 无关。"
+    },
+    {
+      "id": "F5",
+      "title": "总线 IMU 协议识别与回滚闸门（借鉴，未上板）",
+      "detail": "20261023c：imu_protocol=auto/feetech/dxl2，ScrapMeta DXL2 ID200 地址124/12字节、身份 d8 27 01、陀螺小端 i16 17.5 mdps/LSB；探测不改芯片身份/波特率/EEPROM，不构成模块身份认证。12.8 release：装新主程序后会验能否带起走路模型，带不起来自动换回。"
+    }
+  ],
+  "verdicts": {
+    "imu_gyro_consistency": "UNVERIFIED_RESOLUTION PASS1 FAIL0 UNVERIFIED2 (p95=120.48ms)",
+    "turn_authority": "UNVERIFIED_RESOLUTION PASS1 FAIL0 UNVERIFIED4 (历史帧零摇杆且 p95=120.3ms)"
+  },
+  "ship_verdict": "NOT_SHIPPABLE"
+}

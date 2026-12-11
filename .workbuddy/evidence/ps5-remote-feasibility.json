@@ -1,0 +1,78 @@
+{
+  "verdict": "PS5_BOARD_NOT_PAIRED",
+  "stack_ok": true,
+  "paired": false,
+  "padd_ok": false,
+  "phys_gate_open": false,
+  "paired_macs": [],
+  "dualsense_node_present": false,
+  "hid_playstation": "disabled",
+  "gilrs_db": {
+    "bt": [
+      "050000004c050000e60c000000010000,PS5 Controller,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:a3,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:a4,rightx:a2,righty:a5,start:b9,touchpad:b13,x:b0,y:b3,platform:Linux,",
+      "050000004c050000e60c000000810000,PS5 Controller,a:b0,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b10,leftshoulder:b4,leftstick:b11,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:a5,rightx:a3,righty:a4,start:b9,x:b3,y:b2,platform:Linux,"
+    ],
+    "usb": [
+      "030000004c050000e60c000011010000,PS5 Controller,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:a3,leftx:a0,lefty:a1,misc1:b14,rightshoulder:b5,rightstick:b11,righttrigger:a4,rightx:a2,righty:a5,start:b9,touchpad:b13,x:b0,y:b3,platform:Linux,",
+      "030000004c050000e60c000011810000,PS5 Controller,a:b0,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b10,leftshoulder:b4,leftstick:b11,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:a5,rightx:a3,righty:a4,start:b9,x:b3,y:b2,platform:Linux,"
+    ],
+    "all_linux_ds": [
+      "050000004c050000e60c000000010000,PS5 Controller,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:a3,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:a4,rightx:a2,righty:a5,start:b9,touchpad:b13,x:b0,y:b3,platform:Linux,",
+      "050000004c050000e60c000000810000,PS5 Controller,a:b0,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b10,leftshoulder:b4,leftstick:b11,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:a5,rightx:a3,righty:a4,start:b9,x:b3,y:b2,platform:Linux,",
+      "030000004c050000e60c000011010000,PS5 Controller,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:a3,leftx:a0,lefty:a1,misc1:b14,rightshoulder:b5,rightstick:b11,righttrigger:a4,rightx:a2,righty:a5,start:b9,touchpad:b13,x:b0,y:b3,platform:Linux,",
+      "030000004c050000e60c000011810000,PS5 Controller,a:b0,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b10,leftshoulder:b4,leftstick:b11,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:a5,rightx:a3,righty:a4,start:b9,x:b3,y:b2,platform:Linux,"
+    ]
+  },
+  "checks": [
+    {
+      "name": "gilrs_db_bt_dualsense_mapping",
+      "status": "PASS",
+      "detail": "Linux BT DualSense GUID 0500... 条目数=2"
+    },
+    {
+      "name": "gilrs_db_usb_dualsense_mapping",
+      "status": "PASS",
+      "detail": "Linux USB DualSense GUID 0300... 条目数=2"
+    },
+    {
+      "name": "control48_gilrs_0_11",
+      "status": "PASS",
+      "detail": "control48 padd Cargo.toml gilrs=0.11（按 build 锚）"
+    },
+    {
+      "name": "kernel_present",
+      "status": "PASS",
+      "detail": "uname=6.1.115-vendor-rk35xx"
+    },
+    {
+      "name": "hid_playstation_status_recorded",
+      "status": "PASS",
+      "detail": "CONFIG_HID_PLAYSTATION=disabled (disabled 不等于不可用：BT 有 hid-generic 映射)"
+    },
+    {
+      "name": "bluez_present",
+      "status": "PASS",
+      "detail": "bluetoothctl bluetoothctl: 5.82"
+    },
+    {
+      "name": "userspace_hid_off",
+      "status": "PASS",
+      "detail": "UserspaceHID=false 表示走内核 hidp（BT 手柄低 CPU）"
+    },
+    {
+      "name": "official_pair_path_exists",
+      "status": "PASS",
+      "detail": "pad.status 指示 `sudo robotctl pad pair` 官方配对路径存在"
+    },
+    {
+      "name": "padd_status_recorded",
+      "status": "PASS",
+      "detail": "padd.service ActiveState=failed/other"
+    }
+  ],
+  "sources": {
+    "probe": "E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/ps5-pad-stack-probe.json",
+    "gilrs_db": "E:/WorkBuddy/2026-10-23-08-26-15/.upstream/firmware-deep-dive-20261202/.cargo-home-wsl/registry/src/index.crates.io-1949cf8c6b5b557f/gilrs-0.11.2/SDL_GameControllerDB/gamecontrollerdb.txt",
+    "cargo": "E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/control48-padd-Cargo.toml"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "verdict": "BUS_FAULT_SEMANTICS_AUDIT_OK",
+  "n_pass": 13,
+  "n_fail": 0,
+  "sources": {
+    "dynamixel_issue113": {
+      "url": "https://github.com/dynamixel-community/dynamixel_hardware/issues/113",
+      "checked": "2026-12-05",
+      "facts": {
+        "read_tolerance": "read_error_tolerance (default 5)",
+        "write_tolerance": "write_error_tolerance (default 5)",
+        "on_error": "torque off, disconnect, controllers deactivated",
+        "write_guard": "write() sends nothing until the first successful read after activation",
+        "finite": "whole batch is rejected",
+        "per_joint_torque": "Torque state is tracked per joint"
+      }
+    },
+    "orca_core_feetech": {
+      "url": "https://github.com/orcahand/orca_core/blob/main/orca_core/hardware/feetech_client.py",
+      "checked": "2026-12-05",
+      "facts": {
+        "flush": "_flush_input_buffer()",
+        "error_bits": "input_voltage angle_sensor overheating overcurrent overload",
+        "throttle": "STATUS_WARN_INTERVAL_S = 5.0",
+        "connect_purity": "connecting must never make the hand stiffen, move, or burn an EEPROM write"
+      }
+    },
+    "ros2_node_lifecycle": {
+      "url": "https://design.ros2.org/articles/node_lifecycle.html",
+      "checked": "2026-12-05",
+      "facts": {
+        "primary_states": "Unconfigured Inactive Active Finalized",
+        "error_state": "ErrorProcessing",
+        "inactive_semantics": "will not receive any execution time to read topics"
+      }
+    }
+  },
+  "board_state": {
+    "startup_failures": 5594,
+    "consecutive_errors": 0,
+    "ticks": 0,
+    "degraded": true,
+    "healthy_false": true
+  },
+  "checks": [
+    {
+      "name": "same_read_failure_escalation",
+      "status": "PASS",
+      "class": "SAME",
+      "detail": "SAME 读失败连续 N 次升级：本地 [update_gate] max_consecutive_errors=10 → unhealthy；开源 read_error_tolerance=5 → ERROR（阈值不同，机制同构）"
+    },
+    {
+      "name": "same_late_reply_guard",
+      "status": "PASS",
+      "class": "SAME",
+      "detail": "SAME 迟到应答防护：本地 SyncTrace 计数 complete_but_late/accepted_complete_but_late/late_bytes，只接受 deadline 内完整帧；开源 _flush_input_buffer() 刷缓冲，语义同为不让迟到包被当当前应答"
+    },
+    {
+      "name": "same_error_byte_detected",
+      "status": "PASS",
+      "class": "SAME",
+      "detail": "SAME 舵机错误位检测：本地 Decoder 解析 bytes[4]=error，accept_sync_status 对 error!=0 整帧报错；开源解码 5 位硬件错误（粒度不同，见 enhancement）"
+    },
+    {
+      "name": "same_write_guard_and_purity",
+      "status": "PASS",
+      "class": "SAME",
+      "detail": "SAME 首读前不写 + 扭矩实证：本地 for_startup 无 UART traffic、adopt_torque_state 读 reg40 采纳、verify_torque 回读确认；开源 write guard（首读前 write 不发命令）+ connect purity"
+    },
+    {
+      "name": "same_health_two_axis",
+      "status": "PASS",
+      "class": "SAME",
+      "detail": "SAME 健康二维分离：本地 healthy/degraded 双轴，update_gate 注释明写 battery/temperature/loop/bus 不得进入 verdict；对照 ROS2 软件状态≠物理状态的同构约束"
+    },
+    {
+      "name": "different_on_error_action",
+      "status": "PASS",
+      "class": "DIFFERENT",
+      "detail": "DIFFERENT 错误处置：开源 on_error = torque off + disconnect + controllers deactivated；本地 unhealthy = 更新系统回滚判定，不直接断力。物理门未开时无实际差别；上电后是否引入自主断力须单独评估（跌倒场景自主断力有代价），不判缺失"
+    },
+    {
+      "name": "enhancement_error_bit_decode",
+      "status": "PASS",
+      "class": "ENHANCEMENT",
+      "detail": "ENHANCEMENT 错误位粒度：本地 error!=0 整帧失败（无法区分欠压/过流/过载）；开源 hardware_error_bits 五位解码 + take_hardware_alerts() + 5s 节流。当前板证 rx_bytes=0 属超时非错误位，此项只影响后续有应答场景的定位效率"
+    },
+    {
+      "name": "enhancement_write_error_budget_unverified",
+      "status": "PASS",
+      "class": "ENHANCEMENT",
+      "detail": "ENHANCEMENT/UNVERIFIED 写方向独立预算：开源 write_error_tolerance=5 独立计数；本地 control48 稀疏快照只见读方向 consecutive_errors。快照可能缺文件，按 Absent fields are not evidence，标 UNVERIFIED 而非断言板上缺失"
+    },
+    {
+      "name": "our_strength_release_vs_board_fault",
+      "status": "PASS",
+      "class": "OUR_STRENGTH",
+      "detail": "OUR_STRENGTH 板级故障不污染发布判据：no robot on the motor bus 走 degraded 而非 unhealthy，未供电台架不会被逐个回滚。这一设计可直接回馈上游 ROS2 lifecycle 实践"
+    },
+    {
+      "name": "board_health_two_axis_consistent",
+      "status": "PASS",
+      "class": "BOARD",
+      "detail": "板证 degraded=true 且 healthy=false 与 control48 describe(false,true,...) 语义一致（degraded 时 healthy 必为 false，不是矛盾读数）"
+    },
+    {
+      "name": "board_reason_is_startup_gate",
+      "status": "PASS",
+      "class": "BOARD",
+      "detail": "板证 reason 走 motor bus startup 分支 + 全 ID missing，与源码 degraded 路径吻合"
+    },
+    {
+      "name": "board_startup_gate_combination_valid",
+      "status": "PASS",
+      "class": "BOARD",
+      "detail": "板证 startup_failures=5594 / consecutive_errors=0 / ticks=0：启动门失败时 failures 累加但控制循环未启动（ticks=0、consecutive_errors=0）是正当组合，不是读数矛盾"
+    },
+    {
+      "name": "opensource_anchors_present",
+      "status": "PASS",
+      "class": "META",
+      "detail": "三个一手来源 URL + 查证日期 + 13 条事实锚齐全"
+    }
+  ],
+  "boundary": "静态一手源码+板证对照，非物理断力/回滚实测；DIFFERENT/ENHANCEMENT 项落地须用户拍板且先恢复总线；物理门仍关，ship_verdict=NOT_SHIPPABLE"
+}

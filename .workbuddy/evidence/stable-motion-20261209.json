@@ -1,0 +1,132 @@
+{
+  "verdict": "STABLE_MOTION_GATE_BLOCKED",
+  "n_pass": 13,
+  "n_fail": 4,
+  "layers": {
+    "AUDIT": 2,
+    "BUS": 3,
+    "GATE": 6,
+    "READY": 2,
+    "PATH": 4
+  },
+  "checks": [
+    {
+      "name": "probe_present",
+      "layer": "AUDIT",
+      "status": "PASS",
+      "detail": "实时板证 JSON 已加载"
+    },
+    {
+      "name": "fields_complete",
+      "layer": "AUDIT",
+      "status": "PASS",
+      "detail": "guard 6 条件 + ready/policy 字段齐全"
+    },
+    {
+      "name": "bus_all_fresh",
+      "layer": "BUS",
+      "status": "PASS",
+      "detail": "15/15 关节 fresh"
+    },
+    {
+      "name": "bus_rx_nonzero",
+      "layer": "BUS",
+      "status": "PASS",
+      "detail": "rx_bytes=336"
+    },
+    {
+      "name": "bus_calibrated",
+      "layer": "BUS",
+      "status": "PASS",
+      "detail": "native.calibration_complete"
+    },
+    {
+      "name": "gate_home_phase",
+      "layer": "GATE",
+      "status": "PASS",
+      "detail": "mode=motion 且 startup_pose_ready"
+    },
+    {
+      "name": "gate_joints_fresh",
+      "layer": "GATE",
+      "status": "PASS",
+      "detail": "all_joints_fresh"
+    },
+    {
+      "name": "gate_imu_ready",
+      "layer": "GATE",
+      "status": "PASS",
+      "detail": "imu_ready + mount_verified"
+    },
+    {
+      "name": "gate_torque_confirmed",
+      "layer": "GATE",
+      "status": "FAIL",
+      "detail": "torque_enabled + torque_state_confirmed"
+    },
+    {
+      "name": "gate_at_home",
+      "layer": "GATE",
+      "status": "FAIL",
+      "detail": "max_joint_error=133.54296524698296° (阈值 5.0°)"
+    },
+    {
+      "name": "gate_upright",
+      "layer": "GATE",
+      "status": "PASS",
+      "detail": "tilt=6.652359111331883° (阈值 10.0°)"
+    },
+    {
+      "name": "guard_ready_3frames",
+      "layer": "READY",
+      "status": "FAIL",
+      "detail": "ready=False stable=0"
+    },
+    {
+      "name": "policy_running",
+      "layer": "READY",
+      "status": "FAIL",
+      "detail": "policy_enabled=False"
+    },
+    {
+      "name": "path_no_auto_write",
+      "layer": "PATH",
+      "status": "PASS",
+      "detail": "判定器零写板：不 enable/torque/intent"
+    },
+    {
+      "name": "path_home_before_torque",
+      "layer": "PATH",
+      "status": "PASS",
+      "detail": "顺序护栏：先回 HOME(实际位置)→torque→guard 3 帧→policy"
+    },
+    {
+      "name": "path_human_for_pose",
+      "layer": "PATH",
+      "status": "PASS",
+      "detail": "fold/HOME 零位属物理门：需人手摆姿，软件不得代劳"
+    },
+    {
+      "name": "path_stop_not_estop",
+      "layer": "PATH",
+      "status": "PASS",
+      "detail": "deadman/robot.stop 是功能停止非硬件 E-Stop，amble 前硬度门仍需拍板"
+    }
+  ],
+  "failed": [
+    "gate_torque_confirmed",
+    "gate_at_home",
+    "guard_ready_3frames",
+    "policy_running"
+  ],
+  "level": "L2_GUARD_BLOCKED",
+  "guard_reason": "尚未完成回 HOME，或正在卸力 / 关机",
+  "can_actuate": false,
+  "probe": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\online-probe-20261209.json",
+  "path": [
+    "L0→L1: 总线已健康（15/15 fresh、IMU ready），无需硬件干预",
+    "L1→L2: 人手把机身摆回 fold/HOME 姿，使 max_joint_error<=5°、tilt<=10°",
+    "L2→L3: 确认姿态后上力（torque），guard 连续 3 帧 ready（80ms 内新鲜）",
+    "L3→L4: 加载/启动 policy；先 stand 五项稳定，再低速 walk（>=0.15m/s）"
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  {"button": "Start"},
+  {"button": "South"},
+  {"button": "LeftTrigger"},
+  {"button": "Select"},
+  {"button": "DPadRight"},
+  {"axis": "left_y", "value": 0.7},
+  {"axis": "right_x", "value": -0.5},
+  {"axis": "RightTrigger2", "value": 0.8}
+]

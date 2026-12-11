@@ -1,0 +1,53 @@
+{
+  "captured_at_epoch": 1796559174.6574316,
+  "collected_at_utc": "2026-12-06T12:12:53.832163+00:00",
+  "health_csv": {
+    "data_rows": 117,
+    "found": true,
+    "good_lines": 0,
+    "has_joints": false,
+    "header": "wall,volts,motor_max_c,motor_hottest,motor_mean_c,cpu_c,cpu_mhz,wlan,wlan_dbm,bt_conn",
+    "last_line": "1796559174.73,8.086,24.0,right_hip_yaw,22.4,54.375,1800,up,-50,0",
+    "path": "/home/radxa/r17/rec/health-20261206-201154-bb980b7.csv",
+    "rec_error_lines": 0,
+    "size": 7651,
+    "total_lines": 118
+  },
+  "journal_log": {
+    "data_rows": 3757,
+    "found": true,
+    "good_lines": 0,
+    "has_joints": false,
+    "header": "Dec 06 13:11:09.422348 microduck kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]",
+    "last_line": "Dec 06 20:12:48.460273 microduck sudo[7745]: pam_unix(sudo:session): session opened for user root(uid=0) by radxa(uid=1000)",
+    "path": "/home/radxa/r17/rec/journal-20261206-201155-bb980b7.log",
+    "rec_error_lines": 0,
+    "size": 478792,
+    "total_lines": 3757
+  },
+  "journal_real": true,
+  "provenance": "BLACKBOX_VERIFY_BOARD",
+  "recording_real": true,
+  "run_jsonl": {
+    "data_rows": 3010,
+    "found": true,
+    "good_lines": 3010,
+    "has_joints": true,
+    "header": "{\"t\":8671.054860102,\"policy\":\"held\",\"move\":{\"applied\":[0.0,0.0,0.0],\"limited_by\":[\"deadman\"],\"requested\":[0.0,0.0,0.0]},\"joints\":[-0.17333982903107745,-0.136524",
+    "last_line": "{\"t\":8731.235649574,\"policy\":\"held\",\"move\":{\"applied\":[0.0,0.0,0.0],\"limited_by\":[\"deadman\"],\"requested\":[0.0,0.0,0.0]},\"joints\":[-0.17333982903107745,-0.13652429012182207,1.3406992086120504,1.0461748973380072,-0.5092816215780329,2.27642748",
+    "path": "/home/radxa/r17/rec/run-20261206-201154-bb980b7.jsonl",
+    "rec_error_lines": 0,
+    "size": 3607525,
+    "total_lines": 3010
+  },
+  "runner_rc": 0,
+  "services": {
+    "duck-journal.service": "active",
+    "duck-rec.service": "active"
+  },
+  "units_enabled": {
+    "duck-journal.service": "enabled",
+    "duck-rec.service": "enabled"
+  },
+  "verdict": "BLACKBOX_VERIFIED"
+}

@@ -1,0 +1,102 @@
+{
+  "verdict": "NOT_DIRECTLY_PORTABLE",
+  "mode": "real",
+  "n_checks": 11,
+  "n_portable": 3,
+  "n_recab": 1,
+  "n_not_portable": 5,
+  "n_unverified": 1,
+  "n_source_only": 1,
+  "checks": [
+    {
+      "name": "time_base",
+      "level": "NOT_PORTABLE",
+      "upstream": "report_seq*10ms",
+      "ours": "LSM6DSV16X bus 源走 SflpDecoder，无 BNO08x 报告序号；落盘 p95≈120ms 非 50Hz",
+      "why": "上游 fusion 的 dt=step*0.01s 依赖 BNO08x 每 10ms 一条报告；我方无该序号，照搬会把 dt 算错 → 姿态缓慢漂移（数字看着合理）",
+      "action": "先在 bus 源上 Phase0 观测是否跳变；如切 module 源须用其真实 ODR/序号重建时间基准，禁照搬 0.01s"
+    },
+    {
+      "name": "gate_constants",
+      "level": "RECALIBRATE",
+      "upstream": "6° / 0.66s / 0.5s / 5°·s⁻¹",
+      "ours": "上游原文 §6.3：50Hz 录像定的初值，100Hz 原始日志尚未重定；我方芯片不同更不能直接套",
+      "why": "阈值是给 BNO085 乱跳分布定的；我方 bus 源 SFLP 板内融合，跳变分布未知",
+      "action": "若将来上 gyro 融合，先录我机 50Hz/100Hz 原始帧重定；当前不得声称已验证"
+    },
+    {
+      "name": "fusion_axis_and_source",
+      "level": "NOT_PORTABLE",
+      "upstream": "sensor 系积分 + mount 只在 sample() 做一次；融合对象是 BNO085 芯片姿态",
+      "ours": "bus id200 LSM6DSV16X over SPI (SflpDecoder) ; chip SFLP onboard (gyro bias estimated on chip)",
+      "why": "bus 源 LSM6DSV16X 的 SFLP 已在板内融合并估 bias；再叠一层 gyro_fusion 是重复纠偏，且 mount 与 sensor 系不同（README §0：DuckBuddy 总线板线明确不装 gyro_fusion）",
+      "action": "bus 源不装 gyro_fusion；只有 BNO08x 输入路径才是该算法的适用对象"
+    },
+    {
+      "name": "imu_role",
+      "level": "NOT_PORTABLE",
+      "upstream": "BNO085 接 I2C4(0x4B)，可作躯干姿态源",
+      "ours": "0x6A = D1 板载 U12(LSM6DSV16XTR)，按 fanhao 安装规则永不作躯干模块；躯干模块须 0x6B(SA0 接高)，而我板 i2c-3 实测无 0x6B；head_imu 是 BMI088",
+      "why": "把 0x6A 当躯干源会让姿态判据测量错对象，verify-imu 拦不住",
+      "action": "BLOCKED_HEAD_IMU_AMBIGUITY：0x6A 禁作躯干源；先物理确认 0x6B 模块是否存在"
+    },
+    {
+      "name": "shadow_mode_default_off",
+      "level": "PORTABLE",
+      "upstream": "默认 chip，gyro 手动切；新算法先陪跑再发布；panic→disabled→回退 chip",
+      "ours": "我方任何新融合都应对照此治理：默认不改行为 + 出错回退",
+      "why": "这是与芯片无关的发布治理，可直接借鉴；注意 SOURCE_ONLY 不等于已实现",
+      "action": "作为未来写板时的强制闸门，不宣称当前板上已有"
+    },
+    {
+      "name": "config_key_write",
+      "level": "PORTABLE",
+      "upstream": "IMU-MODULE §4.4 configure.py, not nano/sed",
+      "ours": "Config 带 #[serde(deny_unknown_fields)] 且为 JSON；先注册键再写，禁 nano/sed 手加重复键",
+      "why": "写错键顺序整份配置加载失败（项目铁律），与芯片无关",
+      "action": "只作为流程借鉴；当前零写板"
+    },
+    {
+      "name": "installer_build_gate",
+      "level": "NOT_PORTABLE",
+      "upstream": "WANT_BUILD=1fa8438-feetech-ft6-control.43",
+      "ours": "板上 fanhao control.48，install.sh 会直接拒绝；只能当流程参考",
+      "why": "版本链不对，照抄命令会被拒或写错分支",
+      "action": "若要用现成安装器须先把板版本链对齐 control.43，属独立变更，当前不做"
+    },
+    {
+      "name": "id200_layout",
+      "level": "UNVERIFIED",
+      "upstream": "DXL2 addr124 / 12 bytes ; identity d8 27 01 ; gyro little-endian i16, 17.5 mdps/LSB ; quat xyz little-endian binary16, w rebuilt on host",
+      "ours": "一手只给寄存器地址/块长/身份三字节/陀螺scale/四元数编码，未给各字段在 12 字节内的具体偏移；且 @136 8 字节诊断未接入",
+      "why": "没有偏移就无法离线复现解码；编造偏移 = 假证据",
+      "action": "缺一手偏移或真机原始 12 字节样本时保持 UNVERIFIED，不写死布局"
+    },
+    {
+      "name": "probe_not_identity",
+      "level": "PORTABLE",
+      "upstream": "protocol+layout only, NOT module identity auth",
+      "ours": "探测只确认协议/布局；DXL2 上力须先绑定标定与方向确认",
+      "why": "这是安全边界，不是芯片参数，可直接借鉴",
+      "action": "沿用：探测成功不得直接授权上力"
+    },
+    {
+      "name": "source_vs_enabled",
+      "level": "SOURCE_ONLY",
+      "upstream": "fork 有 source=lsm6dsv16x / bno08x 两条 RUST 路径",
+      "ours": "板上生效配置仍是 bus ID200，无 [trunk_imu] 段 ⇒ NOT_ENABLED；真机 INCONCLUSIVE_LIVE",
+      "why": "源码能切 ≠ 板上已开；把能力冒充启用会做出反向结论",
+      "action": "只记录能力；verdict 固定 NOT_ENABLED，待上板证据"
+    },
+    {
+      "name": "mount_recalib",
+      "level": "NOT_PORTABLE",
+      "upstream": "BNO08x 默认 [0.5,0.5,0.5,0.5] 有实机依据",
+      "ours": "bus mount [0.6171,...] written; LSM module default [1,0,0,0]=identity-unknown; must re-verify",
+      "why": "mount 按源分别标定；bus 的 [0.6171,...] 不能搬给 LSM，LSM 默认 [1,0,0,0] 是 honest unknown",
+      "action": "切源须两段式 verify-imu：站姿残余≤5° + 20s 内低头 15–30°、变化≥12° 且朝 +x（≤20°偏前）、连续 5 帧"
+    }
+  ],
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "算法思想(影子/回退/先查数据自洽再调参)可借鉴；参数/时间基准/字段/地址强绑 BNO085，不可直接搬。零写板。"
+}

@@ -1,0 +1,171 @@
+{
+  "verdict": "ESTOP_FAULT_DOMAIN_AUDIT_OK",
+  "n_pass": 20,
+  "n_fail": 0,
+  "anchors": {
+    "estop_architecture": {
+      "url": "https://www.skills.sh/rahulbachina/robotics-skills/estop-architecture",
+      "checked": "2026-12-05",
+      "facts": {
+        "one_rule": "remove hazardous energy WITHOUT any microcontroller, firmware, OS, or network in the path",
+        "chain": "E-stop button -> safety relay -> contactor -> motor power",
+        "gpio_isr": "An E-stop wired to a GPIO pin that triggers motor.stop() in an ISR is a functional stop",
+        "pwm": "PWM disable via firmware is not a safety stop",
+        "cat0": "Cat 0 Uncontrolled stop immediate removal of power",
+        "cat1": "Cat 1 Controlled stop power available to brake THEN power removed",
+        "cat2": "Cat 2 power LEFT ON NOT permitted for emergency stop",
+        "latching": "Mechanical latching; no automatic restart"
+      }
+    },
+    "fictionlab_failsafe": {
+      "url": "https://fictionlab.pl/blog/emergency-stops-watchdogs-and-failsafes-designing-safety-into-a-field-robot",
+      "checked": "2026-12-05",
+      "facts": {
+        "software_stop": "a zero geometry_msgs/Twist ... only as reliable as the CPU, the scheduler, the network",
+        "hw_coverage": "hardware path can cover CPU hangs, kernel panics, and rogue software",
+        "cmd_timeout": "Command timeout (short, roughly 100-500 ms)",
+        "heartbeat": "Link heartbeat timeout (medium, roughly 1-3 s)",
+        "loop_watchdog": "Control loop watchdog (short, hardware level) disables outputs independently",
+        "fault_domain": "A watchdog must run on a different fault domain than the thing it watches",
+        "no_restart": "will not restart hazardous motion without an explicit operator action"
+      }
+    },
+    "unitree_h1_estop": {
+      "url": "https://alphaxiv.org/abs/2611.15928v1",
+      "checked": "2026-12-05",
+      "facts": {
+        "independent_layer": "joint commands pass a safety layer that runs independently of the control software",
+        "estop_fall": "Pressing it removes balance control and the robot falls",
+        "fall_worse": "near an operator ... falling may be more dangerous than the reason for the stop",
+        "force_authority": "graded force authority with explicit responsibility"
+      }
+    },
+    "prism_humanoid": {
+      "url": "https://www.alphaxiv.org/abs/2603.22703v1",
+      "checked": "2026-12-05",
+      "facts": {
+        "cut_power_risk": "suddenly cutting power itself can cause catastrophic failure for humanoids",
+        "fallback": "E-stop must execute a fallback controller that keeps balance and reaches minimal-risk condition",
+        "policy_dependent": "safe-stop capability is policy-dependent",
+        "neutral_pose_not_always_safe": "returning to neutral pose is not always safe near people, obstacles, wet or uneven ground, or while carrying an object"
+      }
+    }
+  },
+  "board": {
+    "out": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"bus\":{\"consecutive_errors\":0,\"startup_failures\":5594},\"control_loop\":{\"achieved_hz\":null,\"last_tick_age_ms\":6031414,\"missed\":0,\"target_hz\":50.0,\"ticks\":0},\"degraded\":true,\"healthy\":false,\"imu\":{\"consecutive_stale_blocks\":0,\"ready\":false,\"stale_blocks\":0},\"reason\":\"motor bus startup: bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10152, bad_checksums=0\"}}\n\n",
+    "unhealthy": true,
+    "degraded": true,
+    "ticks_zero": true,
+    "bus_startup": true,
+    "missing15": true
+  },
+  "layers": {
+    "SAME": 8,
+    "DIFFERENT": 3,
+    "ENHANCEMENT": 3,
+    "OUR_STRENGTH": 3,
+    "BOARD": 3
+  },
+  "checks": [
+    {
+      "name": "same_deadman_twist_only",
+      "status": "PASS",
+      "detail": "gate() 明确只零 twist；head 保留（stale head 无害，stale velocity 会撞墙）"
+    },
+    {
+      "name": "same_deadman_test_asserts_head",
+      "status": "PASS",
+      "detail": "一手测试断言 twist 归零且 head 不变，不是凭注释"
+    },
+    {
+      "name": "same_deadman_500ms",
+      "status": "PASS",
+      "detail": "control48 SafetyConfig::deadman 默认 500ms，与 Fictionlab cmd timeout 100-500ms 上沿同量级"
+    },
+    {
+      "name": "same_limit_three_variants",
+      "status": "PASS",
+      "detail": "Limit 三变体：Deadman / Range / NotFinite，开源通常只报单一 error"
+    },
+    {
+      "name": "same_limit_log_throttle",
+      "status": "PASS",
+      "detail": "LIMIT_LOG_EVERY=50，首次+每50次报一次，避免 journal 每 tick 刷屏"
+    },
+    {
+      "name": "same_sole_write_handle",
+      "status": "PASS",
+      "detail": "Safety<T> 独占 RobotIo 写句柄，borrow checker 强制，非人工约定"
+    },
+    {
+      "name": "same_range_clamp",
+      "status": "PASS",
+      "detail": "目标按 ACTUATOR_MIN/MAX 裁剪后写出"
+    },
+    {
+      "name": "same_nonfinite_refused",
+      "status": "PASS",
+      "detail": "NaN/inf 整批拒绝并 hold 现姿，不是静默 clamp 到边界"
+    },
+    {
+      "name": "different_torque_is_bus_write",
+      "status": "PASS",
+      "detail": "set_torque 是 io.set_torque 软件寄存器写，不是硬件 power cut（estop-architecture 判为 functional stop）"
+    },
+    {
+      "name": "different_no_hardware_relay_in_source",
+      "status": "PASS",
+      "detail": "源码锚内无 safety relay / contactor / 电源切断实现；不虚构硬件能力"
+    },
+    {
+      "name": "different_biped_cut_power_risk_documented",
+      "status": "PASS",
+      "detail": "PRISM + H1-2 一手：双足直接断电会让机器人倒下，可能比触发停止的原因更危险 ⇒ 不把『无硬件 E-Stop』判缺失"
+    },
+    {
+      "name": "enhancement_stamp_watchdog_is_software_domain",
+      "status": "PASS",
+      "detail": "main.rs 用 tick stamp 判死循环→unhealthy：与被测控制循环同进程同 CPU 同故障域"
+    },
+    {
+      "name": "enhancement_safety_in_same_process",
+      "status": "PASS",
+      "detail": "Safety<T> 在 robotd 进程内，对照 H1-2 的独立进程安全层：故障域未分离（非功能缺失）"
+    },
+    {
+      "name": "enhancement_fault_domain_rule_recorded",
+      "status": "PASS",
+      "detail": "Fictionlab 一手规则：watchdog 必须与监视对象不同故障域；我们的 stamp 不满足，明确记录"
+    },
+    {
+      "name": "strength_deadman_armed_no_false_alarm",
+      "status": "PASS",
+      "detail": "从未被驱动的机器人不报 deadman 误警，只有真正失去 driver 才算 news"
+    },
+    {
+      "name": "strength_three_independent_counters",
+      "status": "PASS",
+      "detail": "Deadman/Range/NotFinite 三计数独立，避免一种 limit 饿死另一种的日志"
+    },
+    {
+      "name": "strength_board_fault_not_pollute_release",
+      "status": "PASS",
+      "detail": "板级故障走 degraded('motor bus startup: ...')，不误触发 release 回滚（复用第十轮已验证语义）"
+    },
+    {
+      "name": "board_bus_dead_consistency",
+      "status": "PASS",
+      "detail": "healthy=false + degraded=true + ticks=0 + 15 ID 全缺，启动门失败的正当组合"
+    },
+    {
+      "name": "board_no_estop_claim",
+      "status": "PASS",
+      "detail": "我们的 AI/PS5 网关不得把 robot.stop/relax 标为急停（functional stop ≠ E-Stop；否定语境不算）"
+    },
+    {
+      "name": "anchors_complete",
+      "status": "PASS",
+      "detail": "四个一手源 URL+日期+fact 齐全，开源对照方可成立"
+    }
+  ]
+}

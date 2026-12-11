@@ -1,0 +1,1330 @@
+{
+  "all_reg40_timeout": true,
+  "collected_at_utc": "2026-12-06T13:45:01.950406+00:00",
+  "errors": [
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10229, bad_checksums=0 port=\"/dev/ttyS2\" attempt=30",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:47:56+08:00 microduck robotd[970]: 2026-12-06T09:47:55.999908Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10229, bad_checksums=0 port=\"/dev/ttyS2\" attempt=30",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=60",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:48:28+08:00 microduck robotd[970]: 2026-12-06T09:48:28.343820Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=60",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=90",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:49:00+08:00 microduck robotd[970]: 2026-12-06T09:49:00.681842Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=90",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10215, bad_checksums=0 port=\"/dev/ttyS2\" attempt=120",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:49:33+08:00 microduck robotd[970]: 2026-12-06T09:49:33.008387Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10215, bad_checksums=0 port=\"/dev/ttyS2\" attempt=120",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=150",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:50:05+08:00 microduck robotd[970]: 2026-12-06T09:50:05.358420Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=150",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=180",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:50:37+08:00 microduck robotd[970]: 2026-12-06T09:50:37.706483Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=180",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=210",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:51:10+08:00 microduck robotd[970]: 2026-12-06T09:51:10.054203Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=210",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10280, bad_checksums=0 port=\"/dev/ttyS2\" attempt=240",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:51:42+08:00 microduck robotd[970]: 2026-12-06T09:51:42.369298Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10280, bad_checksums=0 port=\"/dev/ttyS2\" attempt=240",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10353, bad_checksums=0 port=\"/dev/ttyS2\" attempt=270",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:52:14+08:00 microduck robotd[970]: 2026-12-06T09:52:14.716065Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10353, bad_checksums=0 port=\"/dev/ttyS2\" attempt=270",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=300",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:52:47+08:00 microduck robotd[970]: 2026-12-06T09:52:47.070721Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=300",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=330",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:53:19+08:00 microduck robotd[970]: 2026-12-06T09:53:19.430739Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=330",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10307, bad_checksums=0 port=\"/dev/ttyS2\" attempt=360",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:53:51+08:00 microduck robotd[970]: 2026-12-06T09:53:51.782817Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10307, bad_checksums=0 port=\"/dev/ttyS2\" attempt=360",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=390",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:54:24+08:00 microduck robotd[970]: 2026-12-06T09:54:24.130406Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=390",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10097, bad_checksums=0 port=\"/dev/ttyS2\" attempt=420",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:54:56+08:00 microduck robotd[970]: 2026-12-06T09:54:56.473284Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10097, bad_checksums=0 port=\"/dev/ttyS2\" attempt=420",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=450",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:55:28+08:00 microduck robotd[970]: 2026-12-06T09:55:28.825154Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=450",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=480",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:56:01+08:00 microduck robotd[970]: 2026-12-06T09:56:01.171112Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=480",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=510",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:56:33+08:00 microduck robotd[970]: 2026-12-06T09:56:33.518069Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=510",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=540",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:57:05+08:00 microduck robotd[970]: 2026-12-06T09:57:05.859154Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=540",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10100, bad_checksums=0 port=\"/dev/ttyS2\" attempt=570",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:57:38+08:00 microduck robotd[970]: 2026-12-06T09:57:38.214238Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10100, bad_checksums=0 port=\"/dev/ttyS2\" attempt=570",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10230, bad_checksums=0 port=\"/dev/ttyS2\" attempt=600",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:58:10+08:00 microduck robotd[970]: 2026-12-06T09:58:10.569705Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10230, bad_checksums=0 port=\"/dev/ttyS2\" attempt=600",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=630",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:58:42+08:00 microduck robotd[970]: 2026-12-06T09:58:42.935345Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=630",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10152, bad_checksums=0 port=\"/dev/ttyS2\" attempt=660",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:59:15+08:00 microduck robotd[970]: 2026-12-06T09:59:15.282026Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10152, bad_checksums=0 port=\"/dev/ttyS2\" attempt=660",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10234, bad_checksums=0 port=\"/dev/ttyS2\" attempt=690",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T17:59:47+08:00 microduck robotd[970]: 2026-12-06T09:59:47.626922Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10234, bad_checksums=0 port=\"/dev/ttyS2\" attempt=690",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=720",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:00:19+08:00 microduck robotd[970]: 2026-12-06T10:00:19.967617Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=720",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=750",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:00:52+08:00 microduck robotd[970]: 2026-12-06T10:00:52.334925Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=750",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=780",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:01:24+08:00 microduck robotd[970]: 2026-12-06T10:01:24.683426Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=780",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10297, bad_checksums=0 port=\"/dev/ttyS2\" attempt=810",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:01:57+08:00 microduck robotd[970]: 2026-12-06T10:01:57.029485Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10297, bad_checksums=0 port=\"/dev/ttyS2\" attempt=810",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=840",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:02:29+08:00 microduck robotd[970]: 2026-12-06T10:02:29.374142Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=840",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=870",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:03:01+08:00 microduck robotd[970]: 2026-12-06T10:03:01.706060Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=870",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10100, bad_checksums=0 port=\"/dev/ttyS2\" attempt=900",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:03:34+08:00 microduck robotd[970]: 2026-12-06T10:03:34.053806Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10100, bad_checksums=0 port=\"/dev/ttyS2\" attempt=900",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=930",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:04:06+08:00 microduck robotd[970]: 2026-12-06T10:04:06.421326Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=930",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=960",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:04:38+08:00 microduck robotd[970]: 2026-12-06T10:04:38.762486Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=960",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10179, bad_checksums=0 port=\"/dev/ttyS2\" attempt=990",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:05:11+08:00 microduck robotd[970]: 2026-12-06T10:05:11.107126Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10179, bad_checksums=0 port=\"/dev/ttyS2\" attempt=990",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1020",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:05:43+08:00 microduck robotd[970]: 2026-12-06T10:05:43.449926Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1020",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1050",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:06:15+08:00 microduck robotd[970]: 2026-12-06T10:06:15.818807Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1050",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1080",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:06:48+08:00 microduck robotd[970]: 2026-12-06T10:06:48.174904Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1080",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10152, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1110",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:07:20+08:00 microduck robotd[970]: 2026-12-06T10:07:20.530076Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10152, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1110",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1140",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:07:52+08:00 microduck robotd[970]: 2026-12-06T10:07:52.873297Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1140",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1170",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:08:25+08:00 microduck robotd[970]: 2026-12-06T10:08:25.234856Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1170",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1200",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:08:57+08:00 microduck robotd[970]: 2026-12-06T10:08:57.577651Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1200",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1230",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:09:29+08:00 microduck robotd[970]: 2026-12-06T10:09:29.932555Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1230",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1260",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:10:02+08:00 microduck robotd[970]: 2026-12-06T10:10:02.287394Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1260",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1290",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:10:34+08:00 microduck robotd[970]: 2026-12-06T10:10:34.630311Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1290",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1320",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:11:06+08:00 microduck robotd[970]: 2026-12-06T10:11:06.988523Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1320",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1350",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:11:39+08:00 microduck robotd[970]: 2026-12-06T10:11:39.337080Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1350",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1380",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:12:11+08:00 microduck robotd[970]: 2026-12-06T10:12:11.692984Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1380",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1410",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:12:44+08:00 microduck robotd[970]: 2026-12-06T10:12:44.065801Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1410",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1440",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:13:16+08:00 microduck robotd[970]: 2026-12-06T10:13:16.416390Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1440",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1470",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:13:48+08:00 microduck robotd[970]: 2026-12-06T10:13:48.761533Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1470",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1500",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:14:21+08:00 microduck robotd[970]: 2026-12-06T10:14:21.114225Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1500",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1530",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:14:53+08:00 microduck robotd[970]: 2026-12-06T10:14:53.467747Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1530",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10151, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1560",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:15:25+08:00 microduck robotd[970]: 2026-12-06T10:15:25.806105Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10151, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1560",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1590",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:15:58+08:00 microduck robotd[970]: 2026-12-06T10:15:58.160684Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1590",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1620",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:16:30+08:00 microduck robotd[970]: 2026-12-06T10:16:30.527375Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1620",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1650",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:17:02+08:00 microduck robotd[970]: 2026-12-06T10:17:02.875836Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1650",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10146, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1680",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:17:35+08:00 microduck robotd[970]: 2026-12-06T10:17:35.215270Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10146, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1680",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1710",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:18:07+08:00 microduck robotd[970]: 2026-12-06T10:18:07.563200Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1710",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10321, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1740",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:18:39+08:00 microduck robotd[970]: 2026-12-06T10:18:39.916803Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10321, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1740",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10251, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1770",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:19:12+08:00 microduck robotd[970]: 2026-12-06T10:19:12.270742Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10251, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1770",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1800",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:19:44+08:00 microduck robotd[970]: 2026-12-06T10:19:44.606195Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1800",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1830",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:20:16+08:00 microduck robotd[970]: 2026-12-06T10:20:16.949629Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1830",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1860",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:20:49+08:00 microduck robotd[970]: 2026-12-06T10:20:49.310703Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1860",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1890",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:21:21+08:00 microduck robotd[970]: 2026-12-06T10:21:21.662791Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1890",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10161, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1920",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:21:54+08:00 microduck robotd[970]: 2026-12-06T10:21:54.026392Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10161, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1920",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1950",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:22:26+08:00 microduck robotd[970]: 2026-12-06T10:22:26.384569Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1950",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1980",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:22:58+08:00 microduck robotd[970]: 2026-12-06T10:22:58.744308Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=1980",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2010",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:23:31+08:00 microduck robotd[970]: 2026-12-06T10:23:31.097108Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2010",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2040",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:24:03+08:00 microduck robotd[970]: 2026-12-06T10:24:03.451399Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2040",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2070",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:24:35+08:00 microduck robotd[970]: 2026-12-06T10:24:35.798086Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2070",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2100",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:25:08+08:00 microduck robotd[970]: 2026-12-06T10:25:08.141906Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2100",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2130",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:25:40+08:00 microduck robotd[970]: 2026-12-06T10:25:40.488741Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2130",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2160",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:26:12+08:00 microduck robotd[970]: 2026-12-06T10:26:12.826863Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2160",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10308, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2190",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:26:45+08:00 microduck robotd[970]: 2026-12-06T10:26:45.172608Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10308, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2190",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10176, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2220",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:27:17+08:00 microduck robotd[970]: 2026-12-06T10:27:17.516765Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10176, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2220",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2250",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:27:49+08:00 microduck robotd[970]: 2026-12-06T10:27:49.855958Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2250",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2280",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:28:22+08:00 microduck robotd[970]: 2026-12-06T10:28:22.204729Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2280",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2310",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:28:54+08:00 microduck robotd[970]: 2026-12-06T10:28:54.567099Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2310",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10144, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2340",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:29:26+08:00 microduck robotd[970]: 2026-12-06T10:29:26.920468Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10144, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2340",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10098, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2370",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:29:59+08:00 microduck robotd[970]: 2026-12-06T10:29:59.258289Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10098, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2370",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2400",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:30:31+08:00 microduck robotd[970]: 2026-12-06T10:30:31.621365Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2400",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2430",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:31:03+08:00 microduck robotd[970]: 2026-12-06T10:31:03.973123Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2430",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10270, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2460",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:31:36+08:00 microduck robotd[970]: 2026-12-06T10:31:36.319139Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10270, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2460",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10114, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2490",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:32:08+08:00 microduck robotd[970]: 2026-12-06T10:32:08.668586Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10114, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2490",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2520",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:32:41+08:00 microduck robotd[970]: 2026-12-06T10:32:41.038063Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2520",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2550",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:33:13+08:00 microduck robotd[970]: 2026-12-06T10:33:13.394684Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2550",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2580",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:33:45+08:00 microduck robotd[970]: 2026-12-06T10:33:45.730921Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2580",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10283, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2610",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:34:18+08:00 microduck robotd[970]: 2026-12-06T10:34:18.072570Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10283, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2610",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2640",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:34:50+08:00 microduck robotd[970]: 2026-12-06T10:34:50.432928Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2640",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2670",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:35:22+08:00 microduck robotd[970]: 2026-12-06T10:35:22.784341Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2670",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2700",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:35:55+08:00 microduck robotd[970]: 2026-12-06T10:35:55.162576Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2700",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2730",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:36:27+08:00 microduck robotd[970]: 2026-12-06T10:36:27.517702Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2730",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2760",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:36:59+08:00 microduck robotd[970]: 2026-12-06T10:36:59.863349Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2760",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10252, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2790",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:37:32+08:00 microduck robotd[970]: 2026-12-06T10:37:32.215983Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10252, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2790",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2820",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:38:04+08:00 microduck robotd[970]: 2026-12-06T10:38:04.561599Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2820",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2850",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:38:36+08:00 microduck robotd[970]: 2026-12-06T10:38:36.929778Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2850",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10315, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2880",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:39:09+08:00 microduck robotd[970]: 2026-12-06T10:39:09.279169Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10315, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2880",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10145, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2910",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:39:41+08:00 microduck robotd[970]: 2026-12-06T10:39:41.657257Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10145, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2910",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2940",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:40:14+08:00 microduck robotd[970]: 2026-12-06T10:40:14.006084Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2940",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2970",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:40:46+08:00 microduck robotd[970]: 2026-12-06T10:40:46.361445Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=2970",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3000",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:41:18+08:00 microduck robotd[970]: 2026-12-06T10:41:18.716041Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3000",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3030",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:41:51+08:00 microduck robotd[970]: 2026-12-06T10:41:51.025641Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3030",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3060",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:42:23+08:00 microduck robotd[970]: 2026-12-06T10:42:23.386801Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3060",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10232, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3090",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:42:55+08:00 microduck robotd[970]: 2026-12-06T10:42:55.738659Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10232, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3090",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3120",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:43:28+08:00 microduck robotd[970]: 2026-12-06T10:43:28.093719Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3120",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3150",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:44:00+08:00 microduck robotd[970]: 2026-12-06T10:44:00.450118Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3150",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3180",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:44:32+08:00 microduck robotd[970]: 2026-12-06T10:44:32.788323Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3180",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3210",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:45:05+08:00 microduck robotd[970]: 2026-12-06T10:45:05.143956Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3210",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3240",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:45:37+08:00 microduck robotd[970]: 2026-12-06T10:45:37.496964Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3240",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10153, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3270",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:46:09+08:00 microduck robotd[970]: 2026-12-06T10:46:09.856924Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10153, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3270",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3300",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:46:42+08:00 microduck robotd[970]: 2026-12-06T10:46:42.206871Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3300",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3330",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:47:14+08:00 microduck robotd[970]: 2026-12-06T10:47:14.560729Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3330",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10158, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3360",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:47:46+08:00 microduck robotd[970]: 2026-12-06T10:47:46.919852Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10158, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3360",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10101, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3390",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:48:19+08:00 microduck robotd[970]: 2026-12-06T10:48:19.270789Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10101, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3390",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3420",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:48:51+08:00 microduck robotd[970]: 2026-12-06T10:48:51.620971Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3420",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3450",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:49:23+08:00 microduck robotd[970]: 2026-12-06T10:49:23.971766Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3450",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3480",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:49:56+08:00 microduck robotd[970]: 2026-12-06T10:49:56.320647Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3480",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3510",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:50:28+08:00 microduck robotd[970]: 2026-12-06T10:50:28.667034Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3510",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10209, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3540",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:51:01+08:00 microduck robotd[970]: 2026-12-06T10:51:01.015848Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10209, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3540",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3570",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:51:33+08:00 microduck robotd[970]: 2026-12-06T10:51:33.377343Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3570",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10192, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3600",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:52:05+08:00 microduck robotd[970]: 2026-12-06T10:52:05.733645Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10192, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3600",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3630",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:52:38+08:00 microduck robotd[970]: 2026-12-06T10:52:38.084273Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3630",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3660",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:53:10+08:00 microduck robotd[970]: 2026-12-06T10:53:10.434429Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3660",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3690",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:53:42+08:00 microduck robotd[970]: 2026-12-06T10:53:42.777450Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3690",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3720",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:54:15+08:00 microduck robotd[970]: 2026-12-06T10:54:15.123976Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3720",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3750",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:54:47+08:00 microduck robotd[970]: 2026-12-06T10:54:47.474844Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3750",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3780",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:55:19+08:00 microduck robotd[970]: 2026-12-06T10:55:19.826833Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3780",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3810",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:55:52+08:00 microduck robotd[970]: 2026-12-06T10:55:52.188940Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3810",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3840",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:56:24+08:00 microduck robotd[970]: 2026-12-06T10:56:24.543460Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3840",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10296, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3870",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:56:56+08:00 microduck robotd[970]: 2026-12-06T10:56:56.885843Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10296, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3870",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3900",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:57:29+08:00 microduck robotd[970]: 2026-12-06T10:57:29.239142Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3900",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10100, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3930",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:58:01+08:00 microduck robotd[970]: 2026-12-06T10:58:01.611260Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10100, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3930",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3960",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:58:33+08:00 microduck robotd[970]: 2026-12-06T10:58:33.948947Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3960",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3990",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:59:06+08:00 microduck robotd[970]: 2026-12-06T10:59:06.302253Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=3990",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4020",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T18:59:38+08:00 microduck robotd[970]: 2026-12-06T10:59:38.655066Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4020",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4050",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:00:11+08:00 microduck robotd[970]: 2026-12-06T11:00:11.026306Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4050",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4080",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:00:43+08:00 microduck robotd[970]: 2026-12-06T11:00:43.362162Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4080",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4110",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:01:15+08:00 microduck robotd[970]: 2026-12-06T11:01:15.720349Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4110",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4140",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:01:48+08:00 microduck robotd[970]: 2026-12-06T11:01:48.063129Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4140",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4170",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:02:20+08:00 microduck robotd[970]: 2026-12-06T11:02:20.416419Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4170",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4200",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:02:52+08:00 microduck robotd[970]: 2026-12-06T11:02:52.771822Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4200",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4230",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:03:25+08:00 microduck robotd[970]: 2026-12-06T11:03:25.138096Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4230",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4260",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:03:57+08:00 microduck robotd[970]: 2026-12-06T11:03:57.488497Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4260",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10154, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4290",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:04:29+08:00 microduck robotd[970]: 2026-12-06T11:04:29.825537Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10154, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4290",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4320",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:05:02+08:00 microduck robotd[970]: 2026-12-06T11:05:02.172708Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4320",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4350",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:05:34+08:00 microduck robotd[970]: 2026-12-06T11:05:34.524993Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4350",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10165, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4380",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:06:06+08:00 microduck robotd[970]: 2026-12-06T11:06:06.872297Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10165, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4380",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10102, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4410",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:06:39+08:00 microduck robotd[970]: 2026-12-06T11:06:39.214406Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10102, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4410",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10232, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4440",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:07:11+08:00 microduck robotd[970]: 2026-12-06T11:07:11.573526Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10232, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4440",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4470",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:07:43+08:00 microduck robotd[970]: 2026-12-06T11:07:43.939733Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4470",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4500",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:08:16+08:00 microduck robotd[970]: 2026-12-06T11:08:16.285626Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4500",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10101, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4530",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:08:48+08:00 microduck robotd[970]: 2026-12-06T11:08:48.614577Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10101, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4530",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4560",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:09:20+08:00 microduck robotd[970]: 2026-12-06T11:09:20.968020Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4560",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4590",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:09:53+08:00 microduck robotd[970]: 2026-12-06T11:09:53.324971Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4590",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4620",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:10:25+08:00 microduck robotd[970]: 2026-12-06T11:10:25.675699Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4620",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4650",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:10:58+08:00 microduck robotd[970]: 2026-12-06T11:10:58.026650Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4650",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4680",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:11:30+08:00 microduck robotd[970]: 2026-12-06T11:11:30.363231Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4680",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4710",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:12:02+08:00 microduck robotd[970]: 2026-12-06T11:12:02.713659Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4710",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4740",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:12:35+08:00 microduck robotd[970]: 2026-12-06T11:12:35.055179Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4740",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10200, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4770",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:13:07+08:00 microduck robotd[970]: 2026-12-06T11:13:07.373208Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10200, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4770",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4800",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:13:39+08:00 microduck robotd[970]: 2026-12-06T11:13:39.713726Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4800",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4830",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:14:12+08:00 microduck robotd[970]: 2026-12-06T11:14:12.074582Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4830",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4860",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:14:44+08:00 microduck robotd[970]: 2026-12-06T11:14:44.418931Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4860",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4890",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:15:16+08:00 microduck robotd[970]: 2026-12-06T11:15:16.761723Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4890",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4920",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:15:49+08:00 microduck robotd[970]: 2026-12-06T11:15:49.118899Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4920",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10144, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4950",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:16:21+08:00 microduck robotd[970]: 2026-12-06T11:16:21.481432Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10144, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4950",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4980",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:16:53+08:00 microduck robotd[970]: 2026-12-06T11:16:53.826708Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=4980",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5010",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:17:26+08:00 microduck robotd[970]: 2026-12-06T11:17:26.178323Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5010",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5040",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:17:58+08:00 microduck robotd[970]: 2026-12-06T11:17:58.540093Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5040",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5070",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:18:30+08:00 microduck robotd[970]: 2026-12-06T11:18:30.884803Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5070",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5100",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:19:03+08:00 microduck robotd[970]: 2026-12-06T11:19:03.225308Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10149, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5100",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5130",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:19:35+08:00 microduck robotd[970]: 2026-12-06T11:19:35.601738Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10218, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5130",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10232, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5160",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:20:07+08:00 microduck robotd[970]: 2026-12-06T11:20:07.962609Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10232, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5160",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10098, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5190",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:20:40+08:00 microduck robotd[970]: 2026-12-06T11:20:40.320822Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10098, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5190",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5220",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:21:12+08:00 microduck robotd[970]: 2026-12-06T11:21:12.676351Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5220",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5250",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:21:45+08:00 microduck robotd[970]: 2026-12-06T11:21:45.020972Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5250",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5280",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:22:17+08:00 microduck robotd[970]: 2026-12-06T11:22:17.362632Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5280",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10170, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5310",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:22:49+08:00 microduck robotd[970]: 2026-12-06T11:22:49.706739Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10170, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5310",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5340",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:23:22+08:00 microduck robotd[970]: 2026-12-06T11:23:22.063819Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5340",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5370",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:23:54+08:00 microduck robotd[970]: 2026-12-06T11:23:54.426572Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5370",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10245, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5400",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:24:26+08:00 microduck robotd[970]: 2026-12-06T11:24:26.777606Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10245, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5400",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5430",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:24:59+08:00 microduck robotd[970]: 2026-12-06T11:24:59.128768Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10147, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5430",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5460",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:25:31+08:00 microduck robotd[970]: 2026-12-06T11:25:31.479208Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10227, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5460",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5490",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:26:03+08:00 microduck robotd[970]: 2026-12-06T11:26:03.829249Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5490",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10143, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5520",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:26:36+08:00 microduck robotd[970]: 2026-12-06T11:26:36.179808Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10143, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5520",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10152, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5550",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:27:08+08:00 microduck robotd[970]: 2026-12-06T11:27:08.528075Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10152, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5550",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5580",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:27:40+08:00 microduck robotd[970]: 2026-12-06T11:27:40.890831Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10226, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5580",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5610",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:28:13+08:00 microduck robotd[970]: 2026-12-06T11:28:13.255994Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5610",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5640",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:28:45+08:00 microduck robotd[970]: 2026-12-06T11:28:45.596732Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5640",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10098, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5670",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:29:17+08:00 microduck robotd[970]: 2026-12-06T11:29:17.934288Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10098, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5670",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5700",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:29:50+08:00 microduck robotd[970]: 2026-12-06T11:29:50.296637Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10220, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5700",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5730",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:30:22+08:00 microduck robotd[970]: 2026-12-06T11:30:22.651313Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10228, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5730",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10098, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5760",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:30:54+08:00 microduck robotd[970]: 2026-12-06T11:30:54.987542Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10098, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5760",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5790",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:31:27+08:00 microduck robotd[970]: 2026-12-06T11:31:27.327360Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10148, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5790",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5820",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:31:59+08:00 microduck robotd[970]: 2026-12-06T11:31:59.682630Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10216, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5820",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5850",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:32:32+08:00 microduck robotd[970]: 2026-12-06T11:32:32.037420Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5850",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10097, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5880",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:33:04+08:00 microduck robotd[970]: 2026-12-06T11:33:04.387818Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10097, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5880",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5910",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:33:36+08:00 microduck robotd[970]: 2026-12-06T11:33:36.705480Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10219, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5910",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5940",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:34:09+08:00 microduck robotd[970]: 2026-12-06T11:34:09.044989Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10222, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5940",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5970",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:34:41+08:00 microduck robotd[970]: 2026-12-06T11:34:41.404793Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=5970",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6000",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:35:13+08:00 microduck robotd[970]: 2026-12-06T11:35:13.755850Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6000",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10230, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6030",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:35:46+08:00 microduck robotd[970]: 2026-12-06T11:35:46.105920Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10230, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6030",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6060",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:36:18+08:00 microduck robotd[970]: 2026-12-06T11:36:18.467538Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6060",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10143, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6090",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:36:50+08:00 microduck robotd[970]: 2026-12-06T11:36:50.816704Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10143, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6090",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6120",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:37:23+08:00 microduck robotd[970]: 2026-12-06T11:37:23.172594Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6120",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6150",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:37:55+08:00 microduck robotd[970]: 2026-12-06T11:37:55.510944Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6150",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10213, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6180",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:38:27+08:00 microduck robotd[970]: 2026-12-06T11:38:27.877378Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10213, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6180",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6210",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:39:00+08:00 microduck robotd[970]: 2026-12-06T11:39:00.227582Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10099, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6210",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6240",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:39:32+08:00 microduck robotd[970]: 2026-12-06T11:39:32.583705Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10221, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6240",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6270",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:40:04+08:00 microduck robotd[970]: 2026-12-06T11:40:04.937958Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6270",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6300",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:40:37+08:00 microduck robotd[970]: 2026-12-06T11:40:37.287682Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6300",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10101, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6330",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:41:09+08:00 microduck robotd[970]: 2026-12-06T11:41:09.637212Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10101, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6330",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6360",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:41:41+08:00 microduck robotd[970]: 2026-12-06T11:41:41.998119Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10225, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6360",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6390",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:42:14+08:00 microduck robotd[970]: 2026-12-06T11:42:14.353311Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10217, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6390",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10194, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6420",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:42:46+08:00 microduck robotd[970]: 2026-12-06T11:42:46.712095Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10194, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6420",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6450",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:43:19+08:00 microduck robotd[970]: 2026-12-06T11:43:19.061831Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10150, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6450",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6480",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:43:51+08:00 microduck robotd[970]: 2026-12-06T11:43:51.413721Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10224, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6480",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6510",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:44:23+08:00 microduck robotd[970]: 2026-12-06T11:44:23.746836Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10223, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6510",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    },
+    {
+      "error": "bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10102, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6540",
+      "is_reg40_timeout": true,
+      "line": "2026-12-06T19:44:56+08:00 microduck robotd[970]: 2026-12-06T11:44:56.082903Z  WARN robotd: hardware initialization waiting error=bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10102, bad_checksums=0 port=\"/dev/ttyS2\" attempt=6540",
+      "missing_ids_raw": "[10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]"
+    }
+  ],
+  "id_set_count": 218,
+  "id_signatures": [
+    {
+      "count": 218,
+      "signature": "10,11,12,13,14,20,21,22,23,24,30,31,32,33,34"
+    }
+  ],
+  "journal_err": "",
+  "journal_lines": 274,
+  "journal_rc": 0,
+  "post_takeoff_wait_count": 0,
+  "runner_rc": 0,
+  "takeoff_count": 1,
+  "takeoff_last": "2026-12-06T19:45:16+08:00 microduck robotd[970]: 2026-12-06T11:45:16.478323Z  WARN robotd: native Feetech selected; startup torque OFF confirmed; init/enable remains explicit",
+  "unique_error_count": 218,
+  "wait_count": 218
+}

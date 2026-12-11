@@ -1,0 +1,280 @@
+{
+  "mode": "APPLIED",
+  "backup": "/tmp/md-rezero-backup-20261202-190255.json",
+  "results": [
+    {
+      "id": 20,
+      "before": {
+        "pos": 1925,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 1925,
+      "err": 0,
+      "pos_after": 1925,
+      "offset_after": -123,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 21,
+      "before": {
+        "pos": -115,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": -115,
+      "err": 0,
+      "pos_after": 2048,
+      "offset_after": 1933,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 22,
+      "before": {
+        "pos": -1246,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 1025,
+      "pre": -1246,
+      "err": 0,
+      "pos_after": 1025,
+      "offset_after": 1825,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 23,
+      "before": {
+        "pos": -986,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 1025,
+      "pre": -986,
+      "err": 0,
+      "pos_after": 1025,
+      "offset_after": 2085,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 24,
+      "before": {
+        "pos": 223,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 223,
+      "err": 0,
+      "pos_after": 2048,
+      "offset_after": -1825,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 30,
+      "before": {
+        "pos": 3387,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 3387,
+      "err": 0,
+      "pos_after": 2048,
+      "offset_after": 1339,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 31,
+      "before": {
+        "pos": 1964,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 1964,
+      "err": 0,
+      "pos_after": 1964,
+      "offset_after": -84,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 32,
+      "before": {
+        "pos": 158,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 158,
+      "err": 0,
+      "pos_after": 2048,
+      "offset_after": -1890,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 33,
+      "before": {
+        "pos": 3809,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 3809,
+      "err": 0,
+      "pos_after": 3809,
+      "offset_after": 1761,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 34,
+      "before": {
+        "pos": 3792,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 3792,
+      "err": 0,
+      "pos_after": 3792,
+      "offset_after": 1744,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 10,
+      "before": {
+        "pos": 1907,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 1907,
+      "err": 0,
+      "pos_after": 1907,
+      "offset_after": -141,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 11,
+      "before": {
+        "pos": 446,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 446,
+      "err": 0,
+      "pos_after": 2048,
+      "offset_after": -1602,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 12,
+      "before": {
+        "pos": 1454,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 3071,
+      "pre": 1454,
+      "err": 0,
+      "pos_after": 1454,
+      "offset_after": -1617,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 13,
+      "before": {
+        "pos": 2020,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 3071,
+      "pre": 2020,
+      "err": 0,
+      "pos_after": 2020,
+      "offset_after": -1051,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    },
+    {
+      "id": 14,
+      "before": {
+        "pos": 2568,
+        "offset": 0,
+        "lock": 1,
+        "torque": 0
+      },
+      "target": 2048,
+      "pre": 2568,
+      "err": 0,
+      "pos_after": 2048,
+      "offset_after": 520,
+      "offset_changed": true,
+      "already_at_target": false,
+      "status": "PASS",
+      "speed_released": true
+    }
+  ],
+  "basis": "fold",
+  "toml_centered_at": "zero",
+  "negative_control": "PASS",
+  "persistence_note": "0x0B 应答/回读 PASS ≠ 掉电持久；必须断电 10s 再上电回读 offset 逐颗比对"
+}

@@ -1,0 +1,118 @@
+{
+  "verdict": "CLOCK_EPOCH_JUDGE_OK",
+  "rootcause": "CLOCK_EPOCH_JUMP_PRE_SYNC_TIMESTAMPS_UNRELIABLE",
+  "clock_jump_detected": true,
+  "jump": {
+    "delta_s": 16581,
+    "from": "2026-12-06T13:11:26",
+    "to": "2026-12-06T17:47:47"
+  },
+  "ntp_sync_epoch": 1796550467.0,
+  "true_boot_epoch": 1796550429.0,
+  "proc_start_epoch": 1796550443.0,
+  "open_wait_first_epoch": 1796533873.0,
+  "takeoff_epoch": 1796557516.0,
+  "pre_sync_timestamps_unreliable": true,
+  "takeoff_trustworthy": true,
+  "boot_sync_consistent": true,
+  "silent_duration_s": 7073,
+  "nrestarts": 0,
+  "takeoff_count": 1,
+  "single_long_wait": true,
+  "intermittent_supported": false,
+  "corrected_boot_time": "17:47:09 (kernel uptime; 13:11 是 fake-hwclock 虚假墙钟)",
+  "corrected_silent_window": "17:47:23 启动 -> 19:45:16 首次握手成功 ≈ 1h58m 单次长等待",
+  "supersedes": "INTERMITTENT_BUS_RX_REACHES_KERNEL / boot time=13:11",
+  "physical_gate_closed": true,
+  "can_write_low_risk_software": false,
+  "next": "校准前(13:11-17:47)journal 时间戳不可用于物理归因；真实恢复=19:45:16 单次长等待后握手成功，NRestarts=0/takeoff=1，不存在多次间歇通断循环的证据；间歇性断连结论降级 UNVERIFIED。",
+  "checks": [
+    {
+      "name": "verdict_stable",
+      "status": "PASS",
+      "detail": "CLOCK_EPOCH_JUDGE_OK"
+    },
+    {
+      "name": "clock_jump_detected",
+      "status": "PASS",
+      "detail": "jump=16581s sync=1796550467.0"
+    },
+    {
+      "name": "jump_gt_4h",
+      "status": "PASS",
+      "detail": "delta_s=16581"
+    },
+    {
+      "name": "no_valid_rtc",
+      "status": "PASS",
+      "detail": "RTC 初值 2017-08-04 => 开机墙钟不可信"
+    },
+    {
+      "name": "boot_from_kernel_uptime",
+      "status": "PASS",
+      "detail": "boot=1796550429.0"
+    },
+    {
+      "name": "proc_start_known",
+      "status": "PASS",
+      "detail": "proc=1796550443.0"
+    },
+    {
+      "name": "boot_sync_consistent",
+      "status": "PASS",
+      "detail": "boot=1796550429.0 sync=1796550467.0"
+    },
+    {
+      "name": "pre_sync_ts_unreliable",
+      "status": "PASS",
+      "detail": "first_wait=1796533873.0 sync=1796550467.0"
+    },
+    {
+      "name": "takeoff_after_sync",
+      "status": "PASS",
+      "detail": "takeoff=1796557516.0"
+    },
+    {
+      "name": "takeoff_count_single",
+      "status": "PASS",
+      "detail": "count=1"
+    },
+    {
+      "name": "nrestarts_zero",
+      "status": "PASS",
+      "detail": "NRestarts=0"
+    },
+    {
+      "name": "silent_duration_computed",
+      "status": "PASS",
+      "detail": "silent_s=7073"
+    },
+    {
+      "name": "single_long_wait_verdict",
+      "status": "PASS",
+      "detail": "single_long_wait=True"
+    },
+    {
+      "name": "intermittent_downgraded",
+      "status": "PASS",
+      "detail": "间歇性断连(13:11时间线) -> UNVERIFIED"
+    },
+    {
+      "name": "physical_gate_closed",
+      "status": "PASS",
+      "detail": "不因墙钟错乱触发断电/上电等物理动作"
+    },
+    {
+      "name": "can_write_false",
+      "status": "PASS",
+      "detail": "read-only offline judge"
+    }
+  ],
+  "n_pass": 16,
+  "n_fail": 0,
+  "provenance": "CLOCK_EPOCH_JUDGE",
+  "sources": {
+    "clock": "clock-jump-20261206.json",
+    "phase": "phase-timeline-20261206.json"
+  }
+}

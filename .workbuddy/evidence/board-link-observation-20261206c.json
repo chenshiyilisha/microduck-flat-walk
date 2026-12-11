@@ -1,0 +1,18 @@
+{
+  "host": "192.168.50.216",
+  "observed_at": "2026-12-06T13:20:35+08:00",
+  "tcp22_open": true,
+  "neg_port_9999_closed": false,
+  "fake_ip_tcp22_open": true,
+  "fake_ip_checked": "192.168.50.254 and 10.255.255.1 (both nonexistent) -> 22/9999 OPEN",
+  "ping_loss_pct": 100,
+  "proxy_env_set": true,
+  "banner": "",
+  "banner_error": "Error reading SSH protocol banner[WinError 10054] 远程主机强迫关闭了一个现有的连接。",
+  "ssh_auth_ok": false,
+  "hostkey_verified": false,
+  "services_active": null,
+  "bus_fresh": null,
+  "capture": "socket.create_connection + ping, read-only; 13:20:35 retry",
+  "root_cause_note": "unreachable private IPs also answer TCP OPEN => local proxy/network-layer fake OPEN; prior 'tcp22 OPEN means board online' conclusion retracted"
+}

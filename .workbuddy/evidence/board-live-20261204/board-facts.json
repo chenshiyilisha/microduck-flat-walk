@@ -1,0 +1,86 @@
+{
+  "captured_at": "2026-12-04T18:20+08:00",
+  "board": "radxa@192.168.50.216",
+  "hostkey": "SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s",
+  "hostkey_verdict": "MATCH",
+  "network": {
+    "pc_wlan": "192.168.50.106/24",
+    "board_wlan0": "192.168.50.216/24 (dhcp dynamic)",
+    "gateway": "192.168.50.1",
+    "ssid": "我家的WiFi",
+    "same_l2": true,
+    "neighbour_mac": "f0:20:ff:79:76:e7 REACHABLE",
+    "ping_ms": 210,
+    "note": "同网段同二层，210ms 是 WiFi 链路延迟非跨网段；本机 outline-tap0(10.0.85.2) 未劫持到板路由"
+  },
+  "services": {
+    "robotd": "active", "configd": "active", "btd": "active",
+    "tofd": "active", "mediad": "active", "padd": "failed", "updaterd": "inactive"
+  },
+  "version": {
+    "robotctl": "0.15.1 rev 1fa8438 (API v37)",
+    "robotd": "0.15.1 rev unknown, exe=/opt/robot/fanhao/robotd, build=replica-imu-verify-control.48 (API v43)",
+    "robotd_sha256": "e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0",
+    "policy_package": {"release_identity.py BUILD": "1fa8438-feetech-ft6-control.43",
+                       "BUILD.json official_revision": "1fa84386f07884e27866411bc1ba166977bced95",
+                       "hardware_base": "R17 v1.0.95"},
+    "daemon_current_symlink": "0.15.1-dev.local.1791003732.g1fa8438 (被 robotd drop-in 覆盖)",
+    "three_way_result": "政策/模型包=control.43 官方线，robotd 执行体=control.48 fanhao fork，非一套构建",
+    "warning": "robotctl v37 与 robotd API v43 非同套构建 = 上述版本分裂的根因；也解释 imu-module-install.sh 的 WANT_BUILD=control.43 硬门槛拒绝当前 robotd",
+    "release_identity_note": "该脚本是纯常量文件(BUILD/CONSOLE_VERSION/OFFICIAL_VERSION)，无 main、不打印；'无 stdout' 是设计如此非异常"
+  },
+  "servos": {
+    "status": "OFFLINE_ALL_15",
+    "missing_ids": [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34],
+    "error": "torque readback reg40 Feetech Sync Read timeout; rx_bytes=0; ~10ms",
+    "implication": "整机未接，站立/走路/五项/零位重校/verify-imu 均 BLOCKED"
+  },
+  "effective_config": {
+    "path": "/etc/robot/feetech-ft5/robotd.toml",
+    "why": "robotd.service drop-in 覆盖 ExecStart 指向 fanhao 构建 + 此 params 文件",
+    "trunk_imu_section": "ABSENT",
+    "bus": {"port": "/dev/ttyS2", "protocol": "feetech"},
+    "policy": {"custom_only": true, "enabled": true, "mode": "walk",
+               "walk": "seed-v5/alpha_stand.onnx", "stand": "seed-v5/alpha_stand.onnx"},
+    "safety": {"limp_fall": false, "battery_empty_shutdown": false},
+    "audio": {"enabled": true, "device": "plughw:aic3104"}
+  },
+  "calibration_toml": {
+    "path": "/etc/robot/feetech-ft5/hd1910-calibration.toml",
+    "imu_mount_verified": true,
+    "imu_mount_quat": [0.617113308, -0.595202723, 0.331710076, -0.393539463],
+    "zero_raw": 2048,
+    "calibrated": true,
+    "caveat": "toml 值不等于舵机内部当前值；舵机离线无法回读 reg40 实证"
+  },
+  "i2c_scan": {
+    "method": "fcntl.ioctl I2C_RDWR=0x0707 (aarch64), sudo",
+    "i2c-0": ["0x20", "0x40"],
+    "i2c-2": ["0x10 (IMX219)"],
+    "i2c-3": ["0x18 (codec)", "0x29 (VL53L5CX)", "0x6A (LSM6DSV16X)"],
+    "i2c-4": [],
+    "i2c-6": ["0x30"],
+    "key_finding": "i2c-3 上只有 0x6A，没有 0x6B；上一轮'躯干必须 0x6B'的离线推断与实测不符"
+  },
+  "whoami": {
+    "0x6A reg0x0F": "0x70 = LSM6DSV16X (一手 duck-control/src/lsm6dsv16x.rs:32)",
+    "0x18 reg0x0F": "0x80",
+    "0x29": "tofd 已识别 sensor=VL53L5CX；通用 rd 返回 ENXIO(6)（芯片被 tofd 占用/需专用读序）",
+    "role_caveat": "0x6A 物理存在且是 LSM6DSV16X；角色(头/躯干)不能仅凭地址判定——fanhao IMU-MODULE 把 D1 的 0x6A 称头部 IMU，HAT 原理图 U12 也在 I2C3。维持 BLOCKED_HEAD_IMU_AMBIGUITY，需低头两段式 verify-imu 区分"
+  },
+  "tof": {
+    "touch_test": "FULL_PASS 8/8 rounds",
+    "sensor": "VL53L5CX", "hz": 15, "grid": "8x8",
+    "valid_zones": "40-44 / 64",
+    "center_distance_mm": "17-25 (status=5)",
+    "periphery_distance_mm": "1500-1900 (status=13)",
+    "interpretation": "前方有近距离遮挡/盖；无摆靶不做测距标定 PASS 判定"
+  },
+  "camera": {"sensor": "IMX219 2-0010", "media": "/dev/media0", "v4l2": "/dev/video0-9",
+             "frame": {"width": 1280, "height": 720, "format": "UYVY",
+                       "bytes": 1843200, "self_consistent": true, "rotate": 90},
+             "status": "FRAME_OK"},
+  "audio": {"device": "aic3104", "controls": "PCM/Line/Line DAC/Mono present",
+            "quack": "played (🦆, rc=0)", "status": "DEVICE_OK_LISTEN_UNVERIFIED"},
+  "ship_verdict": "NOT_SHIPPABLE"
+}

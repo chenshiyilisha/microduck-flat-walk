@@ -1,0 +1,529 @@
+{
+  "collected_at_utc": "2026-12-04T12:08:24.743265+00:00",
+  "judgement": {
+    "board_absent": [
+      "robot.state"
+    ],
+    "board_present": [
+      "hello",
+      "net.status",
+      "pad.status",
+      "robot.busStatus",
+      "robot.health",
+      "robot.model",
+      "robot.modelApi",
+      "robot.policies",
+      "robot.safeToRestart",
+      "robot.skills",
+      "system.info",
+      "system.pairingPin",
+      "system.services"
+    ],
+    "detail": {
+      "detector.check": {
+        "code": -32601,
+        "message": "detector.check is not served by robotd",
+        "socket": "/run/robotd.sock",
+        "status": "WRONG_DAEMON",
+        "verdict": "WRONG_SOCKET"
+      },
+      "hello": {
+        "code": -32602,
+        "message": "missing field `api_version`",
+        "socket": "/run/robotd.sock",
+        "status": "RPC_ERROR_PRECONDITION",
+        "verdict": "BOARD_PRESENT"
+      },
+      "net.status": {
+        "code": null,
+        "message": null,
+        "socket": "/run/configd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "pad.status": {
+        "code": null,
+        "message": null,
+        "socket": "/run/configd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.busStatus": {
+        "code": null,
+        "message": null,
+        "socket": "/run/robotd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.health": {
+        "code": null,
+        "message": null,
+        "socket": "/run/robotd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.model": {
+        "code": null,
+        "message": null,
+        "socket": "/run/robotd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.modelApi": {
+        "code": null,
+        "message": null,
+        "socket": "/run/robotd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.policies": {
+        "code": null,
+        "message": null,
+        "socket": "/run/robotd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.safeToRestart": {
+        "code": null,
+        "message": null,
+        "socket": "/run/robotd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.skills": {
+        "code": null,
+        "message": null,
+        "socket": "/run/robotd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "robot.state": {
+        "code": -32601,
+        "message": "unknown method \"robot.state\"",
+        "socket": "/run/robotd.sock",
+        "status": "METHOD_NOT_FOUND",
+        "verdict": "BOARD_ABSENT"
+      },
+      "system.info": {
+        "code": null,
+        "message": null,
+        "socket": "/run/configd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "system.pairingPin": {
+        "code": null,
+        "message": null,
+        "socket": "/run/configd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      },
+      "system.services": {
+        "code": null,
+        "message": null,
+        "socket": "/run/configd.sock",
+        "status": "OK",
+        "verdict": "BOARD_PRESENT"
+      }
+    },
+    "negative_control": "METHOD_NOT_FOUND",
+    "source_note": "OK / RPC_ERROR_PRECONDITION = 板上路由存在；METHOD_NOT_FOUND(unknown method) = 该 daemon 真没有；WRONG_DAEMON(is not served by) = 问错 socket，需换 daemon 重探；负对照已通过",
+    "unverified": [],
+    "verdict": "BOARD_CAPABILITY_MAPPED",
+    "wrong_socket": [
+      "detector.check"
+    ]
+  },
+  "methods": [
+    {
+      "method": "robot.skills",
+      "result": {
+        "built_in": [
+          "ground_pick",
+          "sit_toggle"
+        ],
+        "skills": [
+          {
+            "action_scale": 1.0,
+            "chain": true,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 1.0,
+            "gain_ratio": 1.0,
+            "name": "roulade",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 0.5,
+            "name": "kick_left",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 0.5,
+            "name": "kick_right",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          },
+          {
+            "action_scale": 1.0,
+            "chain": false,
+            "command": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "duration": 5.0,
+            "name": "roller_stand",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx",
+            "unwind": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "unwind_s": 0.0
+          }
+        ]
+      },
+      "result_bytes": 1082,
+      "socket": "/run/robotd.sock",
+      "source_anchor": "ROBOT_SKILLS",
+      "status": "OK"
+    },
+    {
+      "method": "robot.health",
+      "result": {
+        "bus": {
+          "consecutive_errors": 0,
+          "startup_failures": 6152
+        },
+        "control_loop": {
+          "achieved_hz": null,
+          "last_tick_age_ms": 6632641,
+          "missed": 0,
+          "target_hz": 50.0,
+          "ticks": 0
+        },
+        "degraded": true,
+        "healthy": false,
+        "imu": {
+          "consecutive_stale_blocks": 0,
+          "ready": false,
+          "stale_blocks": 0
+        },
+        "reason": "motor bus startup: bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]; request_sent=true, rx_bytes=0, elapsed_us=10107, bad_checksums=0"
+      },
+      "result_bytes": 561,
+      "socket": "/run/robotd.sock",
+      "source_anchor": "ROBOT_HEALTH",
+      "status": "OK"
+    },
+    {
+      "method": "robot.model",
+      "result": {
+        "_len": 5568,
+        "_truncated": true
+      },
+      "result_bytes": 5568,
+      "socket": "/run/robotd.sock",
+      "source_anchor": "ROBOT_MODEL",
+      "status": "OK"
+    },
+    {
+      "method": "robot.policies",
+      "result": {
+        "enabled": true,
+        "homed": false,
+        "mode": "walk",
+        "sitting": false,
+        "skills": [
+          "roulade",
+          "kick_left",
+          "kick_right",
+          "roller_stand"
+        ],
+        "slots": [
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/policies/releases/seed-v5/alpha_stand.onnx",
+            "slot": "walk"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/policies/releases/seed-v5/alpha_stand.onnx",
+            "slot": "stand"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/1c94934c6421ec72ed48079cea749668/policy.onnx",
+            "slot": "sitstand"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx",
+            "slot": "ground_pick"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx",
+            "slot": "kick_left"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx",
+            "slot": "kick_right"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx",
+            "slot": "roulade"
+          }
+        ]
+      },
+      "result_bytes": 1249,
+      "socket": "/run/robotd.sock",
+      "source_anchor": "ROBOT_POLICIES",
+      "status": "OK"
+    },
+    {
+      "code": -32601,
+      "message": "unknown method \"robot.state\"",
+      "method": "robot.state",
+      "socket": "/run/robotd.sock",
+      "source_anchor": "ROBOT_STATE",
+      "status": "METHOD_NOT_FOUND"
+    },
+    {
+      "method": "robot.busStatus",
+      "result": {
+        "_len": 5932,
+        "_truncated": true
+      },
+      "result_bytes": 5932,
+      "socket": "/run/robotd.sock",
+      "source_anchor": null,
+      "status": "OK"
+    },
+    {
+      "method": "robot.safeToRestart",
+      "result": {
+        "safe": true
+      },
+      "result_bytes": 14,
+      "socket": "/run/robotd.sock",
+      "source_anchor": "ROBOT_SAFE_TO_RESTART",
+      "status": "OK"
+    },
+    {
+      "method": "robot.modelApi",
+      "result": {
+        "model_api": 2
+      },
+      "result_bytes": 16,
+      "socket": "/run/robotd.sock",
+      "source_anchor": "ROBOT_MODEL_API",
+      "status": "OK"
+    },
+    {
+      "code": -32602,
+      "message": "missing field `api_version`",
+      "method": "hello",
+      "socket": "/run/robotd.sock",
+      "source_anchor": "HELLO",
+      "status": "RPC_ERROR_PRECONDITION"
+    },
+    {
+      "method": "system.info",
+      "result": {
+        "name": "duck-6a07",
+        "serial": "c72927d8ba6070f9",
+        "uptime_seconds": 6646
+      },
+      "result_bytes": 75,
+      "socket": "/run/configd.sock",
+      "source_anchor": "SYSTEM_INFO",
+      "status": "OK"
+    },
+    {
+      "method": "system.services",
+      "result": [
+        {
+          "state": "inactive",
+          "unit": "updaterd.service"
+        },
+        {
+          "identity": {
+            "exe": "/opt/robot/fanhao/robotd",
+            "pid": 1032,
+            "service": "robotd",
+            "version": "0.15.1"
+          },
+          "state": "active",
+          "unit": "robotd.service"
+        },
+        {
+          "identity": {
+            "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/configd",
+            "pid": 890,
+            "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+            "service": "configd",
+            "version": "0.15.1"
+          },
+          "state": "active",
+          "unit": "configd.service"
+        },
+        {
+          "identity": {
+            "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/btd",
+            "pid": 779,
+            "service": "btd",
+            "version": "0.15.1"
+          },
+          "state": "active",
+          "unit": "btd.service"
+        },
+        {
+          "state": "failed",
+          "unit": "padd.service"
+        },
+        {
+          "identity": {
+            "exe": "/opt/robot/feetech-ft5-r5/mediad",
+            "pid": 1040,
+            "revision": "1fa8438-feetech-media-demand.1",
+            "service": "mediad",
+            "version": "0.15.1"
+          },
+          "state": "active",
+          "unit": "mediad.service"
+        },
+        {
+          "identity": {
+            "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/tofd",
+            "pid": 669,
+            "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+            "service": "tofd",
+            "version": "0.15.1"
+          },
+          "state": "active",
+          "unit": "tofd.service"
+        }
+      ],
+      "result_bytes": 1152,
+      "socket": "/run/configd.sock",
+      "source_anchor": "SYSTEM_SERVICES",
+      "status": "OK"
+    },
+    {
+      "method": "system.pairingPin",
+      "result": {
+        "is_default": true,
+        "pin": "000000"
+      },
+      "result_bytes": 37,
+      "socket": "/run/configd.sock",
+      "source_anchor": "SYSTEM_PAIRING_PIN",
+      "status": "OK"
+    },
+    {
+      "method": "net.status",
+      "result": {
+        "iface": "wlan0",
+        "ip4": "192.168.50.216",
+        "ip6": "fe80::db50:3d05:337:48df",
+        "mac": "CC:C8:37:E3:F2:1A",
+        "signal": 82,
+        "ssid": "我家的WiFi",
+        "state": "connected"
+      },
+      "result_bytes": 161,
+      "socket": "/run/configd.sock",
+      "source_anchor": "NET_STATUS",
+      "status": "OK"
+    },
+    {
+      "method": "pad.status",
+      "result": {
+        "driver": "failed",
+        "pads": []
+      },
+      "result_bytes": 32,
+      "socket": "/run/configd.sock",
+      "source_anchor": "PAD_STATUS (configd main.rs:542)",
+      "status": "OK"
+    },
+    {
+      "code": -32601,
+      "message": "detector.check is not served by robotd",
+      "method": "detector.check",
+      "socket": "/run/robotd.sock",
+      "source_anchor": "DETECTOR_CHECK (btd BLE route, not local socket)",
+      "status": "WRONG_DAEMON"
+    }
+  ],
+  "negative_control": {
+    "code": -32601,
+    "message": "unknown method \"system.thisMethodDoesNotExist_9f3a\"",
+    "method": "system.thisMethodDoesNotExist_9f3a",
+    "socket": "/run/robotd.sock",
+    "source_anchor": "NEGATIVE_CONTROL",
+    "status": "METHOD_NOT_FOUND"
+  },
+  "note": "只读方法；假方法负对照必须 METHOD_NOT_FOUND；按方法归属 socket 探测；不改配置/寄存器/固件",
+  "provenance": "BOARD_RPC_CAPABILITY_READONLY",
+  "sockets": [
+    "/run/robotd.sock",
+    "/run/configd.sock"
+  ]
+}

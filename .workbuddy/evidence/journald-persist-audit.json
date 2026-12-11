@@ -1,0 +1,86 @@
+{
+  "boundary": "日志持久化 only；物理门/ship_verdict 不变",
+  "checks": [
+    {
+      "detail": "10-robot.conf Storage=persistent",
+      "name": "storage_persistent_configured",
+      "status": "PASS"
+    },
+    {
+      "detail": "写前 /var/log/journal 不存在（日志在 /run）",
+      "name": "var_journal_absent_before",
+      "status": "PASS"
+    },
+    {
+      "detail": "systemd.conf:26 官方规则",
+      "name": "official_tmpfiles_rule",
+      "status": "PASS"
+    },
+    {
+      "detail": "磁盘可用充足",
+      "name": "disk_space_ok",
+      "status": "PASS"
+    },
+    {
+      "detail": "systemd-journal 组含 radxa",
+      "name": "journal_group_has_radxa",
+      "status": "PASS"
+    },
+    {
+      "detail": "dry-run 不实际写",
+      "name": "dry_run_refused_write",
+      "status": "PASS"
+    },
+    {
+      "detail": "apply rc=0 result=ENABLED",
+      "name": "apply_rc_zero",
+      "status": "PASS"
+    },
+    {
+      "detail": "mkdir rc=0",
+      "name": "step_mkdir_ok",
+      "status": "PASS"
+    },
+    {
+      "detail": "tmpfiles rc=0",
+      "name": "step_tmpfiles_ok",
+      "status": "PASS"
+    },
+    {
+      "detail": "flush rc=0",
+      "name": "step_flush_ok",
+      "status": "PASS"
+    },
+    {
+      "detail": "回读 verified",
+      "name": "post_verified",
+      "status": "PASS"
+    },
+    {
+      "detail": "回读 2755 root:systemd-journal",
+      "name": "dir_mode_2755",
+      "status": "PASS"
+    },
+    {
+      "detail": ".journal 已落盘 4 个",
+      "name": "journal_files_persisted",
+      "status": "PASS"
+    },
+    {
+      "detail": "回滚需用户拍板，不自动删证据",
+      "name": "rollback_recorded_not_auto",
+      "status": "PASS"
+    },
+    {
+      "detail": "无写意图 token",
+      "name": "no_write_intent_token",
+      "status": "PASS"
+    }
+  ],
+  "failed": [],
+  "n": 15,
+  "n_fail": 0,
+  "n_pass": 15,
+  "ship": "NOT_SHIPPABLE",
+  "verdict": "JOURNALD_PERSIST_OK"
+}

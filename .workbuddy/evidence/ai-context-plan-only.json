@@ -1,0 +1,37 @@
+{
+  "age_days": 1,
+  "allow": [
+    "chirp",
+    "open_mouth",
+    "quack"
+  ],
+  "asof": "2026-12-05",
+  "blocked": [
+    "look_center",
+    "pick_up",
+    "relax",
+    "sit",
+    "stand_up",
+    "stop",
+    "turn_left",
+    "turn_right",
+    "walk_backward",
+    "walk_forward"
+  ],
+  "blockers": [
+    "torque_enabled",
+    "homed",
+    "policy_enabled"
+  ],
+  "freshness": "FRESH",
+  "gate_ok": false,
+  "ground": "offline_evidence",
+  "mode": "PLAN_ONLY_NO_BOARD_WRITE",
+  "next": [
+    "fold 0x0B re-zero (human pose)",
+    "HOME",
+    "five checks then re-probe gate"
+  ],
+  "ship": "NOT_SHIPPABLE",
+  "v": 3
+}

@@ -1,0 +1,44 @@
+{
+  "captured_at_epoch": 1796556801.7340734,
+  "cmdline": "root=UUID=34d3c17e-5271-473f-acb6-7f5d55b3bb28 rootwait rw console=tty1 consoleblank=0 cma=256M androidboot.fwver=ddr-v1.25-5b48980fd7,bl31-v1.46,uboot-17.09-64-3-07/24/2026",
+  "collected_at_utc": "2026-12-06T11:33:20.635339+00:00",
+  "has_any_voltage_readback": true,
+  "hwmon": {
+    "/sys/class/hwmon/hwmon0/name": "soc_thermal",
+    "/sys/class/hwmon/hwmon1/name": "gpu_thermal"
+  },
+  "iio": {
+    "/sys/bus/iio/devices/iio:device0/in_voltage0_raw": "1023",
+    "/sys/bus/iio/devices/iio:device0/in_voltage1_raw": "255",
+    "/sys/bus/iio/devices/iio:device0/in_voltage2_raw": "629",
+    "/sys/bus/iio/devices/iio:device0/in_voltage3_raw": "575",
+    "/sys/bus/iio/devices/iio:device0/in_voltage4_raw": "558",
+    "/sys/bus/iio/devices/iio:device0/in_voltage5_raw": "487",
+    "/sys/bus/iio/devices/iio:device0/in_voltage6_raw": "566",
+    "/sys/bus/iio/devices/iio:device0/in_voltage7_raw": "543",
+    "/sys/bus/iio/devices/iio:device0/in_voltage_scale": "1.757812500",
+    "/sys/bus/iio/devices/iio:device0/name": "fe720000.saradc"
+  },
+  "note": "read-only sysfs enumeration; SBC 5V domain only, NOT the HAT servo +BATT domain",
+  "pmic_dt_nodes": null,
+  "power_supply": {},
+  "provenance": "BOARD_POWER_READBACK_READONLY_PROBE",
+  "regulator_debugfs": {
+    "/sys/kernel/debug/regulator/boost/voltage": "5000000",
+    "/sys/kernel/debug/regulator/vcc1v8_dvp/voltage": "1800000",
+    "/sys/kernel/debug/regulator/vcc2v8_dvp/voltage": "2800000",
+    "/sys/kernel/debug/regulator/vcc3v3_pmu/voltage": "3300000",
+    "/sys/kernel/debug/regulator/vcc_1v8/voltage": "1800000",
+    "/sys/kernel/debug/regulator/vcc_3v3/voltage": "3300000",
+    "/sys/kernel/debug/regulator/vcc_ddr/voltage": "500000",
+    "/sys/kernel/debug/regulator/vcca1v8_pmu/voltage": "1800000",
+    "/sys/kernel/debug/regulator/vccio_acodec/voltage": "3300000",
+    "/sys/kernel/debug/regulator/vccio_sd/voltage": "1800000",
+    "/sys/kernel/debug/regulator/vdd_cpu/voltage": "1050000",
+    "/sys/kernel/debug/regulator/vdd_gpu/voltage": "900000",
+    "/sys/kernel/debug/regulator/vdd_logic/voltage": "875000",
+    "/sys/kernel/debug/regulator/vdda0v9_pmu/voltage": "900000",
+    "/sys/kernel/debug/regulator/vdda_0v9/voltage": "900000"
+  },
+  "runner_rc": 0
+}

@@ -1,0 +1,9 @@
+{
+  "collected_at_utc": "2026-12-09T11:39:45.017659+00:00",
+  "data": null,
+  "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+  "exists": false,
+  "label": "zerocal",
+  "path": "/etc/robot/feetech-ft5/hd1910-calibration.toml",
+  "runner_rc": 0
+}

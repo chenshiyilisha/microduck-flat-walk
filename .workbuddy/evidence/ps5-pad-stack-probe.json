@@ -1,0 +1,83 @@
+{
+  "all_devices": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "bluez": {
+    "err": "",
+    "out": "bluetoothctl: 5.82\n",
+    "rc": 0
+  },
+  "bt_adapter": {
+    "err": "",
+    "out": "Controller CC:C8:37:E3:7C:90 (public)\n\tManufacturer: 0x0b3b (2875)\n\tVersion: 0x0d (13)\n\tName: microduck\n\tAlias: duck-6a07\n\tClass: 0x00400000 (4194304)\n\tPowered: yes\n\tPowerState: on\n\tDiscoverable: no\n\tDiscoverableTimeout: 0x000000b4 (180)\n\tPairable: no\n\tUUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)\n\tUUID: SIM Access                (0000112d-0000-1000-8000-00805f9b34fb)\n\tUUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)\n\tUUID: Vendor specific           (6f5d2a10-3b47-4c8e-9a1f-2d7e8c4b6019)\n\tUUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)\n\tUUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)\n\tUUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)\n\tUUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)\n\tModalias: usb:v1D6Bp0246d0552\n\tDiscovering: no\n\tRoles: central\n\tRoles: peripheral\nAdvertising Features:\n\tActiveInstances: 0x02 (2)\n\tSupportedInstances: 0x04 (4)\n\tSupportedIncludes: tx-power\n\tSupportedIncludes: appearance\n\tSupportedIncludes: local-name\n\tSupportedSecondaryChannels: 1M\n\tSupportedSecondaryChannels: 2M\n\tSupportedSecondaryChannels: Coded\n\tSupportedCapabilities.MinTxPower: 0xfffffff7 (-9)\n\tSupportedCapabilities.MaxTxPower: 0x0008 (8)\n\tSupportedCapabilities.MaxAdvLen: 0xfb (251)\n\tSupportedCapabilities.MaxScnRspLen: 0xfb (251)\n\tSupportedFeatures: CanSetTxPower\n\tSupportedFeatures: HardwareOffload\n",
+    "rc": 0
+  },
+  "bt_config": {
+    "input_conf": {
+      "err": "",
+      "out": "UserspaceHID=false\n",
+      "rc": 0
+    },
+    "main_privacy": {
+      "err": "",
+      "out": "# Default privacy setting.\n# - off: Local privacy disabled.\n# - device: A device in device privacy mode is only concerned about the\n# privacy of the device and will accept advertising packets from peer devices\n# discoverable, and Network Privacy Mode for scanning.\n# discoverable, and Device Privacy Mode for scanning.\n#Privacy = off\n# 15c0a148-c273-11ea-b3de-0242ac130004 (BlueZ Experimental LL privacy)\n",
+      "rc": 0
+    }
+  },
+  "collected_at_utc": "2026-12-05T11:12:28.295232+00:00",
+  "dualsense_node_present": false,
+  "hid_ps_config": {
+    "boot_config": {
+      "err": "",
+      "out": "# CONFIG_HID_PLAYSTATION is not set\n",
+      "rc": 0
+    },
+    "lsmod": {
+      "err": "",
+      "out": "NOT_LOADED\n",
+      "rc": 0
+    },
+    "proc_config": {
+      "err": "",
+      "out": "",
+      "rc": 0
+    }
+  },
+  "hid_ps_verdict": "disabled",
+  "input_devices": {
+    "err": "",
+    "out": "/dev/input/event0 dw_hdmi\n/dev/input/event1 hdmi_cec_key\n/dev/input/event2 bt-powerkey\n/dev/input/event3 rk805 pwrkey\n",
+    "rc": 0
+  },
+  "pad_status": {
+    "err": "",
+    "out": "pad     none paired — run:  sudo robotctl pad pair\npadd    FAILED to start — check:  sudo journalctl -u padd -b | tail -30\n",
+    "rc": 0
+  },
+  "padd_journal": {
+    "err": "",
+    "out": "Dec 05 18:00:51 microduck systemd[1]: Starting padd.service - Robot gamepad intent client...\nDec 05 18:00:52 microduck systemd[1]: Started padd.service - Robot gamepad intent client.\nDec 05 18:11:35 microduck python3[1044]: robotd 启动等待超时；第 2/4 步：bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]；未停止或重启 robotd\nDec 05 18:11:36 microduck systemd[1]: padd.service: Main process exited, code=exited, status=78/CONFIG\nDec 05 18:11:36 microduck systemd[1]: padd.service: Failed with result 'exit-code'.\n",
+    "rc": 0
+  },
+  "padd_journal_has_pad": false,
+  "padd_show": {
+    "err": "",
+    "out": "ExecStart={ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 /opt/robot/feetech-ft5-r5/startup_gate.py --timeout 60 --exec /opt/robot/feetech-ft5-r5/padd --socket /run/robotd.sock --config /etc/robot/feetech-ft5/robotd.toml --max-head 2.5 --input-settings /etc/robot/feetech-ft5/pad-settings.json ; ignore_errors=no ; start_time=[Sat 2026-12-05 18:00:51 CST] ; stop_time=[Sat 2026-12-05 18:11:36 CST] ; pid=1044 ; code=exited ; status=78 }\nActiveState=failed\nSubState=failed\n",
+    "rc": 0
+  },
+  "pairable": false,
+  "paired_devices": {
+    "err": "",
+    "out": "Controller CC:C8:37:E3:7C:90 duck-6a07 [default]\n",
+    "rc": 0
+  },
+  "paired_macs": [],
+  "runner_rc": 0,
+  "uname": {
+    "err": "",
+    "out": "6.1.115-vendor-rk35xx\n",
+    "rc": 0
+  }
+}

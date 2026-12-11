@@ -1,0 +1,27 @@
+{
+  "cli": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/robotctl",
+  "cli_candidates": [
+    "/opt/robot/fanhao/robotctl",
+    "robotctl",
+    "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/robotctl",
+    "/opt/robot/feetech-ft5-r5/robotctl"
+  ],
+  "collected_at_utc": "2026-12-05T07:49:01.724783+00:00",
+  "commands": {
+    "health": {
+      "err": "warning: robotd speaks API v43 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\n",
+      "out": "robot     healthy\n  loop      50.0 of 50.0 Hz · 76988 ticks · 4 missed · last 14 ms ago\n  bus       ok\n  imu       ready\n  battery   7.67 V (67%)\n  motors    26 °C max (left_hip_yaw) · 24 °C mean\n  cpu       55 °C\ncentral   not signed in: reachable on its own network only · `robotctl account login`\n\nsoftware\n  updaterd  unavailable — cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\n  robotd    0.15.1 (rev unknown)\n  configd   0.15.1 (rev 1fa8438)\n\nunits\n  updaterd  stopped\n  robotd    active · 0.15.1 (not a release)\n  configd   active · 0.15.1-dev.local.1791003732.g1fa8438 (rev 1fa8438)\n  btd       active · 0.15.1-dev.local.1791003732.g1fa8438\n  padd      active · 0.15.1 (not a release)\n  mediad    active · 0.15.1 (not a release) (rev 1fa8438)\n  tofd      active · 0.15.1-dev.local.1791003732.g1fa8438 (rev 1fa8438)\n\n! updaterd could not be asked what it is running: cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd\n",
+      "rc": 0
+    },
+    "policy list": {
+      "err": "warning: robotd speaks API v43 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\n",
+      "out": "mode: walk\n\n   SLOT         ORIGIN     POLICY\n * walk         local      /opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx\n * stand        off        switched off\n * sitstand     local      /opt/robot/feetech-ft5-r5/models/1c94934c6421ec72ed48079cea749668/policy.onnx\n * ground_pick  local      /opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx\n * kick_left    local      /opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx\n * kick_right   local      /opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx\n * roulade      local      /opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx\n\n* 7 slots set by config rather than this robot's own — `sudo robotctl policy reset` returns them all.\n\n   SKILL         RUNS FOR  POLICY\n * roulade            1 s  /opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx\n * kick_left        0.5 s  /opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx\n * kick_right       0.5 s  /opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx\n * roller_stand       5 s  /opt/robot/feetech-ft5-r5/roller/standup/policy.onnx\n   ground_pick          —  driven by the robot itself\n   sit_toggle           —  driven by the robot itself\n\n* 4 from config. `robotctl policy remove <skill>` puts one back.\n",
+      "rc": 0
+    }
+  },
+  "health_parsed": {
+    "degraded": false,
+    "healthy": true
+  },
+  "runner_rc": 0
+}

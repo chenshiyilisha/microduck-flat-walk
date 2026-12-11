@@ -1,0 +1,34 @@
+{
+  "verdict": "UNVERIFIED_RESOLUTION",
+  "n_pass": 1,
+  "n_fail": 0,
+  "n_unverified": 2,
+  "frames": 269,
+  "frames_with_fields": 269,
+  "capture_p95_ms": 120.4829380000092,
+  "alignment": "published",
+  "gravity_paths": [
+    "safety.gravity"
+  ],
+  "stats": null,
+  "checks": [
+    {
+      "name": "fields_present",
+      "status": "PASS",
+      "detail": "gravity+gyro+timestamp 齐全 269/269 帧，重力源=safety.gravity"
+    },
+    {
+      "name": "capture_resolution",
+      "status": "UNVERIFIED",
+      "detail": "帧间隔 p95=120.48 ms，15~30ms 有效对 0/268（需 p95≤20.0ms 才能 tick 级判）"
+    },
+    {
+      "name": "unphysical_rate",
+      "status": "UNVERIFIED",
+      "detail": "落盘分辨率不足，ω×g 前向差分不可信；不做 tick 级结论"
+    }
+  ],
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "字段缺失/分辨率不足/无直立走路帧只能 UNVERIFIED；publish 与本帧 gyro、shadow 与下一帧 gyro 对齐；上游 gyro 模式成功是其板证据，不是我方结论",
+  "source_frame": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/stand-trial-20261202-2134/frames-standpolicy-30s.ndjson"
+}

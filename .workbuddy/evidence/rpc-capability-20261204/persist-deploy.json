@@ -1,0 +1,45 @@
+{
+  "backed_up_modules": [
+    "md_wifi_qr_parse.py",
+    "md_wifi_qr_decode.py",
+    "md_wifi_qr_ipc.py",
+    "md_wifi_qr_state.py",
+    "md_wifi_qr_run.py"
+  ],
+  "backup_dir": "/opt/robot/wifi-qr/.bak-20261204-211619",
+  "base": "/opt/robot/wifi-qr",
+  "collected_at_utc": "2026-12-04T13:16:24.043816+00:00",
+  "libs": "/opt/robot/wifi-qr/libs",
+  "libs_copied": true,
+  "modules_copied": [
+    "md_wifi_qr_parse.py",
+    "md_wifi_qr_decode.py",
+    "md_wifi_qr_ipc.py",
+    "md_wifi_qr_state.py",
+    "md_wifi_qr_run.py"
+  ],
+  "note": "依赖固定到 /opt/robot/wifi-qr/libs（非 /tmp，重启不丢）；模块修复版覆盖 bug 版；运行需 PYTHONPATH=/opt/robot/wifi-qr/libs；空 .venv 未用。",
+  "perm_ops": [
+    {
+      "cmd": "chgrp -R robot /opt/robot/wifi-qr/libs /opt/robot/wifi-qr",
+      "err": "",
+      "out": "",
+      "rc": 0
+    },
+    {
+      "cmd": "chmod -R g+rX /opt/robot/wifi-qr/libs /opt/robot/wifi-qr",
+      "err": "",
+      "out": "",
+      "rc": 0
+    }
+  ],
+  "provenance": "PERSIST_DEPLOY_WRITE",
+  "rollback": "rm -rf /opt/robot/wifi-qr/libs libs.md-qr-copy; cp /opt/robot/wifi-qr/.bak-20261204-211619/*.py /opt/robot/wifi-qr/  # 恢复备份模块",
+  "runner_rc": 0,
+  "verdict": "PERSIST_DEPLOY_OK",
+  "verify": {
+    "err": "",
+    "out": "VER_OK 2.5.5 13.0.0 True",
+    "rc": 0
+  }
+}

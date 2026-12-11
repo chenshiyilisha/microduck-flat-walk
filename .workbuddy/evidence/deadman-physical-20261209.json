@@ -1,0 +1,150 @@
+{
+  "verdict": "PHYSICAL_SAFETY_CONTRADICTION",
+  "n_checks": 7,
+  "n_pass": 2,
+  "n_fail": 3,
+  "n_unverified": 0,
+  "segments": [
+    {
+      "name": "fall30",
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-2134\\frames-standpolicy-30s.ndjson",
+      "readable": true,
+      "sha256": "042257651ac0df63838077392f76e8e7422ee5fc036ab7c0445af37f3d369045",
+      "frames": 269,
+      "line_stats": {
+        "lines": 269,
+        "state_frames": 269,
+        "nonstate_lines": 0
+      },
+      "deadman_frames": 269,
+      "deadman_ratio": 1.0,
+      "odom_frames": 269,
+      "displacement_m": 1.2690825548768914,
+      "yaw_span_rad": 6.224542231762998,
+      "fallen_frames": 106,
+      "first_fallen": {
+        "idx": 37,
+        "t": 313.171820584
+      },
+      "first_joint_range": {
+        "idx": 31,
+        "t": 312.511070544
+      },
+      "first_deadman": {
+        "idx": 0,
+        "t": 309.010803592
+      },
+      "joint_range_lead_seconds": 0.661,
+      "diagnosis_evidence": "COLLECTED_ONLY_NOT_PASS",
+      "status": "ANALYZED"
+    },
+    {
+      "name": "post_enable",
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-1947\\md-monitor-post-enable.ndjson",
+      "readable": true,
+      "sha256": "8a5879b54c46faafe4f39c6beeca52987856a27cdf42e56bc8eb01fc61399ebc",
+      "frames": 108,
+      "line_stats": {
+        "lines": 108,
+        "state_frames": 108,
+        "nonstate_lines": 0
+      },
+      "deadman_frames": 108,
+      "deadman_ratio": 1.0,
+      "odom_frames": 108,
+      "displacement_m": 3.230133180687071,
+      "yaw_span_rad": 6.223343382510674,
+      "fallen_frames": 34,
+      "first_fallen": {
+        "idx": 15,
+        "t": 116.970963408
+      },
+      "first_joint_range": {
+        "idx": 74,
+        "t": 123.530404202
+      },
+      "first_deadman": {
+        "idx": 0,
+        "t": 115.231231608
+      },
+      "joint_range_lead_seconds": -6.559,
+      "diagnosis_evidence": "COLLECTED_ONLY_NOT_PASS",
+      "status": "ANALYZED"
+    },
+    {
+      "name": "pre_enable",
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\stand-trial-20261202-1947\\md-monitor-pre-enable.ndjson",
+      "readable": true,
+      "sha256": "7f28e7a039f70a1f5c618e703af4ca7e505e605d97a2ba509bc8ead0b6f14343",
+      "frames": 28,
+      "line_stats": {
+        "lines": 28,
+        "state_frames": 28,
+        "nonstate_lines": 0
+      },
+      "deadman_frames": 28,
+      "deadman_ratio": 1.0,
+      "odom_frames": 28,
+      "displacement_m": 0.00022120126204598417,
+      "yaw_span_rad": 0.0011634476844004094,
+      "fallen_frames": 0,
+      "first_fallen": null,
+      "first_joint_range": null,
+      "first_deadman": {
+        "idx": 0,
+        "t": 431.061475045
+      },
+      "joint_range_lead_seconds": null,
+      "diagnosis_evidence": "COLLECTED_ONLY_NOT_PASS",
+      "status": "ANALYZED"
+    }
+  ],
+  "contradiction_segments": [
+    "fall30",
+    "post_enable"
+  ],
+  "conclusions": {
+    "deadman_implies_still": false,
+    "joint_range_as_fall_precursor": "NOT_REPRODUCIBLE"
+  },
+  "can_claim_motion_stable": false,
+  "ship_verdict_unchanged": "NOT_SHIPPABLE",
+  "captured_at": "2026-12-11 10:07:22",
+  "checks": [
+    {
+      "name": "segments_readable",
+      "status": "PASS",
+      "detail": "可读=3/3"
+    },
+    {
+      "name": "deadman_not_still_fall30",
+      "status": "FAIL",
+      "detail": "fall30: deadman_ratio=1.000 但 odom 位移 1.269 m > 0.050 m ⇒ 意图归零不是静止证据"
+    },
+    {
+      "name": "deadman_not_still_post_enable",
+      "status": "FAIL",
+      "detail": "post_enable: deadman_ratio=1.000 但 odom 位移 3.230 m > 0.050 m ⇒ 意图归零不是静止证据"
+    },
+    {
+      "name": "deadman_not_still_pre_enable",
+      "status": "PASS",
+      "detail": "pre_enable: deadman_ratio=1.000 且位移 0.0002 m ≤ 0.050 m"
+    },
+    {
+      "name": "joint_range_lead_fall30",
+      "status": "INFO",
+      "detail": "fall30: lead=+0.661 s（COLLECTED_ONLY_NOT_PASS，单片段相关性）"
+    },
+    {
+      "name": "joint_range_lead_post_enable",
+      "status": "INFO",
+      "detail": "post_enable: lead=-6.559 s（COLLECTED_ONLY_NOT_PASS，单片段相关性）"
+    },
+    {
+      "name": "joint_range_precursor_reproducible",
+      "status": "FAIL",
+      "detail": "提前量符号不一致 ⇒ NOT_REPRODUCIBLE，禁止升级为闸门: [('fall30', 0.661), ('post_enable', -6.559)]"
+    }
+  ]
+}

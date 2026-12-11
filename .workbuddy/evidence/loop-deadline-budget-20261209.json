@@ -1,0 +1,105 @@
+{
+  "verdict": "DEADLINE_BUDGET_OK",
+  "n_checks": 13,
+  "n_pass": 13,
+  "n_fail": 0,
+  "n_unverified": 0,
+  "constants": {
+    "telemetry_deadline_ms": 20,
+    "readback_deadline_ms": 10,
+    "joint_holding_age_ms": 80,
+    "sample_hard_age_ms": 100,
+    "imu_max_age_ms": 50,
+    "home_ramp_s": 2
+  },
+  "expected": {
+    "telemetry_deadline_ms": 20,
+    "readback_deadline_ms": 10,
+    "sample_hard_age_ms": 100,
+    "joint_holding_age_ms": 80,
+    "imu_max_age_ms": 50,
+    "home_ramp_s": 2
+  },
+  "control_period_ms": 20.0,
+  "startup_evidence": {
+    "status": "ANALYZED",
+    "n": 218,
+    "min_ms": 10.097,
+    "median_ms": 10.22,
+    "max_ms": 10.353
+  },
+  "conclusions": {
+    "startup_reg40_timeout": "READBACK_10MS_FAST_FAIL",
+    "physical_rootcause": "UNVERIFIED (供电/DE/链路/固件握手未判)"
+  },
+  "can_claim_motion_stable": false,
+  "ship_verdict_unchanged": "NOT_SHIPPABLE",
+  "captured_at": "2026-12-11 10:07:26",
+  "checks": [
+    {
+      "name": "telemetry_deadline_ms",
+      "status": "PASS",
+      "detail": "源码=20 期望=20"
+    },
+    {
+      "name": "readback_deadline_ms",
+      "status": "PASS",
+      "detail": "源码=10 期望=10"
+    },
+    {
+      "name": "sample_hard_age_ms",
+      "status": "PASS",
+      "detail": "源码=100 期望=100"
+    },
+    {
+      "name": "joint_holding_age_ms",
+      "status": "PASS",
+      "detail": "源码=80 期望=80"
+    },
+    {
+      "name": "imu_max_age_ms",
+      "status": "PASS",
+      "detail": "源码=50 期望=50"
+    },
+    {
+      "name": "home_ramp_s",
+      "status": "PASS",
+      "detail": "源码=2 期望=2"
+    },
+    {
+      "name": "reg40_uses_readback_budget",
+      "status": "PASS",
+      "detail": "feetech.rs 存在 (40,1)|(42,2) + 15 IDs ⇒ CONTROL_READBACK_DEADLINE_MS 分支"
+    },
+    {
+      "name": "readback_half_of_telemetry",
+      "status": "PASS",
+      "detail": "readback/telemetry=0.500（状态切换确认用半周期预算）"
+    },
+    {
+      "name": "telemetry_fills_control_period",
+      "status": "PASS",
+      "detail": "telemetry=20ms 控制周期=20ms ⇒ 紧预算"
+    },
+    {
+      "name": "budget_hierarchy",
+      "status": "PASS",
+      "detail": "IMU 50ms < holding 80ms < sample 100ms"
+    },
+    {
+      "name": "home_ramp_exceeds_holding",
+      "status": "PASS",
+      "detail": "HOME 2s vs holding 80ms"
+    },
+    {
+      "name": "startup_elapsed_matches_readback",
+      "status": "PASS",
+      "detail": "elapsed 中位=10.220ms 落在 [10, 12]ms readback 预算"
+    },
+    {
+      "name": "startup_fast_fail_not_slow",
+      "status": "PASS",
+      "detail": "elapsed 中位=10.220ms < telemetry 20ms ⇒ 快速失败，非慢响应/总线拥塞"
+    }
+  ]
+}

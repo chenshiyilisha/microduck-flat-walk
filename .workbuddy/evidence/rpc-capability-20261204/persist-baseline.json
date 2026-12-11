@@ -1,0 +1,31 @@
+{
+  "collected_at_utc": "2026-12-04T13:13:59.666007+00:00",
+  "entries": [
+    "d /opt/robot/wifi-qr/__pycache__",
+    "d /opt/robot/wifi-qr/.venv",
+    "f /opt/robot/wifi-qr/md_wifi_qr_ipc.py (11372)",
+    "f /opt/robot/wifi-qr/md_wifi_qr_decode.py (7945)",
+    "f /opt/robot/wifi-qr/md_wifi_qr_state.py (15228)",
+    "f /opt/robot/wifi-qr/md_wifi_qr_run.py (10898)",
+    "f /opt/robot/wifi-qr/md_wifi_qr_parse.py (11114)",
+    "f /opt/robot/wifi-qr/verify_board.py (1612)",
+    "f /opt/robot/wifi-qr/__pycache__/md_wifi_qr_ipc.cpython-313.pyc (18509)",
+    "f /opt/robot/wifi-qr/__pycache__/md_wifi_qr_parse.cpython-313.pyc (14335)",
+    "d /opt/robot/wifi-qr/.venv/lib",
+    "d /opt/robot/wifi-qr/.venv/bin",
+    "d /opt/robot/wifi-qr/.venv/include",
+    "d /opt/robot/wifi-qr/.venv/lib64",
+    "f /opt/robot/wifi-qr/.venv/.gitignore (69)",
+    "f /opt/robot/wifi-qr/.venv/pyvenv.cfg (163)",
+    "d /opt/robot/wifi-qr/.venv/lib/python3.13",
+    "d /opt/robot/wifi-qr/.venv/lib/python3.13/site-packages",
+    "f /opt/robot/wifi-qr/.venv/bin/python3.13 (6673720)",
+    "f /opt/robot/wifi-qr/.venv/bin/python3 (6673720)",
+    "f /opt/robot/wifi-qr/.venv/bin/python (6673720)",
+    "d /opt/robot/wifi-qr/.venv/include/python3.13"
+  ],
+  "entry_count": 8,
+  "exists": true,
+  "provenance": "PERSIST_BASELINE_READONLY",
+  "runner_rc": 0
+}

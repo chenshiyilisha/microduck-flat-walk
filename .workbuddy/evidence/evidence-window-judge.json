@@ -1,0 +1,110 @@
+{
+  "verdict": "EVIDENCE_WINDOW_JUDGE_OK",
+  "rootcause": "EVIDENCE_WINDOW_MISMATCH",
+  "claim": "silent_phase_kernel_rx_reaches_kernel",
+  "claim_status": "DOWNGRADED_UNVERIFIED",
+  "supported": false,
+  "silent_state": "silent",
+  "silent_epoch": 1796557437.8822145,
+  "recovery_epoch": 1796557516.478323,
+  "uart_delta": {
+    "t0": 1796557662.8663652,
+    "t1": 1796557697.8663652,
+    "drx": 588336,
+    "dtx": 42024
+  },
+  "window": {
+    "overlap_silent": false,
+    "overlap_recovery": false,
+    "delta_after_recovery": true
+  },
+  "healthy_baseline": {
+    "samples": 36,
+    "all_healthy": true,
+    "single_holder": true,
+    "sync_rx_constant": true,
+    "oe_total": 1,
+    "first": 1796560441.7721498,
+    "last": 1796560618.131651
+  },
+  "supersedes_rootcause": "INTERMITTENT_BUS_RX_REACHES_KERNEL",
+  "forbid_forced_physical_action": true,
+  "can_write_low_risk_software": false,
+  "next": "证据时间窗不重叠：不得用恢复后的 UART 增量证明静默段物理信号；间歇性断连仍成立，但静默期内核 rx 需重新取重叠窗口证据。",
+  "checks": [
+    {
+      "name": "verdict_stable",
+      "status": "PASS",
+      "detail": "EVIDENCE_WINDOW_JUDGE_OK"
+    },
+    {
+      "name": "silent_state_recognized",
+      "status": "PASS",
+      "detail": "state='silent'"
+    },
+    {
+      "name": "recovery_time_from_journal",
+      "status": "PASS",
+      "detail": "epoch=1796557516.478323"
+    },
+    {
+      "name": "delta_window_valid",
+      "status": "PASS",
+      "detail": "t0=1796557662.8663652 t1=1796557697.8663652"
+    },
+    {
+      "name": "delta_rx_positive",
+      "status": "PASS",
+      "detail": "drx=588336"
+    },
+    {
+      "name": "delta_not_over_silent",
+      "status": "PASS",
+      "detail": "overlap_silent=False"
+    },
+    {
+      "name": "delta_after_recovery",
+      "status": "PASS",
+      "detail": "delta_t0=1796557662.8663652 recovery=1796557516.478323"
+    },
+    {
+      "name": "claim_not_supported",
+      "status": "PASS",
+      "detail": "support=False"
+    },
+    {
+      "name": "rootcause_window_mismatch",
+      "status": "PASS",
+      "detail": "EVIDENCE_WINDOW_MISMATCH"
+    },
+    {
+      "name": "prior_claim_downgraded",
+      "status": "PASS",
+      "detail": "INTERMITTENT_BUS_RX_REACHES_KERNEL -> UNVERIFIED"
+    },
+    {
+      "name": "healthy_baseline_single_reader",
+      "status": "PASS",
+      "detail": "samples=36 holder=True rx=True"
+    },
+    {
+      "name": "forbid_forced_physical_action",
+      "status": "PASS",
+      "detail": "不强制断电测量；仅在持续静默且内核 rx 停涨时再考虑"
+    },
+    {
+      "name": "can_write_false",
+      "status": "PASS",
+      "detail": "read-only offline judge"
+    }
+  ],
+  "n_pass": 13,
+  "n_fail": 0,
+  "provenance": "EVIDENCE_WINDOW_JUDGE",
+  "sources": {
+    "silent": "online-probe-20261206-1943.json",
+    "delta": "uart-counter-delta-20261206.json",
+    "journal": "uart-reader-probe-20261206.json",
+    "timeline": "uart-timeline-20261206.json"
+  }
+}

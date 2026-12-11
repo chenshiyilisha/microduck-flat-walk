@@ -1,0 +1,223 @@
+CONNECT 192.168.1.102
+FINGERPRINT SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s
+
+=== BOARD (rc=0) ===
+round 1/8 acked=0x18,0x6A frames=1 valid=10
+round 2/8 acked=0x18,0x6A frames=1 valid=10
+round 3/8 acked=0x18,0x6A frames=1 valid=10
+round 4/8 acked=0x18,0x6A frames=1 valid=10
+round 5/8 acked=0x18,0x6A frames=1 valid=10
+round 6/8 acked=0x18,0x6A frames=1 valid=10
+round 7/8 acked=0x18,0x6A frames=1 valid=10
+round 8/8 acked=0x18,0x6A frames=1 valid=10
+
+RESULT [{"acked": ["0x18", "0x6A"], "scan_error": null, "stream": {"accepted": true, "cols": 8, "hz": 15, "rows": 8, "sensor": "VL53L5CX"}, "stream_error": null, "frames": [{"rows": 8, "cols": 8, "distance_mm": [5, 8, 10, 9, 6, 7, 305, 365, 7, 8, 11, 7, 8, 8, 6, 9, 8, 6, 9, 6, 7, 8, 8, 7, 4, 6, 5, 8, 7, 8, 9, 6, 4, 5, 8, 11, 8, 6, 8, 11, 5, 8, 8, 8, 9, 7, 7, 7, 8, 9, 8, 8, 8, 7, 8, 9, 8, 9, 10, 10, 9, 9, 8, 3673], "status": [5, 0, 0, 0, 0, 0, 4, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2], "valid_count": 10}]}, {"acked": ["0x18", "0x6A"], "scan_error": null, "stream": null, "stream_error": null, "frames": [{"rows": 8, "cols": 8, "distance_mm": [4, 7, 10, 7, 8, 6, 6, 376, 6, 8, 9, 6, 8, 7, 8, 7, 6, 7, 8, 5, 6, 9, 8, 7, 4, 4, 6, 11, 8, 6, 7, 8, 4, 6, 9, 12, 9, 6, 8, 6, 5, 8, 7, 8, 7, 7, 10, 11, 6, 9, 9, 6, 8, 10, 11, 8, 8, 9, 8, 9, 9, 8, 8, 8], "status": [5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "valid_count": 10}]}, {"acked": ["0x18", "0x6A"], "scan_error": null, "stream": null, "stream_error": null, "frames": [{"rows": 8, "cols": 8, "distance_mm": [5, 10, 8, 7, 6, 7, 7, 366, 7, 8, 10, 9, 6, 8, 10, 9, 5, 7, 10, 6, 6, 9, 10, 9, 4, 2, 8, 10, 9, 7, 7, 8, 4, 4, 10, 10, 11, 6, 9, 7, 5, 8, 7, 7, 8, 7, 9, 10, 9, 7, 9, 6, 8, 10, 9, 9, 10, 9, 10, 8, 9, 8, 8, 6], "status": [5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "valid_count": 10}]}, {"acked": ["0x18", "0x6A"], "scan_error": null, "stream": null, "stream_error": null, "frames": [{"rows": 8, "cols": 8, "distance_mm": [4, 10, 10, 6, 9, 6, 6, 439, 6, 8, 9, 9, 8, 7, 6, 9, 7, 7, 8, 7, 8, 667, 7, 8, 3, 4, 7, 9, 9, 7, 8, 11, 4, 6, 7, 9, 8, 8, 7, 8, 5, 8, 7, 8, 8, 6, 7, 9, 6, 9, 8, 6, 8, 8, 12, 12, 7, 10, 10, 9, 6, 7, 11, 7], "status": [5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 4, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "valid_count": 10}]}, {"acked": ["0x18", "0x6A"], "scan_error": null, "stream": null, "stream_error": null, "frames": [{"rows": 8, "cols": 8, "distance_mm": [6, 8, 10, 8, 10, 9, 10, 349, 7, 8, 10, 7, 7, 8, 9, 8, 6, 7, 8, 8, 7, 8, 9, 9, 4, 4, 7, 10, 11, 7, 9, 11, 5, 8, 9, 11, 10, 8, 8, 11, 5, 7, 6, 9, 8, 8, 9, 11, 8, 9, 11, 7, 9, 9, 8, 10, 7, 7, 9, 11, 9, 10, 8, 10], "status": [5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "valid_count": 10}]}, {"acked": ["0x18", "0x6A"], "scan_error": null, "stream": null, "stream_error": null, "frames": [{"rows": 8, "cols": 8, "distance_mm": [4, 6, 11, 7, 9, 5, 428, 453, 7, 8, 9, 6, 8, 10, 7, 7, 4, 7, 8, 6, 7, 7, 9, 7, 5, 3, 7, 11, 9, 7, 8, 9, 4, 4, 7, 12, 7, 7, 8, 8, 5, 8, 6, 10, 8, 6, 9, 10, 7, 8, 8, 10, 7, 7, 9, 13, 7, 10, 9, 9, 8, 8, 11, 10], "status": [5, 0, 0, 0, 0, 0, 4, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "valid_count": 10}]}, {"acked": ["0x18", "0x6A"], "scan_error": null, "stream": null, "stream_error": null, "frames": [{"rows": 8, "cols": 8, "distance_mm": [5, 8, 11, 9, 570, 9, 8, 428, 6, 8, 10, 9, 7, 9, 8, 8, 5, 8, 7, 6, 8, 8, 7, 9, 5, 4, 7, 11, 10, 8, 9, 8, 5, 4, 8, 11, 10, 6, 8, 10, 6, 9, 8, 8, 7, 9, 10, 9, 7, 8, 11, 7, 9, 7, 9, 11, 7, 9, 9, 8, 9, 8, 7, 7], "status": [5, 0, 0, 0, 4, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "valid_count": 10}]}, {"acked": ["0x18", "0x6A"], "scan_error": null, "stream": null, "stream_error": null, "frames": [{"rows": 8, "cols": 8, "distance_mm": [4, 8, 10, 8, 8, 7, 7, 399, 6, 7, 8, 8, 6, 9, 7, 8, 4, 7, 7, 6, 5, 7, 9, 8, 4, 5, 7, 8, 8, 8, 10, 10, 4, 4, 8, 11, 9, 7, 9, 8, 6, 8, 7, 8, 6, 6, 8, 12, 8, 9, 9, 9, 9, 8, 10, 9, 7, 9, 8, 10, 7, 8, 6, 7], "status": [5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "valid_count": 10}]}]
+
+=== VERDICT ===
+{
+  "verdict": "FAIL",
+  "detail": "sensor_not_confirmed",
+  "rounds": [
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "FAIL",
+          "tof_absent"
+        ],
+        "sensor": [
+          "PASS",
+          "sensor=VL53L5CX"
+        ],
+        "frames": [
+          "PASS",
+          "frames_ok:1"
+        ],
+        "ranging": [
+          "PASS",
+          "valid_zones:10"
+        ]
+      },
+      "tier": "FAIL"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "FAIL",
+          "tof_absent"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "PASS",
+          "frames_ok:1"
+        ],
+        "ranging": [
+          "PASS",
+          "valid_zones:10"
+        ]
+      },
+      "tier": "FAIL"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "FAIL",
+          "tof_absent"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "PASS",
+          "frames_ok:1"
+        ],
+        "ranging": [
+          "PASS",
+          "valid_zones:10"
+        ]
+      },
+      "tier": "FAIL"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "FAIL",
+          "tof_absent"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "PASS",
+          "frames_ok:1"
+        ],
+        "ranging": [
+          "PASS",
+          "valid_zones:10"
+        ]
+      },
+      "tier": "FAIL"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "FAIL",
+          "tof_absent"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "PASS",
+          "frames_ok:1"
+        ],
+        "ranging": [
+          "PASS",
+          "valid_zones:10"
+        ]
+      },
+      "tier": "FAIL"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "FAIL",
+          "tof_absent"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "PASS",
+          "frames_ok:1"
+        ],
+        "ranging": [
+          "PASS",
+          "valid_zones:10"
+        ]
+      },
+      "tier": "FAIL"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "FAIL",
+          "tof_absent"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "PASS",
+          "frames_ok:1"
+        ],
+        "ranging": [
+          "PASS",
+          "valid_zones:10"
+        ]
+      },
+      "tier": "FAIL"
+    },
+    {
+      "checks": {
+        "bus": [
+          "PASS",
+          "positive_ok"
+        ],
+        "tof_addr": [
+          "FAIL",
+          "tof_absent"
+        ],
+        "sensor": [
+          "UNVERIFIED",
+          "no_stream_answer"
+        ],
+        "frames": [
+          "PASS",
+          "frames_ok:1"
+        ],
+        "ranging": [
+          "PASS",
+          "valid_zones:10"
+        ]
+      },
+      "tier": "FAIL"
+    }
+  ]
+}
+SESSION_CLOSED
