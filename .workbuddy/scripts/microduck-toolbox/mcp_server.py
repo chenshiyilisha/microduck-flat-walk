@@ -199,6 +199,12 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "Bimo"}}})["result"]["content"][0]["text"])
     add("find_cpg_via_mcp", "sim-truth" in dispatch({"method": "tools/call", "id": 12,
         "params": {"name": "toolbox_find", "arguments": {"kw": "CPG"}}})["result"]["content"][0]["text"])
+    add("find_fetch_via_mcp", "official-fetch" in dispatch({"method": "tools/call", "id": 13,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "查资料"}}})["result"]["content"][0]["text"])
+    fetch_ev = dispatch({"method": "tools/call", "id": 14,
+        "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
+    add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and
+        not fetch_ev["result"].get("isError"))
     add("describe_unknown_is_error", dispatch({"method": "tools/call", "id": 5,
         "params": {"name": "toolbox_describe", "arguments": {"id": "no_such"}}})["result"].get("isError") is True)
     # 负对照：evidence_read 越权路径必须拒绝

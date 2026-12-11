@@ -1,0 +1,112 @@
+{
+  "verdict": "PARTIAL",
+  "reachable": [
+    "pypi-files",
+    "npm",
+    "crates",
+    "maven",
+    "node",
+    "pytorch",
+    "debian",
+    "goproxy",
+    "gh-objects"
+  ],
+  "blocked": [
+    "pypi",
+    "huggingface",
+    "docker"
+  ],
+  "sources": {
+    "pypi": {
+      "label": "Python pip",
+      "host": "pypi.org",
+      "http": "200",
+      "reachable": false,
+      "status": "OK"
+    },
+    "pypi-files": {
+      "label": "pip 包文件",
+      "host": "files.pythonhosted.org",
+      "http": "404",
+      "reachable": true,
+      "status": "REACHABLE_404"
+    },
+    "npm": {
+      "label": "Node npm",
+      "host": "registry.npmjs.org",
+      "http": "200",
+      "reachable": true,
+      "status": "OK"
+    },
+    "crates": {
+      "label": "Rust crates",
+      "host": "static.crates.io",
+      "http": "404",
+      "reachable": true,
+      "status": "REACHABLE_404"
+    },
+    "maven": {
+      "label": "Java Maven",
+      "host": "repo1.maven.org",
+      "http": "200",
+      "reachable": true,
+      "status": "OK"
+    },
+    "node": {
+      "label": "Node 发行版",
+      "host": "nodejs.org",
+      "http": "200",
+      "reachable": true,
+      "status": "OK"
+    },
+    "pytorch": {
+      "label": "PyTorch wheel",
+      "host": "download.pytorch.org",
+      "http": "200",
+      "reachable": true,
+      "status": "OK"
+    },
+    "debian": {
+      "label": "Debian apt",
+      "host": "deb.debian.org",
+      "http": "200",
+      "reachable": true,
+      "status": "OK"
+    },
+    "huggingface": {
+      "label": "HuggingFace 模型",
+      "host": "huggingface.co",
+      "http": "000",
+      "reachable": false,
+      "status": "BLOCKED"
+    },
+    "docker": {
+      "label": "Docker Hub",
+      "host": "registry-1.docker.io",
+      "http": "000",
+      "reachable": false,
+      "status": "BLOCKED"
+    },
+    "goproxy": {
+      "label": "Go 模块代理",
+      "host": "proxy.golang.org",
+      "http": "200",
+      "reachable": true,
+      "status": "OK"
+    },
+    "gh-objects": {
+      "label": "GitHub Release 资产",
+      "host": "objects.githubusercontent.com",
+      "http": "404",
+      "reachable": true,
+      "status": "REACHABLE_404"
+    }
+  },
+  "git_special": {
+    "avoid": "github.com (主域 TLS 被切: schannel failed to receive handshake)",
+    "source_fetch": "python md_gh_fetch.py repo <owner/repo>   # codeload 整仓 tarball",
+    "file_fetch": "python md_gh_fetch.py file <owner/repo> <path>",
+    "ssh443": "python md_gh_fetch.py sshurl <owner/repo>       # ssh.github.com:443 备用"
+  },
+  "conclusion": "9/12 官方源可达；包管理器走官方源即可，无需清华/阿里镜像"
+}

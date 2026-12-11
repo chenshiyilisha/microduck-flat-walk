@@ -24,7 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / "tool-registry.json"
 
-ACCESS_RANK = {"offline": 0, "board-read": 1, "mixed": 2, "board-write": 3}
+ACCESS_RANK = {"offline": 0, "offline-network": 1, "board-read": 2, "mixed": 3, "board-write": 4}
 
 
 def load_registry(path: Path = REGISTRY) -> dict:
@@ -93,6 +93,8 @@ def selftest() -> int:
     add("find_by_trigger_twin", any(t["id"] == "sim-truth" for t in find_tools(reg, "数字孪生")))
     add("find_by_trigger_bimo", any(t["id"] == "sim-truth" for t in find_tools(reg, "Bimo")))
     add("find_by_trigger_cpg", any(t["id"] == "sim-truth" for t in find_tools(reg, "傅里叶步态")))
+    add("find_by_trigger_fetch", any(t["id"] == "official-fetch" for t in find_tools(reg, "查资料")))
+    add("find_by_trigger_codeload", any(t["id"] == "official-fetch" for t in find_tools(reg, "codeload")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     add("find_empty_returns_none", find_tools(reg, "") == [])
     add("find_nomatch_returns_none", find_tools(reg, "__no_such_tool__") == [])

@@ -417,12 +417,34 @@
       },
       "evidence": ".workbuddy/evidence/sim-50hz-baseline-20261211",
       "note": "零写板/无手机可跑。ankle_right 差异=frame gauge 等价(q_delta 绕 hinge local-Z 180°、脚底位姿 Δ0.0267mm)，强改 quat 必红——不修/不该修；App BIND_QUAT 以板端为准(真帧 dquat=8.4e-7)。训练侧 skeleton 不得整体喂 App。官方 ONNX 用 XL330 kp200(非 HD1910 reg P=5)。Bimo 对照: 陀螺积分报告 SH2_GYRO_INTEGRATED_RV 独立佐证我方 kissqy 结论; 官方修 cmd_actions winding-up bug 与我方 ONNX 无界同构; 执行器 sys-ID 参数不可跨控制器照搬; CPG 肩 a0 差=6.0° 是直线偏置非 bug。全部 rc=0≠真机验收，ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "official-fetch",
+      "dir": ".workbuddy/scripts/microduck-toolbox",
+      "name": "官方源直连 + GitHub 源码获取（绕开主域 TLS 被切，不走清华/阿里镜像）",
+      "triggers": ["查资料", "下源码", "拉仓库", "clone", "github", "GitHub", "codeload", "raw", "官方源", "依赖", "镜像源", "清华", "阿里", "pip", "npm", "cargo", "maven", "pytorch", "代理", "schannel", "握手失败", "tls", "tarball", "huggingface", "docker"],
+      "access": "offline-network",
+      "entry": "md_gh_fetch.py + md_official_fetch.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py probe",
+      "selftest": "两个脚本各 --selftest（12/12 + 15/15 脱网负对照）",
+      "common": {
+        "探活官方源": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py probe [--json]",
+        "怎么用官方源": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py how pip|npm|cargo|go|maven|node|pytorch|apt|git|docker|huggingface|all",
+        "代理env": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py env",
+        "GitHub整仓": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_gh_fetch.py repo <owner/repo> [--branch main]",
+        "GitHub单文件": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_gh_fetch.py file <owner/repo> <path>",
+        "GitHub探活": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_gh_fetch.py probe [--json]",
+        "GitHub_SSH备用": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_gh_fetch.py sshurl <owner/repo>",
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_gh_fetch.py --selftest && $PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py --selftest"
+      },
+      "evidence": ".workbuddy/evidence/official-fetch-probe-20261211.json",
+      "note": "根因=github.com 主域 TLS 握手被切(schannel failed to receive handshake; openssl 也 unexpected eof; socks5h 同挂)，代理 CONNECT 本身 200/ALPN 成功→非'代理不稳定'。绕行：codeload.github.com 整仓 tarball(实测 540MB/1405文件110s下完,断点续传-C -可用)、raw.githubusercontent.com 单文件、ssh.github.com:443 TCP OPEN；api.github.com contents 403(未认证60/h配额)。官方源实测通:pypi/npm/crates/maven/node/pytorch/debian(404=域名通)、gh-objects(404)；不通(000):huggingface/docker hub/proxy.golang.org。pip/npm/cargo 原生读 HTTP(S)_PROXY+NO_PROXY 环境变量(一手文档确认)→当前 26900 代理下直连官方源即可,无需清华/阿里镜像。git 是特例必须走 codeload/raw。边界:只解决拿源码/依赖,不解决 git push 写操作;探活是时刻快照会抖动;不改系统代理/路由/镜像配置"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2024,
+    "tool_criteria_current": 2028,
     "last_pass": "2026-12-11"
   }
 }
