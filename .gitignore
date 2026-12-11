@@ -127,3 +127,15 @@ docs/**/*.bak_before_*.md
 # 会话级临时脚本 / R8 分析产物 / uidesign 里的 .bak 与 .orig 稿（基准稿另存 docs/active）。
 microduck-android-app/.scratch/
 microduck-android-app/tmp/
+
+# --- 2026-12-11 IDE/Kotlin 编译器与 JVM 崩溃残留（误解压到仓库根，非项目文件）---
+# 这些是某次用 Kotlin 编译器 jar 当 cwd 解压 / JVM 崩溃落下的产物，时间戳 1980 或崩溃当天。
+/org/
+/kotlin/
+/META-INF/
+/messages/
+/misc/
+/custom-formatters.js
+/kotlinManifest.properties
+hs_err_pid*.log
+replay_pid*.log
