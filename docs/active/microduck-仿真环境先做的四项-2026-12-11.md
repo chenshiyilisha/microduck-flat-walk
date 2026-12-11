@@ -19,6 +19,22 @@
 - 含义：App 的 `SkeletonBind.BIND_QUAT` 来自板端 alpha，服务真机板端 FK（已由 `verify_skeleton_fk.py` 真帧证明 dquat≤1e-6）；
   **训练侧仿真的 skeleton 不得整体喂 App 当真值**，body14 对不上。App 以板端为准，不改。
 
+#### 发现 1 后续深化（同日追加）：这是 frame gauge 等价，**不是可修的错**（工具 `verify_ankle_frame_equivalence.py`）
+
+用户问"ankle_right 四元数差异能修掉吗"。查一手 + 真跑判据后结论是**不该修**：
+
+- 一手补证：上游官方 `pollen-robotics/microduck/main/kinematics/assets/alpha/robot_walk.xml` 的
+  `ankle_right quat="0 +0.70710678 +0.70710678 -0.0"` —— 与训练侧 `-0.707 -0.707` 是 **±q 同旋转**。
+  真正的正交差异只在**本地 ft1910 fork** 的板端模型，是 fork 的表示约定差异，不是模型错误。
+- 真跑判据（MuJoCo 编译两侧模型）：`q_delta = q_train^-1 ⊗ q_board = (0,0,0,1)` = 绕 **local Z** 180°；
+  而 right_ankle 的 hinge axis 恰是 local Z。frame 差绕 hinge 轴本身 ⇒ 纯 gauge，关节旋转不受影响。
+- 多关节角 (0/+0.3/-0.5/+1.0) 下 `right_foot` site 世界位姿 **Δpos=0.0267mm、Δangle=0.0000°**（物理等价）。
+- 负对照证明"改 quat 去修"反而有害：把板端 quat 强改成训练侧数值（site 不动）⇒ foot 位姿翻 41.71mm；
+  hinge axis 改 local X ⇒ 脚底姿态差 79.3°。**直接改常量会破坏已由真帧验证的板端 FK 链**。
+- VERDICT=`FRAME_GAUGE_EQUIVALENT`（rc=0）、自检 4/4；已接全量门禁（30 项 ALL_PASS）。
+- 边界：只证**两 MJCF 物理等价**，不证真机硬件零位；0x0B / 五项零位重校仍需人摆 fold 姿，BLOCKED 不变。
+  原文"训练侧 skeleton 不得整体喂 App"仍成立（body quat 对不上），只是原因从"模型错"细化为"frame 约定不同"。
+
 ### 发现 2：官方 ONNX 必须在 XL330 `kp_fw=200` 下 rollout，HD1910 的 reg P=5 是另一套 law
 
 - 官方一手：`microduck_constants.py` / 社区文档一致——官方 ONNX 训练于 XL330 + BAM M6，
