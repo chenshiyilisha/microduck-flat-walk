@@ -507,12 +507,29 @@
       },
       "evidence": ".workbuddy/evidence/arm-takeover-20261211.json",
       "note": "一手整仓 zenhall/OpenOstr(445文件) biped_safety.cpp/h: ARM目标=实测pos/启动期限位扩张半行程/新会话丢limits但latch保留/动作ref_state_seq+60ms/tilt基准快照/stall关闭并说明软环原因；对照control48 main.rs:127/1730线性2s HOME ramp+feetech.rs:1228每tick硬钳，既有真证据board_max_error=133.54°、neck 80.47°/head 63.54°越界、首帧硬钳80.47°。分层PORTABLE_IDEA/NOT_PORTABLE/ALREADY/MISSING/BLOCKED/UNVERIFIED/BOUNDARY；真判ARM_TAKEOVER_UNMITIGATED_JUMP 16项(11PASS/2FAIL/2WARN/1UNVERIFIED)。拒绝照搬60ms/半行程/160counts到HD1910。sha256+逐字锚5/5；纯静态零写板，不改ship_verdict。判据数+11。"
+    },
+    {
+      "id": "startup-envelope",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "启动期命令包络补丁判据（control.48 完整源码树补丁 + 编译/单测证据 + 未刷机诚实边界）",
+      "triggers": ["启动期命令包络", "包络", "首帧跳变", "80度", "硬钳", "startup envelope", "刷固件", "编译固件", "control48 完整源码", "补零位前缓解"],
+      "access": "offline",
+      "entry": "md_startup_envelope_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_startup_envelope_judge.py",
+      "selftest": "--selftest  (11/11, 含抹补丁锚/抹同源锚/抹单圈硬约束/声称已刷机/编造test通过负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_startup_envelope_judge.py --selftest",
+        "内置真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_startup_envelope_judge.py --builtin --facts $ROOT/.workbuddy/evidence/startup-envelope-20261211/facts.json --out $ROOT/.workbuddy/evidence/startup-envelope-20261211/envelope-judge.json",
+        "自定义事实": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_startup_envelope_judge.py --facts FACTS.json（离线注入，不碰板）"
+      },
+      "evidence": ".workbuddy/evidence/startup-envelope-20261211/envelope-judge.json",
+      "note": "承接arm-takeover真缺口。按commit 0791fcd从kissqy/Microduck-kissqy codeload整仓拉control.48完整树(197MB)到.upstream/control48-full，未改三文件sha与裁剪树判据锚一致(同源确认)。补丁改四文件: io.rs加JointTargets.startup_envelope+with_envelope; safety.rs加apply_envelope/apply_inner仅正常写路径带标志(全局±π钳未放宽); feetech.rs加target_raw_envelope半行程扩张+[0,4095]单圈硬约束+2单测; main.rs仅policy_label==homing置位。WSL cargo-zigbuild: baseline rc=0、补丁cargo test 2/2、补丁交叉编译rc=0(ELF aarch64/glibc2.30,sha82dca550..)。查资料订正根因: 飞特HD1910 Mode0 0-360°/中位2048/0x0B校零(写128不支持)、关扭矩重力压低7°致零位偏移; 物理跳变=(70-δ)-(150-δ)=80°与δ无关⇒包络真能缩小跳变但不修零位(0x0B仍BLOCKED)。真判ENVELOPE_PATCHED_NOT_FLASHED 13项(9PASS/0FAIL/2WARN/2UNVERIFIED)源码锚7/7;纯离线零写板,未刷机未上力未物理验收,ship_verdict不变。判据数+12。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2083,
+    "tool_criteria_current": 2095,
     "last_pass": "2026-12-11"
   }
 }

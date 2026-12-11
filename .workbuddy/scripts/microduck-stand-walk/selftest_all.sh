@@ -1393,13 +1393,13 @@ TB="$HERE/../microduck-toolbox/md_toolbox.py"
 MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 33 tools；MCP stdio initialize 握手必须回 2025-06-18
+# 真查询：台账 --list 必须含 34 tools；MCP stdio initialize 握手必须回 2025-06-18
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '33 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '34 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -1681,6 +1681,23 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
 fi
 rm -f "$HERE"/_selftest_atj.log "$HERE"/_atj_base.log
+
+echo "===== 4.78 启动期命令包络补丁判据（selftest 11 + 真判 1 = 12）====="
+ENJ="$HERE/../microduck-stable-motion/md_startup_envelope_judge.py"
+"$PY" -u "$ENJ" --selftest > "$HERE/_selftest_enj.log" 2>&1; enj_self_rc=$?
+"$PY" -u "$ENJ" --builtin --out "$CLI_ROOT/.workbuddy/evidence/startup-envelope-20261211/envelope-judge.json" \
+  > "$HERE/_enj_base.log" 2>&1; enj_base_rc=$?
+if [ "$enj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 ALL_PASS' "$HERE/_selftest_enj.log" || \
+   [ "$enj_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT ENVELOPE_PATCHED_NOT_FLASHED' "$HERE/_enj_base.log" || \
+   ! grep -q 'SOURCE_OK 7/7' "$HERE/_enj_base.log"; then
+  echo "STARTUP_ENVELOPE_GATE_FAIL self=$enj_self_rc base=$enj_base_rc"
+  cat "$HERE"/_selftest_enj.log "$HERE"/_enj_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 12))
+fi
+rm -f "$HERE"/_selftest_enj.log "$HERE"/_enj_base.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
