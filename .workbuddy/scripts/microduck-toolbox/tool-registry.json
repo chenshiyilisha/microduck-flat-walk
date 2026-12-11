@@ -473,12 +473,29 @@
       },
       "evidence": ".workbuddy/evidence/community-repos-contrast-20261211.json",
       "note": "一手README/源码分层：SAME_LINE(openmicroduck/Maker 飞特HD1910同线)/DIFF_LINE(MHDuck I2C BNO085)/PRODUCT(TrainingStudio)/ALREADY(xgoduck 11-11已挖)/NOT_BORROWABLE(XL330参数+DXL2未给偏移)。🔴舵机=飞特HD1910非XL330(用户纠正)。判据数+11。"
+    },
+    {
+      "id": "dr-effective",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "domain-randomization 生效性判据（声称随机化是否真作用到目标量；死配置/假绿/替代路径分层）",
+      "triggers": ["随机化", "domain randomization", "DR", "没生效", "摩擦随机化", "geom_friction", "pair_friction", "dof_damping", "friction_scale", "no-op", "假绿", "死配置", "BAM", "ksim", "训练配置"],
+      "access": "offline",
+      "entry": "md_dr_effective_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_dr_effective_judge.py",
+      "selftest": "--selftest  (11/11, 含去披露变假绿/zeroed改active锚点红/未知字段/空列表/非法state负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_dr_effective_judge.py --selftest",
+        "内置真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_dr_effective_judge.py --builtin --out $ROOT/.workbuddy/evidence/dr-effective-20261211.json",
+        "自定义事件": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_dr_effective_judge.py --events EVENTS.json（数组或 {\"events\":[...]}，每条含 declared_field/actuator/field_state/alt_path/disclosed/note）"
+      },
+      "evidence": ".workbuddy/evidence/dr-effective-20261211.json",
+      "note": "一手: 我方 mjlab+BAM mdp.py:6281(randomize_dof_field_scaled dof_damping/dof_frictionloss在BAM下zeroed no-op)+3601(randomize_bam_friction经friction_scale生效)+velocity_cfg:455-497(pseudo_inertia取代mjlab1.3静默no-op的旧mass DR); Pixel-01 walking.py:100-123(FloorFrictionRandomizer改geom_friction被显式contact pair覆盖不达脚底,改pair_friction)+policy-friction.md(实机parquet2步/laminate0.9-4.8s才发现)。分层EFFECTIVE/ALTERNATIVE_PATH/DISCLOSED_NOOP/NO_OP_MASKED，严格区分已披露知情死配置(damping)与未披露假绿(pixel geom)。内置真判DR_FAKE_GREEN。纯静态不跑训练/不证真机。判据数+12。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2060,
+    "tool_criteria_current": 2072,
     "last_pass": "2026-12-11"
   }
 }
