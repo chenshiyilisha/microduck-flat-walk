@@ -189,6 +189,12 @@ def selftest() -> int:
     add("notification_no_reply", dispatch({"method": "notifications/initialized"}) is None)
     add("find_gate", "stable-motion" in dispatch({"method": "tools/call", "id": 4,
         "params": {"name": "toolbox_find", "arguments": {"kw": "gate"}}})["result"]["content"][0]["text"])
+    add("find_sim_truth", "sim-truth" in dispatch({"method": "tools/call", "id": 9,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "ankle_right"}}})["result"]["content"][0]["text"])
+    sim_ev = dispatch({"method": "tools/call", "id": 10,
+        "params": {"name": "toolbox_describe", "arguments": {"id": "sim-truth"}}})
+    add("describe_sim_truth", "sim-truth" in sim_ev["result"]["content"][0]["text"] and
+        not sim_ev["result"].get("isError"))
     add("describe_unknown_is_error", dispatch({"method": "tools/call", "id": 5,
         "params": {"name": "toolbox_describe", "arguments": {"id": "no_such"}}})["result"].get("isError") is True)
     # 负对照：evidence_read 越权路径必须拒绝

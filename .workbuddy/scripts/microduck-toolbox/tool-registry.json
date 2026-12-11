@@ -394,12 +394,33 @@
       },
       "evidence": ".workbuddy/evidence/gyro-fusion-portability-20261211.json",
       "note": "上游 gyro 强绑 BNO085 100Hz 报告序号×10ms；我方 LSM6DSV16X bus 源 SFLP 板内融合，source=lsm6dsv16x 从未上真机。11 项分层 5 NOT_PORTABLE/1 RECALIBRATE/1 UNVERIFIED/1 SOURCE_ONLY/3 PORTABLE；思想可借鉴、参数/字段/地址不可照搬。零写板"
+    },
+    {
+      "id": "sim-truth",
+      "dir": "microduck-android-app/tools",
+      "name": "数字孪生/仿真真值验证器族（6 合 1，板离线零写）",
+      "triggers": ["数字孪生", "仿真真值", "skeleton", "骨骼绑定", "ankle_right", "四元数差异", "frame gauge", "四元数等价", "FK", "50Hz基线", "clamp", "rollout", "kp200", "姿态随动", "孪生优化"],
+      "access": "offline",
+      "entry": "verify_*.py（6 个，见 common）",
+      "cmd": "$PY -u $ROOT/microduck-android-app/tools/verify_ankle_frame_equivalence.py",
+      "selftest": "6 个验证器各带 --selftest；全量门禁 check_all_app_gates.py 自动发现",
+      "common": {
+        "ankle四元数等价": "$PY -u $ROOT/microduck-android-app/tools/verify_ankle_frame_equivalence.py [--selftest]",
+        "FK复现": "$PY -u $ROOT/microduck-android-app/tools/verify_skeleton_fk.py [--selftest] [--json]",
+        "孪生仿真真值": "$PY -u $ROOT/microduck-android-app/tools/verify_twin_sim_truth.py [--selftest]",
+        "50Hz基线": "$PY -u $ROOT/microduck-android-app/tools/verify_sim_50hz_baseline.py [--selftest]",
+        "clamp必需性": "$PY -u $ROOT/microduck-android-app/tools/verify_clamp_necessity.py [--selftest]",
+        "rollout稳定性": "$PY -u $ROOT/microduck-android-app/tools/verify_policy_rollout.py [--selftest]",
+        "全量门禁": "$PY -u $ROOT/microduck-android-app/tools/check_all_app_gates.py（30 项 ALL_PASS）"
+      },
+      "evidence": ".workbuddy/evidence/sim-50hz-baseline-20261211",
+      "note": "零写板/无手机可跑。ankle_right 差异=frame gauge 等价(q_delta 绕 hinge local-Z 180°、脚底位姿 Δ0.0267mm)，强改 quat 必红——不修/不该修；App BIND_QUAT 以板端为准(真帧 dquat=8.4e-7)。训练侧 skeleton 不得整体喂 App。官方 ONNX 用 XL330 kp200(非 HD1910 reg P=5)。全部 rc=0≠真机验收，ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2016,
+    "tool_criteria_current": 2020,
     "last_pass": "2026-12-11"
   }
 }

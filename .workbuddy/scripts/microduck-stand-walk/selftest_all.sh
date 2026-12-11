@@ -1388,24 +1388,24 @@ else
 fi
 rm -f "$HERE"/_selftest_smj.log "$HERE"/_smj_base.log
 
-echo "===== 4.61 统一工具箱 CLI + 只读MCP（selftest 19 + MCP 14 = 33）====="
+echo "===== 4.61 统一工具箱 CLI + 只读MCP（selftest 21 + MCP 16 = 37）====="
 TB="$HERE/../microduck-toolbox/md_toolbox.py"
 MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 27 tools；MCP stdio initialize 握手必须回 2025-06-18
+# 真查询：台账 --list 必须含 28 tools；MCP stdio initialize 握手必须回 2025-06-18
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 19/19 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 14/14 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '27 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 16/16 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '28 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 33))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 37))
 fi
 rm -f "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log "$HERE"/_tb_list.log "$HERE"/_tb_mcp_hs.log
 

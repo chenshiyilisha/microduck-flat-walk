@@ -89,6 +89,8 @@ def selftest() -> int:
     add("all_tools_have_evidence_key", all("evidence" in t for t in reg["tools"]))
     add("find_by_trigger_gate", any(t["id"] == "stable-motion" for t in find_tools(reg, "gate")))
     add("find_by_trigger_wifi", any(t["id"] == "wifi-qr" for t in find_tools(reg, "配网")))
+    add("find_by_trigger_ankle", any(t["id"] == "sim-truth" for t in find_tools(reg, "ankle_right")))
+    add("find_by_trigger_twin", any(t["id"] == "sim-truth" for t in find_tools(reg, "数字孪生")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     add("find_empty_returns_none", find_tools(reg, "") == [])
     add("find_nomatch_returns_none", find_tools(reg, "__no_such_tool__") == [])
