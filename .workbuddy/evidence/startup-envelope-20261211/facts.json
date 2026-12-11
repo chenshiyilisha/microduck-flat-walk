@@ -1,0 +1,8 @@
+{
+  "patched_binary_sha256": "82dca5509a3b736817eb24f75d647ff578306747e413e049f8d3cba328b62117",
+  "flashed_to_board": false,
+  "physical_actuation_done": false,
+  "unit_test_passed": 2,
+  "cross_build_rc": 0,
+  "baseline_build_rc": 0
+}

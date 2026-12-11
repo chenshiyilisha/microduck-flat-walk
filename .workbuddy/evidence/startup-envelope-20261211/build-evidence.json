@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-11",
+  "task": "control.48 启动期命令包络补丁：编译/单测证据（未刷机）",
+  "source_tree": {
+    "repo": "kissqy/Microduck-kissqy",
+    "commit": "0791fcd44f71c705dc8bb0fbcde405593b52d19b",
+    "path": ".upstream/control48-full/Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware",
+    "same_origin_proof": "未改前 feetech/main sha 与裁剪树判据锚 d12f8cbb../736235d7.. 一致",
+    "toolchain": "Rust 1.99.1 / cargo-zigbuild 0.24.1 / Zig 0.17.1 / aarch64-unknown-linux-gnu.2.31"
+  },
+  "baseline_build": {
+    "rc": 0,
+    "robotd_sha256": "a29aeed5a3747af8003e86661fc759cad62d39255762d10b2e704f50c3aa6383",
+    "note": "未改源码树的 baseline 编译，证明工具链可产出 control.48 板载二进制"
+  },
+  "unit_tests": {
+    "cmd": "cargo test -p duck-control startup_envelope",
+    "passed": 2,
+    "failed": 0,
+    "tests": [
+      "startup_envelope_widens_window_but_respects_single_turn",
+      "startup_envelope_shrinks_uncalibrated_zero_first_frame_jump"
+    ]
+  },
+  "patched_cross_build": {
+    "rc": 0,
+    "robotd_sha256": "82dca5509a3b736817eb24f75d647ff578306747e413e049f8d3cba328b62117",
+    "bytes": 7139024,
+    "elf": "ELF 64-bit LSB pie executable, ARM aarch64, dynamically linked, stripped",
+    "glibc_max": "GLIBC_2.30",
+    "glibc_floor": "2.31 pinned (build host ceiling)",
+    "note": "补丁树交叉编译通过；产物仅落 gitignore 缓存目录，未刷板"
+  },
+  "patched_files_sha256": {
+    "duck-control/src/io.rs": "e38a62a06720fb06676d46a05e4a52fb00219e52b3b2fb82c5d52818ad07add3",
+    "duck-control/src/safety.rs": "667157ac088ca77777bf4491bf31c69b92efa90891970f3916f3df43772302ca",
+    "duck-control/src/feetech.rs": "a6a72aa85dbd9d6293b245850db58ad563c40480112c64511fe62b75f68eaad7",
+    "robotd/src/main.rs": "2abc9861517cdf297ef917ad7ad85dddd0559840a9060da12fc561e339c3c94f"
+  },
+  "boundary": "编译+单测通过 ≠ 可刷板 ≠ 可交付；未刷机/未上力/未物理验收；板上仍是原版 control.48；ship_verdict=NOT_SHIPPABLE"
+}

@@ -1,0 +1,231 @@
+--- diff duck-control/src/io.rs ---
+--- a/duck-control/src/io.rs
++++ b/duck-control/src/io.rs
+@@ -44,11 +44,24 @@
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub struct JointTargets {
+     pub positions: [f64; NUM_JOINTS],
++    /// True only while the bring-up ramp is interpolating from the measured pose to HOME.
++    ///
++    /// The native backend widens each joint's measured mechanical limit for this window so
++    /// a startup pose outside the steady-state range does not get snapped to a hard stop on
++    /// the first commanded frame. Default `false` keeps every other path on the exact
++    /// steady-state clamp; the flag is cleared by the loop as soon as the ramp ends.
++    /// It never relaxes the single-turn encoder range — see `FeetechIo::write`.
++    pub startup_envelope: bool,
+ }
+ 
+ impl JointTargets {
+     pub fn new(positions: [f64; NUM_JOINTS]) -> Self {
+-        Self { positions }
++        Self { positions, startup_envelope: false }
++    }
++
++    /// Ramp-only constructor: carries the startup-envelope bit alongside the pose.
++    pub fn with_envelope(positions: [f64; NUM_JOINTS], startup_envelope: bool) -> Self {
++        Self { positions, startup_envelope }
+     }
+ }
+ 
+--- diff duck-control/src/safety.rs ---
+--- a/duck-control/src/safety.rs
++++ b/duck-control/src/safety.rs
+@@ -377,6 +377,30 @@
+         hold: [f64; NUM_JOINTS],
+         running_gain: u16,
+     ) -> Result<Applied, IoError> {
++        self.apply_inner(targets, hold, running_gain, false)
++    }
++
++    /// Bring-up-ramp variant: forwards `startup_envelope` to the IO layer so the native
++    /// backend widens the measured mechanical window for this one window. The safety-layer
++    /// `ACTUATOR_MIN/MAX` clamp below is deliberately unchanged — it is the absolute
++    /// half-turn travel bound, not the per-joint mechanical window the ramp widens.
++    pub fn apply_envelope(
++        &mut self,
++        targets: [f64; NUM_JOINTS],
++        hold: [f64; NUM_JOINTS],
++        running_gain: u16,
++        startup_envelope: bool,
++    ) -> Result<Applied, IoError> {
++        self.apply_inner(targets, hold, running_gain, startup_envelope)
++    }
++
++    fn apply_inner(
++        &mut self,
++        targets: [f64; NUM_JOINTS],
++        hold: [f64; NUM_JOINTS],
++        running_gain: u16,
++        startup_envelope: bool,
++    ) -> Result<Applied, IoError> {
+         let mut applied = Applied::default();
+ 
+         // Note what is *not* here: a fall gate. Being down does not stop the caller
+@@ -435,7 +459,7 @@
+             self.runs.range = 0;
+         }
+ 
+-        self.io.write(&JointTargets::new(safe))?;
++        self.io.write(&JointTargets::with_envelope(safe, startup_envelope))?;
+         Ok(applied)
+     }
+ 
+--- diff duck-control/src/feetech.rs ---
+--- a/duck-control/src/feetech.rs
++++ b/duck-control/src/feetech.rs
+@@ -1248,6 +1248,61 @@
+         }
+         Ok((raw as u16, bounded != radians))
+     }
++
++    /// Bring-up-ramp-only variant of [`Self::target_raw`].
++    ///
++    /// Widens the measured mechanical window by half its span on each side, so a pose
++    /// captured at startup that sits slightly outside the steady-state limits does not get
++    /// snapped to a hard stop on the first commanded frame. This is the native-backend
++    /// counterpart of the "startup ramp uses expanded drive bounds" idea: the wide window
++    /// exists *only* for the interpolating ramp and disappears the moment it ends.
++    ///
++    /// Two hard bounds are never relaxed: (1) the result is still clamped into the
++    /// single-turn encoder range `[0, 4095]`, so a joint is never driven across its physical
++    /// hard stop; (2) if the encoder-feasible window is narrower than the widened window,
++    /// the encoder bound wins. `envelope` never makes a target legal that steady-state
++    /// [`Self::target_raw`] would refuse as non-finite / uncalibrated / limitless.
++    pub fn target_raw_envelope(&self, radians: f64) -> Result<(u16, bool)> {
++        if !self.calibrated || !radians.is_finite() {
++            return Err(error(format!(
++                "{}: target requires a calibrated joint and finite angle",
++                self.name
++            )));
++        }
++        let (Some(min), Some(max)) = (self.min_rad, self.max_rad) else {
++            return Err(error(format!("{}: joint limits missing", self.name)));
++        };
++        if !min.is_finite() || !max.is_finite() || min >= max {
++            return Err(error(format!("{}: invalid joint limits", self.name)));
++        }
++        let half = (max - min) / 2.0;
++        let widened_min = min - half;
++        let widened_max = max + half;
++
++        // Angle interval whose raw_position still lands inside [0, 4095]. Valid for
++        // either direction because a0/a1 are ordered after the division.
++        let k = f64::from(self.direction) * 4096.0 / TAU;
++        let zero = f64::from(self.zero_raw);
++        let a0 = (0.0 - zero) / k;
++        let a1 = (4095.0 - zero) / k;
++        let encoder_min = a0.min(a1);
++        let encoder_max = a0.max(a1);
++
++        let lo = widened_min.max(encoder_min);
++        let hi = widened_max.min(encoder_max);
++        // Defensive: if the widened window and the encoder window do not overlap, fall
++        // back to the exact steady-state clamp rather than inverting the interval.
++        let (lo, hi) = if lo <= hi { (lo, hi) } else { (min.max(encoder_min), max.min(encoder_max)) };
++        let bounded = radians.clamp(lo, hi);
++        let raw = self.raw_position(bounded).round();
++        if !raw.is_finite() || !(0.0..=4095.0).contains(&raw) {
++            return Err(error(format!(
++                "{}: target outside single-turn encoder range",
++                self.name
++            )));
++        }
++        Ok((raw as u16, bounded != radians))
++    }
+ }
+ impl Calibration {
+     pub fn validate_bus_mount(&self, protocol: BusImuProtocol) -> Result<()> {
+@@ -2182,6 +2237,7 @@
+         }
+         let held = self.held_joint_positions();
+         let mut clamps = 0;
++        let envelope = targets.startup_envelope;
+         let rows = self
+             .calibration
+             .joints
+@@ -2189,7 +2245,12 @@
+             .zip(targets.positions)
+             .enumerate()
+             .map(|(i, (joint, radians))| {
+-                let (raw, clamped) = joint.target_raw(held[i].unwrap_or(radians))?;
++                let angle = held[i].unwrap_or(radians);
++                let (raw, clamped) = if envelope {
++                    joint.target_raw_envelope(angle)?
++                } else {
++                    joint.target_raw(angle)?
++                };
+                 if clamped {
+                     clamps += 1;
+                 }
+@@ -3270,6 +3331,53 @@
+             assert!(joint.target_raw(f64::NAN).is_err());
+         }
+     }
++
++    /// Startup envelope: widens by half the span but never past the single-turn encoder.
++    /// Homing from a captured pose just outside the steady window must not be snapped.
++    #[test]
++    fn startup_envelope_widens_window_but_respects_single_turn() {
++        let mut joint = calibrated().joints.remove(0); // min=-1.5 max=1.5 -> half=1.5
++        joint.zero_raw = 2048;
++        joint.direction = -1;
++        // Steady state: 1.6 rad is clamped to 1.5.
++        let (steady_raw, steady_clamped) = joint.target_raw(1.6).unwrap();
++        assert!(steady_clamped);
++        // Envelope: same angle is now inside [-3.0, 3.0] widened window (still in encoder).
++        let (env_raw, env_clamped) = joint.target_raw_envelope(1.6).unwrap();
++        assert!(!env_clamped, "widened window must accept 1.6 rad");
++        assert_ne!(env_raw, steady_raw, "envelope must avoid the first-frame snap");
++        // Encoder hard stop wins: +40 rad is beyond 360°, must be refused/clamped inside 0..4095.
++        let (far_raw, far_clamped) = joint.target_raw_envelope(40.0).unwrap();
++        assert!(far_clamped);
++        assert!(far_raw <= 4095, "never drive across the single-turn hard stop");
++        // Same guardrails as steady: NaN and uncalibrated are refused, not widened.
++        assert!(joint.target_raw_envelope(f64::NAN).is_err());
++        joint.calibrated = false;
++        assert!(joint.target_raw_envelope(0.0).is_err());
++    }
++
++    /// The real defect: sample zero makes neck read 150° while steady max is 70°.
++    /// Steady clamp snaps ~80°; envelope keeps the ramp target legal and shrinks the jump.
++    #[test]
++    fn startup_envelope_shrinks_uncalibrated_zero_first_frame_jump() {
++        let mut joint = calibrated().joints.remove(0);
++        joint.zero_raw = 2526; // sample neck zero fingerprint (uncalibrated)
++        joint.direction = -1;
++        joint.min_rad = Some((-90.0_f64).to_radians());
++        joint.max_rad = Some((70.0_f64).to_radians());
++        let measured = 150.47_f64.to_radians(); // board-reported first-frame pose
++        let (steady_raw, _) = joint.target_raw(measured).unwrap();
++        let (env_raw, _) = joint.target_raw_envelope(measured).unwrap();
++        // Steady snaps to the 70° hard limit; envelope leaves the pose where it was captured.
++        let steady_deg = joint.position_rad(i32::from(steady_raw)).to_degrees();
++        let env_deg = joint.position_rad(i32::from(env_raw)).to_degrees();
++        assert!((steady_deg - 70.0).abs() < 0.5, "steady must snap to max_rad");
++        assert!((env_deg - measured.to_degrees()).abs() < 0.5, "envelope must keep measured pose");
++        let steady_jump = (measured.to_degrees() - steady_deg).abs();
++        let env_jump = (measured.to_degrees() - env_deg).abs();
++        assert!(env_jump < steady_jump, "envelope must shrink the first-frame jump");
++        assert!(steady_jump > 80.0, "reproduce the documented 80.47° defect");
++    }
+ }
+ 
+ #[cfg(all(test, unix))]
+--- diff robotd/src/main.rs ---
+--- a/robotd/src/main.rs
++++ b/robotd/src/main.rs
+@@ -3921,7 +3921,13 @@
+             }
+         }
+         if startup_pose_ready {
+-            match safety.apply(targets, hold, gain) {
++            // Bring-up ramp from the measured pose to HOME: the captured pose can sit
++            // just outside the steady-state mechanical window (uncalibrated sample zero),
++            // and snapping it to the hard stop on the first frame is the 80° jump the
++            // startup envelope exists to remove. Only the homing ramp carries the bit;
++            // every other path (walk, held, limp recovery) keeps the exact steady clamp.
++            let startup_envelope = policy_label == "homing";
++            match safety.apply_envelope(targets, hold, gain, startup_envelope) {
+                 Ok(applied) => limits.extend(applied.limits),
+                 // Upstream keeps the last motor goal when a write fails and tries the
+                 // next tick. A transport error is not an instruction to drop the robot.
