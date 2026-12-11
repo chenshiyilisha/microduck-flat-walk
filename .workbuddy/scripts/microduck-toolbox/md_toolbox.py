@@ -93,6 +93,7 @@ def selftest() -> int:
     add("find_by_trigger_twin", any(t["id"] == "sim-truth" for t in find_tools(reg, "数字孪生")))
     add("find_by_trigger_bimo", any(t["id"] == "sim-truth" for t in find_tools(reg, "Bimo")))
     add("find_by_trigger_cpg", any(t["id"] == "sim-truth" for t in find_tools(reg, "傅里叶步态")))
+    add("find_by_trigger_toddlerbot", any(t["id"] == "sim-truth" for t in find_tools(reg, "ToddlerBot")))
     add("find_by_trigger_fetch", any(t["id"] == "official-fetch" for t in find_tools(reg, "查资料")))
     add("find_by_trigger_codeload", any(t["id"] == "official-fetch" for t in find_tools(reg, "codeload")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))

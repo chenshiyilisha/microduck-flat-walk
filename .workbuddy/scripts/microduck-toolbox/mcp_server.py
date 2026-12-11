@@ -199,6 +199,8 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "Bimo"}}})["result"]["content"][0]["text"])
     add("find_cpg_via_mcp", "sim-truth" in dispatch({"method": "tools/call", "id": 12,
         "params": {"name": "toolbox_find", "arguments": {"kw": "CPG"}}})["result"]["content"][0]["text"])
+    add("find_toddlerbot_via_mcp", "sim-truth" in dispatch({"method": "tools/call", "id": 15,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "ToddlerBot"}}})["result"]["content"][0]["text"])
     add("find_fetch_via_mcp", "official-fetch" in dispatch({"method": "tools/call", "id": 13,
         "params": {"name": "toolbox_find", "arguments": {"kw": "查资料"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
