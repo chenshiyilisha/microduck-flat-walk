@@ -2134,12 +2134,14 @@ object CoreSelfTest {
             gravity: List<Double>? = listOf(0.0, 0.0, -1.0),
             head: List<Double>? = listOf(0.0, 0.0, 0.0, 0.0),
             currents: List<Double>? = null, yaw: Double? = null,
+            skeleton: List<DoubleArray>? = null,
         ) = StateSnapshot(
             t = 1.0, policy = "walk", requested = null, applied = null,
             limitedBy = emptyList(), head = head, fallen = false, limp = false,
             gain = 160, gravity = gravity, loopHz = 50.0, missedTicks = null,
             currentsMa = currents, odomYaw = yaw,
             joints = joints, targets = targets, velocities = null, tNs = 1L,
+            skeleton = skeleton,
         )
 
         val j15 = List(15) { 0.1 * it }
@@ -2234,6 +2236,113 @@ object CoreSelfTest {
             val posed = mesh.withVerts(bent)
             posed.nVerts == mesh.nVerts && posed.partIndices.contentEquals(mesh.partIndices) &&
                 posed.verts.contentEquals(bent)
+        })
+    }
+
+    /** skeleton[] 驱动骨骼绑定：一手 FK 已验证，这里测数据层与蒙皮链路（2026-12-11）。 */
+    private fun testSkeletonBind() {
+        println("\n[SKELETONBIND] skeleton 精确骨骼绑定（板端 FK 位姿驱动）")
+        // 真帧夹具：stand-trial-20261202-2134/frames-final.ndjson 第 1 帧 skeleton[15]
+        // 每项 = [px,py,pz, qw,qx,qy,qz]（trunk frame 米 + Hamilton scalar-first）
+        val frameSkel = listOf(
+            doubleArrayOf(0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000),
+            doubleArrayOf(0.006000, 0.017500, -0.005000, 0.000000, -0.695075, -0.718937, 0.000000),
+            doubleArrayOf(0.022491, 0.018057, -0.017500, -0.550706, -0.424700, -0.565358, -0.443534),
+            doubleArrayOf(0.003184, 0.041651, -0.023649, -0.535178, 0.700604, -0.363498, -0.301010),
+            doubleArrayOf(-0.014236, 0.027830, -0.059504, -0.228539, -0.157859, -0.593383, 0.755478),
+            doubleArrayOf(0.007285, 0.044981, -0.100524, 0.098472, -0.152795, 0.774359, 0.606074),
+            doubleArrayOf(0.026000, 0.014501, 0.032442, -0.273602, -0.273602, -0.652029, 0.652029),
+            doubleArrayOf(-0.009679, 0.014501, 0.067471, -0.241278, 0.241278, 0.664669, 0.664669),
+            doubleArrayOf(0.002312, 0.000001, 0.081811, 0.939966, -0.002094, 0.341213, -0.005768),
+            doubleArrayOf(-0.002117, 0.000221, 0.104416, 0.905682, 0.003209, -0.423407, -0.021357),
+            doubleArrayOf(0.006000, -0.017500, -0.005000, 0.000000, -0.741980, -0.670422, 0.000000),
+            doubleArrayOf(0.022416, -0.019168, -0.017500, 0.432465, -0.512867, 0.486793, -0.559441),
+            doubleArrayOf(0.001513, -0.041878, -0.013680, -0.403712, -0.288608, 0.583358, -0.642974),
+            doubleArrayOf(-0.017544, -0.041723, -0.051320, 0.316012, -0.433820, -0.623056, -0.568980),
+            doubleArrayOf(-0.002339, -0.074887, -0.084621, 0.054109, 0.111762, 0.641179, -0.757279),
+        )
+        check("body 树 15 / 唯一 root / 14 hinge，与 JOINT 槽位一致", run {
+            SkeletonBind.BODY_NAMES.size == 15 &&
+                SkeletonBind.BODY_TO_SLOT.count { it < 0 } == 1 &&
+                SkeletonBind.BODY_TO_SLOT.count { it >= 0 } == 14 &&
+                SkeletonBind.BODY_TO_SLOT.toList() == listOf(-1, 0,1,2,3,4, 5,6,7,8, 10,11,12,13,14)
+        })
+        check("bind pose：root 单位四元数、14 body 非关节槽位", run {
+            val q0 = SkeletonBind.BIND_QUAT[0]
+            q0.contentEquals(doubleArrayOf(1.0, 0.0, 0.0, 0.0)) &&
+                SkeletonBind.BIND_QUAT.size == 15
+        })
+        check("Hamilton 四元数乘法单位元/共轭（与 math.rs 同式）", run {
+            val q = doubleArrayOf(0.5, 0.5, 0.5, 0.5)
+            val id = doubleArrayOf(1.0, 0.0, 0.0, 0.0)
+            val qi = SkeletonBind.qmul(q, SkeletonBind.qconj(q))
+            SkeletonBind.qmul(q, id).contentEquals(q) &&
+                kotlin.math.abs(qi[0] - 1.0) < 1e-9 && kotlin.math.abs(qi[1]) < 1e-9
+        })
+        val poses = TwinPose.skeletonPoses(frameSkel)
+        check("真帧 skeleton 15 body 解析成功", poses != null && poses.size == 15)
+        check("🔑 负对照:长度≠15 的 skeleton 整帧丢弃", run {
+            TwinPose.skeletonPoses(frameSkel.take(14)) == null
+        })
+        check("🔑 负对照:DoubleArray 长度≠7 整帧丢弃", run {
+            TwinPose.skeletonPoses(listOf(doubleArrayOf(0.0, 0.0)) + frameSkel.drop(1)) == null
+        })
+        check("root body delta=identity（真帧 trunk_base 未转）", run {
+            val dq = SkeletonBind.deltaQuat(poses!![0], 0)
+            kotlin.math.abs(dq[0] - 1.0) < 1e-9 && kotlin.math.abs(dq[3]) < 1e-9
+        })
+        check("head_pitch delta 轴角落在 app X（trunk-y → app 3-cycle）", run {
+            // body7 = neck_pitch 带 head_pitch；真帧 δ 主轴在 trunk-y，重排后为 app X(0)
+            val dq = SkeletonBind.deltaQuat(poses!![7], 7)
+            val (axis, angle) = SkeletonBind.deltaToAppAxisAngle(dq)
+            axis == 0 && kotlin.math.abs(angle) > 0.5 // ≈85° 量级
+        })
+        val mesh = try { DuckMesh.load() } catch (e: Exception) {
+            check("SkeletonBind:duck_mesh 可加载", false) { "${e.message}" }; return
+        }
+        // bind pose 姿态（每 body pose 的 quat = bind quat）⇒ delta=identity ⇒ 顶点不变
+        val bindPoses = SkeletonBind.BIND_QUAT.mapIndexed { i, q ->
+            SkeletonBind.Pose(0.0, 0.0, 0.0, q[0], q[1], q[2], q[3])
+        }
+        val atBind = SkeletonBind.apply(mesh, bindPoses)
+        check("全 bind pose ⇒ 顶点逐点与原始一致（delta=identity 不误动）", atBind.contentEquals(mesh.verts))
+        val driven = SkeletonBind.apply(mesh, poses)
+        check("真帧 skeleton 驱动 ⇒ 顶点确实变化（量动没动）", !driven.contentEquals(mesh.verts))
+        check("🔑 负对照:null skeleton ⇒ 不应用", SkeletonBind.apply(mesh, null).contentEquals(mesh.verts))
+        check("🔑 负对照:长度≠15 ⇒ 整帧不应用", SkeletonBind.apply(mesh, poses!!.take(14)).contentEquals(mesh.verts))
+        check("🔑 真在驱动:只改一个 body 的 quat ⇒ 顶点随之变", run {
+            val tweaked = poses.toMutableList()
+            val q = tweaked[7]
+            tweaked[7] = SkeletonBind.Pose(q.px, q.py, q.pz, 0.7, 0.7, 0.0, 0.0)
+            val out = SkeletonBind.apply(mesh, tweaked)
+            !out.contentEquals(driven)
+        })
+        check("signature：不同 skeleton ⇒ 不同缓存签名", run {
+            val tweaked = poses.toMutableList()
+            val q = tweaked[3]
+            tweaked[3] = SkeletonBind.Pose(q.px, q.py, q.pz, 0.6, 0.8, 0.0, 0.0)
+            SkeletonBind.signature(poses) != SkeletonBind.signature(tweaked)
+        })
+        fun skTwin(skeleton: List<DoubleArray>?, joints: List<Double>, demo: Boolean) = TwinState.from(
+            StateSnapshot(
+                t = 1.0, policy = null, requested = null, applied = null, limitedBy = emptyList(),
+                head = null, fallen = null, limp = null, gain = null, gravity = null,
+                loopHz = null, missedTicks = null, currentsMa = null, odomYaw = null,
+                joints = joints, targets = null, velocities = null, tNs = 1L, skeleton = skeleton,
+            ), isDemo = demo)
+        check("applyTwin：skeletonDrivable 时优先 skeleton（与直接 apply 一致）", run {
+            val twin = skTwin(frameSkel, List(15) { 0.7 }, false)
+            if (!twin.skeletonDrivable) false
+            else TwinPose.applyTwin(mesh, twin).contentEquals(driven)
+        })
+        check("applyTwin：无 skeleton 时退回 joints 近似", run {
+            val twin = skTwin(null, List(15) { 0.0 }, false)
+            val viaTwin = TwinPose.applyTwin(mesh, twin)
+            viaTwin.contentEquals(TwinPose.apply(mesh, List(15) { 0.0 }))
+        })
+        check("applyTwin：Demo 即便带 skeleton 也不可驱动真机孪生", run {
+            val twin = skTwin(frameSkel, List(15) { 0.7 }, true)
+            !twin.skeletonDrivable && TwinPose.applyTwin(mesh, twin).contentEquals(mesh.verts)
         })
     }
 
@@ -2482,6 +2591,7 @@ object CoreSelfTest {
         testHoloRenderer()
         testTwinState()
         testTwinPose()
+        testSkeletonBind()
         testTofDisplay()
         testResearchCriteria()
         testRestController()
@@ -3279,7 +3389,7 @@ object CoreSelfTest {
         val noCurrent = StateSnapshot(t = 1.0, policy = null, requested = null, applied = null,
             limitedBy = emptyList(), head = null, fallen = null, limp = null, gain = null,
             gravity = null, loopHz = null, missedTicks = null, currentsMa = null, odomYaw = null,
-            joints = null, targets = null, velocities = null, tNs = null)
+            joints = null, targets = null, velocities = null, tNs = null, skeleton = null)
         val h2 = MetricHistory(3)
         h2.add(noCurrent.currentsMa?.maxOrNull())
         check("StateSnapshot 未上报电流不入趋势", h2.size == 0) { "v=${h2.values()}" }

@@ -37,10 +37,18 @@ data class TwinState(
     val gravity: DoubleArray?,
     /** 每路出力 0..1（电流幅值相对峰值归一化）；全 null=未上报。电流不含方向。 */
     val activity: List<Double?>?,
+    /**
+     * 板端 FK 算好的每 body 绝对位姿（15 body，pos 米 + Hamilton quat）。
+     *每项 DoubleArray(7)=[px,py,pz,qw,qx,qy,qz]。null=老 daemon 未发(v25 前)/长度≠15。
+     * 这是比 [jointAnglesRad] 更精确的孪生驱动源（板端精确 FK vs 本地近似轴）。
+     */
+    val skeletonPoses: List<DoubleArray>?,
     /** 数据来源：真机 / Mock 演示 / 无数据。Mock 一律不得冒充真机姿态。 */
     val source: TwinSource,
     /** 数据是否足以驱动「真」关节孪生：joints 齐全且来源为真机。 */
     val jointsDrivable: Boolean,
+    /** 是否可用 skeleton 精确驱动：真机 && skeleton 15 body 齐全。优先于 joints 近似。 */
+    val skeletonDrivable: Boolean,
     /** 嵌入式免责/边界说明，UI 必须呈现，防止把可视化当判据。 */
     val caveats: List<String>,
 ) {
@@ -59,7 +67,7 @@ data class TwinState(
         fun from(s: StateSnapshot?, isDemo: Boolean): TwinState {
             if (s == null) return TwinState(
                 null, null, null, null, null, null, null,
-                TwinSource.NONE, false,
+                null, TwinSource.NONE, false, false,
                 listOf("无状态帧 ⇒ 孪生保持静态基准姿态；未连接不等于正常"),
             )
             val caveats = mutableListOf<String>()
@@ -92,6 +100,12 @@ data class TwinState(
             if (drivable) caveats += "关节角来自 robot.state.joints（实测），非命令角 targets"
             else if (source == TwinSource.DEMO) caveats += "演示夹具 · 非实机读数，关节位姿不可作真机证据"
 
+            // skeleton 精确驱动：真机 + 15 body 齐全。老 daemon(v25 前)不发该字段 ⇒ fallback joints 近似。
+            val skel = s.skeleton?.takeIf { it.size == StateSnapshot.SKELETON_BODY_COUNT }
+            val skelDrivable = source == TwinSource.REAL && skel != null
+            if (skelDrivable) caveats += "骨骼位姿来自 robot.state.skeleton（板端精确 FK，trunk frame）"
+            else if (source == TwinSource.REAL) caveats += "skeleton 未上报(v25 前老 daemon) ⇒ 退回关节角近似孪生，精度较低"
+
             return TwinState(
                 jointAnglesRad = j,
                 targetAnglesRad = t,
@@ -100,8 +114,10 @@ data class TwinState(
                 yawRad = s.odomYaw,
                 gravity = g?.toDoubleArray(),
                 activity = act,
+                skeletonPoses = skel,
                 source = source,
                 jointsDrivable = drivable,
+                skeletonDrivable = skelDrivable,
                 caveats = caveats,
             )
         }

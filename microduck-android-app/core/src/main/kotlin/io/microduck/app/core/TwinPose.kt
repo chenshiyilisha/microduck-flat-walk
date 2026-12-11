@@ -27,6 +27,34 @@ import kotlin.math.sin
 object TwinPose {
 
     /**
+     * 统一位姿入口：skeleton 优先（板端精确 FK），缺失/不可驱动时退回关节角近似。
+     * View 只调本函数，不自己判断优先级；纯 JVM 可自检真跑。
+     * 返回新顶点数组；twin 为 null / 不可驱动时返回原顶点拷贝（静态基准，绝不造假）。
+     */
+    fun applyTwin(mesh: DuckMesh.MeshData, twin: TwinState?): FloatArray {
+        if (twin == null) return mesh.verts.copyOf()
+        if (twin.skeletonDrivable && twin.skeletonPoses != null) {
+            val poses = skeletonPoses(twin.skeletonPoses)
+            if (poses != null) return SkeletonBind.apply(mesh, poses)
+        }
+        if (twin.jointsDrivable && twin.jointAnglesRad != null) {
+            return apply(mesh, twin.jointAnglesRad)
+        }
+        return mesh.verts.copyOf()
+    }
+
+    /** [StateSnapshot.skeleton] 的 DoubleArray(7) → [SkeletonBind.Pose] 列表；结构不对返回 null。 */
+    fun skeletonPoses(raw: List<DoubleArray>?): List<SkeletonBind.Pose>? {
+        if (raw == null || raw.size != SkeletonBind.BODY_COUNT) return null
+        val out = ArrayList<SkeletonBind.Pose>(raw.size)
+        for (v in raw) {
+            if (v.size != 7) return null
+            out += SkeletonBind.Pose(v[0], v[1], v[2], v[3], v[4], v[5], v[6])
+        }
+        return out
+    }
+
+    /**
      * 旋转后的顶点数组（长度 = mesh.verts.size），不修改输入。
      * [anglesRad] 必须与 15 关节同序；长度不符返回原顶点拷贝（整帧退化，不部分应用）。
      */

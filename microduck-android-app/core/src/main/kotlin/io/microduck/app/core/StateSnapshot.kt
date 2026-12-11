@@ -65,6 +65,14 @@ data class StateSnapshot(
     val targets: List<Double>?,
     val velocities: List<Double>?,
     val tNs: Long?,
+    /**
+     * 🔴 真数字孪生精确升级：板端 FK 算好的每 body 绝对位姿(v25)。
+     * 每项 = [posX,posY,posZ, qw,qx,qy,qz]（pos 米、Hamilton scalar-first），
+     * 顺序 = ModelResult::skeleton body tree（板载 alpha 15 body：root + 14 hinge，无喙）。
+     * null = 老 daemon 未发该字段(v25 前)/长度≠15；empty 同理 ≠ 静止。
+     * 与 [joints] 的区别：joints 是关节角(需本地近似 FK)，skeleton 是板端精确 FK 位姿。
+     */
+    val skeleton: List<DoubleArray>?,
 ) {
     /**
      * 是否收到了任何可显示的字段（用于区分「无帧」与「帧里字段都缺」）。
@@ -76,7 +84,7 @@ data class StateSnapshot(
         !gravity.isNullOrEmpty() || loopHz != null ||
         missedTicks != null || !currentsMa.isNullOrEmpty() || odomYaw != null ||
         !joints.isNullOrEmpty() || !targets.isNullOrEmpty() ||
-        !velocities.isNullOrEmpty() || tNs != null ||
+        !velocities.isNullOrEmpty() || tNs != null || !skeleton.isNullOrEmpty() ||
         limitedBy.isNotEmpty()
 
     /** `gain=null` 是「首次写入前」，不是 0 —— UI 必须显示未读到，不能伪装成增益 0。 */
@@ -195,7 +203,43 @@ data class StateSnapshot(
             targets = arr(o, "targets")?.takeIf { it.size == JOINT_COUNT },
             velocities = arr(o, "velocities")?.takeIf { it.size == JOINT_COUNT },
             tNs = lng(o, "t_ns"),
+            skeleton = poses(o, "skeleton"),
         )
+
+        /**
+         * 解析 `skeleton: [{pos:[3],quat:[4]}, ...]`。长度必须精确 15（板载 alpha body 树），
+         * 每项 pos/quat 拼成 DoubleArray(7)；任何一项结构非法 ⇒ 整字段 null（不部分应用）。
+         * 用 Gson JsonElement 手工取数，不 typed 反序列化（版本 skew null-safe 约定）。
+         */
+        private fun poses(o: JsonObject, key: String): List<DoubleArray>? = try {
+            val ja = o.getAsJsonArray(key)?.takeIf { !it.isJsonNull } ?: return null
+            if (ja.size() != SKELETON_BODY_COUNT) return null
+            val out = ArrayList<DoubleArray>(ja.size())
+            for (e in ja) {
+                if (!e.isJsonObject) return null
+                val ob = e.asJsonObject
+                val pos = ob.getAsJsonArray("pos") ?: return null
+                val q = ob.getAsJsonArray("quat") ?: return null
+                if (pos.size() != 3 || q.size() != 4) return null
+                val v = DoubleArray(7)
+                for (k in 0 until 3) {
+                    val p = pos[k]
+                    if (!p.isJsonPrimitive) return null
+                    v[k] = p.asDouble
+                }
+                for (k in 0 until 4) {
+                    val qe = q[k]
+                    if (!qe.isJsonPrimitive) return null
+                    v[3 + k] = qe.asDouble
+                }
+                if (v.any { !it.isFinite() }) return null
+                out += v
+            }
+            out
+        } catch (_: Exception) { null }
+
+        /** 板载 alpha body 树数量（一手 lib.rs::ModelResult::skeleton，历史真帧实测 len=15）。 */
+        const val SKELETON_BODY_COUNT = 15
 
         private fun obj(o: JsonObject?, key: String): JsonObject? = try {
             o?.get(key)?.takeIf { it.isJsonObject }?.asJsonObject
