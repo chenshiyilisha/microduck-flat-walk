@@ -43,6 +43,11 @@ FILES = {
     "geometry": CORE / "DuckModelGeometry.kt",
     "mesh": CORE / "DuckMesh.kt",
     "holo": CORE / "HoloRenderer.kt",
+    "state": CORE / "StateSnapshot.kt",
+    "twin": CORE / "TwinState.kt",
+    "twinpose": CORE / "TwinPose.kt",
+    "tofdisp": CORE / "TofDisplay.kt",
+    "criteria": CORE / "ResearchCriteria.kt",
     "health": CORE / "HealthSnapshot.kt",
     "policy": CORE / "AiDebugPolicy.kt",
     "view": APP / "monitor/DuckModelView.kt",
@@ -286,10 +291,13 @@ def evaluate(src: dict, app_mesh_override: bytes | None = None) -> tuple[str, li
     holo = src.get("holo", "")
     # 判据必须锁「sevOf 作为第 5 实参真的传进去」，而不是「文件里出现过 sevOf」
     # （实测：只查标识符存在时，把实参换成 { Severity.UNKNOWN } 仍假绿）。
+    # 🔴 2026-12-11 真孪生：首参可为静态网格 m 或位姿网格 posed；第 5 参必须仍是
+    # sevOf（颜色即状态单一真源），第 7 参为 activityOf（电流出力，可为 null）。
+    # 锁定 sevOf 在第 5 位 + activityOf 传递，防止「状态断链」或「出力没接」被假绿。
     need(re.search(
-        r"HoloRenderer\.render\(\s*m\s*,\s*angleDeg\.toDouble\(\)\s*,\s*iw\s*,\s*ih\s*,\s*sevOf\s*,",
+        r"HoloRenderer\.render\(\s*(?:m|posed)\s*,\s*\w+\.toDouble\(\)\s*,\s*iw\s*,\s*ih\s*,\s*sevOf\s*,\s*ss\s*,\s*activityOf\s*\)",
         viewCode) is not None,
-        "3D 视图未把状态注入 core 全息渲染链（颜色即状态断链）")
+        "3D 视图未把状态注入 core 全息渲染链（颜色即状态断链）或真孪生出力未接")
     need("RobotParts.severityArgb" in holo,
          "全息渲染自造状态色（必须取 RobotParts.severityArgb 单一真源）")
     need("r?.severityOf(p) ?: Severity.UNKNOWN" in viewCode,
@@ -305,6 +313,34 @@ def evaluate(src: dict, app_mesh_override: bytes | None = None) -> tuple[str, li
     # 🔴 资源可达性（2026-11-15 真因固化）：core/src/main/resources 是 Java resource，
     # 打进 APK 根目录后 ART ClassLoader 读不到；真机必须走 assets + AssetManager.open。
     # 上一轮 core 自检 476/476 全绿却真机降级线框，就是因为缺这条判据。
+    # 🔴 2026-12-11 首页真数字孪生门禁：一手 robot.state 带 joints[15]/targets[15]，
+    # App 必须解析 + 驱动网格 + 诚实边界，任一环断链即假绿。
+    state = src.get("state", "")
+    twin = src.get("twin", "")
+    pose = src.get("twinpose", "")
+    tofd = src.get("tofdisp", "")
+    criteria = src.get("criteria", "")
+    main = src.get("main", "")
+    need('arr(o, "joints")?.takeIf { it.size == JOINT_COUNT }' in state and
+         'arr(o, "targets")?.takeIf { it.size == JOINT_COUNT }' in state,
+         "StateSnapshot 未解析 robot.state 的 joints/targets[15]（真孪生无输入）")
+    need("jointsDrivable" in twin and "source == TwinSource.REAL && j != null" in twin,
+         "TwinState 缺真机可驱动判定（Demo/缺字段会冒充真机）")
+    need("TwinPose.apply(m, t!!.jointAnglesRad)" in viewCode and
+         "m.withVerts" in viewCode,
+         "DuckModelView 未按关节角驱动网格位姿（静态模型冒充真孪生）")
+    need("duckModelView.setTwin(twin)" in main and "TwinState.from(s, isDemo)" in main,
+         "MainActivity 未把状态帧喂给数字孪生")
+    need("renderTwinBadge" in main and "UNVERIFIED" in main,
+         "真孪生可信度徽标缺失或不再诚实标注 UNVERIFIED")
+    need("TofDisplay.cellText" in main and "cm(raw，带盖未标定)" in main,
+         "ToF 未改厘米口径或未诚实标注带盖标定失效")
+    need("true_est" in tofd and "CALIB_OFFSET_MM" in tofd,
+         "ToF 标定公式/常量缺失（一手三点拟合）")
+    need("ResearchCriteria" in main and "静态能力清单" in main,
+         "研究判据状态清单未呈现或不声明「非结论」")
+    need("非运动学精确解" in pose or "不是 mjlab/kinematics 的精确正运动学" in pose,
+         "TwinPose 缺「非运动学精确解」诚实声明")
     need("assets.open(MESH_ASSET)" in viewCode and "DuckMesh.loadFromBytes" in viewCode,
          "真机网格未走 assets + loadFromBytes（classpath 在 Android 读不到，会静默降级）")
     need("DuckMesh.load()" not in viewCode,
@@ -474,8 +510,12 @@ def selftest(src: dict) -> list[tuple[str, bool]]:
         # 渲染器自造状态色 / 删掉 z-buffer 遮挡 —— 任一改坏都必须判红。
         ("视图删除全息状态注入链必红",
          variant(view=v.replace(
-             "HoloRenderer.render(m, angleDeg.toDouble(), iw, ih, sevOf, ss)",
-             "HoloRenderer.render(m, angleDeg.toDouble(), iw, ih, { Severity.UNKNOWN }, ss)"))),
+             "HoloRenderer.render(m, angleSnapshot.toDouble(), iw, ih, sevOf, ss, activityOf)",
+             "HoloRenderer.render(m, angleSnapshot.toDouble(), iw, ih, { Severity.UNKNOWN }, ss, activityOf)"))),
+        ("视图删除真孪生出力注入必红",
+         variant(view=v.replace(
+             "HoloRenderer.render(m, angleSnapshot.toDouble(), iw, ih, sevOf, ss, activityOf)",
+             "HoloRenderer.render(m, angleSnapshot.toDouble(), iw, ih, sevOf, ss, null)"))),
         ("全息自造状态色必红",
          variant(holo=holo.replace("RobotParts.severityArgb", "unusedStatusColor"))),
         ("全息删掉 z-buffer 遮挡必红",
