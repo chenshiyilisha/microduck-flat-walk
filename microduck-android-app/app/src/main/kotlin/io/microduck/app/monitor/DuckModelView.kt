@@ -17,6 +17,8 @@ import io.microduck.app.core.MonitorReport
 import io.microduck.app.core.RobotPart
 import io.microduck.app.core.RobotParts
 import io.microduck.app.core.Severity
+import io.microduck.app.core.TwinState
+import io.microduck.app.core.TwinPose
 
 /**
  * 鸭子真实外观模型 —— **单一真实网格 + 按部件本体着色，非运动学解算**。
@@ -100,7 +102,11 @@ class DuckModelView(context: Context) : View(context) {
     }
 
     @Volatile private var report: MonitorReport? = null
+    /** 真孪生输入；null/不可驱动时保持静态基准姿态+自转，绝不冒充真机。 */
+    @Volatile private var twin: TwinState? = null
     @Volatile private var angleDeg: Float = 0f  // UI 写、渲染线程读
+    /** 用户拖动附加角；真机 yaw 与拖动叠加，无 yaw 时才退回纯自转。 */
+    @Volatile private var dragOffsetDeg: Float = 0f
     private var rotating = true
 
     /** 真实外观网格：首次使用时从 assets 加载并缓存；失败则降级到程序化几何。 */
@@ -122,8 +128,11 @@ class DuckModelView(context: Context) : View(context) {
     private var holoSrcRect = Rect()
     private var holoKeyAngle = Int.MIN_VALUE
     private var holoKeySev = Int.MIN_VALUE
+    private var holoKeyTwin = Int.MIN_VALUE  // 关节位姿+出力签名：变了必须重渲染
     private var holoKeyW = -1
     private var holoKeyH = -1
+    /** 最近一帧用于渲染的网格（真机时被 TwinPose 位姿替换）。 */
+    @Volatile private var renderMesh: DuckMesh.MeshData? = null
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val dstRect = android.graphics.RectF()
     private var renderExecutor: java.util.concurrent.ExecutorService? = null
@@ -159,6 +168,15 @@ class DuckModelView(context: Context) : View(context) {
         invalidate()
     }
 
+    /**
+     * 真孪生输入：由状态页按帧调用。关节齐全且真机时才驱动位姿；
+     * 无数据/Demo 时 twin 保留但 jointsDrivable=false，View 保持静态基准+自转。
+     */
+    fun setTwin(t: TwinState?) {
+        twin = t
+        invalidate()
+    }
+
     /** 页面不可见时暂停，避免后台空转。 */
     fun setRotating(on: Boolean) {
         rotating = on
@@ -167,7 +185,10 @@ class DuckModelView(context: Context) : View(context) {
     /** 由 MainActivity 的 1s tick 调一次：只步进 6°，一圈 60s。 */
     fun advanceFrame() {
         if (!rotating || isDragging || width <= 0 || height <= 0) return
-        angleDeg = (angleDeg + DEG_PER_TICK) % 360f
+        // 真机 yaw 已能驱动朝向时不再叠加自转（自转会被误读成姿态）；否则保持原缓慢自转。
+        val t = twin
+        val hasRealYaw = t != null && t.jointsDrivable && t.yawRad != null
+        if (!hasRealYaw) angleDeg = (angleDeg + DEG_PER_TICK) % 360f
         invalidate()
     }
 
@@ -176,18 +197,21 @@ class DuckModelView(context: Context) : View(context) {
      * 灵敏度：横向拖过整个画布宽度 ≈ 旋转一圈（360°），保证任意机型手感一致。
      */
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        val t = twin
+        val yawDriven = t != null && t.yawRad != null && t.jointsDrivable
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
                 isDragging = true
                 dragStartX = event.x
-                dragStartAngle = angleDeg
+                dragStartAngle = if (yawDriven) dragOffsetDeg else angleDeg
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!isDragging) return false
                 val w = width.coerceAtLeast(1)
                 val sens = 360f / w
-                angleDeg = (dragStartAngle + (event.x - dragStartX) * sens).coerceIn(0f, 360f)
+                val next = (dragStartAngle + (event.x - dragStartX) * sens).coerceIn(-360f, 360f)
+                if (yawDriven) dragOffsetDeg = next else angleDeg = (next + 360f) % 360f
                 // 30ms 节流：拖动时全网格重绘不必每个 MOVE 都做。
                 val now = android.os.SystemClock.uptimeMillis()
                 if (now - lastDragDrawMs >= 30L) {
@@ -215,8 +239,29 @@ class DuckModelView(context: Context) : View(context) {
 
         val m = ensureMesh()
         if (m != null) {
+            // ── 真孪生：关节角驱动网格位姿；真机 yaw 驱动朝向；电流幅值驱动出力发光 ──
+            val t = twin
+            val drivable = t != null && t.jointsDrivable && t.jointAnglesRad != null
+            // 位姿网格：仅真机全关节时替换，否则保持静态基准（绝不把全 0 当站立动画）。
+            val posed = if (drivable) m.withVerts(TwinPose.apply(m, t!!.jointAnglesRad)) else m
+            renderMesh = posed
+
+            // 渲染朝向：真机 yaw（度）+ 拖动偏移；无 yaw 时用本地自转 angleDeg。
+            val yawRadVal: Double? = if (drivable) t?.yawRad else null
+            val renderAngle = if (yawRadVal != null) {
+                (Math.toDegrees(yawRadVal).toFloat() + dragOffsetDeg)
+            } else angleDeg
+
+            // 出力查表：真机电流幅值；无数据返回 null（渲染器零发光）。
+            val activityOf: ((RobotPart) -> Double?)? = if (drivable && t!!.activity != null) {
+                val act = t.activity!!
+                { p: RobotPart ->
+                    val idx = io.microduck.app.core.RobotParts.JOINT_PARTS.indexOf(p)
+                    if (idx in act.indices) act[idx] else null
+                }
+            } else null
+
             // ── 全息管线：core 出像素，View 只贴图（状态经 sevOf 注入，颜色即状态）──
-            // 命中缓存画新帧；未命中画上一帧（保持连续）并排后台渲染，完成后 invalidate。
             val maxDim = if (isDragging) HOLO_MAX_DIM_DRAG else HOLO_MAX_DIM
             val ss = if (isDragging) HOLO_SS_DRAG else HOLO_SS
             val aspect = w / h
@@ -228,9 +273,15 @@ class DuckModelView(context: Context) : View(context) {
                 val part = io.microduck.app.core.ModelPart.of(p) ?: continue
                 sevSig = sevSig * 31 + sevOf(part).ordinal
             }
-            val angKey = ((angleDeg % 360f) + 360f).toInt() % 360
+            // 孪生签名：关节角量化到 0.5° + 出力量化到 1/8，避免 1s tick 内微小抖动狂重渲染。
+            var twinSig = 17
+            if (drivable) {
+                t!!.jointAnglesRad!!.forEach { twinSig = twinSig * 31 + Math.toDegrees(it).toInt() / 1 }
+                t.activity?.forEach { twinSig = twinSig * 31 + ((it ?: 0.0) * 8).toInt() }
+            }
+            val angKey = (((renderAngle % 360f) + 360f) % 360f).toInt()
             val upToDate = angKey == holoKeyAngle && sevSig == holoKeySev &&
-                iw == holoKeyW && ih == holoKeyH
+                twinSig == holoKeyTwin && iw == holoKeyW && ih == holoKeyH
 
             val cached = holoBitmap
             if (cached != null) {
@@ -238,7 +289,7 @@ class DuckModelView(context: Context) : View(context) {
                 dstRect.set(0f, 0f, w, h)
                 canvas.drawBitmap(cached, holoSrcRect, dstRect, bitmapPaint)
             }
-            if (!upToDate) scheduleHolo(m, sevOf, angKey, sevSig, iw, ih, ss)
+            if (!upToDate) scheduleHolo(posed, sevOf, activityOf, renderAngle, angKey, sevSig, twinSig, iw, ih, ss)
             return
         }
 
@@ -275,21 +326,25 @@ class DuckModelView(context: Context) : View(context) {
     private fun scheduleHolo(
         m: DuckMesh.MeshData,
         sevOf: (RobotPart) -> Severity,
+        activityOf: ((RobotPart) -> Double?)?,
+        renderAngle: Float,
         angKey: Int,
         sevSig: Int,
+        twinSig: Int,
         iw: Int,
         ih: Int,
         ss: Int,
     ) {
         val executor = renderExecutor ?: return
-        val key = "$angKey/$sevSig/$iw/$ih/$ss"
+        val key = "$angKey/$sevSig/$twinSig/$iw/$ih/$ss"
         if (inflightKey == key) return
         inflightKey = key
+        // 捕获渲染快照：后台线程不读 volatile 的 twin/angle，避免调度与 tick 竞态造成错帧。
+        val angleSnapshot = renderAngle
         executor.execute {
             try {
                 val t0 = android.os.SystemClock.uptimeMillis()
-                // angleDeg 在执行时刻读（volatile）；tick 与调度同源，两者几乎必然一致。
-                val pixels = HoloRenderer.render(m, angleDeg.toDouble(), iw, ih, sevOf, ss)
+                val pixels = HoloRenderer.render(m, angleSnapshot.toDouble(), iw, ih, sevOf, ss, activityOf)
                 post {
                     inflightKey = null
                     val bmp = holoBitmap?.takeIf { it.width == iw && it.height == ih }
@@ -299,6 +354,7 @@ class DuckModelView(context: Context) : View(context) {
                     holoSrcRect.set(0, 0, iw, ih)
                     holoKeyAngle = angKey
                     holoKeySev = sevSig
+                    holoKeyTwin = twinSig
                     holoKeyW = iw
                     holoKeyH = ih
                     if (HOLO_LOG) {

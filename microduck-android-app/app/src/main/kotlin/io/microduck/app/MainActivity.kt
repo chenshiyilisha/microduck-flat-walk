@@ -60,6 +60,10 @@ import io.microduck.app.core.RobotPart
 import io.microduck.app.core.RobotParts
 import io.microduck.app.core.Severity
 import io.microduck.app.core.StateSnapshot
+import io.microduck.app.core.TwinState
+import io.microduck.app.core.TwinSource
+import io.microduck.app.core.TofDisplay
+import io.microduck.app.core.ResearchCriteria
 import io.microduck.app.core.TofSnapshot
 import io.microduck.app.core.TofZone
 import io.microduck.app.core.HealthSnapshot
@@ -144,6 +148,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var healthSourceText: TextView
     // 2026-11-15 硬件监控：旋转仿真模型 + 告警 + 结构化状态卡片
     private lateinit var duckModelView: DuckModelView
+    /** 真孪生可信度徽标：真机/关节缺字段/Demo 三态，缺数据不默认绿。 */
+    private lateinit var twinBadgeText: TextView
     private lateinit var monitorAlertText: TextView
     /** 飞行仪表告警灯条：主飞行页常驻，四灯（链路/电量/服务/IMU）颜色来自 core 单一真源。 */
     private val annunciatorLamps = mutableListOf<TextView>()
@@ -784,16 +790,17 @@ class MainActivity : AppCompatActivity() {
             }
         })
         col.addView(TextView(this@MainActivity).apply {
-            text = "机体姿态仪 · 部件状态着色（拖动旋转）"
+            text = "机体数字孪生 · 关节角驱动（拖动旋转）"
             textSize = 12f; setTextColor(c(R.color.md_text_dim))
             setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(2), 0, dp(2))
         })
-        col.addView(TextView(this@MainActivity).apply {
-            text = "姿态角未解算 · 不把自转当 IMU 读数"
+        twinBadgeText = TextView(this@MainActivity).apply {
+            text = "◌ 无状态帧 · 静态基准姿态（非真机）"
             textSize = 11f; setTextColor(c(R.color.md_text_muted))
             setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
-        })
+        }
+        col.addView(twinBadgeText)
         col.addView(sectionTitle("连接").also { it.setPadding(0, dp(10), 0, dp(4)) })
         col.addView(buildConnectionRow(), LinearLayout.LayoutParams(MATCH, WRAP))
         col.addView(rule(top = 8, bottom = 4))
@@ -1191,6 +1198,31 @@ class MainActivity : AppCompatActivity() {
         }
         // 原始读数（调试用）直接铺在末尾，不再单独套 ScrollView —— 避免嵌套滚动。
         col.addView(healthText, LinearLayout.LayoutParams(MATCH, WRAP))
+
+        // ── 研究判据状态清单（2026-12-11）：只呈现"能不能验"，不显示过期 PASS/FAIL ──
+        col.addView(View(this@MainActivity).apply { layoutParams = LinearLayout.LayoutParams(MATCH, dp(12)) })
+        col.addView(sectionTitle("研究判据状态 · 非结论").apply { setPadding(0, dp(8), 0, dp(4)) })
+        col.addView(TextView(this@MainActivity).apply {
+            text = "静态能力清单 · 状态=能否验证，非当前真机结论；缺证据≠PASS"
+            textSize = 11f; setTextColor(c(R.color.md_text_dim))
+            setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+        })
+        ResearchCriteria.ALL.forEach { crit ->
+            val statusColor = when (crit.status) {
+                ResearchCriteria.Verifiability.ON_DEVICE -> R.color.md_ok
+                ResearchCriteria.Verifiability.NEED_50HZ,
+                ResearchCriteria.Verifiability.NEED_BOARD_WRITE,
+                ResearchCriteria.Verifiability.UNVERIFIED -> R.color.md_warn
+                ResearchCriteria.Verifiability.SOURCE_ONLY -> R.color.md_text_dim
+            }
+            col.addView(TextView(this@MainActivity).apply {
+                text = "· ${crit.name}：${crit.what}  [${crit.status.label}]"
+                textSize = 11f; setTextColor(c(statusColor))
+                isSingleLine = false; maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dp(4), dp(2), dp(4), dp(2))
+            })
+        }
         // ── A3/A6/A7 只读诊断区（系统信息/服务/日志、策略/模型、更新状态）──
         // 放在健康页视口下方：顶部两行门禁断言文本（healthSourceText 等）不受影响；
         // 需主动点「刷新系统信息」才查（真 TCP/BLE 同步 I/O，ViewModel 已切后台线程）。
@@ -1335,8 +1367,9 @@ class MainActivity : AppCompatActivity() {
         val snap = state.tof
         tofSourceText.text = when {
             snap == null -> "未读到 ToF 帧 · 真机需 mediad WebRTC 链路（btd 拒绝 tof.stream）"
-            state.kind == "MOCK" -> "⚠ Mock 演示夹具 · 非实机 · 第 ${snap.seq ?: "?"} 帧 · 有效 ${snap.validCount}/64"
-            else -> "实机 tof.frame · 第 ${snap.seq ?: "?"} 帧 · 有效 ${snap.validCount}/64"
+            state.kind == "MOCK" -> "⚠ Mock · 非实机 · 第 ${snap.seq ?: "?"} 帧 · ${snap.validCount}/64 · cm(raw)"
+            // 厘米口径 + 标定诚实：黑盖装回后三点标定系数失效，显示 raw 不套未验证标定。
+            else -> "实机 tof.frame · 第 ${snap.seq ?: "?"} 帧 · ${snap.validCount}/64 · cm(raw，带盖未标定)"
         }
         tofSourceText.setTextColor(c(if (snap != null && state.kind == "MOCK") R.color.md_warn
             else if (snap != null) R.color.md_accent else R.color.md_text_dim))
@@ -1346,10 +1379,14 @@ class MainActivity : AppCompatActivity() {
             val z = zones?.getOrNull(i)
             val (txt, col) = when (z) {
                 is TofZone.Range -> {
-                    // 近=暖(ok/warn) 远=冷(accent)，纯定性色阶，具体距离写在格内
-                    val m = z.meters
-                    val color = if (m < 0.3) R.color.md_bad else if (m < 0.7) R.color.md_warn else R.color.md_accent
-                    "%.2f".format(m) to color
+                    // 厘米口径（用户定规）：近=暖(ok/warn) 远=冷(accent)，纯定性色阶。
+                    // 默认显示 raw 厘米——黑盖装回后标定系数失效，不套未验证标定冒充精确值。
+                    val color = when (TofDisplay.band(z.meters)) {
+                        TofDisplay.DistanceBand.NEAR -> R.color.md_bad
+                        TofDisplay.DistanceBand.MID -> R.color.md_warn
+                        TofDisplay.DistanceBand.FAR -> R.color.md_accent
+                    }
+                    TofDisplay.cellText(z.meters) to color
                 }
                 TofZone.NoTarget -> "·" to R.color.md_outline
                 is TofZone.Unusable -> "!" to R.color.md_bad
@@ -2485,7 +2522,37 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** 实机 8 项：null = 无帧，一律「未读到」，绝不写 0、绝不拿本地计数填。 */
+    /**
+     * 真孪生可信度徽标（判据可验证性诚实呈现，2026-12-11）：
+     * 真机关节齐全 → 已验证；关节缺字段 → UNVERIFIED；Demo → 非实机；无帧 → 静态基准。
+     * 颜色只从单一真源 severityArgb / md token 取，缺证据一律灰，绝不默认绿。
+     */
+    private fun renderTwinBadge(t: TwinState) {
+        if (!::twinBadgeText.isInitialized) return
+        val (txt, color) = when {
+            t.source == TwinSource.NONE -> "◌ 无状态帧 · 静态基准姿态（非真机）" to R.color.md_text_dim
+            t.source == TwinSource.DEMO -> "◈ 演示夹具 · 关节位姿非实机读数" to R.color.md_warn
+            !t.jointsDrivable -> "⚠ 关节角未读到 · UNVERIFIED（非静止正常）" to R.color.md_warn
+            else -> {
+                val errs = t.trackingErrorRad?.count { it != null && it > TwinState.TRACK_WARN_RAD } ?: 0
+                if (errs > 0) "● 真机关节驱动 · $errs 路跟踪误差超阈" to R.color.md_warn
+                else "● 真机关节驱动 · ${t.jointAnglesRad?.size ?: 0}/15 路（实测角）" to R.color.md_ok
+            }
+        }
+        twinBadgeText.setTextColor(c(color))
+        twinBadgeText.setTextIfChanged(txt)
+        twinBadgeText.contentDescription = "数字孪生状态：$txt。${t.caveats.joinToString("；")}"
+    }
+
     private fun renderState(s: StateSnapshot?, kind: String, frameCount: Int) {
+        // ── 首页真数字孪生：由状态帧驱动关节位姿/出力/朝向（2026-12-11）──
+        // 无帧/Mock/关节缺字段 ⇒ TwinState 自带 UNVERIFIED 免责，View 保持静态基准不造假。
+        if (::duckModelView.isInitialized) {
+            val isDemo = kind.contains("MOCK", ignoreCase = true)
+            val twin = TwinState.from(s, isDemo)
+            duckModelView.setTwin(twin)
+            renderTwinBadge(twin)
+        }
         val vals: List<String> = if (s == null) List(STATE_LABELS.size) { "— 未读到" } else listOf(
             s.policy ?: "— 未读到",
             s.loopHz?.let { if (it <= 0.0) "0 Hz·窗口未闭合" else "%.1f Hz".format(it) } ?: "— 未读到",
