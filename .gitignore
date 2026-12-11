@@ -110,6 +110,8 @@ Thumbs.db
 .env.*
 !.env.example
 **/credentials.json
+# 板级 SSH 明文口令本地件：即便将来 .workbuddy/ 例外放行也绝不入库
+credentials.local.md
 
 workbuddy-history/*
 !workbuddy-history/memory/
