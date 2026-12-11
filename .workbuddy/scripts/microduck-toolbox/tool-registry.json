@@ -440,12 +440,29 @@
       },
       "evidence": ".workbuddy/evidence/official-fetch-probe-20261211.json",
       "note": "根因=github.com 主域 TLS 握手被切(schannel failed to receive handshake; openssl 也 unexpected eof; socks5h 同挂)，代理 CONNECT 本身 200/ALPN 成功→非'代理不稳定'。绕行：codeload.github.com 整仓 tarball(实测 540MB/1405文件110s下完,断点续传-C -可用)、raw.githubusercontent.com 单文件、ssh.github.com:443 TCP OPEN；api.github.com contents 403(未认证60/h配额)。官方源实测通:pypi/npm/crates/maven/node/pytorch/debian(404=域名通)、gh-objects(404)；不通(000):huggingface/docker hub/proxy.golang.org。pip/npm/cargo 原生读 HTTP(S)_PROXY+NO_PROXY 环境变量(一手文档确认)→当前 26900 代理下直连官方源即可,无需清华/阿里镜像。git 是特例必须走 codeload/raw。边界:只解决拿源码/依赖,不解决 git push 写操作;探活是时刻快照会抖动;不改系统代理/路由/镜像配置"
+    },
+    {
+      "id": "onnx-loadgate",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "官方 daemon ONNX load-gate 元数据契约判据（2026-12 develop/main，layout/mouth/model_api）",
+      "triggers": ["ONNX", "load-gate", "元数据", "metadata", "layout", "mouth-v1", "mouth owner", "model_api", "legacy 61", "65维", "策略部署", "新daemon", "fail loud", "策略装不上"],
+      "access": "offline",
+      "entry": "md_onnx_loadgate_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_onnx_loadgate_judge.py",
+      "selftest": "--selftest  (16/16, 含混合形状/layout错配/mouth非法/policy-on-legacy/model_api越界负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_onnx_loadgate_judge.py --selftest",
+        "批量扫策略": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_onnx_loadgate_judge.py --scan $ROOT/microduck-software/out --out $ROOT/.workbuddy/evidence/onnx-loadgate-20261211.json",
+        "单个": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_onnx_loadgate_judge.py <file.onnx>"
+      },
+      "evidence": ".workbuddy/evidence/onnx-loadgate-20261211.json",
+      "note": "一手=pollen microduck@main policy.rs/obs.rs/model.rs + microduck_rl@develop layout.py/manifest.py。订正旧结论'官方不读metadata'：新daemon load时读layout/mouth并fail loud；缺失按宽度判故legacy 61->14无标签仍接受。我方16个策略:13接受(全Legacy61->14)/3拒绝(63维sym探针+2个56维)。纯静态不跑ORT/不证真机。判据数+17。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2030,
+    "tool_criteria_current": 2047,
     "last_pass": "2026-12-11"
   }
 }

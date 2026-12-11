@@ -1393,13 +1393,13 @@ TB="$HERE/../microduck-toolbox/md_toolbox.py"
 MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 29 tools；MCP stdio initialize 握手必须回 2025-06-18
+# 真查询：台账 --list 必须含 30 tools；MCP stdio initialize 握手必须回 2025-06-18
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '29 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '30 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -1615,6 +1615,23 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 10))
 fi
 rm -f "$HERE"/_selftest_gpj.log "$HERE"/_gpj_base.log
+
+echo "===== 4.74 官方 daemon ONNX load-gate 元数据契约（selftest 16 + 真扫 1 = 17）====="
+OLJ="$HERE/../microduck-stable-motion/md_onnx_loadgate_judge.py"
+"$PY" -u "$OLJ" --selftest > "$HERE/_selftest_olj.log" 2>&1; olj_self_rc=$?
+"$PY" -u "$OLJ" --scan "$CLI_ROOT/microduck-software/out" \
+  --out "$CLI_ROOT/.workbuddy/evidence/onnx-loadgate-20261211.json" \
+  > "$HERE/_olj_base.log" 2>&1; olj_base_rc=$?
+if [ "$olj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 16/16 ALL_PASS' "$HERE/_selftest_olj.log" || \
+   [ "$olj_base_rc" -ne 0 ] || \
+   ! grep -q 'RESULT 16 files: accept=13 refuse=3 unverified=0' "$HERE/_olj_base.log"; then
+  echo "ONNX_LOADGATE_GATE_FAIL self=$olj_self_rc base=$olj_base_rc"
+  cat "$HERE"/_selftest_olj.log "$HERE"/_olj_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 17))
+fi
+rm -f "$HERE"/_selftest_olj.log "$HERE"/_olj_base.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
