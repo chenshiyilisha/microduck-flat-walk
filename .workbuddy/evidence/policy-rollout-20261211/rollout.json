@@ -1,0 +1,28 @@
+{
+  "verdict": "ROLLOUT_STABLE",
+  "stand": {
+    "kp_fw": 200.0,
+    "seconds": 30.0,
+    "vel_x": 0.0,
+    "z_start": 0.1225,
+    "z_end": 0.1158,
+    "z_min": 0.1144,
+    "z_max": 0.1225,
+    "dx_m": 0.0012,
+    "fell_tick": null,
+    "stayed_up": true
+  },
+  "walk": {
+    "kp_fw": 200.0,
+    "seconds": 15.0,
+    "vel_x": 0.4,
+    "z_start": 0.1225,
+    "z_end": 0.1186,
+    "z_min": 0.1117,
+    "z_max": 0.1225,
+    "dx_m": 2.1526,
+    "fell_tick": null,
+    "stayed_up": true
+  },
+  "kp_official": 200.0
+}
