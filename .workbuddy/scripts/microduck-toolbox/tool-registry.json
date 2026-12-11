@@ -398,8 +398,8 @@
     {
       "id": "sim-truth",
       "dir": "microduck-android-app/tools",
-      "name": "数字孪生/仿真真值验证器族（6 合 1，板离线零写）",
-      "triggers": ["数字孪生", "仿真真值", "skeleton", "骨骼绑定", "ankle_right", "四元数差异", "frame gauge", "四元数等价", "FK", "50Hz基线", "clamp", "rollout", "kp200", "姿态随动", "孪生优化"],
+      "name": "数字孪生/仿真真值/开源对照验证器族（8 合 1，板离线零写）",
+      "triggers": ["数字孪生", "仿真真值", "skeleton", "骨骼绑定", "ankle_right", "四元数差异", "frame gauge", "四元数等价", "FK", "50Hz基线", "clamp", "rollout", "kp200", "姿态随动", "孪生优化", "Bimo", "开源对照", "CPG", "傅里叶步态", "陀螺积分", "winding-up", "执行器系统辨识"],
       "access": "offline",
       "entry": "verify_*.py（6 个，见 common）",
       "cmd": "$PY -u $ROOT/microduck-android-app/tools/verify_ankle_frame_equivalence.py",
@@ -411,16 +411,18 @@
         "50Hz基线": "$PY -u $ROOT/microduck-android-app/tools/verify_sim_50hz_baseline.py [--selftest]",
         "clamp必需性": "$PY -u $ROOT/microduck-android-app/tools/verify_clamp_necessity.py [--selftest]",
         "rollout稳定性": "$PY -u $ROOT/microduck-android-app/tools/verify_policy_rollout.py [--selftest]",
-        "全量门禁": "$PY -u $ROOT/microduck-android-app/tools/check_all_app_gates.py（30 项 ALL_PASS）"
+        "Bimo开源对照": "$PY -u $ROOT/microduck-android-app/tools/verify_bimo_contrast_judge.py [--selftest] [--json]",
+        "Bimo_CPG判据": "$PY -u $ROOT/microduck-android-app/tools/verify_bimo_cpg_judge.py [--selftest] [--json]",
+        "全量门禁": "$PY -u $ROOT/microduck-android-app/tools/check_all_app_gates.py（32 项 ALL_PASS）"
       },
       "evidence": ".workbuddy/evidence/sim-50hz-baseline-20261211",
-      "note": "零写板/无手机可跑。ankle_right 差异=frame gauge 等价(q_delta 绕 hinge local-Z 180°、脚底位姿 Δ0.0267mm)，强改 quat 必红——不修/不该修；App BIND_QUAT 以板端为准(真帧 dquat=8.4e-7)。训练侧 skeleton 不得整体喂 App。官方 ONNX 用 XL330 kp200(非 HD1910 reg P=5)。全部 rc=0≠真机验收，ship_verdict=NOT_SHIPPABLE"
+      "note": "零写板/无手机可跑。ankle_right 差异=frame gauge 等价(q_delta 绕 hinge local-Z 180°、脚底位姿 Δ0.0267mm)，强改 quat 必红——不修/不该修；App BIND_QUAT 以板端为准(真帧 dquat=8.4e-7)。训练侧 skeleton 不得整体喂 App。官方 ONNX 用 XL330 kp200(非 HD1910 reg P=5)。Bimo 对照: 陀螺积分报告 SH2_GYRO_INTEGRATED_RV 独立佐证我方 kissqy 结论; 官方修 cmd_actions winding-up bug 与我方 ONNX 无界同构; 执行器 sys-ID 参数不可跨控制器照搬; CPG 肩 a0 差=6.0° 是直线偏置非 bug。全部 rc=0≠真机验收，ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2020,
+    "tool_criteria_current": 2024,
     "last_pass": "2026-12-11"
   }
 }

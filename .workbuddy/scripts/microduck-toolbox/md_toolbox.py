@@ -91,6 +91,8 @@ def selftest() -> int:
     add("find_by_trigger_wifi", any(t["id"] == "wifi-qr" for t in find_tools(reg, "配网")))
     add("find_by_trigger_ankle", any(t["id"] == "sim-truth" for t in find_tools(reg, "ankle_right")))
     add("find_by_trigger_twin", any(t["id"] == "sim-truth" for t in find_tools(reg, "数字孪生")))
+    add("find_by_trigger_bimo", any(t["id"] == "sim-truth" for t in find_tools(reg, "Bimo")))
+    add("find_by_trigger_cpg", any(t["id"] == "sim-truth" for t in find_tools(reg, "傅里叶步态")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     add("find_empty_returns_none", find_tools(reg, "") == [])
     add("find_nomatch_returns_none", find_tools(reg, "__no_such_tool__") == [])
