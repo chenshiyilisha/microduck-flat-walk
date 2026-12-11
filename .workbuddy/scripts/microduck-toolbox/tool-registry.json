@@ -202,14 +202,14 @@
       "access": "offline",
       "entry": "md_imu_gyro_consistency_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_imu_gyro_consistency_judge.py --frames 50HZ.ndjson",
-      "selftest": "--selftest  (10/10, 含 gravity 路径/陀螺错帧负对照)",
+      "selftest": "--selftest  (12/12, 含 gravity 路径/陀螺错帧/120ms低分辨率/jitter p95>20仍可判/半数出区间负对照)",
       "common": {
-        "真判定": "--frames FILE.ndjson [--path published|shadow] [--out FILE]（重力取 safety.gravity，p95≤20ms，只数直立走路帧）",
+        "真判定": "--frames FILE.ndjson [--path published|shadow] [--out FILE]（重力取 safety.gravity，dt 落 15~30ms 比例≥95%，只数直立走路帧；p95 仅诊断）",
         "对齐": "publish=gravity 与 gyro 同路过中值用本帧陀螺；shadow=fused 未过中值用下一帧陀螺（上游 judge_block.py）",
-        "缺字段": "缺 gravity/gyro/t → UNVERIFIED_FIELD_MISSING；字段齐但 8.4Hz → UNVERIFIED_RESOLUTION，均不假绿"
+        "缺字段": "缺 gravity/gyro/t → UNVERIFIED_FIELD_MISSING；字段齐但 8.4Hz → UNVERIFIED_RESOLUTION；静止帧 → UNVERIFIED_NO_UPRIGHT_WALK，均不假绿"
       },
       "evidence": ".workbuddy/evidence/wuxianguanghe-contrast-20261211/imu-gyro-consistency-realframes.json",
-      "note": "一手 fanhao 10-15 §2.2/§5.5 + judge_block.py：dg/dt=-ω×g，差>5°=物理不可能；陀螺过三点中值晚一帧，错帧会假红；只数 policy=walk&&!limp&&!fallen 且 0.015<dt<0.030。实测 chip 推9s摔3、gyro 推60s推时0摔。2026-12-11 修复静默 bug：原读 imu.gravity（上游/历史帧实为 safety.gravity）且用上一帧陀螺；历史帧现为 UNVERIFIED_RESOLUTION(p95=120ms)，字段齐但分辨率不够。上游成功是其板证据"
+      "note": "一手 fanhao 10-15 §2.2/§5.5 + judge_block.py：dg/dt=-ω×g，差>5°=物理不可能；陀螺过三点中值晚一帧，错帧会假红；只数 policy=walk&&!limp&&!fallen 且 0.015<dt<0.030。实测 chip 推9s摔3、gyro 推60s推时0摔。2026-12-11 修复静默 bug：原读 imu.gravity（上游/历史帧实为 safety.gravity）且用上一帧陀螺。二次订正：删自加 p95≤20ms 门限（上游无此要求、50Hz 名义 20ms+jiffy 必然略超，真机实测 p95=20.66ms 被误判分辨率不足），改 dt∈15~30ms 比例≥95%。板在线真录 15s/751 帧(p50=19.73/p95=20.66ms)→订正后 UNVERIFIED_NO_UPRIGHT_WALK（held/limp 静止帧，须 walk 非 limp 才判）。历史帧 p95=120ms 仍 UNVERIFIED_RESOLUTION。上游成功是其板证据"
     },
     {
       "id": "turn-authority",
@@ -478,7 +478,7 @@
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2058,
+    "tool_criteria_current": 2060,
     "last_pass": "2026-12-11"
   }
 }

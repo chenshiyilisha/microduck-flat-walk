@@ -34,7 +34,11 @@ HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE.parents[2] / ".workbuddy" / "evidence"
 
 TILT_TOL_DEG = 5.0           # 一手 §2.2 / judge_block.py STEP_DEG
-CAPTURE_P95_LIMIT_MS = 20.0  # tick 级一致性所需分辨率
+# 分辨率口径对齐上游 judge_block.py：只逐帧按 0.015<dt<0.030 取舍，
+# 从未要求 p95≤20ms。50Hz 名义周期本身就是 20ms，jiffy 抖动使 p95 必然略超
+# （真机实测 p95=20.66ms），自加 p95≤20ms 门限会把合格真帧误判为分辨率不足。
+# p95 仅保留作诊断输出，不再作为通过门槛。
+CAPTURE_IN_RANGE_RATIO = 0.95  # 相邻帧对 dt 落在 15~30ms 的最小比例才算真 50Hz 落盘
 DT_MIN_S, DT_MAX_S = 0.015, 0.030  # judge_block.py 只认 50Hz ±区间
 
 
@@ -159,15 +163,17 @@ def judge(frames, path="published") -> dict:
             "缺 gravity/gyro/t（monitor 快照无 safety.gravity 或无 imu.gyro），不判正常也不判故障")
         return _pack(checks, "UNVERIFIED_FIELD_MISSING", n, have, None, None, path, gpaths)
 
-    # 分辨率：相邻帧间隔 p95（wall 优先，兼容 t）
+    # 分辨率：相邻帧对 dt 落在 15~30ms 的比例（对齐上游逐帧口径，p95 仅诊断）
     dts = [(b - a) for a, b in zip(t, t[1:]) if b > a]
     dts.sort()
     p95ms = dts[max(0, int(len(dts) * 0.95) - 1)] * 1000.0 if dts else None
     in_range = sum(1 for d in dts if DT_MIN_S - 1e-9 <= d <= DT_MAX_S + 1e-9)
-    res_ok = (p95ms is not None and p95ms <= CAPTURE_P95_LIMIT_MS + 1e-6 and in_range > 0)
+    ratio = (in_range / len(dts)) if dts else 0.0
+    res_ok = len(dts) > 0 and ratio >= CAPTURE_IN_RANGE_RATIO - 1e-9
     add("capture_resolution", "PASS" if res_ok else "UNVERIFIED",
-        "帧间隔 p95=%s ms，15~30ms 有效对 %d/%d（需 p95≤%.1fms 才能 tick 级判）" %
-        (round(p95ms, 2) if p95ms is not None else "n/a", in_range, len(dts), CAPTURE_P95_LIMIT_MS))
+        "帧间隔 p95=%s ms，15~30ms 有效对 %d/%d=%.1f%%（需≥%.0f%%；对齐 judge_block.py 逐帧口径，p95 仅诊断）" %
+        (round(p95ms, 2) if p95ms is not None else "n/a", in_range, len(dts),
+         ratio * 100, CAPTURE_IN_RANGE_RATIO * 100))
 
     if not res_ok:
         add("unphysical_rate", "UNVERIFIED",
@@ -283,6 +289,21 @@ def selftest():
         "neg_field_missing_unverified")
     r3 = judge(_synth(dt_ms=120.0))
     run(r3["verdict"] == "UNVERIFIED_RESOLUTION", "neg_low_resolution_unverified")
+    # 真机 50Hz jitter：dt 在 15~30ms 内抖动、p95 略超 20ms（真机实测 20.66ms）必须仍可 tick 级判，
+    # 防后人把自加的 p95≤20ms 门限加回来（对齐 judge_block.py 逐帧口径）。
+    fr_jit = _synth(n=25)
+    for k in range(len(fr_jit)):
+        fr_jit[k]["t"] = k * 0.020 + (0.0007 if k % 2 == 0 else -0.0007)  # 19.3~20.7ms 抖动
+    rj = judge(fr_jit)
+    run(rj["verdict"] == "IMU_POSE_CONSISTENT" and
+        any(c["name"] == "capture_resolution" and c["status"] == "PASS" for c in rj["checks"]) and
+        (rj.get("capture_p95_ms") or 0) > 20.0, "jitter_p95_over20_still_tick_grade")
+    # 一半帧落在 15~30ms 外（比例<95%）必须仍判分辨率不足
+    fr_half = _synth(n=20)
+    for k in range(len(fr_half)):
+        fr_half[k]["t"] = k * (0.020 if k % 2 == 0 else 0.050)
+    rh = judge(fr_half)
+    run(rh["verdict"] == "UNVERIFIED_RESOLUTION", "neg_half_out_of_range_unverified")
     r4 = judge(_synth(n=15, dt_ms=20.0))
     run(all(c["status"] != "FAIL" for c in r4["checks"]), "no_false_red_on_clean")
     fb = _synth(); fb[3]["safety"]["gravity"] = [True, 0, -1]

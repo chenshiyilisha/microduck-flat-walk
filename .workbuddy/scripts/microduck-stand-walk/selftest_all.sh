@@ -1554,20 +1554,20 @@ else
 fi
 rm -f "$HERE"/_selftest_wxj.log "$HERE"/_wxj_base.log
 
-echo "===== 4.70 IMU 姿态-陀螺物理一致性（selftest 10 + 真帧证据 1 = 11）====="
+echo "===== 4.70 IMU 姿态-陀螺物理一致性（selftest 12 + 真帧证据 1 = 13）====="
 IGJ="$HERE/../microduck-stable-motion/md_imu_gyro_consistency_judge.py"
 FR="$CLI_ROOT/.workbuddy/evidence/stand-trial-20261202-2134/frames-standpolicy-30s.ndjson"
 "$PY" -u "$IGJ" --selftest > "$HERE/_selftest_igj.log" 2>&1; igj_self_rc=$?
 "$PY" -u "$IGJ" --frames "$FR" --path published --out "$CLI_ROOT/.workbuddy/evidence/wuxianguanghe-contrast-20261211/imu-gyro-consistency-realframes.json" \
   > "$HERE/_igj_base.log" 2>&1; igj_base_rc=$?
-if [ "$igj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 ALL_PASS' "$HERE/_selftest_igj.log" || \
+if [ "$igj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 12/12 ALL_PASS' "$HERE/_selftest_igj.log" || \
    [ "$igj_base_rc" -ne 0 ] || \
    ! grep -q 'VERDICT UNVERIFIED_RESOLUTION PASS 1 FAIL 0 UNVERIFIED 2' "$HERE/_igj_base.log"; then
   echo "IMU_GYRO_CONSISTENCY_GATE_FAIL self=$igj_self_rc base=$igj_base_rc"
   cat "$HERE"/_selftest_igj.log "$HERE"/_igj_base.log 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 13))
 fi
 rm -f "$HERE"/_selftest_igj.log "$HERE"/_igj_base.log
 
