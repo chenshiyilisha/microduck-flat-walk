@@ -25,6 +25,7 @@ import io.microduck.app.ble.AndroidBleGattLink
 import io.microduck.app.ble.BlePairingStore
 import io.microduck.app.ble.DuckBleService
 import io.microduck.app.core.AiDebugPolicy
+import io.microduck.app.core.AiWriteGovernance
 import io.microduck.app.core.BleForegroundPolicy
 import io.microduck.app.core.BleTransport
 import io.microduck.app.core.ConnectTarget
@@ -78,7 +79,18 @@ class AiDebugReceiver : BroadcastReceiver() {
         val method: String?,
         val paramsJson: String?,
         val action: String?,
+        val evidenceJson: String?,
     )
+
+    /**
+     * human override：会话级急停闸门。只在 debug 进程内存里，默认 false。
+     * 唯一写入点是 arm_estop / disarm_estop 两个命令；write 命令无论如何不能改它。
+     */
+    @Volatile
+    private var estopArmed = false
+
+    /** 每租约写请求计数（含被拒），实现 OWASP rate limiting。 */
+    private val leaseWrites = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     override fun onReceive(context: Context, intent: Intent) {
         // Intent 不在线程间共享：把所有 extras 一次读出来再交给后台线程。
@@ -89,6 +101,7 @@ class AiDebugReceiver : BroadcastReceiver() {
             method = intent.getStringExtra(AiDebugPolicy.EXTRA_METHOD),
             paramsJson = intent.getStringExtra(AiDebugPolicy.EXTRA_PARAMS_JSON),
             action = intent.action,
+            evidenceJson = intent.getStringExtra(AiDebugPolicy.EXTRA_EVIDENCE_JSON),
         )
         val pending = goAsync()
         Thread({
@@ -130,6 +143,9 @@ class AiDebugReceiver : BroadcastReceiver() {
             "rootcause" -> doRootCause(o)
             "wifidiag" -> doWifiDiag(ctx, o)
             "snapshot" -> doSnapshot(ctx, c)
+            "arm_estop" -> doEstop(o, true)
+            "disarm_estop" -> doEstop(o, false)
+            "write" -> doWrite(c)
             else -> { o.fail("UNREACHABLE_BRANCH"); emit(o) }
         }
     }
@@ -271,29 +287,65 @@ class AiDebugReceiver : BroadcastReceiver() {
         val locEnabled = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             try { locMgr?.isLocationEnabled } catch (_: Throwable) { null }
         } else null
-        val ssid = try {
+
+        // 🔴 2026-12-03 真机：Android 16 / targetSdk 35、FINE 已授权 + 定位开，
+        // 系统层 `dumpsys wifi` 明写 SSID "chinags_5G"，但 App 两路 API 均回 "<unknown ssid>"。
+        // 这是占位符（WifiManager.UNKNOWN_SSID），**不是有效 SSID**：旧版只判 isNullOrBlank，
+        // 把它当真实值输出 verdict=SSID_OBSERVED，是假绿。必须三路独立观测 + 占位符单独判。
+        fun norm(s: String?): String? {
+            val v = s?.trim()?.trim('"')?.takeIf { it.isNotEmpty() } ?: return null
+            return if (v.equals(WifiManager.UNKNOWN_SSID, ignoreCase = true) ||
+                       v == "<unknown ssid>" || v == "\"\"") null else v
+        }
+        val wifiMgr = ctx.getSystemService(WifiManager::class.java)
+        // 路 1：API31+ 官方 ConnectivityManager.transportInfo（与设置页 readConnectedSsid 同源）。
+        val s1raw = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val cm = ctx.getSystemService(ConnectivityManager::class.java)
                 val t = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it)?.transportInfo }
                 (t as? WifiInfo)?.ssid
             } else null
         } catch (_: Throwable) { null }
-            ?: try {
-                @Suppress("DEPRECATION")
-                ctx.getSystemService(WifiManager::class.java)?.connectionInfo?.ssid
-            } catch (_: SecurityException) { null }
-            catch (_: Throwable) { null }
+        // 路 2：deprecated WifiManager.connectionInfo（设置页回退路径）。
+        val s2raw = try {
+            @Suppress("DEPRECATION")
+            wifiMgr?.connectionInfo?.ssid
+        } catch (_: SecurityException) { null }
+        catch (_: Throwable) { null }
+        // 路 3（交叉验证）：当前连接 BSSID → getScanResults() 中同 BSSID 的 SSID。
+        // 只读扫描缓存、不主动 startScan；系统层 SSID 与 App 层脱敏互相矛盾时，
+        // 本路能给出「同 BSSID 是否有可读名字」的独立观测，仍读不到就如实 null。
+        val bssid = try {
+            @Suppress("DEPRECATION")
+            wifiMgr?.connectionInfo?.bssid?.trim()?.ifEmpty { null }
+        } catch (_: Throwable) { null }
+        val s3raw = try {
+            @Suppress("DEPRECATION")
+            if (bssid == null) null
+            else wifiMgr?.scanResults?.firstOrNull { it.BSSID == bssid }?.SSID
+        } catch (_: SecurityException) { null }
+        catch (_: Throwable) { null }
+        val s1 = norm(s1raw); val s2 = norm(s2raw); val s3 = norm(s3raw)
+        val ssid = s1 ?: s2 ?: s3
+        val allMasked = s1 == null && s2 == null && s3 == null &&
+            (s1raw != null || s2raw != null || s3raw != null)
         o.addProperty("fine_location_granted", fineGranted)
         o.addProperty("coarse_location_granted", coarseGranted)
         o.putNullable("location_service_enabled", locEnabled)
-        o.putNullable("connected_ssid", ssid?.trim()?.trim('"')?.ifEmpty { null })
+        // 三路原始值原样回传（不清洗），便于区分「占位符」与「真没读到」。
+        o.putNullable("path_transport_info_raw", s1raw)
+        o.putNullable("path_wifi_manager_raw", s2raw)
+        o.putNullable("path_scan_bssid_raw", s3raw)
+        o.putNullable("connected_bssid", bssid)
+        o.putNullable("connected_ssid", ssid)
         o.addProperty("verdict", when {
-            ssid.isNullOrBlank() && !fineGranted -> "PERMISSION_MISSING"
-            ssid.isNullOrBlank() && locEnabled == false -> "LOCATION_OFF"
-            ssid.isNullOrBlank() -> "UNKNOWN_SSID_OBSERVED"
-            else -> "SSID_OBSERVED"
+            ssid != null -> "SSID_OBSERVED"
+            !fineGranted && !coarseGranted -> "PERMISSION_MISSING"
+            locEnabled == false -> "LOCATION_OFF"
+            allMasked -> "SSID_MASKED_BY_SYSTEM"
+            else -> "SSID_UNAVAILABLE"
         })
-        o.addProperty("note", "只读本机网络名，不采集位置、不上传；MOCK 无关本机读取")
+        o.addProperty("note", "只读本机网络名，不采集位置、不上传；SSID_MASKED_BY_SYSTEM=权限/定位齐全但 API 回占位符，属只读观测不产出 PASS")
         emit(o)
     }
 
@@ -570,6 +622,126 @@ class AiDebugReceiver : BroadcastReceiver() {
         o.addProperty("note", clip(SessionHolder.note, 160))
         o.addProperty("warning", "Mock 夹具不是实机读数，不能充当任何验收结论")
         emit(o)
+    }
+
+    /**
+     * human override 开关：唯一能置 estopArmed 的入口。
+     * 无参、不读 evidence、不驱动机器人；human 在场时显式 arm，离开时 disarm。
+     */
+    private fun doEstop(o: JsonObject, arm: Boolean) {
+        estopArmed = arm
+        if (!arm) leaseWrites.clear()
+        o.addProperty(AiDebugPolicy.Field.ESTOP_ARMED, estopArmed)
+        o.addProperty("warning", if (arm)
+            "仅表示有人在旁且急停可达；不构成任何写操作放行，写仍须过客观证据门禁"
+        else "已撤下 human override；所有写类命令将被拒绝")
+        emit(o)
+    }
+
+    /**
+     * 受治理层控制的写 RPC。
+     *
+     * 🔑 complete mediation：`sessionReady` 与 `estopArmed` **不采信** evidence JSON 的同名字段，
+     * 由本 Receiver 用真实 SessionHolder / 内存开关强制覆盖 —— AI 无法通过伪造证据自授权。
+     * 其余客观证据（five_pass / zero_recalibrated / feedback_fresh / board_reachable）
+     * 来自 PC 侧独立判据报告，Receiver 只校验结构与时效，最终由治理层判定。
+     */
+    private fun doWrite(c: Command) {
+        val o = base(c)
+        val ev = parseEvidence(c.evidenceJson)
+        if (ev == null) {
+            o.fail("EVIDENCE_JSON_INVALID",
+                "evidence_json 必须是含 lease_id/lease_issued_ms 等字段的 JSON 对象")
+            emit(o); return
+        }
+        val session = SessionHolder.session
+        val sessionReady = session != null && session.state.name == "READY"
+        // 强制覆盖：外部 evidence 同名布尔一律作废（防 AI 自报 PASS）。
+        val trusted = ev.copy(sessionReady = sessionReady, estopArmed = estopArmed)
+
+        val writes = synchronized(leaseWrites) {
+            val n = (leaseWrites[trusted.leaseId] ?: 0) + 1
+            leaseWrites[trusted.leaseId] = n
+            // 只保留本租约计数，避免长期内存增长。
+            if (leaseWrites.size > 64) leaseWrites.keys.removeIf { it != trusted.leaseId }
+            n
+        }
+
+        val d = AiWriteGovernance.decide(c.method, trusted, System.currentTimeMillis(), writes)
+        o.addProperty(AiDebugPolicy.Field.TIER, d.tier?.name ?: "")
+        o.addProperty(AiDebugPolicy.Field.WRITE_DECISION, if (d.allow) "ALLOW" else "DENY")
+        o.addProperty(AiDebugPolicy.Field.REASON, d.reason)
+        o.add(AiDebugPolicy.Field.AUDIT, gson.toJsonTree(d.audit))
+        if (!d.allow) {
+            // MCP Tools spec：拒绝要给 actionable feedback，让调用方 self-correct。
+            o.addProperty(AiDebugPolicy.Field.NEXT,
+                if (d.missing.isNotEmpty())
+                    "补齐客观证据 " + d.missing.joinToString(",") + "：五项用 md_verify_five，零位用 md_rezero_fold，急停用 arm_estop（须人在场）"
+                else d.audit["next"] ?: "检查方法是否在写目录内")
+            emit(o); return
+        }
+
+        if (session == null) {
+            o.fail("SESSION_NOT_READY", "写判定已过但会话已断，拒绝执行")
+            emit(o); return
+        }
+        val params = parseParams(c.paramsJson)
+        if (params == null) {
+            o.fail("INVALID_PARAMS_JSON", "params_json 必须是 JSON 对象（或留空）")
+            emit(o); return
+        }
+        o.addProperty("method", c.method)
+        o.addProperty("params_json", clip(c.paramsJson, 200))
+
+        // 与只读 RPC 同构的 6 s 兜底，防止 goAsync ANR。
+        val task = FutureTask { session.call(c.method!!, params) }
+        val worker = Thread(task, "microduck-ai-debug-write").apply { isDaemon = true }
+        worker.start()
+        val r = try {
+            task.get(6, TimeUnit.SECONDS)
+        } catch (_: TimeoutException) {
+            task.cancel(true)
+            o.fail("WRITE_RPC_TIMEOUT", "6 s 内未返回；不能判定成功，先回读再重试")
+            emit(o); return
+        } catch (t: Throwable) {
+            o.fail("WRITE_RPC_EXCEPTION: ${t.javaClass.simpleName}")
+            emit(o); return
+        }
+        if (r.isSuccess) {
+            o.addProperty("result_text", clip(r.getOrNull()?.toString(), 900))
+        } else {
+            o.addProperty(AiDebugPolicy.Field.OK, false)
+            o.addProperty(AiDebugPolicy.Field.REASON, clip(r.exceptionOrNull()?.message, 240))
+        }
+        // 铁律：ALLOW 只是准入，写成功≠生效。必须回读，否则 UNVERIFIED。
+        o.addProperty(AiDebugPolicy.Field.READBACK_METHOD, d.readbackMethod ?: "")
+        o.addProperty("verification", "WRITE_SENT_READBACK_REQUIRED")
+        o.addProperty(AiDebugPolicy.Field.EVIDENCE, "WRITE_ALLOWED_UNVERIFIED_UNTIL_READBACK")
+        emit(o)
+    }
+
+    /** 解析客观证据 JSON。缺字段一律降级为 false/0（fail-closed，不猜 PASS）。 */
+    private fun parseEvidence(text: String?): AiWriteGovernance.Evidence? {
+        if (text.isNullOrBlank()) return null
+        return try {
+            val obj = JsonParser.parseString(text).asJsonObject
+            fun bool(k: String) = obj.has(k) && obj.get(k).isJsonPrimitive &&
+                obj.get(k).asJsonPrimitive.isBoolean && obj.get(k).asBoolean
+            fun str(k: String) = obj.get(k)?.takeIf { it.isJsonPrimitive }?.asString ?: ""
+            fun num(k: String) = obj.get(k)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }
+                ?.asLong ?: 0L
+            AiWriteGovernance.Evidence(
+                // 这两个值会在 doWrite 里被真实状态覆盖；这里给解析值只为结构完整。
+                sessionReady = bool("session_ready"),
+                estopArmed = bool("estop_armed"),
+                boardReachable = bool("board_reachable"),
+                zeroRecalibrated = bool("zero_recalibrated"),
+                fivePass = bool("five_pass"),
+                feedbackFresh = bool("feedback_fresh"),
+                leaseId = str("lease_id"),
+                leaseIssuedMs = num("lease_issued_ms"),
+            )
+        } catch (_: Throwable) { null }
     }
 
     /** 只读 RPC。`FutureTask.get(6s)` 兜住阻塞式 transport.request，不让 goAsync 超时 ANR。 */

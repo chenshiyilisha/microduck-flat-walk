@@ -96,6 +96,15 @@ def check(s: dict[str, str]) -> list[str]:
         errs.append("Manifest 缺 PairScanActivity 或 CAMERA 权限")
     if "camera_preview" not in d["layout"]:
         errs.append("扫码页布局缺 PreviewView")
+    # 2026-12-03：FrameLayout.layoutChildren() 只读子 View 的 layout_gravity
+    # （AOSP FrameLayout.java:293-296；DEFAULT_CHILD_GRAVITY=TOP|START）。
+    # 父容器 android:gravity="center" 对子 View 无效，曾导致取景框贴左上角。
+    layout = d["layout"]
+    frame_view = re.search(r'<View\b(?P<attrs>[^>]*?android:contentDescription="配对码扫描框"[^>]*?)/?>', layout)
+    if not frame_view:
+        errs.append("扫码页布局缺取景框 View（配对码扫描框）")
+    elif "android:layout_gravity=\"center\"" not in frame_view.group("attrs"):
+        errs.append("取景框 View 缺 layout_gravity=center（FrameLayout 忽略父 gravity，会贴左上角）")
 
     # 3) BLE 面板真实入口：不能只改文案，必须能跳转 + 有手动兜底
     ble = d["ble"]
@@ -189,6 +198,8 @@ TRIALS: tuple[tuple[str, str, str, str], ...] = (
     ("删手动兜底", "ble", "AppDialogs.input", "AppDialogs.manualMissing"),
     ("扫码改成全格式", "scan", "Barcode.FORMAT_QR_CODE", "Barcode.FORMAT_ALL_FORMATS"),
     ("删相机权限", "manifest", "android.permission.CAMERA", "android.permission.CAMERA_REMOVED"),
+    # 取景框居中回归：删掉 layout_gravity 必须变红（否则会退回左上角）
+    ("取景框改回左上角", "layout", "android:layout_gravity=\"center\"", "android:layout_gravity=\"top|start\""),
     ("删 MLKit Analyzer", "gradle", "androidx.camera:camera-mlkit-vision", "androidx.camera:camera-unused"),
     ("顶栏退回普通 View", "main", "MaterialToolbar", "PlainToolbar"),
     ("删数据新鲜度标注", "main", "新鲜度 · 无帧", "无帧"),

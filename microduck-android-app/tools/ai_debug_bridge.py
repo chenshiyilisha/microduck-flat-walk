@@ -77,7 +77,8 @@ def extract_commands(src: str) -> list[str]:
 def load_policy() -> dict:
     src = read_policy_source()
     keys = ("TAG", "ACTION", "COMPONENT", "PACKAGE", "RECEIVER_FQCN",
-            "EXTRA_CMD", "EXTRA_RID", "EXTRA_ARG", "EXTRA_METHOD", "EXTRA_PARAMS_JSON")
+            "EXTRA_CMD", "EXTRA_RID", "EXTRA_ARG", "EXTRA_METHOD", "EXTRA_PARAMS_JSON",
+            "EXTRA_EVIDENCE_JSON")
     out = {k: extract_const(src, k) for k in keys}
     missing = [k for k, v in out.items() if v is None]
     if missing:
@@ -114,11 +115,47 @@ def shell(serial: str | None, remote_cmd: str, timeout: float = 12.0) -> str:
     return adb(serial, "shell", remote_cmd, timeout=timeout)
 
 
+def ensure_adb_device(serial: str | None) -> str:
+    """列出设备前的重连步骤。
+
+    🔴 2026-12-03：某些沙箱/会话里每条 adb 命令都会重启 daemon（tcp:5037），
+    WiFi 设备随 daemon 丢失 ⇒ 纯无线调用前必须重新 `adb connect <serial>`。
+    只对 `host:port` 形式的 serial 重连；USB serial 不需要（重插线是物理动作）。
+    """
+    if serial and ":" in serial and not serial.startswith("usb:"):
+        try:
+            adb(None, "connect", serial, timeout=8.0)
+        except BridgeError:
+            pass  # 重连失败不吞：下面 device_online 会给出 NO_ONLINE_ADB_DEVICE
+    return adb(None, "devices")  # 列表不能带 -s（否则回空）
+
+
+def device_online(devices_text: str, serial: str | None) -> bool:
+    """从 `adb devices`（**不带 -s**）文本判定目标是否在线。
+
+    🔴 2026-12-03 真机踩坑：`adb -s 192.168.1.199:5555 devices` 是无效用法，
+    `-s` 只能配 device 级子命令（shell/logcat/...），配 `devices` 会回空 ⇒
+    旧 precheck 在纯 WiFi 调试下永远报 NO_ONLINE_ADB_DEVICE。这里把「列设备」
+    与「指定设备下发命令」分开：列表恒用 adb(None,"devices")，本函数只做文本判定。
+    """
+    rows = []
+    for line in devices_text.splitlines():
+        if line.startswith("List of devices") or "\tdevice" not in line:
+            continue
+        ident = line.split("\t", 1)[0].strip()
+        if ident:
+            rows.append(ident)
+    if serial:
+        return serial in rows
+    return bool(rows)
+
+
 # ---------------------------------------------------------------- 指令构造 / 结果解析
 
 def build_broadcast(policy: dict, cmd: str, rid: str, *,
                     arg: str | None = None, method: str | None = None,
-                    params_json: str | None = None) -> str:
+                    params_json: str | None = None,
+                    evidence_json: str | None = None) -> str:
     parts = ["am", "broadcast", "-f", "32", "-n", policy["COMPONENT"],
              "-a", policy["ACTION"],
              "--es", policy["EXTRA_RID"], rid,
@@ -129,6 +166,8 @@ def build_broadcast(policy: dict, cmd: str, rid: str, *,
         parts += ["--es", policy["EXTRA_METHOD"], method]
     if params_json is not None:
         parts += ["--es", policy["EXTRA_PARAMS_JSON"], params_json]
+    if evidence_json is not None:
+        parts += ["--es", policy["EXTRA_EVIDENCE_JSON"], evidence_json]
     return " ".join(shlex.quote(p) for p in parts)
 
 
@@ -164,28 +203,56 @@ def logcat_dump(serial: str | None, tag: str, tail: int = 800) -> str:
 # ---------------------------------------------------------------- 前置检查
 
 def precheck(serial: str | None, policy: dict) -> dict:
-    devices = adb(serial, "devices")
-    online = [l for l in devices.splitlines()
+    devices_text = ensure_adb_device(serial)
+    online = [l for l in devices_text.splitlines()
               if "\tdevice" in l and not l.startswith("List of devices")]
-    if not online:
+    if not device_online(devices_text, serial):
         raise BridgeError("PRECONDITION_FAIL: NO_ONLINE_ADB_DEVICE",
-                          "检查 USB 线；PnP Code 45 (CM_PROB_PHANTOM) 是物理已断，必须重新插线")
+                          ("检查 USB 线；PnP Code 45 (CM_PROB_PHANTOM) 是物理已断，必须重新插线"
+                           if not serial else f"指定的 {serial} 不在 adb devices 在线列表；无线调试先 adb connect {serial}"))
     path = shell(serial, f"pm path {policy['PACKAGE']}")
     if "package:" not in path:
         raise BridgeError("PRECONDITION_FAIL: APK_NOT_INSTALLED",
                           "先 adb install -r -g <debug APK>")
-    dump = shell(serial, f"dumpsys package {policy['PACKAGE']}")
-    present = policy["RECEIVER_FQCN"] in dump
+
+    # 🔴 2026-12-03：不能用 `dumpsys package` 文本里有没有 RECEIVER_FQCN 判定。
+    # 真机 debug APK 里该组件存在且广播可用，但 dumpsys 的 Receiver Resolver Table
+    # 只列 androidx.profileinstaller，查不到它 ⇒ 静态判据会误报 DEBUG_RECEIVER_ABSENT。
+    # 改成行为判据：真发一条 help 广播，看有没有带本 rid 的结构化回包。
+    rid = "pc-" + uuid.uuid4().hex[:8]
+    reply = probe_help(serial, policy, rid)
+    present = reply is not None
     return {
         "v": policy["RESULT_SCHEMA"], "cmd": "precheck", "ok": present,
         "adb_devices": online, "apk_path": path.strip(),
         "debug_receiver_present": present,
-        "reason": "" if present else "DEBUG_RECEIVER_ABSENT",
+        "probe_rid": rid,
+        "probe_reply": (reply.get("commands", []) if present else []),
+        "reason": "" if present else "DEBUG_RECEIVER_NO_REPLY",
         "next": "" if present else
                 "release 包刻意不含该组件；装 debug 变体，或先把 App 手动启动一次脱离 stopped 状态",
         "flags_note": "发送固定带 -f 32 (FLAG_INCLUDE_STOPPED_PACKAGES)",
         "evidence": "COLLECTED_ONLY_NOT_PASS",
     }
+
+
+def probe_help(serial: str | None, policy: dict, rid: str, timeout: float = 6.0) -> dict | None:
+    """行为探测：发 help 广播，等带本 rid 的终态 JSON；没有就返回 None。"""
+    remote = build_broadcast(policy, "help", rid)
+    try:
+        sent = shell(serial, remote)
+    except BridgeError:
+        return None
+    if "Broadcast" not in sent:
+        return None
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        raw = logcat_dump(serial, policy["TAG"])
+        hit = pick_result(parse_logcat_lines(raw, policy["RESULT_SCHEMA"]), rid)
+        if hit is not None:
+            return hit
+        time.sleep(0.3)
+    return None
 
 
 # ---------------------------------------------------------------- 自检（带负对照）
@@ -206,6 +273,21 @@ def selftest() -> int:
     ck("单一权威读回命令表", set(p["COMMANDS"]) >=
        {"help", "status", "scan", "connect", "mock", "rpc", "disconnect"}, str(p["COMMANDS"]))
     ck("schema 为正整数", isinstance(p["RESULT_SCHEMA"], int) and p["RESULT_SCHEMA"] > 0)
+    ck("写类命令已登记（write/arm_estop/disarm_estop）",
+       {"write", "arm_estop", "disarm_estop"}.issubset(set(p["COMMANDS"])), str(p["COMMANDS"]))
+    ck("单一权威读回证据字段名", p["EXTRA_EVIDENCE_JSON"] == "evidence_json", str(p.get("EXTRA_EVIDENCE_JSON")))
+
+    # 在线判定负对照（2026-12-03 无线调试踩坑：adb -s X devices 恒回空）
+    dev_text = ("List of devices attached\n"
+                "10CE3T12D40011F\tdevice product:PD2338\n"
+                "192.168.1.199:5555\tdevice product:PD2338\n"
+                "192.168.1.69:5555\toffline\n")
+    ck("在线判定:指定无线 serial 命中", device_online(dev_text, "192.168.1.199:5555"))
+    ck("在线判定:指定 USB serial 命中", device_online(dev_text, "10CE3T12D40011F"))
+    ck("在线判定:未指定时任一在线即可", device_online(dev_text, None))
+    ck("负对照:offline 设备不算在线", not device_online(dev_text, "192.168.1.69:5555"))
+    ck("负对照:不存在的 serial 不算在线", not device_online(dev_text, "1.2.3.4:5555"))
+    ck("负对照:只有表头不算在线", not device_online("List of devices attached\n", None))
 
     bc = build_broadcast(p, "status", "rid-abc")
     ck("广播是显式组件 -n", f"-n {shlex.quote(p['COMPONENT'])}" in bc, bc)
@@ -213,6 +295,12 @@ def selftest() -> int:
     ck("广播回传 rid", "--es rid 'rid-abc'" in bc or "--es rid rid-abc" in bc, bc)
     ck("广播带 action", f"-a {shlex.quote(p['ACTION'])}" in bc, bc)
     ck("负对照:广播不含隐式 action 通配", "-a '*'" not in bc)
+    wbc = build_broadcast(p, "write", "rid-w", method="robot.move",
+                          evidence_json='{"five_pass":true,"lease_id":"L1"}')
+    ck("write 广播带 method 与 evidence_json",
+       "--es method robot.move" in wbc and "--es evidence_json" in wbc, wbc)
+    ck("负对照:不带证据时不产生 evidence_json 字段",
+       "--es evidence_json" not in build_broadcast(p, "write", "rid-w2"))
 
     rid = "rid-ok"
     good = ('{"v":1,"rid":"rid-ok","cmd":"status","ok":true}')
@@ -273,7 +361,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cmd", choices=None, help="status/scan/connect/mock/rpc/disconnect/help")
     ap.add_argument("--arg", help="connect 用的 BLE MAC 地址")
     ap.add_argument("--method", help="rpc 用的只读方法名")
-    ap.add_argument("--params-json", help="rpc 用的 JSON 对象参数（可省略）")
+    ap.add_argument("--params-json", help="rpc / write 用的 JSON 对象参数（可省略）")
+    ap.add_argument("--evidence-json", help="write 用的客观证据 JSON；须由 md_verify_five 等判据产出，不可手写 PASS")
     ap.add_argument("--serial", help="adb -s <serial>，多设备时必填")
     ap.add_argument("--timeout", type=float, default=12.0, help="等结果的最长秒数")
     ap.add_argument("--precheck", action="store_true", help="只做最前置前提检查")
@@ -298,18 +387,21 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         rid = uuid.uuid4().hex[:12]
         remote = build_broadcast(policy, args.cmd, rid,
-                                 arg=args.arg, method=args.method, params_json=args.params_json)
+                                 arg=args.arg, method=args.method, params_json=args.params_json,
+                                 evidence_json=args.evidence_json)
         if args.print_command:
             print(jdump({"v": policy["RESULT_SCHEMA"], "rid": rid, "cmd": args.cmd,
                          "ok": True, "shell": "adb shell " + remote,
                          "logcat": f"adb logcat -s {policy['TAG']}"}))
             return 0
         # 最前置前提：设备在不在线。零应答先查这一条，不先猜蓝牙/GATT。
-        devices = adb(args.serial, "devices")
-        if not any("\tdevice" in l for l in devices.splitlines()):
+        devices_text = ensure_adb_device(args.serial)
+        if not device_online(devices_text, args.serial):
             print(jdump({"v": policy["RESULT_SCHEMA"], "rid": rid, "cmd": args.cmd,
                          "ok": False, "reason": "PRECONDITION_FAIL: NO_ONLINE_ADB_DEVICE",
-                         "next": "检查 USB 线 / PnP Code 45 需重插线；再跑 --precheck"}))
+                         "next": (f"无线调试先 adb connect {args.serial}；再跑 --precheck"
+                                  if args.serial else
+                                  "检查 USB 线 / PnP Code 45 需重插线；再跑 --precheck")}))
             return 3
         sent = shell(args.serial, remote)
         if "Broadcast completed" not in sent and "Broadcast" not in sent:

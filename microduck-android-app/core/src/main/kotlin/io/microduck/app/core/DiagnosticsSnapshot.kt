@@ -1,5 +1,7 @@
 package io.microduck.app.core
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 
 /**
@@ -32,8 +34,10 @@ data class DiagnosticsSnapshot(
     // A3 日志尾部（按 unit 分组的纯文本行）
     val logs: List<String> = emptyList(),
     val logsUnit: String? = null,
-    // A6 策略 / 模型
+    // A6 策略 / 模型 / 技能表（robot.skills 一手 SkillsResult{skills,built_in}）
     val policies: List<String> = emptyList(),
+    val skills: List<String> = emptyList(),
+    val builtInSkills: List<String> = emptyList(),
     val model: String? = null,
     // A7 更新状态 / 已装清单
     val updateStatus: String? = null,
@@ -43,6 +47,7 @@ data class DiagnosticsSnapshot(
     val servicesError: String? = null,
     val logsError: String? = null,
     val policiesError: String? = null,
+    val skillsError: String? = null,
     val modelError: String? = null,
     val updateError: String? = null,
 ) {
@@ -52,7 +57,8 @@ data class DiagnosticsSnapshot(
     val isEmpty: Boolean
         get() = robotName == null && serial == null && uptimeSeconds == null &&
             simulated == null && services.isEmpty() && logs.isEmpty() &&
-            policies.isEmpty() && model == null && updateStatus == null && installed.isEmpty()
+            policies.isEmpty() && skills.isEmpty() && builtInSkills.isEmpty() &&
+            model == null && updateStatus == null && installed.isEmpty()
 
     companion object {
         /** 取第一个「存在且是 primitive」的键，转字符串；全不匹配返回 null。 */
@@ -89,17 +95,45 @@ data class DiagnosticsSnapshot(
             return Info(name, serial, uptime, bool(o, "simulated"))
         }
 
-        /** 解析 system.services 结果：数组键候选 services / units。 */
-        fun parseServices(o: JsonObject?): List<ServiceState> {
-            if (o == null) return emptyList()
-            val key = listOf("services", "units").firstOrNull { o.has(it) && o.get(it).isJsonArray }
-                ?: return emptyList()
-            return o.getAsJsonArray(key).mapNotNull { e ->
+        /**
+         * 解析 system.services 结果。
+         *
+         * 🔴 一手 `configd/src/main.rs:472` 回 `Response::ok(Some(id), &units::all().await)`，
+         * `units::all()` 是 `Vec<ServiceUnit>`（`configd/src/units.rs:57`）⇒ **result 顶层就是数组**。
+         * 旧实现只认 `{services:[...]}` 包装，RPC 真收到了也会被判「未读到」——假绿。
+         * 这里以顶层数组为主路径，同时兼容包装形态（历史夹具/旧守护版本）。
+         */
+        fun parseServices(result: JsonElement?): List<ServiceState> {
+            if (result == null || result.isJsonNull) return emptyList()
+            val arr: JsonArray = when {
+                result.isJsonArray -> result.asJsonArray
+                result.isJsonObject -> {
+                    val o = result.asJsonObject
+                    val key = listOf("services", "units").firstOrNull { o.has(it) && o.get(it).isJsonArray }
+                        ?: return emptyList()
+                    o.getAsJsonArray(key)
+                }
+                else -> return emptyList()
+            }
+            return arr.mapNotNull { e ->
                 if (!e.isJsonObject) return@mapNotNull null
                 val u = e.asJsonObject
                 val unit = str(u, "unit", "name") ?: return@mapNotNull null
                 val state = str(u, "state") ?: "未知"
-                val identity = str(u, "identity")
+                // 一手 Identity 是 object（lib.rs:5169），不是字符串；primitive 只兼容旧版本。
+                val identity = u.get("identity")?.let { id ->
+                    when {
+                        id.isJsonNull -> null
+                        id.isJsonPrimitive -> id.asJsonPrimitive.asString
+                        id.isJsonObject -> {
+                            val io = id.asJsonObject
+                            val v = str(io, "version", "release", "name")
+                            val rev = str(io, "revision", "commit", "source_revision")
+                            listOfNotNull(v, rev?.let { "rev $it" }).joinToString(" · ").ifEmpty { null }
+                        }
+                        else -> null
+                    }
+                }
                 ServiceState(unit, state, identity)
             }
         }
@@ -110,9 +144,35 @@ data class DiagnosticsSnapshot(
             return str(o, "unit") to stringList(o, "lines")
         }
 
-        /** 解析 robot.policies：策略名数组（候选键 policies / installed / names）。 */
+        /**
+         * 解析 robot.policies 的技能名。
+         * 🔴 一手 `PoliciesResult`（lib.rs:2395）字段名是 `skills: Vec<String>`，
+         * 不是 `policies`；旧候选键漏掉它 ⇒ 真机读到也恒为空。
+         * 保留 policies/installed/names 兼容旧版本与历史夹具。
+         */
         fun parsePolicies(o: JsonObject?): List<String> =
-            o?.let { stringList(it, "policies", "installed", "names") } ?: emptyList()
+            o?.let { stringList(it, "skills", "policies", "installed", "names") } ?: emptyList()
+
+        /**
+         * 解析 robot.skills：`SkillsResult{skills: Vec<SkillParams>, built_in: Vec<String>}`。
+         * 一手 `robotd/src/main.rs:3869` skills_report / lib.rs:4378。只读展示，不写入。
+         */
+        data class Skills(val names: List<String>, val builtIn: List<String>)
+
+        fun parseSkills(result: JsonElement?): Skills {
+            if (result == null || result.isJsonNull || !result.isJsonObject) {
+                return Skills(emptyList(), emptyList())
+            }
+            val o = result.asJsonObject
+            val names = o.get("skills")?.takeIf { it.isJsonArray }?.asJsonArray?.mapNotNull { e ->
+                when {
+                    e.isJsonObject -> str(e.asJsonObject, "name")
+                    e.isJsonPrimitive -> e.asJsonPrimitive.asString
+                    else -> null
+                }
+            }.orEmpty()
+            return Skills(names, stringList(o, "built_in", "builtIn"))
+        }
 
         /** 解析 robot.model：模型信息取字符串字段（候选键 model / name / id）。 */
         fun parseModel(o: JsonObject?): String? = o?.let { str(it, "model", "name", "id") }

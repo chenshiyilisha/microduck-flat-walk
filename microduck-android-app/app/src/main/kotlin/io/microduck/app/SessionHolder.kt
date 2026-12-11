@@ -53,7 +53,19 @@ object SessionHolder {
     @Volatile var mode: ControlMode = ControlMode.MANUAL
     /** 会话实例 —— 委托给 [RobotRepository]（阶段 2：RobotRepository 成为会话单一真源）。 */
     val session: RobotSession? get() = robotRepository?.session()
-    @Volatile var kind: String = "MOCK"
+    /**
+     * 链路类型（MOCK / BLE / TCP / …）—— 🔴 只读委托 [RobotRepository] 快照，
+     * 不再独立存一份。
+     *
+     * 2026-12-03 真机观测：`SessionHolder.kind=MOCK` 但 UI 显示 BLE、BLE RPC
+     * 已读到真实板子。根因：旧版这里是 `@Volatile var = "MOCK"` 且**全项目零写入**，
+     * 真值只在 `RobotRepository.snapshot().kind`（connectWith 里 `transport.kind.name`）。
+     * 两个真源不同步正好踩中项目铁律「读数与实际矛盾⇒错的是读数」：
+     * 链路是真的，错的是这个字段。改成 getter 后四个 AI 调试读点
+     * （status/rootcause/gatttrace/snapshot）自动拿真值；无会话时快照给「—」，
+     * 不冒充 MOCK（UNKNOWN 不降级为具体值）。
+     */
+    val kind: String get() = robotRepository?.snapshot()?.kind ?: "—"
     @Volatile var note: String = ""
     @Volatile var sinkLabel: String = "-"
     @Volatile var lastState: StateSnapshot? = null

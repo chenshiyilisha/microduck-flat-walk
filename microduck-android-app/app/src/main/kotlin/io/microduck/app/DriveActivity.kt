@@ -16,13 +16,16 @@ import android.text.TextUtils
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.Insets
@@ -38,6 +41,8 @@ import io.microduck.app.core.HeadController
 import io.microduck.app.core.JsonRpcDriveSink
 import io.microduck.app.core.JsonRpcHeadSink
 import io.microduck.app.core.NetpadDriveSink
+import io.microduck.app.core.WebRtcSignalling
+import io.microduck.app.webrtc.WebRtcVideoClient
 import kotlinx.coroutines.launch
 
 /**
@@ -127,6 +132,12 @@ import kotlinx.coroutines.launch
  */
 class DriveActivity : AppCompatActivity() {
 
+    /** WebRTC 只读视频：真实画面才替换占位；零鉴权 LAN，私密场合禁用。 */
+    private var webRtc: WebRtcVideoClient? = null
+    private var videoPlaceholder: PreviewPlaceholderView? = null
+    private lateinit var videoButton: MaterialButton
+    private var lastVideoHost = "192.168.1.102"
+
     private lateinit var hudStack: LinearLayout
     private lateinit var rightTop: LinearLayout
     private lateinit var topCenter: LinearLayout
@@ -184,7 +195,27 @@ class DriveActivity : AppCompatActivity() {
         val side = dp(12)
 
         val root = FrameLayout(this).apply { setBackgroundColor(c(R.color.md_bg)) }
-        root.addView(PreviewPlaceholderView(this), FrameLayout.LayoutParams(MATCH, MATCH))
+        // WebRTC 只读视频：renderer 在下、占位在上；只有真收到视频轨才隐藏占位，
+        // 绝不在未连通时画假取景框（PreviewPlaceholderView 的设计铁律）。
+        val video = WebRtcVideoClient(this).also { webRtc = it }
+        root.addView(video.renderer, FrameLayout.LayoutParams(MATCH, MATCH))
+        video.renderer.visibility = View.GONE
+        videoPlaceholder = PreviewPlaceholderView(this).also {
+            root.addView(it, FrameLayout.LayoutParams(MATCH, MATCH))
+        }
+        video.onStatus = { st ->
+            videoButton.text = when (st.state) {
+                WebRtcVideoClient.State.IDLE -> "接视频（只读）"
+                WebRtcVideoClient.State.CONNECTING -> "视频连接中"
+                WebRtcVideoClient.State.LISTING -> "视频找板子"
+                WebRtcVideoClient.State.SESSION -> "视频协商中"
+                WebRtcVideoClient.State.CONNECTED -> "视频已连"
+                WebRtcVideoClient.State.FAILED -> "视频失败·点看原因"
+            }
+            val connected = st.state == WebRtcVideoClient.State.CONNECTED
+            videoPlaceholder?.visibility = if (connected) View.GONE else View.VISIBLE
+            video.renderer.visibility = if (connected) View.VISIBLE else View.GONE
+        }
 
         // FPV 角落法则：数据分角、中心清空；退出箭头按 Material 惯例置左上角最顶（不与其他
         // 信息争地）。左上=控制/信号/数据源（视线第一落点），右上=驾驶读数，底部=帧数/输入。
@@ -203,6 +234,13 @@ class DriveActivity : AppCompatActivity() {
         root.addView(hudStack, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START))
         // 右上角：半透明数据牌贴边（FPV OSD：中心留空、遥测贴角）。
         rightTop = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        videoButton = MaterialButton(this).apply {
+            text = "接视频（只读）"
+            isAllCaps = false
+            textSize = 11f
+            setOnClickListener { showVideoConnectDialog() }
+        }
+        rightTop.addView(videoButton, 0, LinearLayout.LayoutParams(WRAP, WRAP).also { it.bottomMargin = dp(4) })
         cells.subList(1, 6).forEach { v ->
             v.background = GradientDrawable().apply {
                 setColor(tokenAlpha(R.color.md_surface, 200))
@@ -419,6 +457,32 @@ class DriveActivity : AppCompatActivity() {
      *  - 退出即 `finish()`，并触发 `onStop` 停车（NIST UTAP / Weston Robot Teleop 安全铁律）。
      *  - content-description 固定为「退出遥控」，供真机门禁按描述定位（59/59 断言之一）。
      */
+    /** WebRTC 接入对话框：先把零鉴权风险讲清楚，再让用户填板子地址。 */
+    private fun showVideoConnectDialog() {
+        val input = EditText(this).apply {
+            setText(lastVideoHost)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            hint = "板子 IP（如 192.168.1.102）"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("接入板子视频 · 只读")
+            .setMessage(
+                WebRtcSignalling.SECURITY_NOTICE + "\n\n" +
+                    "本 App 只接收画面，不通过视频通道驾驶；驾驶仍走已配对的 BLE。\n" +
+                    "若板子已刷新版固件（信令改 loopback-only），LAN 直连会失败，这是预期行为。"
+            )
+            .setView(input)
+            .setPositiveButton("连接") { _, _ ->
+                val host = input.text.toString().trim()
+                if (host.isNotEmpty()) {
+                    lastVideoHost = host
+                    webRtc?.connect(host)
+                }
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
     private fun buildExitButton() = ImageButton(this).apply {
         contentDescription = "退出遥控"
         setImageResource(R.drawable.ic_arrow_back)
@@ -814,6 +878,8 @@ class DriveActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         ui.removeCallbacks(tick)
+        webRtc?.disconnect()
+        webRtc = null
         super.onDestroy()
     }
 

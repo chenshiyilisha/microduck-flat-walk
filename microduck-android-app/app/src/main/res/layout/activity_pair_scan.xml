@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/md_bg"
-    android:fitsSystemWindows="true">
+    android:background="@color/md_bg">
 
     <androidx.camera.view.PreviewView
         android:id="@+id/camera_preview"
@@ -17,23 +16,24 @@
         android:layout_height="match_parent"
         android:background="#33000000" />
 
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+    <!--
+      取景框必须居中：FrameLayout 定位子 View 只读它的 layout_gravity，
+      父容器 android:gravity 对子 View 无效。原先只在父容器写 gravity="center"，
+      框实际贴左上角。2026-12-03 改为框自身 layout_gravity="center"，
+      并去掉多余的同尺寸嵌套 FrameLayout（无 id、代码不引用）。
+    -->
+    <View
+        android:layout_width="240dp"
+        android:layout_height="240dp"
         android:layout_gravity="center"
-        android:gravity="center">
-
-        <View
-            android:layout_width="240dp"
-            android:layout_height="240dp"
-            android:background="@drawable/qr_frame"
-            android:contentDescription="配对码扫描框" />
-    </FrameLayout>
+        android:background="@drawable/qr_frame"
+        android:contentDescription="配对码扫描框" />
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/pair_scan_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
         android:background="@color/md_bg"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationContentDescription="返回"

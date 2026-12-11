@@ -1,0 +1,109 @@
+{
+  "provenance": "LOCAL_FAKE_NOT_BOARD",
+  "scope": "LOCAL_FAKE_WEBSOCKET_NOT_BOARD",
+  "generated_at": "2026-12-03 16:36:29",
+  "protocol_source": "pollen-v0.15.1-full/docs/design/remote-webrtc.md:425-438",
+  "server_sent": [
+    {
+      "type": "welcome",
+      "peerId": "md-app-faketest"
+    },
+    {
+      "type": "list",
+      "producers": [
+        {
+          "id": "duck-fake-producer",
+          "meta": "fake-camera"
+        }
+      ]
+    },
+    {
+      "type": "sessionStarted",
+      "peerId": "duck-fake-producer",
+      "sessionId": "S-FAKE-1"
+    },
+    {
+      "type": "peer",
+      "sessionId": "S-FAKE-1",
+      "sdp": {
+        "type": "offer",
+        "sdp": "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\nm=video 5000 RTP/AVP 96\r\na=rtpmap:96 VP8/90000\r\n"
+      }
+    },
+    {
+      "type": "peer",
+      "sessionId": "S-FAKE-1",
+      "ice": {
+        "candidate": "candidate:1 1 udp 2130706431 127.0.0.1 5000 typ host",
+        "sdpMLineIndex": 0
+      }
+    }
+  ],
+  "client_sent": [
+    {
+      "type": "setPeerStatus",
+      "peerId": "md-app-faketest",
+      "roles": [
+        "consumer"
+      ],
+      "meta": {}
+    },
+    {
+      "type": "list"
+    },
+    {
+      "type": "startSession",
+      "peerId": "duck-fake-producer"
+    },
+    {
+      "type": "peer",
+      "sessionId": "S-FAKE-1",
+      "sdp": {
+        "type": "answer",
+        "sdp": "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\nm=video 5000 RTP/AVP 96\r\na=rtpmap:96 VP8/90000\r\n"
+      }
+    },
+    {
+      "type": "peer",
+      "sessionId": "S-FAKE-1",
+      "ice": {
+        "candidate": "candidate:1 1 udp 2130706431 127.0.0.1 5000 typ host",
+        "sdpMLineIndex": 0
+      }
+    }
+  ],
+  "expected_client_frames": [
+    {
+      "type": "setPeerStatus",
+      "peerId": "md-app-faketest",
+      "roles": [
+        "consumer"
+      ],
+      "meta": {}
+    },
+    {
+      "type": "list"
+    },
+    {
+      "type": "startSession",
+      "peerId": "duck-fake-producer"
+    },
+    {
+      "type": "peer",
+      "sessionId": "S-FAKE-1",
+      "sdp": {
+        "type": "answer",
+        "sdp": "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\nm=video 5000 RTP/AVP 96\r\na=rtpmap:96 VP8/90000\r\n"
+      }
+    },
+    {
+      "type": "peer",
+      "sessionId": "S-FAKE-1",
+      "ice": {
+        "candidate": "candidate:1 1 udp 2130706431 127.0.0.1 5000 typ host",
+        "sdpMLineIndex": 0
+      }
+    }
+  ],
+  "note": "本地 127.0.0.1 假信令真 WebSocket 对拍；不代表真机对拍，INTEROP_UNVERIFIED 不变；不改变 ship_verdict。"
+}

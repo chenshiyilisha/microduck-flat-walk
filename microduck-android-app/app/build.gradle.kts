@@ -125,4 +125,12 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraxVersion")
     implementation("androidx.camera:camera-mlkit-vision:$cameraxVersion")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
+    // ── WebRTC 只读视频（2026-12-03）──
+    // 一手核验：Maven Central metadata 与阿里云镜像 POM 均 200
+    //   io.github.webrtc-sdk:android:150.7871.09（仓库 README 明写该坐标）
+    //   com.squareup.okhttp3:okhttp:4.12.0（WebSocket 信令客户端；OkHttp 官方 WS API）
+    // 安全边界见 core/WebRtcSignalling.kt：只接视频 consumer，数据通道不发任何 RPC。
+    implementation("io.github.webrtc-sdk:android:150.7871.09")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

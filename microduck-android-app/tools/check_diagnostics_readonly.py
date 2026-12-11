@@ -46,16 +46,24 @@ FILES = {
 # 一手 lib.rs：这些是只读诊断方法，必须进 isReadOnly 白名单
 READ_ONLY_METHODS = [
     "SYSTEM_INFO", "SYSTEM_SERVICES", "SYSTEM_LOGS",
-    "ROBOT_POLICIES", "ROBOT_MODEL", "UPDATE_STATUS", "UPDATE_LIST_INSTALLED", "UPDATE_LOG",
+    "ROBOT_POLICIES", "ROBOT_SKILLS", "ROBOT_MODEL",
+    "UPDATE_STATUS", "UPDATE_LIST_INSTALLED", "UPDATE_LOG",
 ]
 
 # Wire.Method 必须定义的方法名常量（字符串字面值，抄自 lib.rs pub mod method）
 METHOD_CONSTANTS = {
     "SYSTEM_SERVICES": "system.services",
+    "ROBOT_SKILLS": "robot.skills",
     "UPDATE_LIST_INSTALLED": "update.listInstalled",
     "UPDATE_LOG": "update.log",
     "NET_FORGET": "net.forget",
 }
+
+# 一手 result 形状为顶层数组的方法：configd/src/main.rs:472 units::all() → Vec<ServiceUnit>；
+# updaterd 的 status/listInstalled 同样是 Vec。call() 用 getAsJsonObject 会吞成 null ⇒ 假未读到。
+ARRAY_RESULT_METHODS = [
+    "SYSTEM_SERVICES", "UPDATE_STATUS", "UPDATE_LIST_INSTALLED",
+]
 
 
 def load_all() -> dict[str, str]:
@@ -140,6 +148,24 @@ def evaluate(src: dict[str, str], quiet: bool = False) -> tuple[str, list[str]]:
     need("kind == \"MOCK\"" in refresh, "refreshDiagnostics 未排除 Mock（伪造实机读数）")
     need("RobotSession.State.READY" in refresh, "refreshDiagnostics 未要求会话 READY")
 
+    # ④b 顶层数组 result 必须走 callRaw —— 一手 configd/src/main.rs:472 与 updaterd Vec。
+    #     call() 内部 getAsJsonObject 遇数组抛异常吞成 null ⇒ 真机读到也显示「未读到」。
+    for name in ARRAY_RESULT_METHODS:
+        need(re.search(rf"callRaw\(\s*Method\.{name}\b", refresh) is not None,
+             f"refreshDiagnostics 对 {name} 未用 callRaw（顶层数组被 call 吞成 null）")
+        need(re.search(rf"(?<!Raw)\bcall\(\s*Method\.{name}\b", refresh) is None,
+             f"refreshDiagnostics 对 {name} 仍用 call()（假未读到）")
+    need("callRaw(Method.ROBOT_SKILLS)" in refresh,
+         "refreshDiagnostics 未拉 robot.skills 只读技能表")
+
+    # ④c 解析器与一手字段对齐（字面量只出现在被测源码的字符串里，code_only 已去注释）
+    need(re.search(r"result\.isJsonArray\s*->\s*result\.asJsonArray", diag) is not None,
+         "parseServices 不认顶层 JsonArray（一手 result 形状）")
+    pol_body = body_of(diag, "fun parsePolicies")
+    need('"skills"' in pol_body, "parsePolicies 缺一手字段 skills（真机技能名恒空）")
+    need("fun parseSkills" in diag and '"built_in"' in diag,
+         "DiagnosticsSnapshot 缺 SkillsResult 解析（skills / built_in）")
+
     # ⑤ 缺数据不造假：解析器用 nullable / emptyList，不填 0/false
     need("data class DiagnosticsSnapshot" in diag, "DiagnosticsSnapshot 数据类缺失")
     need("isEmpty" in diag, "DiagnosticsSnapshot 缺 isEmpty（UI 无法区分未查询/空数据）")
@@ -152,6 +178,7 @@ def evaluate(src: dict[str, str], quiet: bool = False) -> tuple[str, list[str]]:
     need(re.search(r"viewModel\.onRefreshDiagnostics\(\)", act) is not None,
          "MainActivity 未把刷新按钮接到 ViewModel")
     need("diagnosticsText" in act, "MainActivity 健康页缺诊断展示文本")
+    need("robot.skills" in act, "MainActivity 健康页缺 robot.skills 技能表展示")
 
     verdict = "NOT_PASS" if errs else "OK"
     if not quiet:
@@ -168,7 +195,9 @@ def selftest(src: dict[str, str]) -> list[tuple[str, bool]]:
     wire = src.get("wire", "")
     session = src.get("session", "")
     repo = src.get("repo", "")
+    diag = src.get("diag", "")
     vm = src.get("vm", "")
+    act = src.get("activity", "")
 
     cases: list[tuple[str, dict[str, str]]] = [
         ("负对照:Wire 删 system.services 常量必红",
@@ -182,6 +211,19 @@ def selftest(src: dict[str, str]) -> list[tuple[str, bool]]:
          variant(repo=repo.replace('kind == "MOCK" || ', ''))),
         ("负对照:ViewModel 删刷新入口必红",
          variant(vm=vm.replace("fun onRefreshDiagnostics()", "fun noRefresh()"))),
+        ("负对照:services 改回 call() 必红",
+         variant(repo=repo.replace("callRaw(Method.SYSTEM_SERVICES)", "call(Method.SYSTEM_SERVICES)"))),
+        ("负对照:update.status 改回 call() 必红",
+         variant(repo=repo.replace("callRaw(Method.UPDATE_STATUS)", "call(Method.UPDATE_STATUS)"))),
+        ("负对照:parsePolicies 删 skills 候选键必红",
+         variant(diag=diag.replace('stringList(it, "skills", "policies", "installed", "names")',
+                                   'stringList(it, "policies", "installed", "names")'))),
+        ("负对照:删 robot.skills 解析必红",
+         variant(diag=diag.replace("fun parseSkills", "fun noParseSkills"))),
+        ("负对照:删 robot.skills UI 展示必红",
+         variant(activity=act.replace("robot.skills", "robot.skillz"))),
+        ("负对照:isReadOnly 剔除 robot.skills 必红",
+         variant(session=session.replace("Method.ROBOT_SKILLS,", ""))),
     ]
 
     out: list[tuple[str, bool]] = []

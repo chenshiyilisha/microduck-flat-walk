@@ -528,6 +528,8 @@ class RobotSession(
         Method.ROBOT_REMOTE_SESSION_ACTIVE, Method.ROBOT_MODEL_API,
         // A3/A6/A7：新增只读展示方法，断链恢复后同样可安全重放。
         Method.SYSTEM_SERVICES, Method.UPDATE_LIST_INSTALLED, Method.UPDATE_LOG,
+        // robot.skills 是只读技能表（无参、BLE 放行），可安全重放；写类 setSkill/removeSkill 不进。
+        Method.ROBOT_SKILLS,
         // 固件 OTA 只读：单跑 transcript（写操作 apply/rollback/select 刻意不在白名单，绝不重放）。
         Method.UPDATE_SHOW,
     )

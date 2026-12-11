@@ -60,6 +60,13 @@ object Method {
     /** 凝视点（trunk 坐标系，米），离散请求，daemon 跑 IK。一手：fanhao lib.rs:613。本版 UI 不用。 */
     const val ROBOT_LOOK = "robot.look"
     const val ROBOT_POLICIES = "robot.policies"
+    /**
+     * 只读技能表（名字 + 内建动作），一手原厂快照 `duck-ipc-proto/src/lib.rs:845`
+     * `ROBOT_SKILLS = "robot.skills"`、`:4378 SkillsResult{skills, built_in}`；
+     * `robotd/src/main.rs:4509` 无参返回，`btd/src/route.rs:344` 明确 BLE 放行。
+     * 写类同族 setSkill/removeSkill 不接。
+     */
+    const val ROBOT_SKILLS = "robot.skills"
     const val ROBOT_LOAD_POLICY = "robot.loadPolicy"
     const val ROBOT_MODEL = "robot.model"
     /** 是否有遥在场会话（A4 控制者归属显示）。一手：fanhao 副本 lib.rs:589

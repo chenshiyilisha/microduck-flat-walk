@@ -2233,6 +2233,14 @@ class MainActivity : AppCompatActivity() {
             if (d.policies.isEmpty()) append("  未读到").append(d.policiesError?.let { "（$it）" } ?: "").append("\n")
             else d.policies.forEach { append("  ").append(it).append("\n") }
 
+            append("【技能表 robot.skills】\n")
+            if (d.skills.isEmpty() && d.builtInSkills.isEmpty()) {
+                append("  未读到").append(d.skillsError?.let { "（$it）" } ?: "").append("\n")
+            } else {
+                d.skills.forEach { append("  ").append(it).append("（可配置）\n") }
+                d.builtInSkills.forEach { append("  ").append(it).append("（内建，不可编辑）\n") }
+            }
+
             append("【模型 robot.model】").append(d.model ?: "未读到")
             d.modelError?.let { append("（$it）") }; append("\n")
 
@@ -2383,16 +2391,40 @@ class MainActivity : AppCompatActivity() {
         refreshNetStatusOnly()
     }
 
-    /** 先读 API31+ 官方 NetworkCapabilities.transportInfo，失败再回退 deprecated 的 WifiManager。 */
+    /**
+     * 多路读取已连接 Wi-Fi 名，任一路拿到**非占位符**值即返回。
+     *
+     * 🔴 2026-12-03 真机根因：Android 16 / targetSdk 35 上，API31+ 的
+     * `NetworkCapabilities.transportInfo as WifiInfo` 会返回 `"<unknown ssid>"`
+     * ——**非空占位符**。旧代码 `?.let { return it }` 直接把它当真值返回，回退路径
+     * 永不执行；而同一时刻 `WifiManager.connectionInfo.ssid` 实测是 `"\"chinags_5G\""`，
+     * `getScanResults()` 按连接 BSSID 也能查到 `chinags_5G`。即"读不到 SSID"是
+     * 占位符短路的假象，不是系统不给读。修法：逐路 norm，占位符继续走下一路。
+     * 三路独立观测可由 debug 通道 `--cmd wifidiag` 真机核对（COLLECTED 级）。
+     */
     @SuppressLint("MissingPermission")
     private fun readConnectedSsid(): String? {
+        fun norm(s: String?): String? {
+            val v = s?.trim()?.trim('"')?.takeIf { it.isNotEmpty() } ?: return null
+            if (v.equals(WifiManager.UNKNOWN_SSID, ignoreCase = true) || v == "<unknown ssid>") return null
+            return v
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val cm = getSystemService(ConnectivityManager::class.java)
             val transport = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it)?.transportInfo }
-            (transport as? WifiInfo)?.ssid?.let { return it }
+            norm((transport as? WifiInfo)?.ssid)?.let { return it }
         }
+        val wifiMgr = getSystemService(WifiManager::class.java)
         @Suppress("DEPRECATION")
-        return getSystemService(WifiManager::class.java)?.connectionInfo?.ssid
+        norm(wifiMgr?.connectionInfo?.ssid)?.let { return it }
+        // 第三路交叉验证：连接 BSSID → 扫描缓存里同 BSSID 的名字。
+        @Suppress("DEPRECATION")
+        val bssid = try { wifiMgr?.connectionInfo?.bssid } catch (_: SecurityException) { null }
+        if (!bssid.isNullOrBlank()) {
+            @Suppress("DEPRECATION")
+            norm(wifiMgr?.scanResults?.firstOrNull { it.BSSID == bssid }?.SSID)?.let { return it }
+        }
+        return null
     }
 
     private fun showSsidPermissionRationale() {

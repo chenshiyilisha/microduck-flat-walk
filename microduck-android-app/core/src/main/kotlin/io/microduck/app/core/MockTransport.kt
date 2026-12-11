@@ -175,7 +175,18 @@ class MockTransport(
             Method.ROBOT_REST -> ok(mapOf("accepted" to true))
             Method.ROBOT_INIT -> ok(mapOf("accepted" to true))
             Method.SYSTEM_INFO -> ok(mapOf("name" to "duck-mock", "serial" to "MOCK0001"))
-            Method.ROBOT_POLICIES -> ok(mapOf("policies" to listOf("walk", "p8head_2999")))
+            // 一手 result 形状：policies 是 PoliciesResult{...,skills:[]}；services 是顶层数组。
+            Method.ROBOT_POLICIES -> ok(mapOf("skills" to listOf("walk", "p8head_2999")))
+            Method.SYSTEM_SERVICES -> okArray(listOf(
+                mapOf("unit" to "robotd.service", "state" to "active",
+                    "identity" to mapOf("version" to "0.15.1", "revision" to "mock")),
+                mapOf("unit" to "btd.service", "state" to "active"),
+            ))
+            // 一手 SkillsResult{skills:[{name,...}], built_in:[]}（lib.rs:4378）。
+            Method.ROBOT_SKILLS -> ok(mapOf(
+                "skills" to listOf(mapOf("name" to "polite-bow", "duration" to 2.0)),
+                "built_in" to listOf("ground_pick", "sit_toggle"),
+            ))
             Method.NET_STATUS -> ok(mapOf("mode" to "sta", "ssid" to "mock-net", "ipv4" to "192.168.1.42"))
             // ── 固件 OTA 夹具（明确非实机）──
             // check：默认报有可用更新；component 来自 params（deny_unknown_fields 只发 component）。

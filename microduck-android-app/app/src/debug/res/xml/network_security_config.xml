@@ -19,7 +19,14 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+    <!-- WebRTC 只读视频：信令与媒体是 ws:// 明文，v0.15.1 信令在 8443。
+         只放行已确认的板子地址；release 无本文件 ⇒ 生产全禁明文。
+         ⚠️ 官方一手 docs/design/remote-webrtc.md:232 明写首版信令零鉴权，同网段任何人
+         可看画面/驾驶；本放行仅为受控 LAN 调试，不是安全承诺。 -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">192.168.1.102</domain>
+        <domain includeSubdomains="false">192.168.50.216</domain>
+        <domain includeSubdomains="false">192.168.1.199</domain>
     </domain-config>
 </network-security-config>

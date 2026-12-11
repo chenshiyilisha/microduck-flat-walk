@@ -13,8 +13,6 @@ import androidx.camera.mlkit.vision.MlKitAnalyzer
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.BarcodeScanner
@@ -74,10 +72,16 @@ class PairScanActivity : AppCompatActivity() {
         previewView = findViewById(R.id.camera_preview)
         statusText = findViewById(R.id.pair_scan_status)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, 0, bars.right, bars.bottom)
-            WindowInsetsCompat.CONSUMED
+        // Android 15 (targetSdk 35) edge-to-edge：状态栏透明覆盖内容，
+        // toolbar 必须显式下移状态栏高度，否则标题/返回箭头被状态栏时间压住。
+        // 不依赖 content insets listener（本机实测未触发），直接读系统 status_bar_height：
+        // XML 已写 32dp 兜底，这里用实际值覆盖，两者取大者避免挖孔屏不够。
+        val barH = resources.getIdentifier("status_bar_height", "dimen", "android")
+            .takeIf { it > 0 }?.let { resources.getDimensionPixelSize(it) } ?: 0
+        findViewById<MaterialToolbar>(R.id.pair_scan_toolbar).apply {
+            val lp = layoutParams as android.widget.FrameLayout.LayoutParams
+            lp.topMargin = maxOf(lp.topMargin, barH)
+            layoutParams = lp
         }
 
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {

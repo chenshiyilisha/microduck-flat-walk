@@ -159,6 +159,32 @@ def check(srcs: dict[str, str]) -> list[str]:
     if "board_logs_hint" not in rc_body or "system.services" not in rc_body:
         errs.append("doRootCause 缺 board_logs_hint 或 unit 来源指引（system.services）")
 
+    # ⑨ wifidiag 不得把 "<unknown ssid>" 占位符判成 SSID_OBSERVED（2026-12-03 真机假绿）。
+    #    只查 doWifiDiag 函数体，注释不算；三路独立观测 + 占位符归一 + 专门 verdict 缺一即红。
+    dw = re.search(r"private fun doWifiDiag\([^)]*\)\s*\{(.*?)\n    \}", receiver, re.S)
+    wifi_body = dw.group(1) if dw else ""
+    if not wifi_body:
+        errs.append("Receiver 找不到 doWifiDiag 函数体")
+    else:
+        for token in ('WifiManager.UNKNOWN_SSID',
+                      'path_transport_info_raw', 'path_wifi_manager_raw', 'path_scan_bssid_raw',
+                      'scanResults', 'connected_bssid'):
+            if token not in wifi_body:
+                errs.append(f"doWifiDiag 缺 {token}（占位符假绿/无交叉验证）")
+        # verdict 块单独提取，避免 note 说明文字里出现同名 token 造成守卫假绿。
+        vm = re.search(r'o\.addProperty\("verdict",\s*when\s*\{(.*?)\}\)', wifi_body, re.S)
+        verdict_body = vm.group(1) if vm else ""
+        if not verdict_body:
+            errs.append("doWifiDiag 提取不到 verdict when 块")
+        else:
+            if 'ssid != null -> "SSID_OBSERVED"' not in verdict_body:
+                errs.append("doWifiDiag 未把 SSID_OBSERVED 绑定到归一化非空 ssid")
+            if 'allMasked -> "SSID_MASKED_BY_SYSTEM"' not in verdict_body:
+                errs.append("doWifiDiag verdict 缺 SSID_MASKED_BY_SYSTEM 分支（占位符被当有效 SSID）")
+            # 旧的 isNullOrBlank 判据必须消失：它会把 "<unknown ssid>" 当真值。
+            if re.search(r'ssid\.isNullOrBlank\(\)', verdict_body):
+                errs.append("doWifiDiag verdict 仍用旧的 isNullOrBlank 判据")
+
     return errs
 
 
@@ -196,6 +222,15 @@ def _trial_patches(base: dict[str, str]) -> list[tuple[str, dict[str, str]]]:
         ("改坏:rootcause 恢复臆造 unit 白名单", {"receiver": base["receiver"].replace(
             "unit 填 system.services 回报的真实 systemd 单元名，无白名单",
             "unit 仅接受固定白名单")}),
+        ("改坏:wifidiag 恢复占位符假绿", {"receiver": base["receiver"].replace(
+            'ssid != null -> "SSID_OBSERVED"',
+            'ssidRaw.isNullOrBlank() -> "UNKNOWN_SSID_OBSERVED"', 1)}),
+        ("改坏:wifidiag 删掉三路交叉验证之一", {"receiver": base["receiver"].replace(
+            'wifiMgr?.scanResults?.firstOrNull', 'null?.firstOrNull', 1)}),
+        ("改坏:wifidiag 删掉 MASKED verdict", {"receiver": base["receiver"].replace(
+            'allMasked -> "SSID_MASKED_BY_SYSTEM"', 'allMasked -> "SSID_OBSERVED"', 1)}),
+        ("改坏:wifidiag 不归一化 UNKNOWN_SSID", {"receiver": base["receiver"].replace(
+            'v.equals(WifiManager.UNKNOWN_SSID, ignoreCase = true)', 'false', 1)}),
     ]
 
 

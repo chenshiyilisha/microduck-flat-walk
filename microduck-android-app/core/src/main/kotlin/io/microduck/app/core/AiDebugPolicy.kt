@@ -50,6 +50,8 @@ object AiDebugPolicy {
     const val EXTRA_ARG = "arg"
     const val EXTRA_METHOD = "method"
     const val EXTRA_PARAMS_JSON = "params_json"
+    /** 写类命令的客观证据 JSON（五项报告/重校/反馈新鲜度/租约 id）。 */
+    const val EXTRA_EVIDENCE_JSON = "evidence_json"
 
     /** 结构化结果契约版本；PC 侧 helper 据此拒收格式不认识的行。 */
     const val RESULT_SCHEMA = 1
@@ -72,7 +74,19 @@ object AiDebugPolicy {
         //  wifidiag    = 本机 Wi-Fi SSID/定位开关/权限诊断（定位"取手机网络"读不到）
         //  snapshot    = 会话+监控+网络+更新聚合快照，一次拿全少往返
         "gatttrace", "rootcause", "wifidiag", "snapshot",
+        // 2026-12-03：受运行时治理层（AiWriteGovernance）控制的写类命令。
+        // 注意：本命令**不是**放行写方法；每条写都要过 catalog + 客观证据 + JIT + 审计。
+        // 默认物理条件（板离线/零位未重校/五项 FAIL）下必拒，见治理层 selftest。
+        "arm_estop", "disarm_estop", "write",
     )
+
+    /**
+     * 会话级 human override：由人在场显式 arm，写类命令才能过 estopArmed 闸门。
+     * `arm_estop` / `disarm_estop` 是唯一能改这个标志的命令，且**不接受任何参数**；
+     * write 命令无法自己开急停（complete mediation，AI 不能给自己授权）。
+     */
+    fun isEstopCommand(cmd: String?): Boolean = cmd == "arm_estop" || cmd == "disarm_estop"
+    fun isWriteCommand(cmd: String?): Boolean = cmd == "write"
 
     /** `scan` 命令允许的最大扫描窗口（ms）；AI 可传 --es arg <ms> 加长以抓间歇广播。 */
     const val SCAN_WINDOW_MAX_MS = 20_000L
@@ -88,6 +102,8 @@ object AiDebugPolicy {
         Method.SYSTEM_INFO,
         Method.ROBOT_HEALTH,
         Method.ROBOT_POLICIES,
+        // 只读技能表（名字 + 内建动作），无参、BLE 放行；写类 setSkill/removeSkill 不进。
+        Method.ROBOT_SKILLS,
         Method.ROBOT_MODEL,
         Method.ROBOT_MODEL_API,
         Method.ROBOT_REMOTE_SESSION_ACTIVE,
@@ -147,5 +163,11 @@ object AiDebugPolicy {
         const val BUILD = "build"
         const val EVIDENCE = "evidence"
         const val NEXT = "next"
+        /** 写类结果专属：分级、判定、回读方法、审计摘要。 */
+        const val TIER = "tier"
+        const val WRITE_DECISION = "write_decision"
+        const val READBACK_METHOD = "readback_method"
+        const val AUDIT = "audit"
+        const val ESTOP_ARMED = "estop_armed"
     }
 }

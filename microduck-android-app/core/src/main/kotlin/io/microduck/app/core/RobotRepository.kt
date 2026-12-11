@@ -458,35 +458,52 @@ class RobotRepository(
             // 先各自拉取，异常收敛到 error 字段；Result 非 null，直接 getOrNull()。
             // runCatching 兜住任何意外抛出，单个方法失败不影响其余。
             val info = runCatching { s.call(Method.SYSTEM_INFO).getOrNull() }.getOrNull()
-            val services = runCatching { s.call(Method.SYSTEM_SERVICES).getOrNull() }.getOrNull()
+            // 🔴 一手 configd/src/main.rs:472 直接回 Vec<ServiceUnit> ⇒ result 顶层是数组，
+            //    旧代码用 call() 会 getAsJsonObject 抛异常吞成 null，真机读到也显示「未读到」。
+            val servicesRaw = runCatching { s.callRaw(Method.SYSTEM_SERVICES).getOrNull() }.getOrNull()
             val logs = runCatching {
                 s.call(Method.SYSTEM_LOGS, mapOf("unit" to "robotd", "lines" to 80, "boot" to 0)).getOrNull()
             }.getOrNull()
             val policies = runCatching { s.call(Method.ROBOT_POLICIES).getOrNull() }.getOrNull()
+            // SkillsResult 是 object；callRaw 同样收得下，固件改数组形态也不会假未读到。
+            val skillsRaw = runCatching { s.callRaw(Method.ROBOT_SKILLS).getOrNull() }.getOrNull()
             val model = runCatching { s.call(Method.ROBOT_MODEL).getOrNull() }.getOrNull()
-            val status = runCatching { s.call(Method.UPDATE_STATUS).getOrNull() }.getOrNull()
-            val installed = runCatching { s.call(Method.UPDATE_LIST_INSTALLED).getOrNull() }.getOrNull()
+            // 🔴 update.status / listInstalled 一手都是 Vec ⇒ 同样必须 callRaw。
+            val statusRaw = runCatching { s.callRaw(Method.UPDATE_STATUS).getOrNull() }.getOrNull()
+            val installedRaw = runCatching { s.callRaw(Method.UPDATE_LIST_INSTALLED).getOrNull() }.getOrNull()
 
             val infoParsed = DiagnosticsSnapshot.fromInfo(info)
             val (logsUnit, logLines) = DiagnosticsSnapshot.parseLogs(logs)
+            val serviceStates = DiagnosticsSnapshot.parseServices(servicesRaw)
+            val parsedSkills = DiagnosticsSnapshot.parseSkills(skillsRaw)
+            val statusText = FirmwareUpdate.parseStatus(statusRaw)
+                .joinToString(" · ") { c -> "${c.component ?: "component"}:${c.phase}" }
+                .ifEmpty { null }
+            val installedNames = FirmwareUpdate.parseInstalled(installedRaw).mapNotNull { rel ->
+                rel.version?.let { v -> if (rel.active) "$v (active)" else v }
+            }
             diagnostics = DiagnosticsSnapshot(
                 robotName = infoParsed?.name,
                 serial = infoParsed?.serial,
                 uptimeSeconds = infoParsed?.uptimeSeconds,
                 simulated = infoParsed?.simulated,
-                services = DiagnosticsSnapshot.parseServices(services),
+                services = serviceStates,
                 logs = logLines,
                 logsUnit = logsUnit,
                 policies = DiagnosticsSnapshot.parsePolicies(policies),
+                skills = parsedSkills.names,
+                builtInSkills = parsedSkills.builtIn,
                 model = DiagnosticsSnapshot.parseModel(model),
-                updateStatus = DiagnosticsSnapshot.parseUpdateStatus(status),
-                installed = DiagnosticsSnapshot.parseInstalled(installed),
+                updateStatus = statusText,
+                installed = installedNames,
                 infoError = if (infoParsed == null) "system.info 未读到/不支持" else null,
-                servicesError = if (DiagnosticsSnapshot.parseServices(services).isEmpty()) "system.services 未读到/不支持" else null,
+                servicesError = if (serviceStates.isEmpty()) "system.services 未读到/不支持" else null,
                 logsError = if (logLines.isEmpty()) "system.logs 未读到/不支持" else null,
                 policiesError = if (DiagnosticsSnapshot.parsePolicies(policies).isEmpty()) "robot.policies 未读到/不支持" else null,
+                skillsError = if (parsedSkills.names.isEmpty() && parsedSkills.builtIn.isEmpty())
+                    "robot.skills 未读到/不支持" else null,
                 modelError = if (DiagnosticsSnapshot.parseModel(model) == null) "robot.model 未读到/不支持" else null,
-                updateError = if (DiagnosticsSnapshot.parseUpdateStatus(status) == null) "update.status 未读到/不支持" else null,
+                updateError = if (statusText == null) "update.status 未读到/不支持" else null,
             )
             // diagnostics 刚落地 ⇒ 立刻重算健康报告，updaterd 前置不用等下一次 health 轮询。
             monitorReport = HardwareMonitor.evaluateWithDiagnostics(

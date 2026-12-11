@@ -1,0 +1,28 @@
+{
+  "provenance": "LOCAL_AIORTC_NOT_BOARD",
+  "generated_at": "2026-12-03T07:56:37.789959+00:00",
+  "note": "本机两个 WebRTC peer 的真实 SDP/ICE；不是 mediad、不是板子、不是真机对拍。",
+  "offer_sdp": "v=0\r\no=- 4005273387 4005273387 IN IP4 0.0.0.0\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=msid-semantic:WMS *\r\nm=video 50550 UDP/TLS/RTP/SAVPF 97 98 99 100 101 102\r\nc=IN IP6 fd0a:b001:c002:d003:3067:a3e7:796b:56f3\r\na=sendonly\r\na=extmap:1 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=extmap:3 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=mid:0\r\na=msid:c4420f0c-fc79-4622-8fb3-c724e0aad264 ae7ab8a2-9dbf-434e-808a-6ace93068226\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=rtcp-mux\r\na=ssrc-group:FID 270920023 1585068574\r\na=ssrc:270920023 cname:0c139bd1-a9f0-4cbb-b5ea-42c20ae7c561\r\na=ssrc:1585068574 cname:0c139bd1-a9f0-4cbb-b5ea-42c20ae7c561\r\na=rtpmap:97 VP8/90000\r\na=rtcp-fb:97 nack\r\na=rtcp-fb:97 nack pli\r\na=rtcp-fb:97 goog-remb\r\na=rtpmap:98 rtx/90000\r\na=fmtp:98 apt=97\r\na=rtpmap:99 H264/90000\r\na=rtcp-fb:99 nack\r\na=rtcp-fb:99 nack pli\r\na=rtcp-fb:99 goog-remb\r\na=fmtp:99 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f\r\na=rtpmap:100 rtx/90000\r\na=fmtp:100 apt=99\r\na=rtpmap:101 H264/90000\r\na=rtcp-fb:101 nack\r\na=rtcp-fb:101 nack pli\r\na=rtcp-fb:101 goog-remb\r\na=fmtp:101 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\r\na=rtpmap:102 rtx/90000\r\na=fmtp:102 apt=101\r\na=candidate:4f910342ddb43c6323435ce787257e10 1 udp 2130706431 fd0a:b001:c002:d003:3067:a3e7:796b:56f3 50550 typ host\r\na=candidate:a15831d46ce5442377aef48c986d324d 1 udp 2130706431 2.0.1.1 50551 typ host\r\na=candidate:4349a97d9db1faf96e762e0a5a866651 1 udp 2130706431 192.168.1.205 50552 typ host\r\na=candidate:f23c09cc95c4ac8e798e12915474f91c 1 udp 2130706431 2001:0:14c9:d502:873:3106:c5c7:6aa9 50553 typ host\r\na=candidate:4b66b6f3e7cf3c81b2286c0696bf47c1 1 udp 1694498815 58.56.149.86 50552 typ srflx raddr 192.168.1.205 rport 50552\r\na=end-of-candidates\r\na=ice-ufrag:UtR2\r\na=ice-pwd:N2BRTHcHXIVXnCBRboanO7\r\na=fingerprint:sha-256 9D:45:21:84:C4:CF:8E:4D:2C:FD:C3:33:25:F1:E1:9F:6A:38:CB:AD:C1:71:3A:03:80:3E:E6:20:7C:4F:DA:6D\r\na=fingerprint:sha-384 24:75:44:E9:3B:BE:FB:49:CF:EA:89:2A:B8:1F:44:A0:DE:14:B4:36:38:BE:D8:E3:43:4D:9E:98:E7:D1:96:5D:65:E8:85:81:39:C9:17:A8:26:BE:BE:E8:F6:EB:07:BF\r\na=fingerprint:sha-512 AA:7F:7B:8A:F5:F9:FE:5C:71:4E:C2:0B:AB:3F:4D:01:ED:2F:4D:1B:E8:E3:41:0B:B6:F4:2F:1E:38:02:67:A6:B2:92:C9:EC:D7:72:84:34:97:E3:67:D5:46:7C:68:BA:B0:71:3A:6B:51:7B:A5:B7:EA:A6:71:87:86:26:D8:78\r\na=setup:actpass\r\n",
+  "answer_sdp": "v=0\r\no=- 4005273392 4005273392 IN IP4 0.0.0.0\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=msid-semantic:WMS *\r\nm=video 57774 UDP/TLS/RTP/SAVPF 97 98 99 100 101 102\r\nc=IN IP6 fd0a:b001:c002:d003:3067:a3e7:796b:56f3\r\na=recvonly\r\na=extmap:1 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=extmap:3 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=mid:0\r\na=msid:590b2a51-3473-4790-9dd3-d0cc905ceb5c e558a1bd-3275-4f7d-90b0-5afdfc028cbc\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=rtcp-mux\r\na=ssrc-group:FID 3912732621 1035587237\r\na=ssrc:3912732621 cname:c50702ef-ae31-4639-ae85-f0a92930ea18\r\na=ssrc:1035587237 cname:c50702ef-ae31-4639-ae85-f0a92930ea18\r\na=rtpmap:97 VP8/90000\r\na=rtcp-fb:97 nack\r\na=rtcp-fb:97 nack pli\r\na=rtcp-fb:97 goog-remb\r\na=rtpmap:98 rtx/90000\r\na=fmtp:98 apt=97\r\na=rtpmap:99 H264/90000\r\na=rtcp-fb:99 nack\r\na=rtcp-fb:99 nack pli\r\na=rtcp-fb:99 goog-remb\r\na=fmtp:99 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f\r\na=rtpmap:100 rtx/90000\r\na=fmtp:100 apt=99\r\na=rtpmap:101 H264/90000\r\na=rtcp-fb:101 nack\r\na=rtcp-fb:101 nack pli\r\na=rtcp-fb:101 goog-remb\r\na=fmtp:101 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\r\na=rtpmap:102 rtx/90000\r\na=fmtp:102 apt=101\r\na=candidate:4f910342ddb43c6323435ce787257e10 1 udp 2130706431 fd0a:b001:c002:d003:3067:a3e7:796b:56f3 57774 typ host\r\na=candidate:a15831d46ce5442377aef48c986d324d 1 udp 2130706431 2.0.1.1 57775 typ host\r\na=candidate:4349a97d9db1faf96e762e0a5a866651 1 udp 2130706431 192.168.1.205 57776 typ host\r\na=candidate:f23c09cc95c4ac8e798e12915474f91c 1 udp 2130706431 2001:0:14c9:d502:873:3106:c5c7:6aa9 57777 typ host\r\na=candidate:4b66b6f3e7cf3c81b2286c0696bf47c1 1 udp 1694498815 58.56.149.86 57776 typ srflx raddr 192.168.1.205 rport 57776\r\na=end-of-candidates\r\na=ice-ufrag:1POs\r\na=ice-pwd:72VcqjpgAZj3MuCnrr6y5O\r\na=fingerprint:sha-256 AA:D2:21:E8:0F:D6:35:12:56:D6:0B:ED:00:C5:15:0D:E1:3D:33:54:F2:8B:36:35:AB:B5:24:35:F4:80:BA:53\r\na=fingerprint:sha-384 AF:65:18:E3:2A:72:C1:0A:57:F1:2E:18:B9:41:ED:D1:EA:95:B0:D2:87:22:1C:F4:D6:7A:16:D5:6B:D2:3B:AE:E4:AF:27:4D:92:6C:CF:7D:E9:5D:F9:8F:FA:E1:D5:FF\r\na=fingerprint:sha-512 7E:AB:D6:E5:39:B6:C7:4C:AC:E5:23:70:0A:BA:5D:F0:01:73:1D:CE:AC:43:CB:93:A2:79:B5:8B:0F:05:36:9F:3B:35:A7:A8:46:06:1F:32:BB:03:F9:6A:14:E5:43:27:28:3F:8C:BD:96:D8:96:6F:DB:F8:46:B5:C7:5A:DE:C8\r\na=setup:active\r\n",
+  "ice_candidates": {
+    "offerer": [
+      {
+        "candidate": "candidate:4349a97d9db1faf96e762e0a5a866651 1 udp 2130706431 192.168.1.205 50552 typ host",
+        "sdpMid": "0",
+        "sdpMLineIndex": 0
+      }
+    ],
+    "answerer": [
+      {
+        "candidate": "candidate:4349a97d9db1faf96e762e0a5a866651 1 udp 2130706431 192.168.1.205 57776 typ host",
+        "sdpMid": "0",
+        "sdpMLineIndex": 0
+      }
+    ]
+  },
+  "ice_connected": true,
+  "ice_states": {
+    "offerer": "completed",
+    "answerer": "completed"
+  }
+}

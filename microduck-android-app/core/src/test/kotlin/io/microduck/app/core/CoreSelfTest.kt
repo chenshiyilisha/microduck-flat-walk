@@ -186,6 +186,11 @@ object CoreSelfTest {
         check("掉线时只读 call 返回失败", readRes.isFailure) { "${readRes.exceptionOrNull()}" }
         s.awaitReady(2_000)
         // 重放 = 再发一次 robot.health（重连握手本身不发 health）
+        // 轮询而非单次快照：awaitReady 抓的是瞬时 READY，重放可能在其后几 ms 才落地。
+        val replayDeadline = System.currentTimeMillis() + 2_000
+        while (t.countOf(Method.ROBOT_HEALTH) < 2 && System.currentTimeMillis() < replayDeadline) {
+            Thread.sleep(10)
+        }
         check("只读 call 重连后重放一次", t.countOf(Method.ROBOT_HEALTH) >= 2) { "log=${t.log()}" }
 
         // 写类掉线 → 不进 pending，重连后不得重放
@@ -1490,6 +1495,7 @@ object CoreSelfTest {
         val expectedCommands = setOf(
             "help", "status", "scan", "connect", "mock", "rpc", "disconnect", "monitor",
             "gatttrace", "rootcause", "wifidiag", "snapshot",
+            "arm_estop", "disarm_estop", "write",
         )
         check("命令集与登记清单完全一致（新增命令须同步登记）",
             p.COMMANDS == expectedCommands) { p.COMMANDS.toString() }
@@ -2265,6 +2271,7 @@ object CoreSelfTest {
         testPeerApiVersionObservability()
         testConnectFailureReason()
         testAiDebugPolicy()
+        testAiWriteGovernance()
         testHardwareMonitor()
         testDuckModelGeometry()
         testDuckMesh()
@@ -2277,6 +2284,8 @@ object CoreSelfTest {
         testTofSnapshot()
         testFirmwareUpdate()
         testMetricHistory()
+        testWebRtcSignalling()
+        testWebRtcConsumerSession()
         println("\n" + "=" * 60)
         println("RESULT: $passed passed, $failed failed")
         println("=" * 60)
@@ -2682,6 +2691,15 @@ object CoreSelfTest {
         check("负对照:identity 缺失保持 null", ss[0].identity == null && ss[1].identity == "v3")
         check("负对照:非数组返回空", DiagnosticsSnapshot.parseServices(obj("""{"services":"bad"}""")).isEmpty())
 
+        // 🔴 一手主路径：configd/src/main.rs:472 回 Vec<ServiceUnit> ⇒ result 顶层就是数组。
+        val servicesArr = JsonParser.parseString("""[{"unit":"robotd.service","state":"active"},{"unit":"btd.service","state":"failed","identity":{"version":"0.15.1","revision":"abc123"}}]""")
+        val sa = DiagnosticsSnapshot.parseServices(servicesArr)
+        check("一手:顶层数组 services 两项", sa.size == 2 && sa[0].unit == "robotd.service")
+        check("一手:identity object 文本化", sa[1].identity?.contains("0.15.1") == true &&
+            sa[1].identity?.contains("abc123") == true)
+        check("负对照:顶层标量 services 返回空",
+            DiagnosticsSnapshot.parseServices(JsonParser.parseString("\"bad\"")).isEmpty())
+
         // system.logs：unit + lines[]（纯文本、保序）
         val logs = obj("""{"unit":"robotd.service","lines":["boot","ready","-- new robotd process --"]}""")
         val (unit, lines) = DiagnosticsSnapshot.parseLogs(logs)
@@ -2691,6 +2709,16 @@ object CoreSelfTest {
 
         // robot.policies / model、update.status / listInstalled
         check("策略列表解析", DiagnosticsSnapshot.parsePolicies(obj("""{"policies":["walk","pick"]}""")) == listOf("walk", "pick"))
+        // 🔴 一手 PoliciesResult 字段名是 skills（lib.rs:2395），旧候选键会恒空。
+        check("一手:policies.skills 字段",
+            DiagnosticsSnapshot.parsePolicies(obj("""{"skills":["walk","bow"]}""")) == listOf("walk", "bow"))
+        // 🔴 一手 SkillsResult{skills:[{name,...}],built_in:[]}（lib.rs:4378）
+        val skills = DiagnosticsSnapshot.parseSkills(JsonParser.parseString(
+            """{"skills":[{"name":"polite-bow","duration":2.0}],"built_in":["ground_pick","sit_toggle"]}"""))
+        check("一手:robot.skills 可配置技能名", skills.names == listOf("polite-bow"))
+        check("一手:robot.skills 内建动作", skills.builtIn == listOf("ground_pick", "sit_toggle"))
+        check("负对照:robot.skills 顶层数组返回空",
+            DiagnosticsSnapshot.parseSkills(JsonParser.parseString("[]")).names.isEmpty())
         check("模型名解析", DiagnosticsSnapshot.parseModel(obj("""{"model":"alpha_walking"}""")) == "alpha_walking")
         check("更新状态解析", DiagnosticsSnapshot.parseUpdateStatus(obj("""{"status":"idle"}""")) == "idle")
         check("已装组件解析", DiagnosticsSnapshot.parseInstalled(obj("""{"installed":["robotd","btd"]}""")).size == 2)
@@ -3048,6 +3076,164 @@ object CoreSelfTest {
         check("StateSnapshot 未上报电流不入趋势", h2.size == 0) { "v=${h2.values()}" }
         h2.add(120.0)
         check("StateSnapshot 真实电流入趋势", h2.values() == listOf(120f)) { "v=${h2.values()}" }
+    }
+
+    /** WebRTC 只读 consumer 信令：一手协议族真跑 + 安全边界负对照。 */
+    private fun testWebRtcSignalling() {
+        println("\n[WebRTC] 只读 consumer 信令与安全边界")
+        check("端口照抄一手 8443", WebRtcSignalling.SIGNALLING_PORT == 8443)
+        check("数据通道绝不发 RPC（含只读）", !WebRtcSignalling.DATA_CHANNEL_RPC_ALLOWED)
+
+        val welcome = WebRtcSignalling.parse("""{"type":"welcome","peerId":"P1"}""")
+        check("welcome 解析", welcome is WebRtcSignalling.Event.Welcome && welcome.peerId == "P1")
+
+        val list = WebRtcSignalling.parse("""{"type":"list","producers":[{"id":"duck-01","meta":{"name":"Duck"}}]}""")
+        check("list 解析 producer", list is WebRtcSignalling.Event.ProducerList && list.producers.size == 1 &&
+            list.producers[0].id == "duck-01")
+        check("负对照:producers 非数组不造假",
+            (WebRtcSignalling.parse("""{"type":"list","producers":"bad"}""")
+                as WebRtcSignalling.Event.ProducerList).producers.isEmpty())
+
+        val started = WebRtcSignalling.parse("""{"type":"sessionStarted","peerId":"duck-01","sessionId":"S7"}""")
+        check("sessionStarted 解析", started is WebRtcSignalling.Event.SessionStarted && started.sessionId == "S7")
+
+        val offer = WebRtcSignalling.parse("""{"type":"peer","sessionId":"S7","sdp":{"type":"offer","sdp":"v=0..."}}""")
+        check("producer offer 解析", offer is WebRtcSignalling.Event.Offer && offer.sdp == "v=0...")
+        check("负对照:answer 不当 offer",
+            WebRtcSignalling.parse("""{"type":"peer","sdp":{"type":"answer","sdp":"v=0"}}""") !is WebRtcSignalling.Event.Offer)
+
+        val ice = WebRtcSignalling.parse("""{"type":"peer","sessionId":"S7","ice":{"candidate":"candidate:1","sdpMLineIndex":0}}""")
+        check("ICE 解析", ice is WebRtcSignalling.Event.Ice && ice.candidate == "candidate:1" && ice.sdpMLineIndex == 0)
+        check("error 解析", WebRtcSignalling.parse("""{"type":"error","details":"no such peer"}""")
+            is WebRtcSignalling.Event.Error)
+        check("未知 type 保留不猜", WebRtcSignalling.parse("""{"type":"somethingNew"}""")
+            is WebRtcSignalling.Event.Unknown)
+        check("负对照:非 JSON 返回 null", WebRtcSignalling.parse("not-json") == null)
+
+        val status = JsonParser.parseString(WebRtcSignalling.setPeerStatus("P1")).asJsonObject
+        check("setPeerStatus roles=consumer", status.getAsJsonArray("roles")[0].asString == "consumer")
+        check("startSession 不带 offer（机器人发 offer）",
+            !JsonParser.parseString(WebRtcSignalling.startSession("duck-01")).asJsonObject.has("offer"))
+        check("answer 构造 type=answer",
+            JsonParser.parseString(WebRtcSignalling.answer("S7", "v=0"))
+                .asJsonObject.getAsJsonObject("sdp").get("type").asString == "answer")
+        check("ICE 构造 SDP m-line 索引",
+            JsonParser.parseString(WebRtcSignalling.ice("S7", "candidate:1", 2))
+                .asJsonObject.getAsJsonObject("ice").get("sdpMLineIndex").asInt == 2)
+        check("安全提示含零鉴权与明文", WebRtcSignalling.SECURITY_NOTICE.contains("零鉴权") &&
+            WebRtcSignalling.SECURITY_NOTICE.contains("LAN"))
+
+        // ── SDP/ICE 离线对拍（本地 aiortc 真实 SDP 文本，不是板子/真机）──
+        check("fixture provenance 不冒充板子",
+            WebRtcSdpIceFixture.PROVENANCE == "LOCAL_AIORTC_NOT_BOARD")
+        val realOfferMsg = JsonObject().apply {
+            addProperty("type", "peer")
+            addProperty("sessionId", "S-LOCAL")
+            add("sdp", JsonObject().apply {
+                addProperty("type", "offer")
+                addProperty("sdp", WebRtcSdpIceFixture.OFFER_SDP)
+            })
+        }.toString()
+        val realOffer = WebRtcSignalling.parse(realOfferMsg)
+        check("真实 SDP offer 解析逐字保留",
+            realOffer is WebRtcSignalling.Event.Offer &&
+                realOffer.sdp == WebRtcSdpIceFixture.OFFER_SDP &&
+                realOffer.sdp.contains("m=video"))
+        val realAnswer = JsonParser.parseString(
+            WebRtcSignalling.answer("S-LOCAL", WebRtcSdpIceFixture.ANSWER_SDP)
+        ).asJsonObject.getAsJsonObject("sdp")
+        check("真实 SDP answer 构造逐字保留",
+            realAnswer.get("type").asString == "answer" &&
+                realAnswer.get("sdp").asString == WebRtcSdpIceFixture.ANSWER_SDP)
+        val realIce = JsonParser.parseString(
+            WebRtcSignalling.ice("S-LOCAL", WebRtcSdpIceFixture.ANSWER_CANDIDATE,
+                WebRtcSdpIceFixture.ICE_M_LINE_INDEX)
+        ).asJsonObject.getAsJsonObject("ice")
+        check("真实 ICE 候选构造逐字保留",
+            realIce.get("candidate").asString == WebRtcSdpIceFixture.ANSWER_CANDIDATE &&
+                realIce.get("sdpMLineIndex").asInt == WebRtcSdpIceFixture.ICE_M_LINE_INDEX)
+        val fakeAnswerMsg = realOfferMsg.replace("\"offer\"", "\"answer\"")
+        check("负对照:真实 SDP 标 answer 不当 offer",
+            WebRtcSignalling.parse(fakeAnswerMsg) !is WebRtcSignalling.Event.Offer)
+        check("离线 fixture 通过不等于真机对拍（INTEROP_UNVERIFIED 基准不改）",
+            WebRtcSignalling.DATA_CHANNEL_RPC_ALLOWED.not() &&
+                WebRtcSdpIceFixture.PROVENANCE.endsWith("NOT_BOARD"))
+    }
+
+    // ---- WebRTC consumer 状态机：乱序/超时/重连/畸形帧离线真跑（LOCAL_FAKE_NOT_BOARD）----
+    private fun testWebRtcConsumerSession() {
+        println("\n[WebRTC-FSM] consumer 状态机（纯 JVM，含负对照）")
+        val fsm = WebRtcConsumerSession
+        fun ev(line: String) = WebRtcSignalling.parse(line)
+        fun sends(actions: List<WebRtcConsumerSession.Action>) =
+            actions.filterIsInstance<WebRtcConsumerSession.Action.Send>().map { it.frame }
+
+        // 正常序：open -> welcome -> list -> sessionStarted -> offer -> ICE -> connected
+        val (s0, a0) = fsm.open("P1", 100)
+        check("open 发 setPeerStatus", s0.phase == WebRtcConsumerSession.Phase.CONNECTING &&
+            sends(a0).single().contains("setPeerStatus"))
+        val (s1, a1) = fsm.reduce(s0, ev("""{"type":"welcome","peerId":"P1"}"""), 200)
+        check("welcome 后发 list", s1.phase == WebRtcConsumerSession.Phase.LISTING &&
+            sends(a1).single().contains("\"list\""))
+        val (s2, a2) = fsm.reduce(s1, ev("""{"type":"list","producers":[{"id":"duck-1"}]}"""), 300)
+        check("producer 存在发 startSession", s2.producerId == "duck-1" &&
+            sends(a2).single().contains("startSession"))
+        val (s3, _) = fsm.reduce(s2, ev("""{"type":"sessionStarted","sessionId":"S9"}"""), 400)
+        check("sessionStarted 记 sessionId", s3.phase == WebRtcConsumerSession.Phase.SESSION && s3.sessionId == "S9")
+        val offerLine = """{"type":"peer","sessionId":"S9","sdp":{"type":"offer","sdp":"v=0\r\nm=video 9 RTP/AVP 96\r\n"}}"""
+        val (s4, a4) = fsm.reduce(s3, ev(offerLine), 500)
+        check("offer 触发 SetRemoteOffer", s4.phase == WebRtcConsumerSession.Phase.NEGOTIATING &&
+            a4.any { it is WebRtcConsumerSession.Action.SetRemoteOffer })
+        val iceLine = """{"type":"peer","sessionId":"S9","ice":{"candidate":"candidate:1 1 udp 1 127.0.0.1 9 typ host","sdpMLineIndex":0}}"""
+        val (s5, a5) = fsm.reduce(s4, ev(iceLine), 600)
+        check("ICE 触发 AddIce", a5.any { it is WebRtcConsumerSession.Action.AddIce })
+        val (s6, a6) = fsm.iceConnected(s5, 700)
+        check("只有 iceConnected 才挂轨", s6.phase == WebRtcConsumerSession.Phase.CONNECTED &&
+            a6.any { it is WebRtcConsumerSession.Action.AttachVideo } && s5.phase != WebRtcConsumerSession.Phase.CONNECTED)
+
+        // 负对照 1：无 producer 必 FAILED，不发 startSession
+        val (np, anp) = fsm.reduce(s1, ev("""{"type":"list","producers":[]}"""), 310)
+        check("负对照:无 producer 不猜", np.phase == WebRtcConsumerSession.Phase.FAILED &&
+            np.failReason == "no_producer" && sends(anp).isEmpty())
+        // 负对照 2：offer 缺 session 不猜
+        val (no, _) = fsm.reduce(WebRtcConsumerSession.State(), ev("""{"type":"peer","sdp":{"type":"offer","sdp":"v=0\r\nm=video"}}"""), 1)
+        check("负对照:offer 无会话 FAIL", no.failReason == "offer_without_session")
+        // 负对照 3：畸形 SDP（超长/无 v=0）拒绝
+        check("负对照:畸形 SDP 拒绝", !fsm.validSdp("garbage") &&
+            !fsm.validSdp("v=0" + "x".repeat(WebRtcConsumerSession.MAX_SDP_CHARS)) &&
+            fsm.validSdp(WebRtcSdpIceFixture.OFFER_SDP))
+        // 负对照 4：ICE 候选缺 candidate 字段不得被 sdpMid 冒充（parsePeer 加固）
+        val sdpMidOnly = ev("""{"type":"peer","sessionId":"S9","ice":{"sdpMid":"0","sdpMLineIndex":0}}""")
+        check("负对照:sdpMid 不当候选", sdpMidOnly !is WebRtcSignalling.Event.Ice)
+        check("负对照:畸形候选被拒", !fsm.validCandidate("0") && !fsm.validCandidate("candidate:" + "x".repeat(9000)) &&
+            fsm.validCandidate(WebRtcSdpIceFixture.ANSWER_CANDIDATE))
+        // 负对照 5：超时（用假时钟推进，不真等）
+        val (to, _) = fsm.timeout(s1.copy(lastEventAtMs = 0), WebRtcConsumerSession.TIMEOUT_LISTING_MS + 1)!!
+        check("负对照:LISTING 超时 FAIL", to.phase == WebRtcConsumerSession.Phase.FAILED &&
+            to.failReason == "timeout_listing")
+        check("CONNECTED 不误报超时", fsm.timeout(s6, 999999) == null)
+        // 负对照 6：重连重置旧会话
+        val (rc, arc) = fsm.reconnect(900)
+        check("重连作废旧 sessionId", rc.phase == WebRtcConsumerSession.Phase.CONNECTING &&
+            rc.sessionId == null && sends(arc).isNotEmpty())
+        // 负对照 7：Error/Ended 如实 FAILED，不升级为连接成功
+        val (er, _) = fsm.reduce(s3, ev("""{"type":"error","details":"no such peer"}"""), 800)
+        val (en, _) = fsm.reduce(s3, ev("""{"type":"endSession","sessionId":"S9"}"""), 810)
+        check("error/end 不冒充连接", er.phase == WebRtcConsumerSession.Phase.FAILED &&
+            en.phase == WebRtcConsumerSession.Phase.FAILED)
+    }
+
+    private fun testAiWriteGovernance() {
+        println("\n[N+2] AI 写类运行时治理层 / 真跑负对照")
+        val checks = AiWriteGovernance.selftest()
+        for ((name, passed) in checks) check(name, passed)
+        // 跨链：治理目录与只读白名单不相交（一处放开两处必红）。
+        val overlap = AiWriteGovernance.CATALOG.keys.intersect(AiDebugPolicy.READ_ONLY_METHODS)
+        check("写目录与只读白名单不相交", overlap.isEmpty()) { overlap.toString() }
+        check("写目录只引用 Method 常量（无裸字符串）",
+            AiWriteGovernance.CATALOG.keys.all { k ->
+                Method::class.java.fields.any { f -> f.get(null) == k }
+            })
     }
 
     private operator fun String.times(n: Int) = repeat(n)

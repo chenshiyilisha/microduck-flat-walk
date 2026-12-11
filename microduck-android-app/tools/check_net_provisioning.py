@@ -219,6 +219,16 @@ def evaluate(src: dict[str, str], quiet: bool = False) -> tuple[str, list[str]]:
     need("Manifest.permission.ACCESS_FINE_LOCATION" in act,
          "读取 SSID 前未检查/请求 Android 必需的位置权限")
     need("WifiManager.UNKNOWN_SSID" in act, "未把 UNKNOWN_SSID 当未读到（会填假 SSID）")
+    # 🔴 2026-12-03 真机根因：transportInfo 回 "<unknown ssid>" 是非空占位符，
+    # 旧 `?.let { return it }` 短路导致 WifiManager 回退永不执行 ⇒ App 填不进真 SSID。
+    # 守卫只看 readConnectedSsid 函数体（loadPhoneSsid 里的 norm 不算回退证据）。
+    read_body = body_of(act, "fun readConnectedSsid")
+    need("norm((transport as? WifiInfo)?.ssid)?.let" in read_body,
+         "readConnectedSsid 未对 transportInfo 做占位符归一（非空占位符会短路回退）")
+    need("norm(wifiMgr?.connectionInfo?.ssid)?.let" in read_body,
+         "readConnectedSsid 未在 WifiManager 回退路径做占位符归一")
+    need("scanResults?.firstOrNull" in read_body,
+         "readConnectedSsid 缺第三路 BSSID→扫描缓存交叉验证")
     ssid_body = body_of(act, "fun loadPhoneSsid")
     need("netSsidEdit.setText" in ssid_body and "autoFill" in ssid_body,
          "SSID 读取后未自动填入，或会覆盖用户手输")
@@ -298,6 +308,12 @@ def selftest(src: dict[str, str]) -> list[tuple[str, bool]]:
         ("负对照:SSID 读取去掉权限检查必红",
          variant(activity=act.replace("Manifest.permission.ACCESS_FINE_LOCATION",
                                       "Manifest.permission.ACCESS_COARSE_LOCATION"))),
+        ("负对照:SSID 第一路占位符短路必红",
+         variant(activity=act.replace(
+             "norm((transport as? WifiInfo)?.ssid)?.let { return it }",
+             "(transport as? WifiInfo)?.ssid?.let { return it }"))),
+        ("负对照:SSID 第三路交叉验证被删必红",
+         variant(activity=act.replace("scanResults?.firstOrNull", "scanResults?.noneOrNull"))),
     ]
 
     out: list[tuple[str, bool]] = []
