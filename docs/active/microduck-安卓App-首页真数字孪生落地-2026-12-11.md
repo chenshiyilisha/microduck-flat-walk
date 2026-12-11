@@ -65,3 +65,32 @@ _状态：纯软件实现完成，core JVM 自检 852/852、App 门禁静态断�
 - 精度上限：TwinPose 是刚体近似；要毫米级孪生须改用 `skeleton[]` + 网格骨骼绑定（一手接口已确认存在，属下一步）。
 - ToF 标定：带盖状态 BLOCKED_BY_COVER/UNVERIFIED，需拆盖或换 IR-pass 盖重做三点标定。
 - 本轮零写板、零 intent、零 torque；`ship_verdict=NOT_SHIPPABLE` 不变。
+
+---
+
+## 6. 升级：skeleton[] 驱动的精确骨骼绑定（2026-12-11 第二轮）
+
+把 §3.3 的「关节角 + 语义轴近似」升级为「板端 FK 位姿驱动的骨骼绑定」。用户在 §5 点名的毫米级方案落地。
+
+### 6.1 🔴 一手查证（先证伪几个想当然）
+- `lib.rs:3866-3890`：`RobotState.skeleton: Vec<PoseState>`，每 body 在 **trunk frame** 的绝对位姿，`pos` 米、`quat` Hamilton scalar-first `[w,x,y,z]`；顺序 = `ModelResult::skeleton` 的 body tree（非 JOINT_ORDER！）。
+- `kinematics/src/lib.rs:216-233` `body_poses()`：`t = parent · rest · axisAngle(hinge, angle)`，root 剥离 world drop 在 identity。⇒ 板端下发的是**已算好的精确 FK**，App 不该重算。
+- **板载 alpha MJCF body 树恰好 15 个**（trunk_base + 14 hinge；0 root / 1-5 左腿 / 6-9 颈头 / 10-14 右腿），**无 mouth/喙 body**（喙是 fixed site `mouth_tip`，无 hinge）——与 JOINT_NAMES 的 15 关节（含 mouth）**不是同一套编号**，差一个槽位（body→slot: `[-1,0,1,2,3,4,5,6,7,8,10,11,12,13,14]`）。想当然按 index 对齐会绑错 right 腿。
+- 网格来自**训练侧 mjlab** `robot_walk.xml`（15 joint 含 mouth），skeleton 来自**板载 alpha**（14 hinge），两套资产；靠 body→slot 映射桥接，不靠"两边都 15 就一一对应"。
+
+### 6.2 强验证：FK 逐点复现板端（不是自说自话）
+新增 `tools/verify_skeleton_fk.py`：从板载 alpha MJCF 的 body rest + 历史真帧 `joints[15]` 跑板端同式 FK，与真帧下发的 `skeleton[15]` 逐点对比 —— **max dquat=8.4e-7、dpos=1.2e-7**（REPRODUCED）。同时核对 Kotlin 固化的 bind quat（err=0）与 body→slot 映射。负对照：篡改一个 joint ⇒ dquat 飙到 0.31（判据会红，非恒绿）。已接入全量门禁，`--selftest` 输出 `RESULT: 4 passed, 0 failed`。
+
+### 6.3 实现
+- `StateSnapshot` 新增 `skeleton: List<DoubleArray>?`（每项 `[px,py,pz,qw,qx,qy,qz]`），长度必须精确 15 否则整字段丢弃；老 daemon(v25 前)不发 ⇒ null。
+- `SkeletonBind.kt`（新增纯 JVM）：固化一手 bind quat（15 body 零位绝对位姿）、body→slot 映射；`delta = cur · conj(bind)` 消除 rest 偏置；delta 轴角按 3-cycle `(ax,ay,az)→(ay,az,ax)` 重排到 app 坐标（= `DuckMesh.toAppAxes` 同置换，已验证 yaw→Y/pitch→X/roll→Z 与旧语义轴一致）；绕 `NODES` 枢轴施加等效旋转。缓存签名按 delta 四元数量化。
+- `TwinPose.applyTwin()` 统一入口：**skeleton 优先（精确 FK），缺失/不可驱动退回 joints 近似**（老固件兼容）；View 只调一个函数。
+- `TwinState` 新增 `skeletonDrivable / skeletonPoses`；`DuckModelView` 按 skeleton delta 签名失效缓存；徽标区分「骨骼驱动(精确FK)」绿 vs「关节近似驱动(老固件无 skeleton)」琥珀；标题改中性「骨骼/关节驱动」。
+
+### 6.4 诚实边界（不假绿）
+- 是**刚体部件绑定**（单部件硬权重、绕固定枢轴），**非逐顶点平滑蒙皮**；不做 skeleton.pos 的绝对平移（网格是零位 app 坐标已居中缩放，平移需逆尺度变换且物理意义已由父链旋转覆盖）。要做真蒙皮需网格保留 MuJoCo 原始世界坐标 + 骨骼权重，属更大重构。
+- 真机目视/手感 **仍 UNVERIFIED**（板离线、无手机）；本轮只保证「skeleton 数据 → 顶点」链路数学正确 + 真帧可复现。
+- zero intent / zero torque / zero 写板不变；`ship_verdict=NOT_SHIPPABLE`。
+
+### 6.5 验证
+- `tools/verify_skeleton_fk.py` 主判定 REPRODUCED / 自检 4/4；`CoreSelfTest` 869/869（+17，`[SKELETONBIND]` 段 17 项含 5 条负对照）；`check_hardware_monitor.py` 主判据 OK、自检 45/45（+5 条 skeleton 负对照）；`:app:compileDebugKotlin` BUILD SUCCESSFUL；全量 `check_all_app_gates.py` **ALL_PASS / 26 项**（verify_skeleton_fk 自动纳入）。
