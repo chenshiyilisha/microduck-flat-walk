@@ -1,6 +1,7 @@
 # MicroDuck 安卓 App — 功能缺口与可加功能清单（资料支撑版）
 
 _2026-11-13 建档。用户要求：「看看还缺什么功能，还有什么功能可以加上，找找资料」。_
+_**2026-12-03 复核**：用户再问「App 还缺什么功能吗，查查资料」。新增 §7 —— 按原厂 `mobile-app.md §1` 屏幕×调用表逐条对账当前代码，结论：缺口收敛为 4 类（真视频 WebRTC / 机身管理类 mutating / 技能与策略 Hub / 账户与手柄），另加 3 条工程待办。下表 §0–§5 为历史盘点，**以 §7 为当前口径**。_
 _**2026-11-18 更新**：§5 落地状态已刷新（A2/A2'/A3/A6/A7 已落地、A8 明确不做），并新增 §5.1 原厂 9 屏逐方法对照、§5.2 原厂 §7 欠账归属。§0/§2 保留 11-13 历史盘点原貌（当时 A2–A8 全未做），**以 §5 为准**。_
 
 _**2026-11-18 晚更新**：新增 §5.4 —— 一手定位并修复 hello 握手死锁（updaterd 默认关闭导致的 `Updater is not answering`），**真机打通 BLE→READY→configd→net.status/scan 配网链路**并端到端换 WiFi 成功；A2 从「链路不通」升级为「真机验收通过」。_
@@ -276,3 +277,89 @@ Google 的 `org.webrtc:google-webrtc:1.0.32006` **已停止维护**，JCenter �
 - `microduck-android-app/app/src/main/AndroidManifest.xml`
 - `docs/active/microduck-安卓App-整机落地验收清单-2026-11-13.md`
 - `docs/active/microduck-来源术语约定-2026-11-13.md`
+
+---
+
+## 7. 当前缺口复核（2026-12-03，用户「app 还缺什么功能吗，查查资料」）
+
+**一手依据**：本地 `.upstream/firmware-deep-dive-20261202/pollen-v0.15.1-full/docs/design/mobile-app.md`
+（Status: built · 2026-09-17 · Owner: pierre）§1 屏幕×调用表、§1.1/§1.2、§6、§7、§8；
+`docs/project/roadmap.md` M5/M6/M7。 fanhao 副本 §7 与原厂仅差一行（本文 §1 已核对），
+本轮引用的是**原厂 v0.15.1 本地快照原文**，不是搜索摘要。
+
+**核对方式**：逐文件 Grep `Wire.Method` 常量的**生产调用点**（排除白名单/禁止表/Mock 夹具/自检），
+再对照 §5.1 已落地表。结论：`§0` 说的「一堆常量零调用」已大幅改善——
+`net.* / update.* / system.logs / system.info / robot.init / enable / do / policies / loadPolicy`
+在 11-18~11-20 全部落地；**2026-12-03 的缺口只剩下列 4 类**。
+
+### 7.1 原厂 9 屏逐条对账（当前版）
+
+| 原厂屏 | 原厂调用 | 本 App 状态（2026-12-03） | 性质 |
+|---|---|---|---|
+| pick a robot | 广告名+IPv4 → `hello`/`system.authenticate` | ✅ 已落地（BLE 扫描/配对码/Noise/握手） | — |
+| the robot | `system.info`/`health`/`services`；mutating `setName`/`reboot`/`init`/`enable`/`rebootMotors` | 🟡 init/enable 已落地；`system.services` **有生产调用**（旧表按字面量 Grep 漏掉 `Method.SYSTEM_SERVICES` 常量），但旧解析路径把顶层数组吞成 null，UI 恒显「未读到」——2026-12-03 已修；`setName`/`reboot`/`robot.rebootMotors` 仍无生产调用点 | 缺 3 项 + 1 项已修 |
+| drive | WebRTC 视频 + `robot.move` + `robot.subscribe` | 🟡 驾驶齐；**真视频未接**（`PreviewPlaceholderView.kt` 明写占位，P2 待接）；`robot.subscribe` 仅 OTA 临时监听 | 缺 1 大项 |
+| moves | `skills`/`do`/`policies`/`loadPolicy` + `policy.check/search/fetch/install` | 🟡 `do/policies/loadPolicy` 有；**`robot.skills` 与 policy.* 全系列零调用** | 缺 2 类；本项目 §5.1 声明 Hub 流程「明确不做」 |
+| wifi | `status`/`scan`/`connect`/`forget` | ✅ 四项齐，真机端到端换 WiFi 通过（§5.4）；12-03 新增 SSID 三路归一读取（另一文档） | — |
+| update | `check/status/listInstalled/log` + mutating `apply/subscribe/rollback/select` | ✅ 全链路落地（11-20），真机升级 UNVERIFIED | — |
+| logs | `system.logs` | ✅ 已落地 | — |
+| account | `account.login/status/logout` | ❌ 零调用；本项目 C 类「无对应后端，明确不做」 |  deliberate |
+| —（固件侧 §7） | `identify` / 每台 PIN / 出厂重置 / 绑定注销 / pad 重连 | ❌ 原厂自己列为 "robot still owes the app"，属固件/硬件欠账 | 非 App 缺失 |
+
+**对照结论**：官方屏幕表 8 屏中，本 App 已覆盖 5 屏完整 + 3 屏部分（`the robot`/`drive`/`moves`），
+`account` 按本项目裁决不做。`moves` 的 policy 系列虽官方有，但本项目自有策略训练线优先
+（`md_make_policy_bundle.py` 等），与官方 Hub 流程是**产品路线差异**，不是漏写。
+
+### 7.2 当前真正值得补的功能（按"一手价值×可验证性"排序）
+
+1. **真视频（WebRTC `mediad`）** —— 最大单一缺口，且官方 road map M5 明写
+   "camera reaches a browser on the LAN through the VPU … control datachannel" 已落地在机器人侧，
+   手机侧只差客户端。前置**未拍板**：`mediad` 信令端口零鉴权（本项目
+   `microduck-安卓App-WebRTC视频接入准备-2026-11-18.md` §3 一手查证），
+   受控 LAN / `system.authenticate` 门 / OAuth bridge 三选一未定。
+   **不拍板就接视频 = 制造假安全**，这是闸门不是技术难点。
+2. **`system.services` / `system.setName` / `system.reboot` / `robot.rebootMotors`** ——
+   官方 §1 "the robot" 屏，官方还专门记录了为 `rebootMotors` 打开 `route.rs` 的理由
+   （舵机 latch 过流后只有 SSH 能救）。前两个只读成本极低；后两个 mutating 需整机 + 二次确认，
+   且 `robot.rebootMotors` 是 fanhao API40 已路由的方法，一手需核 `route.rs`。
+3. **`robot.skills` 只读技能表** —— 官方 "moves" 屏，只读零运动风险；
+   与本项目「自有策略优先」不冲突（只读不切）。
+4. **`pad.pair/bind`（手机配对手柄）** —— 官方 §8 Open 明写 routed 但 unreached；
+   但官方同时指出 fault 3（手机连着时手柄无法作 central 发起），**8088 网页入口/本机直连才是当前路线**，
+   App 侧做手柄配对属于高风险低收益，维持不做。
+5. **`account.*`** —— 官方 roadmap M5 的远程访问 OAuth device flow 已建但 bridge 未接，
+   本项目 App 无对应后端需求，维持不做。
+
+### 7.3 与功能无关的“工程待办”（写在此防漏）
+
+- **真 GATT 状态文案未同步**：`AndroidBleGattLink.kt:26`、`DuckBleService.kt:37`、
+  `BleConnectPanel.kt:42`、`RobotRepository.kt:281` 仍写「未在真机验证」，
+  但 2026-12-03 真机 GATT 全 status=0、READY、`net.status` 读到板子（配网流程文档 §4）。
+  **不是功能缺口，是注释与事实矛盾**，下轮顺手改，改前先按用户规矩确认（非用户提交代码先问）。
+- **AI 调试通道写能力**：`AiDebugPolicy.FORBIDDEN_METHODS` 明确禁止 `robot.move/do/enable/...`，
+  12 条命令全是只读或受限连接操作；「AI 完全控制 App」尚未实现，
+  扩展须设计受限写白名单并逐条真跑负对照（`microduck-App读不到已连Wi-Fi-SSID根因与三路探针-2026-12-03.md` §5）。
+- **SessionHolder.kind= MOCK 与 UI=BLE 不同步**：AI SOP §4 记为「观测差异待查」，
+  12-03 三次真机复现，RPC 已读真实板子，结论「以 RPC 实测为准」，但字段不同步本身未修。
+- **呼吸灯/LED 可见指示**：官方 roadmap M5 隐私项，硬件无软件可控 LED，属硬件问题非 App 缺口。
+
+### 7.4 用户可直接选的下一步
+
+- **A（推荐，低成本高确定）**：补 `system.services` 只读 + `robot.skills` 只读，
+  两屏信息补齐，带 JVM 自检 + 真机 RPC 验证，不碰机器人动作。
+- **B（高价值，需拍板）**：接 WebRTC 视频，先定信令鉴权路线，再引依赖、真机 SDP/ICE 对拍。
+- **C（整机后）**：`setName` / `reboot` / `rebootMotors` 三个 mutating，需整机在场 + 二次确认 + 真板验证。
+
+**三项都不做也能维持现状**：当前 App 已能完成 BLE 配对、配网、驾驶、监控、诊断、OTA 等核心链路；
+下列缺口均为「官方有、本项目按路线取舍或部分未验」，不影响现有功能使用。
+`ship_verdict=NOT_SHIPPABLE` 不变。
+
+### 7.5 同日晚状态更新（用户「把能做的都做了」+「WebRTC 也做」）
+
+- **A 已完成**：`system.services` 解析路径修复（顶层数组）+ `robot.skills` 只读技能表新增，
+  另顺手修掉 `robot.policies.skills` 与 `update.status/listInstalled` 两个同型数组假未读到。
+  详见 `microduck-安卓App-只读诊断契约修复与WebRTC只读视频-2026-12-03.md`。
+- **B 已按保守路线实现，但未真机验证**：WebRTC 只读 consumer（只收视频、控制通道不发任何 RPC），
+  UI 明示零鉴权风险，release 全禁明文。未做 SDP/ICE 对拍（板子离线 + 固件版本未知），
+  且一手发现主线固件已改 loopback-only，LAN 直连在新固件上本就不该工作。
+- **C 仍未做**：写类 mutating 需整机在场，维持不做。
