@@ -490,12 +490,29 @@
       },
       "evidence": ".workbuddy/evidence/dr-effective-20261211.json",
       "note": "一手: 我方 mjlab+BAM mdp.py:6281(randomize_dof_field_scaled dof_damping/dof_frictionloss在BAM下zeroed no-op)+3601(randomize_bam_friction经friction_scale生效)+velocity_cfg:455-497(pseudo_inertia取代mjlab1.3静默no-op的旧mass DR); Pixel-01 walking.py:100-123(FloorFrictionRandomizer改geom_friction被显式contact pair覆盖不达脚底,改pair_friction)+policy-friction.md(实机parquet2步/laminate0.9-4.8s才发现)。分层EFFECTIVE/ALTERNATIVE_PATH/DISCLOSED_NOOP/NO_OP_MASKED，严格区分已披露知情死配置(damping)与未披露假绿(pixel geom)。内置真判DR_FAKE_GREEN。纯静态不跑训练/不证真机。判据数+12。"
+    },
+    {
+      "id": "arm-takeover",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "接管无跳变与动作状态绑定开源对照判据（OpenOstrich biped_safety vs 我方 HOME ramp）",
+      "triggers": ["接管", "上力", "ARM", "toggle", "无跳变", "首帧", "HOME ramp", "硬钳", "动作陈旧", "ref_state_seq", "OpenOstr", "Ostr", "开源对照", "限位包络"],
+      "access": "offline",
+      "entry": "md_arm_takeover_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_arm_takeover_judge.py",
+      "selftest": "--selftest  (10/10, 含照搬上游参数/抹掉80.47度首帧证据/编造intent绑定/声称物理验收/抹掉源码锚负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_arm_takeover_judge.py --selftest",
+        "内置真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_arm_takeover_judge.py --builtin --out $ROOT/.workbuddy/evidence/arm-takeover-20261211.json",
+        "自定义事实": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_arm_takeover_judge.py --facts FACTS.json（离线注入，不碰板）"
+      },
+      "evidence": ".workbuddy/evidence/arm-takeover-20261211.json",
+      "note": "一手整仓 zenhall/OpenOstr(445文件) biped_safety.cpp/h: ARM目标=实测pos/启动期限位扩张半行程/新会话丢limits但latch保留/动作ref_state_seq+60ms/tilt基准快照/stall关闭并说明软环原因；对照control48 main.rs:127/1730线性2s HOME ramp+feetech.rs:1228每tick硬钳，既有真证据board_max_error=133.54°、neck 80.47°/head 63.54°越界、首帧硬钳80.47°。分层PORTABLE_IDEA/NOT_PORTABLE/ALREADY/MISSING/BLOCKED/UNVERIFIED/BOUNDARY；真判ARM_TAKEOVER_UNMITIGATED_JUMP 16项(11PASS/2FAIL/2WARN/1UNVERIFIED)。拒绝照搬60ms/半行程/160counts到HD1910。sha256+逐字锚5/5；纯静态零写板，不改ship_verdict。判据数+11。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2072,
+    "tool_criteria_current": 2083,
     "last_pass": "2026-12-11"
   }
 }

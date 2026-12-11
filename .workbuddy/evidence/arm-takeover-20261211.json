@@ -1,0 +1,165 @@
+{
+  "verdict": "ARM_TAKEOVER_UNMITIGATED_JUMP",
+  "mode": "real",
+  "checks": [
+    {
+      "id": "ostr_arm_measured_target",
+      "level": "PORTABLE_IDEA",
+      "status": "PASS",
+      "detail": "ARM 时 driven 槽目标=实测 pos，不以 HOME 作为起跳点；源码 biped_safety.cpp:170",
+      "action": "思想可借：接管首帧从实测位置起步；我方 HOME ramp 仍以 HOME 为目标"
+    },
+    {
+      "id": "ostr_startup_envelope",
+      "level": "PORTABLE_IDEA",
+      "status": "PASS",
+      "detail": "startup_ramp 把命令限位扩张半行程，并按扩张后的包络拒绝越界；:87-107",
+      "action": "思想可借：上电期命令包络与稳态分离，避免首帧硬钳"
+    },
+    {
+      "id": "ostr_session_no_inherit",
+      "level": "PORTABLE_IDEA",
+      "status": "PASS",
+      "detail": "OnHello 新会话清 limits/target/action，latch fault 保留；:36-51",
+      "action": "思想可借：新上位机不得继承旧标定；latch 不能被新会话洗掉"
+    },
+    {
+      "id": "ostr_action_state_binding",
+      "level": "PORTABLE_IDEA",
+      "status": "PASS",
+      "detail": "动作 ref_state_seq 必须命中历史帧且 age<=max_action_age_us；:204-217",
+      "action": "思想可借：动作绑定当次观测帧，过期拒收；我方 intent 层未见同类字段"
+    },
+    {
+      "id": "ostr_tilt_reference_at_arm",
+      "level": "PORTABLE_IDEA",
+      "status": "PASS",
+      "detail": "ARM 时快照重力向量，后续 Dot3(gravity,gravity_at_arm)<cos(tilt) 即故障；:174/330",
+      "action": "思想可借：姿态基准取接管瞬间，不做 IMU 清零"
+    },
+    {
+      "id": "ostr_params_not_portable",
+      "level": "NOT_PORTABLE",
+      "status": "PASS",
+      "detail": "上游 60000us/160 counts/半行程扩张/9g EM-2030 软环属该机参数；我方 HD-1910-C001 + fanhao control48 + 50Hz 总线不可照搬",
+      "action": "拒绝照搬；要落地须本机理重定参数并做真机验收"
+    },
+    {
+      "id": "our_homing_from_current",
+      "level": "ALREADY",
+      "status": "PASS",
+      "detail": "homing_target 从 Bringup::Homing{from,...} 当前位置线性插值到 HOME；main.rs:1730-1742",
+      "action": "起点语义与上游 ARM 一致，不需重复造"
+    },
+    {
+      "id": "our_target_raw_clamp",
+      "level": "ALREADY",
+      "status": "PASS",
+      "detail": "target_raw 每 tick 钳到实测 min/max、拒 NaN、拒跨编码器边界；feetech.rs:1228-1246",
+      "action": "端点保护已有；缺的是上电期命令包络"
+    },
+    {
+      "id": "our_plan_freshness_bound",
+      "level": "ALREADY",
+      "status": "PASS",
+      "detail": "AI 计划已绑 surface_sha256/asof，STALE 禁重放（B39）；这是规划层非执行层",
+      "action": "不得拿规划层新鲜度冒充执行层动作-观测绑定"
+    },
+    {
+      "id": "our_toggle_escalation",
+      "level": "ALREADY",
+      "status": "WARN",
+      "detail": "B22 一手反例：robot.enable {toggle:true} 在 guard 拒时仍 request_init → 下一 tick set_torque+Homing；accepted:true 对应物理动作",
+      "action": "AI/intent 网关继续禁裸 toggle"
+    },
+    {
+      "id": "our_no_startup_envelope",
+      "level": "MISSING",
+      "status": "FAIL",
+      "detail": "control48 target_raw 无条件钳到稳态机械限位，源码无 startup_ramp/扩张包络",
+      "action": "若要消除首帧跳变须改固件 + 拍板 + 真机验收（本判据不改板）"
+    },
+    {
+      "id": "our_first_frame_clamp_jump",
+      "level": "MISSING",
+      "status": "FAIL",
+      "detail": "既有 HOME ramp 审计真证：board_max_error=133.54°、out_of_limit=neck_pitch 80.47°/head_pitch 63.54°、max_first_frame_clamp=80.47°",
+      "action": "隐藏此证据即假绿；PASS 不因上游有同题方案而自动成立"
+    },
+    {
+      "id": "our_intent_ref_binding",
+      "level": "UNVERIFIED",
+      "status": "UNVERIFIED",
+      "detail": "板上 intent 面证据只有方法存在性，未给 ref_state_seq/age 字段；Absent≠证据",
+      "action": "不得编造我方已有动作-状态绑定；新字段须一手源码+板证再判"
+    },
+    {
+      "id": "our_zero_still_sample",
+      "level": "BLOCKED",
+      "status": "WARN",
+      "detail": "零位仍样机指纹、homed=false/torque off；HOME 目标非本机零位",
+      "action": "需人摆 fold 姿 + 0x0B 重校（写操作 BLOCKED，本判据不解除）"
+    },
+    {
+      "id": "source_anchors",
+      "level": "BOUNDARY",
+      "status": "PASS",
+      "detail": "一手整仓/证据 sha256+锚点核对：ostr_safety_cpp,ostr_safety_h,our_main_rs,our_feetech_rs,our_home_ramp_evidence",
+      "action": "本地整仓缺失时只报 UNVERIFIED，不冒充真源已核"
+    },
+    {
+      "id": "physical_boundary",
+      "level": "BOUNDARY",
+      "status": "PASS",
+      "detail": "纯静态对照；未上板、未发意图、未启 torque；ship_verdict=NOT_SHIPPABLE",
+      "action": "本判据 PASS/FAIL 都不改变物理门与 ship_verdict"
+    }
+  ],
+  "n_checks": 16,
+  "counts": {
+    "PASS": 11,
+    "FAIL": 2,
+    "WARN": 2,
+    "UNVERIFIED": 1
+  },
+  "source_verify": {
+    "ostr_safety_cpp": {
+      "status": "PASS",
+      "sha256": "8f8311f4f675f949415a62eba9125f92ea0111202b1c869c6497b968b3c29f15",
+      "expect_sha256": "8f8311f4f675f949415a62eba9125f92ea0111202b1c869c6497b968b3c29f15",
+      "missing_anchors": [],
+      "detail": "一手字节+锚点一致"
+    },
+    "ostr_safety_h": {
+      "status": "PASS",
+      "sha256": "ecad349aa028bb3ddf0d787e71bc3900f93a685fe6214e66e867b63251b0f013",
+      "expect_sha256": "ecad349aa028bb3ddf0d787e71bc3900f93a685fe6214e66e867b63251b0f013",
+      "missing_anchors": [],
+      "detail": "一手字节+锚点一致"
+    },
+    "our_main_rs": {
+      "status": "PASS",
+      "sha256": "736235d7622de45bce50b89bac5b9365f30278935eb305b65da7bf97091ce326",
+      "expect_sha256": "736235d7622de45bce50b89bac5b9365f30278935eb305b65da7bf97091ce326",
+      "missing_anchors": [],
+      "detail": "一手字节+锚点一致"
+    },
+    "our_feetech_rs": {
+      "status": "PASS",
+      "sha256": "d12f8cbbab5cc533744b4ddcde1d7d1be94306b886543d75d85bdaeb5a4dd83b",
+      "expect_sha256": "d12f8cbbab5cc533744b4ddcde1d7d1be94306b886543d75d85bdaeb5a4dd83b",
+      "missing_anchors": [],
+      "detail": "一手字节+锚点一致"
+    },
+    "our_home_ramp_evidence": {
+      "status": "PASS",
+      "sha256": "1ff3f2307dd77b607610d41d810bfc4fe0dc6ce9603da3e93954ccaf3e6059ad",
+      "expect_sha256": "1ff3f2307dd77b607610d41d810bfc4fe0dc6ce9603da3e93954ccaf3e6059ad",
+      "missing_anchors": [],
+      "detail": "一手字节+锚点一致"
+    }
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "boundary": "一手源码对照+既有证据；不改板/不发 intent/不证物理动作",
+  "source": "zenhall/OpenOstr 本地整仓 + control48 一手 + home-ramp-kinematic 真证据"
+}
