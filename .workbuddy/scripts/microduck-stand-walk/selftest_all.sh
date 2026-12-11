@@ -1393,13 +1393,13 @@ TB="$HERE/../microduck-toolbox/md_toolbox.py"
 MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 30 tools；MCP stdio initialize 握手必须回 2025-06-18
+# 真查询：台账 --list 必须含 31 tools；MCP stdio initialize 握手必须回 2025-06-18
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '30 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '31 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -1632,6 +1632,22 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 17))
 fi
 rm -f "$HERE"/_selftest_olj.log "$HERE"/_olj_base.log
+
+echo "===== 4.75 社区六仓库借鉴分层判据（selftest 10 + 真判 1 = 11）====="
+CRJ="$HERE/../microduck-stable-motion/md_community_repos_contrast_judge.py"
+"$PY" -u "$CRJ" --selftest > "$HERE/_selftest_crj.log" 2>&1; crj_self_rc=$?
+"$PY" -u "$CRJ" --out "$CLI_ROOT/.workbuddy/evidence/community-repos-contrast-20261211.json" \
+  > "$HERE/_crj_base.log" 2>&1; crj_base_rc=$?
+if [ "$crj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 ALL_PASS' "$HERE/_selftest_crj.log" || \
+   [ "$crj_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT CONTRAST_LAYERED_OK checks 8' "$HERE/_crj_base.log"; then
+  echo "COMMUNITY_CONTRAST_GATE_FAIL self=$crj_self_rc base=$crj_base_rc"
+  cat "$HERE"/_selftest_crj.log "$HERE"/_crj_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
+fi
+rm -f "$HERE"/_selftest_crj.log "$HERE"/_crj_base.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
