@@ -362,6 +362,51 @@ class TestWaveDriverInjection:
         assert driver.n == 6
         assert term.metric_calls == 6  # official accumulator still ticks
 
+
+# ------------------------------------------------- PATH_3 step-2 trace schema
+
+
+class TestTracePayloadSchema:
+    """Joint/contact trace must be complete before it is trusted as evidence."""
+
+    @staticmethod
+    def _good(n: int = 12) -> dict:
+        scalar = lambda: [0.0] * n
+        vec14 = lambda: [[0.0] * 14 for _ in range(n)]
+        return {
+            "cmd_vx": scalar(), "cmd_wz": scalar(),
+            "meas_vx": scalar(), "meas_wz": scalar(),
+            "action": vec14(), "joint_pos": vec14(),
+            "joint_vel": vec14(), "joint_pos_target": vec14(),
+            "contact_found": [[True, False] for _ in range(n)],
+        }
+
+    def test_complete_payload_passes(self):
+        assert et.validate_trace_payload(self._good()) is True
+
+    def test_missing_key_fails(self):
+        t = self._good()
+        del t["contact_found"]
+        assert et.validate_trace_payload(t) is False
+
+    def test_short_series_fails(self):
+        t = self._good()
+        t["joint_pos"].pop()
+        assert et.validate_trace_payload(t) is False
+
+    def test_wrong_joint_dim_fails(self):
+        t = self._good()
+        t["joint_vel"][0] = [0.0] * 13
+        assert et.validate_trace_payload(t) is False
+
+    def test_wrong_contact_dim_fails(self):
+        t = self._good()
+        t["contact_found"][0] = [True]
+        assert et.validate_trace_payload(t) is False
+
+    def test_empty_payload_fails(self):
+        assert et.validate_trace_payload(self._good(0)) is False
+
     def test_zero_dt_does_not_advance_command(self):
         """NEGATIVE CONTROL: a paused sim must not advance the waveform."""
         term = _FakeTerm(2)

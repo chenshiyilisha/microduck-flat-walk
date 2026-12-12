@@ -509,7 +509,7 @@ def baseline_healthy(baseline) -> bool | None:
 
 def run_one(task_id, checkpoint, num_envs, seconds, warmup_s, device, plant,
             waveform, period, vx_base, vx_amp, vy_base, vy_amp, wz_base, wz_amp,
-            max_lag, seed, solver_iters, solver_ls):
+            max_lag, seed, solver_iters, solver_ls, trace=False):
     from dataclasses import asdict
 
     from mjlab.envs import ManagerBasedRlEnv
@@ -578,6 +578,16 @@ def run_one(task_id, checkpoint, num_envs, seconds, warmup_s, device, plant,
     found_h = []
     metric_h: dict[str, list[float]] = {}
     fell = torch.zeros(num_envs, dtype=torch.bool, device=dev)
+    # Optional per-frame trace for command-channel diagnosis (PATH_3 step 1).
+    # Records env 0 only; default off => zero change to normal evaluation.
+    act_h: list[torch.Tensor] = []
+    # PATH_3 step 2: joint motion + foot contact, needed to tell "joints did not
+    # move" (actuator/bandwidth) from "joints moved but no propulsion" (gait
+    # coupling). All three lists stay empty unless trace=True => zero cost in
+    # the normal evaluation path.
+    jp_h: list[torch.Tensor] = []
+    jv_h: list[torch.Tensor] = []
+    jt_h: list[torch.Tensor] = []
 
     def _read_metrics() -> dict[str, float]:
         out: dict[str, float] = {}
@@ -594,12 +604,19 @@ def run_one(task_id, checkpoint, num_envs, seconds, warmup_s, device, plant,
 
     with torch.no_grad():
         for _k in range(n_steps):
-            obs, _rew, dones, extras = env.step(policy(obs))
+            act = policy(obs)
+            if trace:
+                act_h.append(act[0].detach().cpu().clone())
+            obs, _rew, dones, extras = env.step(act)
             # Re-pin every step: the curriculum manager advances the counter, and a
             # reset must not drag a term back to an earlier stage.
             u.common_step_counter = 10**9
 
             d = robot.data
+            if trace:
+                jp_h.append(d.joint_pos[0, :14].detach().cpu().clone())
+                jv_h.append(d.joint_vel[0, :14].detach().cpu().clone())
+                jt_h.append(d.joint_pos_target[0, :14].detach().cpu().clone())
             cmd_h.append(term.vel_command_b[:, :3].clone())
             vx_h.append(d.root_link_lin_vel_b[:, 0].clone())
             vy_h.append(d.root_link_lin_vel_b[:, 1].clone())
@@ -695,7 +712,7 @@ def run_one(task_id, checkpoint, num_envs, seconds, warmup_s, device, plant,
 
     env.close()
 
-    return {
+    result = {
         "task": task_id,
         "checkpoint": str(checkpoint),
         "num_envs": num_envs,
@@ -755,6 +772,55 @@ def run_one(task_id, checkpoint, num_envs, seconds, warmup_s, device, plant,
         "failed": [k for k, v in gates.items() if v is False],
     }
 
+    if trace:
+        # env-0 per-frame series for command-channel diagnosis (PATH_3 step 1).
+        # `action` is the RAW policy output (14D) BEFORE the actuator/plant turns
+        # it into motion; comparing cmd->act->meas gain localises where the
+        # static gain is lost. Default off => zero change to normal evaluation.
+        result["trace"] = {
+            "env": 0,
+            "step_dt": step_dt,
+            "n_warm": n_warm,
+            "cmd_vx": [float(x) for x in cmd_t[:, 0, 0].cpu()],
+            "cmd_wz": [float(x) for x in cmd_t[:, 0, 2].cpu()],
+            "meas_vx": [float(x) for x in vx_t[:, 0].cpu()],
+            "meas_wz": [float(x) for x in wz_t[:, 0].cpu()],
+            "action": [[float(y) for y in a] for a in act_h],
+            "joint_pos": [[float(y) for y in q] for q in jp_h],
+            "joint_vel": [[float(y) for y in q] for q in jv_h],
+            "joint_pos_target": [[float(y) for y in q] for q in jt_h],
+            "contact_found": [[bool(v) for v in pair]
+                              for pair in found_t[:, 0, :].cpu()],
+            "alive_env0": bool(0 in idx),
+        }
+    return result
+
+
+TRACE_SERIES_KEYS = ("cmd_vx", "cmd_wz", "meas_vx", "meas_wz", "action",
+                     "joint_pos", "joint_vel", "joint_pos_target", "contact_found")
+
+
+def validate_trace_payload(t: dict) -> bool:
+    """Fail loud on a partial trace; never write half evidence.
+
+    Positive shape: all series have the same length, 14D joint/action rows,
+    2D contact rows. Negative controls in tests break each rule.
+    """
+    try:
+        n = len(t["meas_vx"])
+        if n == 0:
+            return False
+        if any(len(t[k]) != n for k in TRACE_SERIES_KEYS):
+            return False
+        for k in ("action", "joint_pos", "joint_vel", "joint_pos_target"):
+            if any(len(row) != 14 for row in t[k]):
+                return False
+        if any(len(row) != 2 for row in t["contact_found"]):
+            return False
+    except (KeyError, TypeError):
+        return False
+    return True
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(
@@ -789,16 +855,42 @@ def main() -> int:
                          "(falls / does not reach the command)")
     ap.add_argument("--out", default=None, help="write the full JSON here")
     ap.add_argument("--csv", default=None, help="write one row per period here")
+    ap.add_argument("--trace", action="store_true",
+                    help="record env-0 per-frame cmd/meas/raw-action/joint pos-vel-target/foot-contact into --trace-dir "
+                         "for command-channel diagnosis; does not change verdicts")
+    ap.add_argument("--trace-dir", default=None,
+                    help="directory to write trace_<period>.json (implies --trace)")
     ap.add_argument("--json-only", action="store_true")
     a = ap.parse_args()
 
+    want_trace = a.trace or bool(a.trace_dir)
     results = []
     for period in a.periods:
         r = run_one(a.task, a.checkpoint, a.num_envs, a.seconds, a.warmup, a.device,
                     a.plant, a.waveform, period, a.vx_base, a.vx_amp,
                     a.vy_base, a.vy_amp, a.wz_base, a.wz_amp, a.max_lag, a.seed,
-                    a.solver_iters, a.solver_ls)
+                    a.solver_iters, a.solver_ls, trace=want_trace)
         results.append(r)
+
+    # Split traces out so the判据 JSON/CSV stay byte-identical to a normal run.
+    traces = []
+    if want_trace:
+        for r in results:
+            t = r.pop("trace", None)
+            if t is not None:
+                t["period_s"] = r["period_s"]
+                t["checkpoint"] = r["checkpoint"]
+                t["plant"] = r["plant"]
+                traces.append(t)
+        if a.trace_dir:
+            tp = Path(a.trace_dir)
+            tp.mkdir(parents=True, exist_ok=True)
+            for t in traces:
+                if not validate_trace_payload(t):
+                    raise RuntimeError("incomplete trace payload; refuse to write evidence")
+                (tp / f"trace_{str(t['period_s']).replace('.', 'p')}.json").write_text(
+                    json.dumps(t, ensure_ascii=False), encoding="utf-8")
+            print(f"wrote {len(traces)} traces to {tp}")
 
     baseline = next((r for r in results if r["period_s"] == 0.0), None)
     if baseline:

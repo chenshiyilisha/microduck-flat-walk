@@ -331,7 +331,7 @@
       "status": "PASS"
     },
     {
-      "detail": "age=6 freshness=STALE",
+      "detail": "age=7 freshness=STALE",
       "name": "ai_context_carries_age",
       "status": "PASS"
     },
@@ -1301,7 +1301,7 @@
       "status": "PASS"
     }
   ],
-  "generated_at_utc": "2026-12-11T02:06:38.485854+00:00",
+  "generated_at_utc": "2026-12-12T07:14:53.236646+00:00",
   "n_fail": 0,
   "n_pass": 216,
   "tool": "md_audit_cli",

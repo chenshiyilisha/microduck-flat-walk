@@ -1393,13 +1393,13 @@ TB="$HERE/../microduck-toolbox/md_toolbox.py"
 MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 35 tools；MCP stdio initialize 握手必须回 2025-06-18
+# 真查询：台账 --list 必须含 50 tools；MCP stdio initialize 握手必须回 2025-06-18
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '35 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '50 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -1715,6 +1715,290 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 15))
 fi
 rm -f "$HERE"/_selftest_tgj.log "$HERE"/_tgj_base.log
+
+echo "===== 4.80 ArduPilot NN Mixer 策略切换门控（selftest 9 + 真判 1 = 10）====="
+NMJ="$HERE/../microduck-stable-motion/md_nn_mixer_switch_gate_judge.py"
+"$PY" -u "$NMJ" --selftest > "$HERE/_selftest_nmj.log" 2>&1; nmj_self_rc=$?
+"$PY" -u "$NMJ" --out "$CLI_ROOT/.workbuddy/evidence/nn-mixer-switch-gate.json" \
+  > "$HERE/_nmj_base.log" 2>&1; nmj_base_rc=$?
+if [ "$nmj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 ALL_PASS' "$HERE/_selftest_nmj.log" || \
+   [ "$nmj_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT NN_MIXER_SWITCH_GATE_OK PASS 22 FAIL 0' "$HERE/_nmj_base.log" || \
+   ! grep -q 'rootcause=UPSTREAM_RUNTIME_GATE_ONEHAND_CONFIRMED' "$HERE/_nmj_base.log"; then
+  echo "NN_MIXER_GATE_FAIL self=$nmj_self_rc base=$nmj_base_rc"
+  cat "$HERE"/_selftest_nmj.log "$HERE"/_nmj_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 10))
+fi
+rm -f "$HERE"/_selftest_nmj.log "$HERE"/_nmj_base.log
+
+echo "===== 4.81 runtime 门控移植决策：门控已在板运行 ⇒ 取消刷机（selftest 10 + 真判 1 = 11）====="
+PD="$HERE/../microduck-stable-motion/md_nn_mixer_port_decision_judge.py"
+"$PY" -u "$PD" --selftest > "$HERE/_selftest_pd.log" 2>&1; pd_self_rc=$?
+"$PY" -u "$PD" --out "$CLI_ROOT/.workbuddy/evidence/nn-mixer-port-decision.json" \
+  > "$HERE/_pd_base.log" 2>&1; pd_base_rc=$?
+if [ "$pd_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 ALL_PASS' "$HERE/_selftest_pd.log" || \
+   [ "$pd_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT PORT_DECISION_JUDGE_OK PASS 25 FAIL 0' "$HERE/_pd_base.log" || \
+   ! grep -q 'rootcause=NO_FLASH_NEEDED_GATE_ALREADY_ON_BOARD' "$HERE/_pd_base.log" || \
+   ! grep -q 'flash_needed=False' "$HERE/_pd_base.log"; then
+  echo "PORT_DECISION_GATE_FAIL self=$pd_self_rc base=$pd_base_rc"
+  cat "$HERE"/_selftest_pd.log "$HERE"/_pd_base.log 2>&1
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
+fi
+rm -f "$HERE"/_selftest_pd.log "$HERE"/_pd_base.log
+
+echo "===== 4.82 UART 快照服务写板闸门：无可执行缺口不写板（selftest 6 + 真判 1 = 7）====="
+USG="$HERE/../microduck-stable-motion/md_uart_snapshot_write_gate.py"
+"$PY" -u "$USG" --selftest > "$HERE/_selftest_usg.log" 2>&1; usg_self_rc=$?
+"$PY" -u "$USG" --out "$CLI_ROOT/.workbuddy/evidence/uart-snapshot-write-gate.json" \
+  > "$HERE/_usg_base.log" 2>&1; usg_base_rc=$?
+if [ "$usg_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_usg.log" || \
+   [ "$usg_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT UART_SNAPSHOT_WRITE_GATE_OK PASS 6 FAIL 0' "$HERE/_usg_base.log" || \
+   ! grep -q 'rootcause=NOT_WRITTEN_NO_ACTIONABLE_GAP' "$HERE/_usg_base.log" || \
+   ! grep -q 'write_now=False' "$HERE/_usg_base.log"; then
+  echo "UART_SNAPSHOT_GATE_FAIL self=$usg_self_rc base=$usg_base_rc"
+  cat "$HERE"/_selftest_usg.log "$HERE"/_usg_base.log 2>&1
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 7))
+fi
+rm -f "$HERE"/_selftest_usg.log "$HERE"/_usg_base.log
+
+echo "===== 4.83 跨相位快照 diff：静默相位不得误读成退化（selftest 5 + 真判 1 = 6）====="
+CPD="$HERE/../microduck-stable-motion/md_cross_phase_diff_judge.py"
+"$PY" -u "$CPD" --selftest > "$HERE/_selftest_cpd.log" 2>&1; cpd_self_rc=$?
+"$PY" -u "$CPD" --out "$CLI_ROOT/.workbuddy/evidence/cross-phase-diff-judge.json" \
+  > "$HERE/_cpd_base.log" 2>&1; cpd_base_rc=$?
+if [ "$cpd_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 5/5 ALL_PASS' "$HERE/_selftest_cpd.log" || \
+   [ "$cpd_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT CROSS_PHASE_DIFF_JUDGE_OK PASS 9 FAIL 0' "$HERE/_cpd_base.log" || \
+   ! grep -q 'rootcause=SAME_PHASE_ZERO_DRIFT' "$HERE/_cpd_base.log"; then
+  echo "CROSS_PHASE_GATE_FAIL self=$cpd_self_rc base=$cpd_base_rc"
+  cat "$HERE"/_selftest_cpd.log "$HERE"/_cpd_base.log 2>&1
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 6))
+fi
+rm -f "$HERE"/_selftest_cpd.log "$HERE"/_cpd_base.log
+
+echo "===== 4.84 训练优化判定：声明≠生效 + 同仪器 + 3seed 才升级配方（selftest 8 + 真判 1 = 9）====="
+TOJ="$HERE/../microduck-training/md_training_optimization_judge.py"
+"$PY" -u "$TOJ" --selftest > "$HERE/_selftest_toj.log" 2>&1; toj_self_rc=$?
+"$PY" -u "$TOJ" \
+  --meta "$CLI_ROOT/microduck-software/out/heading_meta_p8head_030_4096x3000.json" \
+  --baseline "$CLI_ROOT/artifacts/flat_walk/evals/tracking_p8head2999_sine.json" \
+  --out "$CLI_ROOT/.workbuddy/evidence/training-optimization-20261211.json" \
+  > "$HERE/_toj_base.log" 2>&1; toj_base_rc=$?
+if [ "$toj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest_toj.log" || \
+   [ "$toj_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT TRAINING_OPTIMIZATION_NEEDED PASS 1 FAIL 3' "$HERE/_toj_base.log" || \
+   ! grep -q 'rootcause=COMMAND_CHANNEL_UNDERRESPONSIVE' "$HERE/_toj_base.log"; then
+  echo "TRAINING_OPT_GATE_FAIL self=$toj_self_rc base=$toj_base_rc"
+  cat "$HERE"/_selftest_toj.log "$HERE"/_toj_base.log 2>&1
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 9))
+fi
+rm -f "$HERE"/_selftest_toj.log "$HERE"/_toj_base.log
+
+echo "===== 4.85 命令通道诊断：策略动作1Hz锁相 vs 身体速度丢失（selftest 4 + 三臂真判 3 = 7）====="
+CDJ="$HERE/../microduck-training/md_cmd_channel_diag.py"
+TRACE_EV="$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212"
+"$PY" -u "$CDJ" --selftest > "$HERE/_selftest_cd.log" 2>&1; cd_self_rc=$?
+"$PY" -u "$CDJ" \
+  --trace "$TRACE_EV/base_trace/trace_1p0.json" \
+  --trace "$TRACE_EV/armA_trace/trace_1p0.json" \
+  --trace "$TRACE_EV/armB_trace/trace_1p0.json" \
+  --out "$CLI_ROOT/.workbuddy/evidence/cmd-channel-diag-20261212.json" \
+  > "$HERE/_cd_base.log" 2>&1; cd_base_rc=$?
+if [ "$cd_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 4/4 ALL_PASS' "$HERE/_selftest_cd.log" || \
+   [ "$cd_base_rc" -ne 0 ] || \
+   ! grep -q 'LOSS_AFTER_POLICY_OUTPUT' "$HERE/_cd_base.log" || \
+   ! grep -q 'LOSS_AT_POLICY_OUTPUT' "$HERE/_cd_base.log"; then
+  echo "CMD_CHANNEL_DIAG_GATE_FAIL self=$cd_self_rc base=$cd_base_rc"
+  cat "$HERE"/_selftest_cd.log "$HERE"/_cd_base.log 2>&1
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 7))
+fi
+rm -f "$HERE"/_selftest_cd.log "$HERE"/_cd_base.log
+
+echo "===== 4.86 训练杠杆判定：gain必须同nRMSE看/跨plant天花板不可复用/单seed不升级（selftest 9 + 三臂真判 3 = 12）====="
+TLJ="$HERE/../microduck-training/md_training_leverage_judge.py"
+SWROOT="$CLI_ROOT/microduck-software"
+"$PY" -u "$TLJ" --selftest > "$HERE/_selftest_tlj.log" 2>&1; tlj_self_rc=$?
+"$PY" -u "$TLJ" \
+  --freq-json "$SWROOT/out/plantFreq_kp5_v45.json" \
+  --arm "HD1910_kp8_std_tight:0.506:0.257:1:1.240:0.663" \
+  --arm "HD1910_kp8_window:0.506:0.182:1:1.240:0.716" \
+  --arm "XL330_std_tight_history:0.623:0.773:1:::no_ceiling" \
+  --out "$CLI_ROOT/.workbuddy/evidence/training-leverage-verdict-20261212.json" \
+  > "$HERE/_tlj_base.log" 2>&1; tlj_base_rc=$?
+# Negative control through the real CLI: nRMSE-only "improvement" must be rejected.
+"$PY" -u "$TLJ" --arm "FALSE_GREEN:0.50:0.52:3:1.10:0.60" \
+  > "$HERE/_tlj_neg.log" 2>&1; tlj_neg_rc=$?
+if [ "$tlj_self_rc" -ne 0 ] || ! grep -q 'selftest 9/9' "$HERE/_selftest_tlj.log" || \
+   [ "$tlj_base_rc" -ne 0 ] || \
+   ! grep -q 'HD1910_kp8_std_tight: TRAINING_LEVER_REJECTED' "$HERE/_tlj_base.log" || \
+   ! grep -q 'XL330_std_tight_history: TRAINING_LEVER_REJECTED' "$HERE/_tlj_base.log" || \
+   [ "$tlj_neg_rc" -ne 0 ] || \
+   ! grep -q 'FALSE_GREEN: TRAINING_LEVER_REJECTED' "$HERE/_tlj_neg.log"; then
+  echo "TRAINING_LEVER_GATE_FAIL self=$tlj_self_rc base=$tlj_base_rc neg=$tlj_neg_rc"
+  cat "$HERE"/_selftest_tlj.log "$HERE"/_tlj_base.log "$HERE"/_tlj_neg.log 2>&1
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 12))
+fi
+rm -f "$HERE"/_selftest_tlj.log "$HERE"/_tlj_base.log "$HERE"/_tlj_neg.log
+
+echo "===== 4.87 低电提示固件刷后核验（selftest 15 + 真证据 1 + 负对照 1 = 17）====="
+LBV="$HERE/../microduck-low-battery/md_lowbat_verify_board.py"
+"$PY" -u "$LBV" --selftest > "$HERE/_selftest_lbv.log" 2>&1; lbv_self_rc=$?
+# 真判据取已落盘的正/负证据：错误 sha 必须 UNVERIFIED（假绿必红）。
+if [ "$lbv_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 15/15 PASS' "$HERE/_selftest_lbv.log" || \
+   ! grep -q '"verdict": "POSTFLASH_OK"' "$CLI_ROOT/.workbuddy/evidence/lowbat-postflash-verify-20261212.json" || \
+   ! grep -q '"verdict": "POSTFLASH_UNVERIFIED"' "$CLI_ROOT/.workbuddy/evidence/lowbat-postflash-verify-neg-20261212.json"; then
+  echo "LOW_BATTERY_VERIFY_GATE_FAIL self=$lbv_self_rc"
+  cat "$HERE"/_selftest_lbv.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 17))
+fi
+rm -f "$HERE"/_selftest_lbv.log
+
+echo "===== 4.88 代理下载器 Range 假绿防护（selftest 21 + 真证据 1 + 负对照 1 = 23）====="
+PD="$HERE/../microduck-proxy-download/md_proxy_download.py"
+"$PY" -u "$PD" --selftest > "$HERE/_selftest_pd.log" 2>&1; pd_self_rc=$?
+# HEAD 声明 Range 但实际返回 200 时真证据必须 SINGLE + range_usable=false。
+if [ "$pd_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_pd.log" || \
+   ! grep -q '"status": "OK"' "$CLI_ROOT/.workbuddy/evidence/proxy-downloader-real-run-20261212.json" || \
+   ! grep -q '"range_usable": false' "$CLI_ROOT/.workbuddy/evidence/proxy-downloader-real-run-20261212.json" || \
+   ! grep -q '"status": "TRANSPORT_ERROR"' "$CLI_ROOT/.workbuddy/evidence/proxy-downloader-neg-20261212.json"; then
+  echo "PROXY_DOWNLOAD_GATE_FAIL self=$pd_self_rc"
+  cat "$HERE"/_selftest_pd.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 23))
+fi
+rm -f "$HERE"/_selftest_pd.log
+
+echo "===== 4.89 推进耦合定位：关节动了没推进 vs 执行器没动（selftest 7 + 真判 1 + 旧trace负对照 1 = 9）====="
+PLJ="$HERE/../microduck-training/md_propulsion_locus_judge.py"
+"$PY" -u "$PLJ" --selftest > "$HERE/_selftest_plj.log" 2>&1; plj_self_rc=$?
+# 旧 step-1 trace 缺 joint_pos/contact_found，不得被新判据当成真证据。
+"$PY" -u "$PLJ" --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/base_trace/trace_1p0.json" \
+  --out "$CLI_ROOT/.workbuddy/evidence/propulsion-locus-neg-20261212.json" \
+  > "$HERE/_plj_neg.log" 2>&1; plj_neg_rc=$?
+if [ "$plj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 ALL_PASS' "$HERE/_selftest_plj.log" || \
+   ! grep -q '"verdict": "PROPULSION_COUPLING_LOSS"' "$CLI_ROOT/.workbuddy/evidence/propulsion-locus-20261212.json" || \
+   [ "$plj_neg_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "UNVERIFIED_MISSING_TRACE_FIELDS"' "$CLI_ROOT/.workbuddy/evidence/propulsion-locus-neg-20261212.json"; then
+  echo "PROPULSION_LOCUS_GATE_FAIL self=$plj_self_rc neg=$plj_neg_rc"
+  cat "$HERE"/_selftest_plj.log "$HERE"/_plj_neg.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 9))
+fi
+rm -f "$HERE"/_selftest_plj.log "$HERE"/_plj_neg.log
+
+echo "===== 4.90 推进耦合跨seed复现：单seed阈值边界 vs 结构稳定（selftest 7 + 真判 1 + 异plant负对照 1 = 9）====="
+PMJ="$HERE/../microduck-training/md_propulsion_multiseed_judge.py"
+"$PY" -u "$PMJ" --selftest > "$HERE/_selftest_pmj.log" 2>&1; pmj_self_rc=$?
+# 混入异 plant 的 trace 必须判 MIXED_INSTRUMENTS，不得冒充同仪器复现。
+"$PY" -u "$PMJ" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/base_trace_ext/trace_1p0.json" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/_neg_wrongplant.json" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/base_trace_ext_s33/trace_1p0.json" \
+  --out "$CLI_ROOT/.workbuddy/evidence/propulsion-multiseed-neg-20261212.json" \
+  > "$HERE/_pmj_neg.log" 2>&1; pmj_neg_rc=$?
+if [ "$pmj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 ALL_PASS' "$HERE/_selftest_pmj.log" || \
+   ! grep -q '"verdict": "STRUCTURE_STABLE_VERDICT_BOUNDARY"' "$CLI_ROOT/.workbuddy/evidence/propulsion-multiseed-20261212.json" || \
+   ! grep -q '"both_stable_across_seeds": true' "$CLI_ROOT/.workbuddy/evidence/propulsion-multiseed-20261212.json" || \
+   [ "$pmj_neg_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "UNVERIFIED_MIXED_INSTRUMENTS"' "$CLI_ROOT/.workbuddy/evidence/propulsion-multiseed-neg-20261212.json"; then
+  echo "PROPULSION_MULTISEED_GATE_FAIL self=$pmj_self_rc neg=$pmj_neg_rc"
+  cat "$HERE"/_selftest_pmj.log "$HERE"/_pmj_neg.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 9))
+fi
+rm -f "$HERE"/_selftest_pmj.log "$HERE"/_pmj_neg.log
+
+echo "===== 4.91 body耦合区间判定：单点二分→观测区间+95%CI（selftest 8 + 真判 1 + 异plant负对照 1 = 10）====="
+PIJ="$HERE/../microduck-training/md_propulsion_interval_judge.py"
+"$PY" -u "$PIJ" --selftest > "$HERE/_selftest_pij.log" 2>&1; pij_self_rc=$?
+# 真跑三seed区间判定：必须落 BORDERLINE 且 verified=false（绝不读成 PASS）。
+"$PY" -u "$PIJ" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/base_trace_ext/trace_1p0.json" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/base_trace_ext_s22/trace_1p0.json" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/base_trace_ext_s33/trace_1p0.json" \
+  --out "$CLI_ROOT/.workbuddy/evidence/propulsion-interval-20261212.json" \
+  > "$HERE/_pij_pos.log" 2>&1; pij_pos_rc=$?
+# 混入异 plant 必须判 MIXED_INSTRUMENTS，不得冒充同仪器。
+"$PY" -u "$PIJ" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/base_trace_ext/trace_1p0.json" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/_neg_wrongplant.json" \
+  --trace "$CLI_ROOT/.workbuddy/evidence/trace-diag-20261212/base_trace_ext_s33/trace_1p0.json" \
+  --out "$CLI_ROOT/.workbuddy/evidence/propulsion-interval-neg-20261212.json" \
+  > "$HERE/_pij_neg.log" 2>&1; pij_neg_rc=$?
+if [ "$pij_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest_pij.log" || \
+   [ "$pij_pos_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "BODY_COUPLING_BORDERLINE"' "$CLI_ROOT/.workbuddy/evidence/propulsion-interval-20261212.json" || \
+   ! grep -q '"verified": false' "$CLI_ROOT/.workbuddy/evidence/propulsion-interval-20261212.json" || \
+   ! grep -q '"decision_basis": "observed_range"' "$CLI_ROOT/.workbuddy/evidence/propulsion-interval-20261212.json" || \
+   [ "$pij_neg_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "UNVERIFIED_MIXED_INSTRUMENTS"' "$CLI_ROOT/.workbuddy/evidence/propulsion-interval-neg-20261212.json"; then
+  echo "PROPULSION_INTERVAL_GATE_FAIL self=$pij_self_rc pos=$pij_pos_rc neg=$pij_neg_rc"
+  cat "$HERE"/_selftest_pij.log "$HERE"/_pij_pos.log "$HERE"/_pij_neg.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 10))
+fi
+rm -f "$HERE"/_selftest_pij.log "$HERE"/_pij_pos.log "$HERE"/_pij_neg.log
+
+echo "===== 4.92 低电状态机源码锚定：sha+分支+阈值派生+行为真值表（selftest 9 + 真判 1 = 10）====="
+LBJ="$HERE/../microduck-low-battery/md_low_battery_warn_judge.py"
+"$PY" -u "$LBJ" --selftest > "$HERE/_selftest_lbj.log" 2>&1; lbj_self_rc=$?
+"$PY" -u "$LBJ" --out "$CLI_ROOT/.workbuddy/evidence/low-battery-warn-judge-20261212.json" \
+  > "$HERE/_lbj_pos.log" 2>&1; lbj_pos_rc=$?
+# 真判必须 LOW_BATTERY_WARN_OK：18 锚点全在、14 行为 case 全过、阈值 7.00/7.16/60s。
+if [ "$lbj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 ALL_PASS' "$HERE/_selftest_lbj.log" || \
+   [ "$lbj_pos_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "LOW_BATTERY_WARN_OK"' "$CLI_ROOT/.workbuddy/evidence/low-battery-warn-judge-20261212.json" || \
+   ! grep -q '"total": 18' "$CLI_ROOT/.workbuddy/evidence/low-battery-warn-judge-20261212.json" || \
+   ! grep -q '"passed": 14' "$CLI_ROOT/.workbuddy/evidence/low-battery-warn-judge-20261212.json"; then
+  echo "LOW_BATTERY_WARN_GATE_FAIL self=$lbj_self_rc pos=$lbj_pos_rc"
+  cat "$HERE"/_selftest_lbj.log "$HERE"/_lbj_pos.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 10))
+fi
+rm -f "$HERE"/_selftest_lbj.log "$HERE"/_lbj_pos.log
+
+echo "===== 4.93 低电补丁刷后长期运行稳定性（selftest 17 + 真证据 1 + 负对照 1 = 19）====="
+LBL="$HERE/../microduck-low-battery/md_lowbat_longrun_probe_board.py"
+"$PY" -u "$LBL" --selftest > "$HERE/_selftest_lbl.log" 2>&1; lbl_self_rc=$?
+# 真判据取已落盘的正/负证据：错误 sha 必须 LONGRUN_UNVERIFIED（假绿必红）。
+# 另核对真证据关键不变量：sha 匹配、NRestarts=0、低电误报 0、控制环健康。
+if [ "$lbl_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 17/17 PASS' "$HERE/_selftest_lbl.log" || \
+   ! grep -q '"verdict": "LONGRUN_OK"' "$CLI_ROOT/.workbuddy/evidence/lowbat-longrun-20261212.json" || \
+   ! grep -q '"verdict": "LONGRUN_UNVERIFIED"' "$CLI_ROOT/.workbuddy/evidence/lowbat-longrun-neg-20261212.json" || \
+   ! grep -q '"sha_match": true' "$CLI_ROOT/.workbuddy/evidence/lowbat-longrun-20261212.json" || \
+   ! grep -q '"nrestarts": 0' "$CLI_ROOT/.workbuddy/evidence/lowbat-longrun-20261212.json" || \
+   ! grep -q '"low_battery_warn_hits": 0' "$CLI_ROOT/.workbuddy/evidence/lowbat-longrun-20261212.json" || \
+   ! grep -q '"health_ok": true' "$CLI_ROOT/.workbuddy/evidence/lowbat-longrun-20261212.json"; then
+  echo "LOW_BATTERY_LONGRUN_GATE_FAIL self=$lbl_self_rc"
+  cat "$HERE"/_selftest_lbl.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 19))
+fi
+rm -f "$HERE"/_selftest_lbl.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

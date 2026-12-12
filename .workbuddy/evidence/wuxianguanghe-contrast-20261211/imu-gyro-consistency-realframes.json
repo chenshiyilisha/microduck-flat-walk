@@ -20,7 +20,7 @@
     {
       "name": "capture_resolution",
       "status": "UNVERIFIED",
-      "detail": "帧间隔 p95=120.48 ms，15~30ms 有效对 0/268（需 p95≤20.0ms 才能 tick 级判）"
+      "detail": "帧间隔 p95=120.48 ms，15~30ms 有效对 0/268=0.0%（需≥95%；对齐 judge_block.py 逐帧口径，p95 仅诊断）"
     },
     {
       "name": "unphysical_rate",

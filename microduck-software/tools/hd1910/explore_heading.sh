@@ -127,7 +127,7 @@ meta={
   # E4-5: declare the single-variable override here. The EFFECTIVE resolved
   # window is NOT copied from this string -- it is read back from tyro by
   # train_heading_variant.py into heading_meta_<run>.json under
-  # `resampling_time_range_effective`. Keep declaration and evidence separate:
+  # resampling_time_range_effective. Keep declaration and evidence separate:
   # a declared override is not proof it took effect.
   'extra_args': '$EXTRA_ARGS',
   'ref': '$PLANT plant ($PLANT_ID) + heading closed loop (yaw gap fix)',
@@ -143,7 +143,8 @@ print('runmeta -> out/runmeta_${RUN}.json')
 LAST_STAGE="${HEADING_STAGE_ITERS##*,}"
 if [ "$LAST_STAGE" -ge "$ITERS" ]; then
   echo "FAIL: --heading-stage-iters last mark $LAST_STAGE >= iters $ITERS;" \
-       "the tracking phase would never activate" >&2
+       "the tracking phase would never activate (use ITERS>=3000 with the" \
+       "default stages, or shorten HEADING_STAGE_ITERS)" >&2
   exit 2
 fi
 echo "heading: hold=$HEADING_HOLD tracking=$HEADING_TRACKING clip=$ANG_VEL_Z_CLIP" \

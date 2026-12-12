@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -185,8 +186,8 @@ def plant_check(preset: dict) -> str:
 
 
 def build_cmd(run_dir: Path, ckpt: Path, done: int, remaining: int,
-              run_name: str, envs: int) -> list[str]:
-    return [
+              run_name: str, envs: int, extra_args: str = "") -> list[str]:
+    cmd = [
         sys.executable, str(TRAIN),
         *RECIPE,
         "--resume-offset", str(done),
@@ -197,6 +198,14 @@ def build_cmd(run_dir: Path, ckpt: Path, done: int, remaining: int,
         "--agent.run-name", run_name,
         "--env.scene.num-envs", str(envs),
     ]
+    # Single-variable fine-tune overrides (e.g. a narrower twist resampling
+    # window) are appended verbatim, like explore_heading.sh's EXTRA_ARGS.
+    # shlex keeps quoted values intact without invoking a shell. The trainer
+    # writes the EFFECTIVE resolved value to heading_meta_<run_name>.json; the
+    # caller gates it with resampling_gate.py instead of trusting this string.
+    if extra_args:
+        cmd.extend(shlex.split(extra_args))
+    return cmd
 
 
 def main() -> int:
@@ -209,6 +218,11 @@ def main() -> int:
     ap.add_argument("--run-name", default=None,
                     help="name for the continued run (default <orig>_resume<iter>)")
     ap.add_argument("--envs", type=int, default=4096)
+    ap.add_argument("--extra-args", default="",
+                    help="single-variable tyro overrides appended verbatim, e.g. "
+                         "'--env.commands.twist.resampling-time-range 0.1,0.5'. "
+                         "The effective value is read back from heading_meta and "
+                         "gated after the run; a declaration alone is not proof.")
     ap.add_argument("--plant", choices=sorted(PLANT_PRESETS), default="p3",
                     help="target plant (default p3 = kp5; p8 = kp8, the deploy target)")
     ap.add_argument("--skip-plant-check", action="store_true")
@@ -279,11 +293,30 @@ def main() -> int:
         print(f"plant      : {plant_check(preset)}  (--plant {a.plant})")
 
     run_name = a.run_name or f"{run_dir.name.split('_', 2)[-1]}_resume{done}"
-    cmd = build_cmd(run_dir, ckpt, done, remaining, run_name, a.envs)
+    cmd = build_cmd(run_dir, ckpt, done, remaining, run_name, a.envs, a.extra_args)
 
     print(f"\ndone {done} / {a.target} -> this launch trains {remaining} more iterations")
     print(" " + " ".join(cmd))
     print()
+
+    def gate_effective() -> int:
+        """Reconcile declared overrides with the trainer's effective readback."""
+        if not a.extra_args or "--env.commands.twist.resampling-time-range" not in a.extra_args:
+            return 0
+        check_flag = ("--check-all"
+                      if "--env.rewards.track_linear_velocity.params.std" in a.extra_args
+                      else "--check")
+        meta = ROOT / "out" / f"heading_meta_{run_name}.json"
+        gate = ROOT / "tools" / "hd1910" / "resampling_gate.py"
+        r = subprocess.run(
+            [sys.executable, str(gate), check_flag, "--meta", str(meta),
+             "--extra-args", a.extra_args],
+            cwd=ROOT,
+        )
+        if r.returncode != 0:
+            print(f"FAIL: declared fine-tune override did not take effect "
+                  f"(gate rc={r.returncode}, meta={meta})", file=sys.stderr)
+        return r.returncode
 
     if not a.launch:
         # Dry-run the real command through the real script, so CLI acceptance and the
@@ -291,10 +324,16 @@ def main() -> int:
         r = subprocess.run([*cmd, "--dry-run"], cwd=ROOT)
         if r.returncode != 0:
             raise SystemExit(f"dry-run rejected the resume command (rc={r.returncode})")
+        rc = gate_effective()
+        if rc:
+            return rc
         print("dry-run accepted the resume command. Re-run with --launch to train.")
         return 0
 
-    return subprocess.run(cmd, cwd=ROOT).returncode
+    rc = subprocess.run(cmd, cwd=ROOT).returncode
+    if rc:
+        return rc
+    return gate_effective()
 
 
 if __name__ == "__main__":

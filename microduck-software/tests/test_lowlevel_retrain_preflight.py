@@ -105,6 +105,46 @@ def test_grade_no_override_still_records_default():
     assert not g2["passed"] and g2["verdict"] == "FAIL_MISSING_EFFECTIVE"
 
 
+# ── reward-std effective gate (single-variable fine-tune) ────────────────────
+
+STD_OPT = "--env.rewards.track_linear_velocity.params.std 0.22360679775"
+
+
+def test_declared_reward_std_parses_only_its_own_flag():
+    assert rg.declared_reward_std(f"{OPT} {STD_OPT}") == 0.22360679775
+    assert rg.declared_reward_std("--env.scene.num-envs 4096") is None
+    with pytest.raises(ValueError):
+        rg.declared_reward_std("--env.rewards.track_linear_velocity.params.std 0")
+
+
+def test_grade_reward_std_match_and_negative_controls():
+    s = rg.grade_reward_std(
+        {"track_linear_velocity_std_effective": 0.22360679775}, STD_OPT)
+    assert s["passed"] and s["verdict"] == "PASS_OVERRIDE_TOOK_EFFECT"
+    # declared but the cfg object was never overridden -> must go RED
+    old = rg.grade_reward_std(
+        {"track_linear_velocity_std_effective": 0.31622776601683794}, STD_OPT)
+    assert not old["passed"] and old["verdict"] == "FAIL_MISMATCH"
+    # old trainer without the new field -> must go RED, never a guessed default
+    missing = rg.grade_reward_std({}, STD_OPT)
+    assert not missing["passed"] and missing["verdict"] == "FAIL_MISSING_EFFECTIVE"
+    bad = rg.grade_reward_std({"track_linear_velocity_std_effective": "0.22"}, STD_OPT)
+    assert not bad["passed"] and bad["verdict"] == "FAIL_BAD_EFFECTIVE"
+
+
+def test_cli_check_all_std_mismatch_rc6(tmp_path):
+    meta = _write_meta(tmp_path, [0.1, 0.5])
+    d = json.loads(Path(meta).read_text(encoding="utf-8"))
+    d["track_linear_velocity_std_effective"] = 0.316227766
+    Path(meta).write_text(json.dumps(d), encoding="utf-8")
+    r = subprocess.run([str(PY), str(HD / "resampling_gate.py"), "--check-all",
+                        "--meta", meta, "--extra-args", f"{OPT} {STD_OPT}"],
+                       capture_output=True, text=True)
+    assert r.returncode == 6
+    assert "FAIL_MISMATCH" in r.stdout
+    assert "reward_std_gate" in r.stdout
+
+
 # ── CLI as a real subprocess (catches argparse drift, E2-style lesson) ───────
 
 def _write_meta(tmp_path, effective, *, omit=False):
@@ -190,16 +230,22 @@ def test_dryrun_records_resampling_effective(tmp_path):
     assert r.returncode == 0, r.stderr[-800:]
     md = json.loads((ROOT / "out" / f"heading_meta_{name_d}.json").read_text(encoding="utf-8"))
     assert md["resampling_time_range_effective"] == [3.0, 8.0]
+    assert md["track_linear_velocity_std_effective"] == 0.31622776601683794
     assert "resampling_time_range (effective): [3.0, 8.0]" in r.stdout
 
-    # override
+    # override: both the command window and the reward std are read back from
+    # the SAME cfg object the env is built from, not from the CLI declaration.
     name_o = "lhpreflight_override"
     r = subprocess.run(base + ["--agent.run-name", name_o,
-                               "--env.commands.twist.resampling-time-range", "0.1,0.5"],
+                               "--env.commands.twist.resampling-time-range", "0.1,0.5",
+                               "--env.rewards.track_linear_velocity.params.std",
+                               "0.22360679775"],
                        cwd=ROOT, env=runenv, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-800:]
     mo = json.loads((ROOT / "out" / f"heading_meta_{name_o}.json").read_text(encoding="utf-8"))
     assert mo["resampling_time_range_effective"] == [0.1, 0.5]
+    assert mo["track_linear_velocity_std_effective"] == 0.22360679775
+    assert rg.grade_reward_std(mo, STD_OPT)["passed"]
 
     # malformed (space-separated tuple) -> tyro refuses
     r = subprocess.run(base + ["--agent.run-name", "lhpreflight_bad",

@@ -101,7 +101,9 @@ SOURCES = {
     },
     "our_main_telemetry": {
         "path": f"{CTRL}/robotd/src/main.rs",
-        "sha256": "2abc9861517cdf297ef917ad7ad85dddd0559840a9060da12fc561e339c3c94f",
+        # 2026-12-12 合法变更：同文件新增低电提示，原 sha 2abc9861… 见
+        # main.rs.bak-lowbat-20261212；thermal 遥测锚点未动，历史证据 sha 不回写。
+        "sha256": "92f923566967b55fe5d3578d3848535e99b4d76f90a81d47eac89a8271802405",
         "anchors": [
             "fn motor_thermal(&self) -> Option<proto::MotorThermal>",
             "pub struct MotorThermal {",

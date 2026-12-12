@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -60,6 +61,45 @@ def declared_window(extra_args: str) -> list[float] | None:
     if len(nums) < 2:
         raise ValueError(f"cannot parse two floats from declared value {m.group(1)!r}")
     return [float(nums[0]), float(nums[1])]
+
+
+_STD_FLAG_RE = re.compile(
+    r"--env\.rewards\.track[-_]linear[-_]velocity\.params\.std\s+([0-9.eE+-]+)"
+)
+
+
+def declared_reward_std(extra_args: str) -> float | None:
+    """Return the DECLARED velocity-tracking reward std, or None if absent."""
+    m = _STD_FLAG_RE.search(extra_args or "")
+    if not m:
+        return None
+    try:
+        value = float(m.group(1))
+    except ValueError as e:
+        raise ValueError(f"cannot parse reward std from {m.group(1)!r}") from e
+    if not math.isfinite(value) or value <= 0.0:
+        raise ValueError(f"reward std must be finite and > 0, got {value}")
+    return value
+
+
+def grade_reward_std(meta: dict, extra_args: str) -> dict:
+    """Reconcile declared reward-std override with the trainer's effective readback."""
+    declared = declared_reward_std(extra_args)
+    effective = meta.get("track_linear_velocity_std_effective")
+    result: dict = {"declared": declared, "effective": effective, "passed": True}
+    if declared is None:
+        result["verdict"] = "PASS_NO_OVERRIDE"
+        return result
+    if effective is None:
+        result["verdict"] = "FAIL_MISSING_EFFECTIVE"
+    elif not isinstance(effective, (int, float)) or not math.isfinite(float(effective)):
+        result["verdict"] = "FAIL_BAD_EFFECTIVE"
+    elif abs(float(effective) - declared) > 1e-9 * max(1.0, abs(declared)):
+        result["verdict"] = "FAIL_MISMATCH"
+    else:
+        result["verdict"] = "PASS_OVERRIDE_TOOK_EFFECT"
+    result["passed"] = result["verdict"].startswith("PASS")
+    return result
 
 
 def _valid_window(value: Any) -> bool:
@@ -114,16 +154,20 @@ def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true",
                     help="reconcile declared EXTRA_ARGS with the meta's effective value")
+    ap.add_argument("--check-all", action="store_true",
+                    help="also reconcile the velocity-tracking reward std override")
     ap.add_argument("--meta", required=True, help="path to heading_meta_<run>.json")
     ap.add_argument("--extra-args", default="",
                     help="the wrapper's EXTRA_ARGS string containing the declaration")
     args = ap.parse_args(argv)
 
-    if not args.check:
-        ap.error("pass --check")
+    if not (args.check or args.check_all):
+        ap.error("pass --check or --check-all")
 
     try:
-        declared = declared_window(args.extra_args)
+        declared_window(args.extra_args)
+        if args.check_all:
+            declared_reward_std(args.extra_args)
     except ValueError as e:
         print(f"FAIL: malformed declared override: {e}", file=sys.stderr)
         return 6
@@ -134,7 +178,13 @@ def _main(argv: list[str] | None = None) -> int:
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     g = grade(meta, args.extra_args)
     print(f"resampling_gate: {g['verdict']} declared={g['declared']} effective={g['effective']}")
-    return 0 if g["passed"] else 6
+    if not g["passed"]:
+        return 6
+    if args.check_all:
+        s = grade_reward_std(meta, args.extra_args)
+        print(f"reward_std_gate: {s['verdict']} declared={s['declared']} effective={s['effective']}")
+        return 0 if s["passed"] else 6
+    return 0
 
 
 if __name__ == "__main__":

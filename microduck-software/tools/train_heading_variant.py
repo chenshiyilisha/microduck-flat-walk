@@ -581,6 +581,23 @@ def main() -> int:
     )
 
     cmd = args.env.commands["twist"]
+    # Effective velocity-tracking reward std, read from the SAME cfg object the
+    # env is built from. A declared --env.rewards...std override in passthrough
+    # is only a claim; this field is the evidence (mirrors the way the twist
+    # resampling window is recorded below). Missing term -> None, never a
+    # guessed default.
+    _track_reward = None
+    try:
+        _track_reward = args.env.rewards.get("track_linear_velocity")
+    except AttributeError:
+        pass
+    track_linear_velocity_std_effective = (
+        float(_track_reward.params["std"])
+        if _track_reward is not None
+        and getattr(_track_reward, "params", None) is not None
+        and "std" in _track_reward.params
+        else None
+    )
     before = read_heading_state(args.env)
 
     # Declarative only: --resume-offset feeds this script's stage validation, it does
@@ -828,6 +845,9 @@ def main() -> int:
         # 10 h run can be pre-flighted for the window it will actually train on.
         # Purely additive: absent an override this is the task default (3.0, 8.0).
         "resampling_time_range_effective": list(cmd.resampling_time_range),
+        # Same contract as above, for the velocity-tracking reward std: the
+        # effective value comes from args.env, not from the declared CLI string.
+        "track_linear_velocity_std_effective": track_linear_velocity_std_effective,
         # Reproducibility block: git commit + uncommitted-diff fingerprint + seed
         # + dependency versions. Lets a good run be identified and re-run later.
         "provenance": capture_provenance(ROOT),
@@ -876,6 +896,8 @@ def main() -> int:
     # on" without parsing JSON. The machine-checked gate reads the meta.
     print(f"command resampling_time_range (effective): "
           f"{list(cmd.resampling_time_range)}")
+    print(f"track_linear_velocity std (effective): "
+          f"{track_linear_velocity_std_effective}")
     print(f"heading meta -> {meta_path}")
 
     if known.dry_run:

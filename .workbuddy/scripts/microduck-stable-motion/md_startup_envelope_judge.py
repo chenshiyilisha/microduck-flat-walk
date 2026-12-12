@@ -93,7 +93,10 @@ SOURCES = {
     },
     "patched_main": {
         "path": f"{FULL}/robotd/src/main.rs",
-        "sha256": "2abc9861517cdf297ef917ad7ad85dddd0559840a9060da12fc561e339c3c94f",
+        # 2026-12-12 合法变更：同一文件新增低电提示（7.00V/7.16V alarm 队列），
+        # 原 sha 2abc9861… 备份在 main.rs.bak-lowbat-20261212；下方包络/HOME_RAMP
+        # 锚点逐字仍在，旧包络证据文件保留历史 sha 不回写。
+        "sha256": "92f923566967b55fe5d3578d3848535e99b4d76f90a81d47eac89a8271802405",
         "anchors": [
             'let startup_envelope = policy_label == "homing";',
             "safety.apply_envelope(targets, hold, gain, startup_envelope)",
