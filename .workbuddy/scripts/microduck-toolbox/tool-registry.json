@@ -2109,12 +2109,37 @@
       },
       "evidence": ".workbuddy/evidence/tof-recovery-evidence-20261213.json",
       "note": "2026-12-13 18:4x 用户物理重插 ToF 排线后连板只读复验。复验事实：journal 无12-13新日志(tofd内部状态一直up,重插只修好物理层未发生down→up转换故不打新日志,与'状态up但0帧'吻合非矛盾);决定性证据=探针订阅抓帧:8帧会话(seq20468→20475/14.86Hz/4zone)、30帧稳定性会话(seq22019→22048完全连续无丢帧/帧间隔63.9-75.2ms均值66.5ms≈15Hz/near_center14-19cm真实读数),两会话seq从20475增至22019(+1544)⇒tofd持续推帧非瞬时假象。结论:候选A接线/接触根因确认,重插为对症修复,失效→重插→恢复因果链一手闭合。核心延续online≠可用纪律:判恢复要求'有帧+seq连续+15Hz+距离有效'非只看sensor online。本离线判定器不连板,校验两份证据自洽(seq连续/频率/帧数/zones/sensor online/跨会话递增),自检5/5含4负对照(seq断档/帧数不足/频率错/zones缺失必红)真判TOF_RECOVERY_EVIDENCE_OK consistent=True seq_grew=True。诚实:修复传感器≠可驱动双腿(torque off/零位未重校物理门独立,复用sensor-degradation口径);长期数小时稳定与端到端避障未验证;分区阈值工程初值须现场标定;零刷机/零写寄存器/零intent/零torque;ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "proximity-layer-evidence",
+      "dir": "microduck-stable-motion",
+      "name": "ToF决策层板上落地证据判定",
+      "triggers": [
+        "ToF",
+        "决策层",
+        "避障",
+        "跟随",
+        "proximity",
+        "刷机",
+        "举证",
+        "举一反三"
+      ],
+      "access": "offline",
+      "entry": "md_proximity_layer_evidence_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_proximity_layer_evidence_judge.py --out $ROOT/.workbuddy/evidence/proximity-layer-evidence-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_proximity_layer_evidence_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_proximity_layer_evidence_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_proximity_layer_evidence_judge.py --out $ROOT/.workbuddy/evidence/proximity-layer-evidence-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/proximity-layer-evidence-20261213.json",
+      "note": "2026-12-13 用户'上吧'授权+选'分档先软件层'。写 robotd 固件新增 proximity 决策层模块 (robotd/src/proximity.rs):复用 kinematics::hand::Tracker + tof.stream(broadcast多订阅者，与theremin并存不冲突)+freshness gate 500ms，fresh目标→avoid(<0.20m)/follow(0.20-0.60m)/idle 决策，输出 robot.state.proximity 状态字段 + AVOID边沿 robot.sound(Alarm)。三档物理输出严格分级：本轮只做决策层(默认关→配置启用)，head_follow/drive 能力位固件写死false，torque off/零位未校/未站立物理门独立最高。官方一手:autonomous_behavior.md:17 freshness gating/:51 follow-the-leader。cargo board(zigbuild aarch64,查证Rust1.99 host cc会报--fix-cortex-a53-843419错)产物sha 17c83802…/7100736B,ELF aarch64+F02/低电/wake-greet/proximity四标记；受控刷机backup(dc4594bf回滚点)→verify(PRECHECK_OK)→flash(FLASH_OK,RPC healthy50.69Hz/errors0)。配置一手cmdline+drop-in证robotd读/etc/robot/feetech-ft5/robotd.toml(双写坑)，加[proximity]段enabled=true(工程初值须标定)。真机验证robot.state 20/20帧带proximity(follow,fresh,0.565m,9zones)+journal订阅VL53L5CX@15Hz。离线判定器自检6/6含5负对照(物理位泄漏/0帧/帧数篡改/非法action/follow无距离)真判PROXIMITY_LAYER_EVIDENCE_OK consistent=True。sha同步:改main.rs/proto/lib.rs触发6判据锚点(low_battery_warn/wake_greet/feature_candidate/startup_envelope/thermal_guard的EXPECT_MAIN_SHA 6b6b2aa8→8bf5662d,imu_frozen的EXPECT_IPC_SHA74479b7c→44bbc8e2),历史证据note不回写。诚实:决策层≠执行层,无物理驱动;head/drive下一档需到场+零位重校+站立;阈值工程初值;真避障/跟随行为未验证;ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2833,
+    "tool_criteria_current": 2840,
     "last_pass": "2026-12-12"
   },
   "common": {}

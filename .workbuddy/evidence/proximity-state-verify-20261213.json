@@ -1,0 +1,17 @@
+{
+  "action_histogram": {
+    "follow": 20
+  },
+  "collected_at_utc": "2026-12-13T11:17:23.076606+00:00",
+  "frames_with_proximity": 20,
+  "journal_proximity_lines": "Dec 13 19:16:14 microduck robotd[66104]: 2026-12-13T11:16:14.184679Z  INFO robotd::proximity: proximity: subscribed to depth stream sensor=Some(\"VL53L5CX\") unavailable=None hz=15\n",
+  "last_proximity": {
+    "action": "follow",
+    "fresh": true,
+    "range_m": 0.565,
+    "zones": 9
+  },
+  "provenance": "PROXIMITY_STATE_VERIFY_BOARD",
+  "runner_rc": 0,
+  "subscribe_error": null
+}

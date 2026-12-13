@@ -1,0 +1,26 @@
+{
+  "provenance": "PROXIMITY_SOURCE_SNAPSHOT_20261213",
+  "note": "源码树.upstream被gitignored；此快照让固件源码改动可追溯。改前sha main.rs=6b6b2aa8/proto=74479b7c(imu锚)。",
+  "files": {
+    "robotd/src/proximity.rs": {
+      "sha256": "59a12f767a5938f2160f28a3f6d1cbd60fef9fa51be731f0a1485389b5f73e60",
+      "bytes": 11909
+    },
+    "robotd/src/main.rs": {
+      "sha256": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
+      "bytes": 511527
+    },
+    "robotd/src/raw_stream.rs": {
+      "sha256": "940ce49605c451c3537ac7dae23f6621a53eb31c9a1f318e03a5b53f22524e70",
+      "bytes": 38777
+    },
+    "duck-ipc-proto/src/lib.rs": {
+      "sha256": "44bbc8e240fec7733d5ac0dfe982217a01d676fa7a984aef91d66139fefe33f6",
+      "bytes": 330613
+    },
+    "robotd-params/src/lib.rs": {
+      "sha256": "f24d987813ff90decc5288fbce1494f1e50956f8d3f07ac58cd62ceadbfb933b",
+      "bytes": 182424
+    }
+  }
+}

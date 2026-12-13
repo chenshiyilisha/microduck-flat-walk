@@ -104,7 +104,7 @@ SOURCES = {
         # 2026-12-12 合法变更：同文件新增低电提示，原 sha 2abc9861… 见
         # main.rs.bak-lowbat-20261212；thermal 遥测锚点未动，历史证据 sha 不回写。
         # 2026-12-12 再追加 F02 IMU冻结发声（sha b00ca812…），thermal 遥测锚点仍未动。
-        "sha256": "6b6b2aa86ed89b7ed7a6980c00412a6e115c8bb697cd60983b26f326a892e550",
+        "sha256": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
         "anchors": [
             "fn motor_thermal(&self) -> Option<proto::MotorThermal>",
             "pub struct MotorThermal {",

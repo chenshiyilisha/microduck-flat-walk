@@ -118,8 +118,8 @@
     },
     "our_main_telemetry": {
       "status": "PASS",
-      "sha256": "6b6b2aa86ed89b7ed7a6980c00412a6e115c8bb697cd60983b26f326a892e550",
-      "expect_sha256": "6b6b2aa86ed89b7ed7a6980c00412a6e115c8bb697cd60983b26f326a892e550",
+      "sha256": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
+      "expect_sha256": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
       "missing_anchors": [],
       "detail": "sha+锚点一致"
     }

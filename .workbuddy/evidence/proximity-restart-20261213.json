@@ -1,0 +1,21 @@
+{
+  "collected_at_utc": "2026-12-13T11:16:15.313068+00:00",
+  "post": {
+    "active": "active",
+    "bus_errors": 0,
+    "healthy": true,
+    "hz": 50.693374584381054,
+    "ticks": 83
+  },
+  "runner_rc": 0,
+  "start": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "stop": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  }
+}

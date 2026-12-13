@@ -1,0 +1,39 @@
+{
+  "collected_at_utc": "2026-12-13T11:13:28.429651+00:00",
+  "created_at_epoch": 1797160388.9648466,
+  "dest": "/home/radxa/microduck-proximity-backup-20261213",
+  "items": [
+    {
+      "archive": "/home/radxa/microduck-proximity-backup-20261213/opt__robot__fanhao.tar.gz",
+      "archive_bytes": 3125398,
+      "archive_sha256": "28830b6ce8b45f54cf676ac6cac56673d0b097b6226913f1e4ae4f639f6f0ee7",
+      "path": "/opt/robot/fanhao",
+      "status": "BACKED_UP",
+      "tar_rc": 0,
+      "tar_stderr": ""
+    },
+    {
+      "archive": "/home/radxa/microduck-proximity-backup-20261213/opt__robot__feetech-ft5-r5.tar.gz",
+      "archive_bytes": 39567102,
+      "archive_sha256": "eaba7ccde199d272a25a9acb6fa08b63efb52d7cde923d93c117a4a83a0fc115",
+      "path": "/opt/robot/feetech-ft5-r5",
+      "status": "BACKED_UP",
+      "tar_rc": 0,
+      "tar_stderr": ""
+    },
+    {
+      "archive": "/home/radxa/microduck-proximity-backup-20261213/etc__robot__feetech-ft5.tar.gz",
+      "archive_bytes": 3264,
+      "archive_sha256": "c3d5ee79f96ca9746bb5436ae6ae1e4c1f8496dc6997f005ed4a4184ba1e10fe",
+      "path": "/etc/robot/feetech-ft5",
+      "status": "BACKED_UP",
+      "tar_rc": 0,
+      "tar_stderr": ""
+    }
+  ],
+  "live_exe": "/opt/robot/fanhao/robotd",
+  "live_exe_sha256": "dc4594bf55b83231073f2e5605b91ccb40bb37448590199d78d3ed1886f6f49f",
+  "provenance": "PROXIMITY_FIRMWARE_PREFLASH_BACKUP",
+  "runner_rc": 0,
+  "service": "NRestarts=0\nExecMainStartTimestamp=Sun 2026-12-13 18:00:04 CST\nActiveState=active\n"
+}

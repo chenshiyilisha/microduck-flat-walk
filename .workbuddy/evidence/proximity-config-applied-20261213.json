@@ -1,0 +1,22 @@
+{
+  "all_fields_present": true,
+  "already_has_proximity": false,
+  "backup": "/etc/robot/feetech-ft5/robotd.toml.bak-proximity-20261213",
+  "block": [
+    "",
+    "[\"proximity\"]",
+    "\"enabled\" = true",
+    "\"avoid_m\" = 0.20",
+    "\"follow_m\" = 0.60",
+    "\"min_zones\" = 2",
+    "\"sound_on_avoid\" = true"
+  ],
+  "collected_at_utc": "2026-12-13T11:15:59.874470+00:00",
+  "enabled_line_present": true,
+  "path": "/etc/robot/feetech-ft5/robotd.toml",
+  "runner_rc": 0,
+  "sha_after": "ee452c04dcf121b18756df1a5fedb4ef09c63df3b04f6e2fe40e11cb0cbc048c",
+  "sha_backup": "3adeaee358e3ff5eba258b89418342052b5fa996437231c07f5af0eb6fafb047",
+  "sha_before": "3adeaee358e3ff5eba258b89418342052b5fa996437231c07f5af0eb6fafb047",
+  "status": "CONFIG_APPLIED"
+}

@@ -1,0 +1,61 @@
+{
+  "verdict": "PROXIMITY_LAYER_EVIDENCE_OK",
+  "date": "2026-12-13",
+  "n_ok": 6,
+  "n_checks": 6,
+  "checks": [
+    {
+      "name": "good_receiving",
+      "ok": true,
+      "desc": "20帧+订阅行+物理位false⇒判落地"
+    },
+    {
+      "name": "physical_leak_red",
+      "ok": true,
+      "desc": "drive_allowed=true=物理门泄漏⇒必红"
+    },
+    {
+      "name": "no_frame_red",
+      "ok": true,
+      "desc": "0帧⇒决策层未真正消费⇒必红"
+    },
+    {
+      "name": "count_mismatch_red",
+      "ok": true,
+      "desc": "帧数≠直方图总和⇒篡改⇒必红"
+    },
+    {
+      "name": "bad_action_red",
+      "ok": true,
+      "desc": "非法action标签⇒必红"
+    },
+    {
+      "name": "follow_no_distance_red",
+      "ok": true,
+      "desc": "follow但无距离⇒假绿⇒必红"
+    }
+  ],
+  "ship_verdict": "NOT_SHIPPABLE",
+  "flash_ok": true,
+  "rpc_ok": true,
+  "markers_no_regression": true,
+  "state_quality": {
+    "frames": 20,
+    "subscribe_ok": true,
+    "journal_subscribed": true,
+    "decision_receiving": true,
+    "action_histogram": {
+      "follow": 20
+    },
+    "last": {
+      "action": "follow",
+      "fresh": true,
+      "range_m": 0.565,
+      "zones": 9
+    },
+    "last_shape_ok": true,
+    "physical_flags_closed": true
+  },
+  "consistent": true,
+  "conclusion": "ToF 决策层板上闭环：刷入17c83802固件(四标记零回归+RPC健康)并启用[proximity]，robot.state 20/20帧带proximity决策(follow,fresh,0.565m,9zones)，journal证订阅VL53L5CX@15Hz。物理位head_follow/drive恒false=决策不含执行。zeros物理门未开。"
+}

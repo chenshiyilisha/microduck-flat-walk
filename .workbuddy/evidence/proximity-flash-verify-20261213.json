@@ -1,0 +1,42 @@
+{
+  "all_markers_ok": true,
+  "backup_verify": {
+    "bad": [],
+    "live_exe": "/opt/robot/fanhao/robotd",
+    "live_exe_sha256": "dc4594bf55b83231073f2e5605b91ccb40bb37448590199d78d3ed1886f6f49f",
+    "manifest_sha256": "7f7683719fff6a42c49f610451a106236cc84f1409cfb8ade7856cbe5231d739",
+    "ok": true
+  },
+  "binary_sha256_expected": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "collected_at_utc": "2026-12-13T11:14:25.699406+00:00",
+  "elf": {
+    "e_machine": 183,
+    "elf_class": 2,
+    "ok": true,
+    "reason": "aarch64"
+  },
+  "expected_sha256": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "f02_markers": {
+    "imu frozen warning cleared": true,
+    "imu frozen warning: queued one alarm": true
+  },
+  "lowbat_markers": {
+    "low battery warning cleared": true,
+    "low battery warning: queued one alarm": true
+  },
+  "new_binary": "/tmp/robotd-proximity-aarch64",
+  "new_sha256": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "provenance": "PROXIMITY_FIRMWARE_APPLY",
+  "proximity_markers": {
+    "proximity:": true,
+    "proximity: subscribed to depth stream": true
+  },
+  "runner_rc": 0,
+  "stage": "verify",
+  "status": "PRECHECK_OK",
+  "stderr": "",
+  "target": "/opt/robot/fanhao/robotd",
+  "wakegreet_markers": {
+    "wake greet: client returned after idle": true
+  }
+}

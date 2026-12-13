@@ -42,7 +42,7 @@ DEFAULT_UPSTREAM = ("E:/WorkBuddy/2026-10-23-08-26-15/.upstream/"
 # 2026-12-12: F02 IMU-frozen warning added on top of the low-battery patch.
 # New main.rs sha b00ca812... — low-battery fragments/behaviour unchanged (appended only).
 # Historical post-flash evidence for the aeeb9abd/92f92356 build is NOT rewritten.
-EXPECT_MAIN_SHA = "6b6b2aa86ed89b7ed7a6980c00412a6e115c8bb697cd60983b26f326a892e550"
+EXPECT_MAIN_SHA = "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0"
 EXPECT_MODEL_SHA = "98108bb15b9930c7096e5bfff032d7fb8effe6c39e8059d24f9a9ebed325df60"
 
 # Exact source fragments whose presence defines "the rule is still implemented".

@@ -1,0 +1,219 @@
+{
+  "all_markers_ok": true,
+  "backup_verify": {
+    "bad": [],
+    "live_exe": "/opt/robot/fanhao/robotd",
+    "live_exe_sha256": "dc4594bf55b83231073f2e5605b91ccb40bb37448590199d78d3ed1886f6f49f",
+    "manifest_sha256": "7f7683719fff6a42c49f610451a106236cc84f1409cfb8ade7856cbe5231d739",
+    "ok": true
+  },
+  "binary_sha256_expected": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "collected_at_utc": "2026-12-13T11:14:45.502306+00:00",
+  "elf": {
+    "e_machine": 183,
+    "elf_class": 2,
+    "ok": true,
+    "reason": "aarch64"
+  },
+  "expected_sha256": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "f02_markers": {
+    "imu frozen warning cleared": true,
+    "imu frozen warning: queued one alarm": true
+  },
+  "install": {
+    "err": "",
+    "rc": 0
+  },
+  "installed_f02_markers": {
+    "imu frozen warning cleared": true,
+    "imu frozen warning: queued one alarm": true
+  },
+  "installed_proximity_markers": {
+    "proximity:": true,
+    "proximity: subscribed to depth stream": true
+  },
+  "installed_sha256": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "installed_wg_markers": {
+    "wake greet: client returned after idle": true
+  },
+  "lowbat_markers": {
+    "low battery warning cleared": true,
+    "low battery warning: queued one alarm": true
+  },
+  "new_binary": "/tmp/robotd-proximity-aarch64",
+  "new_sha256": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "provenance": "PROXIMITY_FIRMWARE_APPLY",
+  "proximity_markers": {
+    "proximity:": true,
+    "proximity: subscribed to depth stream": true
+  },
+  "rpc_after": {
+    "active": "active",
+    "health": {
+      "result": {
+        "battery": {
+          "percent": 67.0833333333334,
+          "volts": 7.673333333333334
+        },
+        "bus": {
+          "consecutive_errors": 0,
+          "startup_failures": 0
+        },
+        "control_loop": {
+          "achieved_hz": 50.68967073918083,
+          "last_tick_age_ms": 14,
+          "missed": 0,
+          "target_hz": 50.0,
+          "ticks": 84
+        },
+        "cpu_temp_c": 57.222,
+        "cpu_throttle": {
+          "khz": 1800000,
+          "level": 0,
+          "max_khz": 1800000,
+          "max_level": 6
+        },
+        "healthy": true,
+        "imu": {
+          "consecutive_stale_blocks": 0,
+          "ready": true,
+          "stale_blocks": 0
+        },
+        "motors": {
+          "hottest": "left_hip_yaw",
+          "max_c": 18.0,
+          "mean_c": 16.2
+        }
+      },
+      "status": "OK"
+    },
+    "health_ok": true
+  },
+  "rpc_before": {
+    "health": {
+      "result": {
+        "battery": {
+          "percent": 66.11736061177216,
+          "volts": 7.657877769788354
+        },
+        "bus": {
+          "consecutive_errors": 0,
+          "startup_failures": 0
+        },
+        "control_loop": {
+          "achieved_hz": 49.955042567637,
+          "last_tick_age_ms": 13,
+          "missed": 25,
+          "target_hz": 50.0,
+          "ticks": 161217
+        },
+        "cpu_temp_c": 61.111,
+        "cpu_throttle": {
+          "khz": 1800000,
+          "level": 0,
+          "max_khz": 1800000,
+          "max_level": 6
+        },
+        "healthy": true,
+        "imu": {
+          "consecutive_stale_blocks": 0,
+          "ready": true,
+          "stale_blocks": 0
+        },
+        "motors": {
+          "hottest": "left_hip_yaw",
+          "max_c": 18.0,
+          "mean_c": 16.2
+        }
+      },
+      "status": "OK"
+    },
+    "policies": {
+      "result": {
+        "enabled": true,
+        "homed": false,
+        "mode": "walk",
+        "sitting": false,
+        "skills": [
+          "roulade",
+          "kick_left",
+          "kick_right",
+          "roller_stand"
+        ],
+        "slots": [
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx",
+            "slot": "walk"
+          },
+          {
+            "error": null,
+            "origin": null,
+            "overridden": true,
+            "path": null,
+            "slot": "stand"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/1c94934c6421ec72ed48079cea749668/policy.onnx",
+            "slot": "sitstand"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx",
+            "slot": "ground_pick"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx",
+            "slot": "kick_left"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx",
+            "slot": "kick_right"
+          },
+          {
+            "error": null,
+            "origin": "local",
+            "overridden": true,
+            "path": "/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx",
+            "slot": "roulade"
+          }
+        ]
+      },
+      "status": "OK"
+    }
+  },
+  "runner_rc": 0,
+  "stage": "flash",
+  "start": {
+    "err": "",
+    "rc": 0
+  },
+  "status": "FLASH_OK",
+  "stderr": "",
+  "stop": {
+    "err": "",
+    "rc": 0
+  },
+  "target": "/opt/robot/fanhao/robotd",
+  "target_mode_owner": {
+    "group": "root",
+    "mode": "755",
+    "owner": "root"
+  },
+  "wakegreet_markers": {
+    "wake greet: client returned after idle": true
+  }
+}

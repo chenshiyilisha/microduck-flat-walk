@@ -1403,16 +1403,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续3：新增 autonomous-state-feasibility 工具（行为层16状态门控），台账 80→81。
 # 2026-12-13 续4：新增 tof-rootcause-evidence 工具（板级证据自洽判定），台账 81→82。
 # 2026-12-13 续5：新增 tof-recovery-evidence 工具（重插恢复证据自洽判定），台账 82→83。
+# 2026-12-13 续6：新增 proximity-layer-evidence 工具（决策层板上落地判定），台账 83→84。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 83 tools（2026-12-13 续5：新增 tof-recovery-evidence，82→83）；
+# 真查询：台账 --list 必须含 84 tools（2026-12-13 续6：新增 proximity-layer-evidence，83→84）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '83 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '84 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2630,6 +2631,27 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 6))
 fi
 rm -f "$HERE"/_selftest_tr.log "$HERE"/_selftest_tr_judge.log
+
+echo "===== 4.125 ToF决策层板上落地证据判定（selftest 6 + 真判 1 = 7）====="
+# 2026-12-13 刷入 proximity 决策层固件(sha 17c83802…)并启用[proximity]：板级只读验证
+# robot.state 20/20帧带proximity决策(follow,fresh,0.565m,9zones)+journal订阅VL53L5CX@15Hz。
+# 本离线判定器校验刷机/验证证据自洽；物理位head_follow/drive恒false(决策不含执行)必守。
+PX="$HERE/../microduck-stable-motion/md_proximity_layer_evidence_judge.py"
+"$PY" -u "$PX" --selftest > "$HERE/_selftest_px.log" 2>&1; px_self_rc=$?
+"$PY" -u "$PX" --out "$CLI_ROOT/.workbuddy/evidence/proximity-layer-evidence-20261213.json" \
+  > "$HERE/_selftest_px_judge.log" 2>&1; px_judge_rc=$?
+if [ "$px_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_px.log" || \
+   [ "$px_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "PROXIMITY_LAYER_EVIDENCE_OK"' "$CLI_ROOT/.workbuddy/evidence/proximity-layer-evidence-20261213.json" || \
+   ! grep -q '"consistent": true' "$CLI_ROOT/.workbuddy/evidence/proximity-layer-evidence-20261213.json" || \
+   ! grep -q '"physical_flags_closed": true' "$CLI_ROOT/.workbuddy/evidence/proximity-layer-evidence-20261213.json"; then
+  echo "PROXIMITY_LAYER_EVIDENCE_GATE_FAIL self=$px_self_rc judge=$px_judge_rc"
+  cat "$HERE"/_selftest_px.log "$HERE"/_selftest_px_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 7))
+fi
+rm -f "$HERE"/_selftest_px.log "$HERE"/_selftest_px_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
