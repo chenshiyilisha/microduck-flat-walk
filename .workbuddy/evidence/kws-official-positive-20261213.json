@@ -1,0 +1,113 @@
+{
+  "kind": "OFFICIAL_POSITIVE_CONTROL_DEPLOY",
+  "verified": "2026-12-13",
+  "uploaded": [
+    "keywords.txt",
+    "en_0.wav",
+    "en_1.wav",
+    "zh_0.wav",
+    "zh_1.wav",
+    "zh_2.wav",
+    "zh_3.wav",
+    "zh_4.wav",
+    "zh_5.wav",
+    "zh_6.wav"
+  ],
+  "upload_count": 10,
+  "runner_rc": 0,
+  "result": {
+    "kind": "OFFICIAL_TEST_WAV_POSITIVE_CONTROL_BOARD",
+    "bin": true,
+    "kw_exists": true,
+    "model_exists": true,
+    "wavs": [
+      {
+        "wav": "en_0.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "en_1.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_0.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_1.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_2.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_3.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_4.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_5.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_6.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      }
+    ],
+    "total_wavs": 9,
+    "wavs_ok": 9,
+    "total_hits": 0,
+    "unique_keywords": [],
+    "verdict": "OFFICIAL_POSITIVE_NO_HIT",
+    "honesty": "官方真人录音在我方板上 worker(int8)命中→证明模型/关键词/解码链 aarch64 可用；不等于用户现场喊话命中、不等于误唤醒率、不等于功耗；未接线到动作。",
+    "safety": {
+      "autostart": false,
+      "touches_robotd": false,
+      "torque": false,
+      "intent": false,
+      "config_change": false,
+      "flash": false
+    }
+  },
+  "collected_at_utc": "2026-12-13T11:54:16.103394+00:00"
+}

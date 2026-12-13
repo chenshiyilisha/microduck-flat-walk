@@ -1404,16 +1404,18 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续4：新增 tof-rootcause-evidence 工具（板级证据自洽判定），台账 81→82。
 # 2026-12-13 续5：新增 tof-recovery-evidence 工具（重插恢复证据自洽判定），台账 82→83。
 # 2026-12-13 续6：新增 proximity-layer-evidence 工具（决策层板上落地判定），台账 83→84。
+# 2026-12-13 续7：新增 thermal-throttle-warn 工具（SoC热降频提示前提+规格判据），台账 84→85。
+# 2026-12-13 续8：新增 kws-positive-fix 工具（KWS真人正对照根因修复判定），台账 85→86。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 84 tools（2026-12-13 续6：新增 proximity-layer-evidence，83→84）；
+# 真查询：台账 --list 必须含 86 tools（2026-12-13 续8：新增 kws-positive-fix，85→86）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '84 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '86 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2652,6 +2654,46 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 7))
 fi
 rm -f "$HERE"/_selftest_px.log "$HERE"/_selftest_px_judge.log
+
+# 2026-12-13 续7：SoC 热降频提示前提+规格判据（360审计B-4，一手核实读数有/消费链无）。
+# 只判"前提成立+规格自洽+物理门关闭"，不实现不刷机；真降频发声/听感 UNVERIFIED。
+TTW="$HERE/../microduck-stable-motion/md_thermal_throttle_warn_judge.py"
+"$PY" -u "$TTW" --selftest > "$HERE/_selftest_ttw.log" 2>&1; ttw_self_rc=$?
+"$PY" -u "$TTW" --out "$CLI_ROOT/.workbuddy/evidence/thermal-throttle-premise-20261213.json" \
+  > "$HERE/_selftest_ttw_judge.log" 2>&1; ttw_judge_rc=$?
+if [ "$ttw_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest_ttw.log" || \
+   [ "$ttw_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "THERMAL_THROTTLE_WARN_PREMISE_AND_SPEC_OK"' "$CLI_ROOT/.workbuddy/evidence/thermal-throttle-premise-20261213.json" || \
+   ! grep -q '"status": "ROBOTD_NO_CONSUMER_CONFIRMED"' "$CLI_ROOT/.workbuddy/evidence/thermal-throttle-premise-20261213.json" || \
+   ! grep -q '"physical_gate_closed": true' "$CLI_ROOT/.workbuddy/evidence/thermal-throttle-premise-20261213.json" || \
+   ! grep -q '"walk_disable": false' "$CLI_ROOT/.workbuddy/evidence/thermal-throttle-premise-20261213.json"; then
+  echo "THERMAL_THROTTLE_WARN_GATE_FAIL self=$ttw_self_rc judge=$ttw_judge_rc"
+  cat "$HERE"/_selftest_ttw.log "$HERE"/_selftest_ttw_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 10))
+fi
+rm -f "$HERE"/_selftest_ttw.log "$HERE"/_selftest_ttw_judge.log
+
+# 2026-12-13 续8：KWS 真人正对照根因修复判定（查一手官方 rust example 修 tail padding bug）。
+# 板上 9 wav 命中 10 个官方期望词、静音零误报、单文件可回滚；现场喊话/误唤醒率/功耗仍 UNVERIFIED。
+KPF="$HERE/../microduck-stable-motion/md_kws_positive_fix_judge.py"
+"$PY" -u "$KPF" --selftest > "$HERE/_selftest_kpf.log" 2>&1; kpf_self_rc=$?
+"$PY" -u "$KPF" --out "$CLI_ROOT/.workbuddy/evidence/kws-positive-fix-20261213.json" \
+  > "$HERE/_selftest_kpf_judge.log" 2>&1; kpf_judge_rc=$?
+if [ "$kpf_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 ALL_PASS' "$HERE/_selftest_kpf.log" || \
+   [ "$kpf_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "KWS_POSITIVE_FIX_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-positive-fix-20261213.json" || \
+   ! grep -q '"n_ok": 26' "$CLI_ROOT/.workbuddy/evidence/kws-positive-fix-20261213.json" || \
+   ! grep -q '"physical_gate_closed": true' "$CLI_ROOT/.workbuddy/evidence/kws-positive-fix-20261213.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$CLI_ROOT/.workbuddy/evidence/kws-positive-fix-20261213.json"; then
+  echo "KWS_POSITIVE_FIX_GATE_FAIL self=$kpf_self_rc judge=$kpf_judge_rc"
+  cat "$HERE"/_selftest_kpf.log "$HERE"/_selftest_kpf_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 12))
+fi
+rm -f "$HERE"/_selftest_kpf.log "$HERE"/_selftest_kpf_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

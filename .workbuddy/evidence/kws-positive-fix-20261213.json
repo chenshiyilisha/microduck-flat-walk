@@ -1,0 +1,151 @@
+{
+  "verdict": "KWS_POSITIVE_FIX_OK",
+  "n_ok": 26,
+  "n_checks": 26,
+  "checks": [
+    {
+      "name": "official_example_sha",
+      "ok": true,
+      "detail": "8b5645a207223d061f2cd67cfb6abaf9ce7ff31abbaf8e37df02b034e4e61a23"
+    },
+    {
+      "name": "official_frag_0",
+      "ok": true,
+      "detail": "let tail_padding = vec![0.0f32; (wave.sample_rate() / 2) as "
+    },
+    {
+      "name": "official_frag_1",
+      "ok": true,
+      "detail": "stream.accept_waveform(wave.sample_rate(), &tail_padding);"
+    },
+    {
+      "name": "official_frag_2",
+      "ok": true,
+      "detail": "while kws.is_ready(&stream) {"
+    },
+    {
+      "name": "official_frag_3",
+      "ok": true,
+      "detail": "if let Some(result) = kws.get_result(&stream) {"
+    },
+    {
+      "name": "official_frag_4",
+      "ok": true,
+      "detail": "kws.reset(&stream);"
+    },
+    {
+      "name": "new_worker_frag_0",
+      "ok": true,
+      "detail": "let tail_padding = vec![0.0f32; (SAMPLE_RATE / 2) as usize];"
+    },
+    {
+      "name": "new_worker_frag_1",
+      "ok": true,
+      "detail": "stream.accept_waveform(SAMPLE_RATE, &tail_padding);"
+    },
+    {
+      "name": "new_worker_frag_2",
+      "ok": true,
+      "detail": "while spotter.is_ready(&stream) {"
+    },
+    {
+      "name": "new_worker_frag_3",
+      "ok": true,
+      "detail": "if let Some(r) = spotter.get_result(&stream) {"
+    },
+    {
+      "name": "new_worker_frag_4",
+      "ok": true,
+      "detail": "spotter.reset(&stream);"
+    },
+    {
+      "name": "old_bug_no_tailpad",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "old_bug_get_result_outside_loop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "apply_stage",
+      "ok": true,
+      "detail": "apply"
+    },
+    {
+      "name": "verdict_pass",
+      "ok": true,
+      "detail": "OFFICIAL_POSITIVE_PASS"
+    },
+    {
+      "name": "wavs_all_ok",
+      "ok": true,
+      "detail": "9/9"
+    },
+    {
+      "name": "total_hits_10",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "keywords_match_official",
+      "ok": true,
+      "detail": "got=['LIGHT_UP', 'LOVELY_CHILD', '周望军', '女儿', '文森特卡索', '朱丽楠', '法国', '落实', '蒋友伯', '见面会'] missing=[] extra=[]"
+    },
+    {
+      "name": "no_failed_wav",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "silence_still_no_hit",
+      "ok": true,
+      "detail": "{\"event\":\"KWS_NONE\",\"tag\":\"/opt/robot/kws/test_silence.wav\"}"
+    },
+    {
+      "name": "no_flash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no_intent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no_torque",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no_autostart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "backup_old_sha",
+      "ok": true,
+      "detail": "e425cae2dad3fd14299fc3c38c86f42562c0a8d12716f25546207db3285a"
+    },
+    {
+      "name": "new_sha_on_board",
+      "ok": true,
+      "detail": "1953245a7c8edd2a4a284dec6f4ba1c0a06663020cf80b35b73e6ef96b3e"
+    }
+  ],
+  "n_pass": 26,
+  "proven": [
+    "官方真人 test_wavs 在我方板上(修后 worker+int8 模型)命中 10 个官方期望关键词",
+    "根因=worker 解码缺 0.5s tail padding + get_result 循环外只调一次（一手官方 example 对照）",
+    "修复为单文件可回滚替换，静音仍零误报"
+  ],
+  "not_proven": [
+    "用户现场喊 小鸭小鸭/小智同学 命中（需现场人声）",
+    "误唤醒率/功耗（需长时统计+电流表）",
+    "live 常听链（aic3104 capture 被 plughw arecord 独占，Device busy 未解）"
+  ],
+  "honesty": "命中官方样本≠现场唤醒≠误唤醒率≠功耗；本判据离线核证据自洽，不重跑板上测试",
+  "physical_gate_closed": true,
+  "ship_verdict": "NOT_SHIPPABLE"
+}

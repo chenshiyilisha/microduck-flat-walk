@@ -1,0 +1,231 @@
+{
+  "verdict": "THERMAL_THROTTLE_WARN_PREMISE_AND_SPEC_OK",
+  "sha": {
+    "main": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
+    "soc": "67b8ac4cc1ca97815b461e746473edca2742e63cc35a4f3569abf7b303ac3eb9",
+    "proto": "44bbc8e240fec7733d5ac0dfe982217a01d676fa7a984aef91d66139fefe33f6",
+    "main_ok": true,
+    "soc_ok": true,
+    "proto_ok": true
+  },
+  "anchors": {
+    "total": 11,
+    "missing": [],
+    "ok": true
+  },
+  "premise": {
+    "reading_implemented": true,
+    "collect_chain_present": true,
+    "consumer_scan": {
+      "status": "ROBOTD_NO_CONSUMER_CONFIRMED",
+      "robotd_no_consumer": true,
+      "all_hits": [
+        {
+          "file": "robotd/src/main.rs",
+          "line": 692,
+          "text": "cpu_throttle: ArcSwapOption<proto::CpuThrottle>,"
+        },
+        {
+          "file": "robotd/src/main.rs",
+          "line": 863,
+          "text": "cpu_throttle: ArcSwapOption::empty(),"
+        },
+        {
+          "file": "robotd/src/main.rs",
+          "line": 923,
+          "text": "cpu_throttle: self.cpu_throttle.load_full().map(|t| *t),"
+        },
+        {
+          "file": "robotd/src/main.rs",
+          "line": 4725,
+          "text": "if let Some(throttle) = soc::cpu_throttle() {"
+        },
+        {
+          "file": "robotd/src/main.rs",
+          "line": 4727,
+          "text": ".cpu_throttle"
+        },
+        {
+          "file": "robotd/src/main.rs",
+          "line": 9634,
+          "text": "assert!(s.health().cpu_throttle.is_none());"
+        },
+        {
+          "file": "robotd/src/main.rs",
+          "line": 9664,
+          "text": "s.cpu_throttle"
+        },
+        {
+          "file": "robotd/src/main.rs",
+          "line": 9673,
+          "text": "let throttle = health.cpu_throttle.expect(\"the reading was published\");"
+        },
+        {
+          "file": "robotd/src/soc.rs",
+          "line": 75,
+          "text": "pub fn cpu_throttle() -> Option<proto::CpuThrottle> {"
+        },
+        {
+          "file": "robotd/src/soc.rs",
+          "line": 79,
+          "text": "/// [`cpu_throttle`] against given roots, so the selection can be tested against a fixture."
+        },
+        {
+          "file": "robotd/src/soc.rs",
+          "line": 319,
+          "text": "match cpu_throttle() {"
+        }
+      ],
+      "non_allowed_hits": []
+    },
+    "ok": true
+  },
+  "behaviour": {
+    "rows": [
+      {
+        "case": "first throttle -> emit",
+        "throttled": true,
+        "got": [
+          true,
+          "now",
+          "Emit"
+        ],
+        "want": [
+          true,
+          "now",
+          "Emit"
+        ],
+        "ok": true
+      },
+      {
+        "case": "still throttled -> once only",
+        "throttled": true,
+        "got": [
+          true,
+          "kept",
+          "None"
+        ],
+        "want": [
+          true,
+          "kept",
+          "None"
+        ],
+        "ok": true
+      },
+      {
+        "case": "cooldown blocks retrigger",
+        "throttled": true,
+        "got": [
+          false,
+          "kept",
+          "None"
+        ],
+        "want": [
+          false,
+          "kept",
+          "None"
+        ],
+        "ok": true
+      },
+      {
+        "case": "cooldown expiry -> retrigger",
+        "throttled": true,
+        "got": [
+          true,
+          "now",
+          "Emit"
+        ],
+        "want": [
+          true,
+          "now",
+          "Emit"
+        ],
+        "ok": true
+      },
+      {
+        "case": "unthrottled -> clear",
+        "throttled": false,
+        "got": [
+          false,
+          "kept",
+          "Clear"
+        ],
+        "want": [
+          false,
+          "kept",
+          "Clear"
+        ],
+        "ok": true
+      },
+      {
+        "case": "unthrottled & inactive -> no-op",
+        "throttled": false,
+        "got": [
+          false,
+          "kept",
+          "None"
+        ],
+        "want": [
+          false,
+          "kept",
+          "None"
+        ],
+        "ok": true
+      },
+      {
+        "case": "unknown(None) -> no-op",
+        "throttled": "null",
+        "got": [
+          true,
+          "kept",
+          "None"
+        ],
+        "want": [
+          true,
+          "kept",
+          "None"
+        ],
+        "ok": true
+      },
+      {
+        "case": "unknown(None) inactive -> no-op",
+        "throttled": "null",
+        "got": [
+          false,
+          "kept",
+          "None"
+        ],
+        "want": [
+          false,
+          "kept",
+          "None"
+        ],
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "ok": true
+  },
+  "signal_source": {
+    "throttled_is_kernel_governor": true,
+    "no_invented_temp_threshold": true,
+    "cooldown_is_engineering_initial": true,
+    "cooldown_ticks": 500
+  },
+  "boundary": {
+    "physical_gate_closed": true,
+    "honesty_no_implemented_claim": true,
+    "kind": "OFFLINE_PREMISE_AND_SPEC_JUDGE_NOT_IMPLEMENTED_NOT_FLASHED",
+    "sound_only": true,
+    "torque": false,
+    "policy": false,
+    "walk_disable": false,
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "sources": {
+    "main": "Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/robotd/src/main.rs",
+    "soc": "Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/robotd/src/soc.rs",
+    "proto": "Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/duck-ipc-proto/src/lib.rs"
+  }
+}

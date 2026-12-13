@@ -2134,6 +2134,57 @@
       },
       "evidence": ".workbuddy/evidence/proximity-layer-evidence-20261213.json",
       "note": "2026-12-13 用户'上吧'授权+选'分档先软件层'。写 robotd 固件新增 proximity 决策层模块 (robotd/src/proximity.rs):复用 kinematics::hand::Tracker + tof.stream(broadcast多订阅者，与theremin并存不冲突)+freshness gate 500ms，fresh目标→avoid(<0.20m)/follow(0.20-0.60m)/idle 决策，输出 robot.state.proximity 状态字段 + AVOID边沿 robot.sound(Alarm)。三档物理输出严格分级：本轮只做决策层(默认关→配置启用)，head_follow/drive 能力位固件写死false，torque off/零位未校/未站立物理门独立最高。官方一手:autonomous_behavior.md:17 freshness gating/:51 follow-the-leader。cargo board(zigbuild aarch64,查证Rust1.99 host cc会报--fix-cortex-a53-843419错)产物sha 17c83802…/7100736B,ELF aarch64+F02/低电/wake-greet/proximity四标记；受控刷机backup(dc4594bf回滚点)→verify(PRECHECK_OK)→flash(FLASH_OK,RPC healthy50.69Hz/errors0)。配置一手cmdline+drop-in证robotd读/etc/robot/feetech-ft5/robotd.toml(双写坑)，加[proximity]段enabled=true(工程初值须标定)。真机验证robot.state 20/20帧带proximity(follow,fresh,0.565m,9zones)+journal订阅VL53L5CX@15Hz。离线判定器自检6/6含5负对照(物理位泄漏/0帧/帧数篡改/非法action/follow无距离)真判PROXIMITY_LAYER_EVIDENCE_OK consistent=True。sha同步:改main.rs/proto/lib.rs触发6判据锚点(low_battery_warn/wake_greet/feature_candidate/startup_envelope/thermal_guard的EXPECT_MAIN_SHA 6b6b2aa8→8bf5662d,imu_frozen的EXPECT_IPC_SHA74479b7c→44bbc8e2),历史证据note不回写。诚实:决策层≠执行层,无物理驱动;head/drive下一档需到场+零位重校+站立;阈值工程初值;真避障/跟随行为未验证;ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "thermal-throttle-warn",
+      "dir": "microduck-stable-motion",
+      "name": "SoC热降频提示前提+策略自洽判据",
+      "triggers": [
+        "热降频",
+        "throttle",
+        "CPU温度",
+        "soc.rs",
+        "降频提示",
+        "B-4",
+        "举一反三",
+        "离线判据"
+      ],
+      "access": "offline",
+      "entry": "md_thermal_throttle_warn_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_thermal_throttle_warn_judge.py --out $ROOT/.workbuddy/evidence/thermal-throttle-premise-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_thermal_throttle_warn_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_thermal_throttle_warn_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_thermal_throttle_warn_judge.py --out $ROOT/.workbuddy/evidence/thermal-throttle-premise-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/thermal-throttle-premise-20261213.json",
+      "note": "2026-12-13 用户\"都做\"承接360审计B-4。一手核实soc.rs cpu_throttle()读cpufreq/thermal sysfs，main.rs:4719-4727采集进HealthResult.cpu_throttle，robotctl monitor.rs:2232仅显示\"throttled to N MHz\"；真实grep robotd/src/*.rs全部cpu_throttle命中仅采集/health暴露/单测，robotd内部无消费链(依据落证据consumer_scan.all_hits)。新判据锚soc.rs sha67b8ac4c/main.rs sha8bf5662d/proto lib.rs sha44bbc8e2+11精确片段；Python复刻throttle_warn_step状态机8例(触发/单次/冷却门/到期/清除/未知no-op)；throttled()是kernel governor布尔判定(level>0或khz<max_khz)非我方温度阈值，冷却500tick=待现场标定工程初值；只入SoundTag::Alarm声音队列，torque/policy/walk_disable恒false物理门不碰。自检8/8含8负对照(删采集/删health暴露/改throttled体/删soc函数/sha漂移/声称已实现/塞物理门分支)；真判THERMAL_THROTTLE_WARN_PREMISE_AND_SPEC_OK锚11/11行为8/8 consumer_scan=ROBOTD_NO_CONSUMER_CONFIRMED。诚实:离线前提+规格判据非Rust非刷机非实现，真降频发声/听感UNVERIFIED，不改固件零intent零物理门，ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "kws-positive-fix",
+      "dir": "microduck-stable-motion",
+      "name": "KWS真人正对照根因修复判定",
+      "triggers": [
+        "KWS",
+        "唤醒词",
+        "正对照",
+        "tail padding",
+        "查资料",
+        "根因",
+        "sherpa",
+        "修复",
+        "举一反三"
+      ],
+      "access": "offline",
+      "entry": "md_kws_positive_fix_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_positive_fix_judge.py --out $ROOT/.workbuddy/evidence/kws-positive-fix-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_positive_fix_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_positive_fix_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_positive_fix_judge.py --out $ROOT/.workbuddy/evidence/kws-positive-fix-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-positive-fix-20261213.json",
+      "note": "2026-12-13 用户两度\"有问题查资料\"直接产出。KWS worker 上板后真人正对照一直 UNVERIFIED、合成TTS零命中。查 sherpa 官方 rust-api-examples/examples/keyword_spotter.rs(落盘 sha8b5645a2)一手发现我方 worker 两处解码bug:(1)缺0.5s静音tail_padding(官方 vec![0.0;sample_rate/2]),(2)get_result在decode循环外只调一次且无命中reset。排除三个推演假设:关键词格式(官方示例同款ppinyin逐音素)、token OOV(板上逐音素格式OOV=[])、int8量化(fp32 A/B同样零命中)。修main.rs(备份main.rs.pre-tailpad)→本地x64(dadf7734)用官方真人wav复现官方命中→受控替换板上worker(旧e425cae2备份/opt/robot/kws/md-kws-worker.pre-tailpad-e425cae2,新sha1953245a)→板上9wav命中10个官方期望词(文森特卡索/法国/蒋友伯/女儿/周望军/落实/朱丽楠/见面会/LIGHT_UP/LOVELY_CHILD,与官方文档逐条一致),静音仍KWS_NONE。官方模型包经gh-proxy拉sha68447f4f校验一致(纠正记忆里\"GitHub直链502\"——那是直连,镜像可用)。另发现live常听被root常驻arecord -D plughw:aic3104独占(Device busy),音频争用未解如实记录不碰。判据自检9/9含8负对照,真判26/26 KWS_POSITIVE_FIX_OK。诚实:命中官方样本≠现场喊话≠误唤醒率≠功耗,均UNVERIFIED;单文件替换可回滚,不刷固件不自启不intent不物理门,ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {

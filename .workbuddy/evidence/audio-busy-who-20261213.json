@@ -1,0 +1,9 @@
+{
+  "asound_cards": "0 [rockchiphdmi0  ]: simple-card - rockchip-hdmi0\n                      rockchip-hdmi0\n 1 [aic3104        ]: simple-card - aic3104\n                      aic3104",
+  "collected_at_utc": "2026-12-13T12:04:00.389219+00:00",
+  "fuser_snd": "",
+  "kind": "AUDIO_BUSY_DIAGNOSE_BOARD",
+  "pcm_devices": "00-00: fe400000.i2s-i2s-hifi i2s-hifi-0 : fe400000.i2s-i2s-hifi i2s-hifi-0 : playback 1\n01-00: fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0 : fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0 : playback 1 : capture 1",
+  "runner_rc": 0,
+  "snd_processes": "mediad      1045  0.0  3.4 1289740 34404 ?       S<sl 18:20   0:01 /opt/robot/feetech-ft5-r5/mediad\nroot       66140  1.1  0.2   7224  2748 ?        S    19:16   0:33 arecord -D plughw:aic3104,0 -f S16_LE -r 16000 -c 1 -t raw"
+}

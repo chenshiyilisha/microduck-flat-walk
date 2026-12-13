@@ -1,0 +1,27 @@
+{
+  "bin_exec": true,
+  "bin_exists": true,
+  "bin_sha256": "1953245a7c8edd2a4a284dec6f4ba1c0a06663020cf80b35b73e6ef96b3edee1",
+  "bin_size": 28466696,
+  "collected_at_utc": "2026-12-13T12:03:37.380599+00:00",
+  "keywords": [
+    "x iǎo y ā x iǎo y ā @小鸭小鸭",
+    "x iǎo zh ì t óng x ué @小智同学"
+  ],
+  "live_mode_probe": {
+    "err": "KWS_LIVE_START device=dsnoop:CARD=aic3104,DEV=0 frame=1s fmt=S32_LE ch=2\nALSA lib pcm_dsnoop.c:567:(snd_pcm_dsnoop_open) unable to open slave\narecord: main:850: audio open error: Device or resource busy",
+    "out": "",
+    "rc": 0
+  },
+  "model_files": [],
+  "runner_rc": 0,
+  "safety": "no autostart / no robotd / no torque / no intent / no config change",
+  "stage": "verify",
+  "stderr": "",
+  "stdout_raw": "",
+  "wav_mode": {
+    "err": "",
+    "out": "{\"event\":\"KWS_NONE\",\"tag\":\"/opt/robot/kws/test_silence.wav\"}",
+    "rc": 0
+  }
+}
