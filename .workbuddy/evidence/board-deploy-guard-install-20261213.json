@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-13",
+  "action": "board_deploy_guard_installed",
+  "host": "192.168.50.216",
+  "remote_path": "/home/radxa/md-deploy-guard.py",
+  "remote_sha256": "8b3a42caf5675ec4fc5f1dcf6be6aa85a0693876d0d7c1513a303902f9727f6b",
+  "size_bytes": 2970,
+  "install_method": "SFTP put to /home/radxa (radxa user writable), chmod 755",
+  "pure_stdlib": true,
+  "read_only": true,
+  "touches_servo_torque_zero": false,
+  "uninstall": "rm /home/radxa/md-deploy-guard.py (pure file, no service/cron registered)",
+  "board_run_verdict": "READY_WITH_WARN",
+  "board_run_blockers": [
+    "runtime_meets_policy_min=1.28.0>=1.23.0 OK",
+    "policy_schema_supported=2 OK",
+    "policy_model_api_supported=1 OK",
+    "control_loop_50hz=50.0 OK"
+  ],
+  "board_run_warn": "client_firmware_api_match: robotctl v37 vs robotd API v40 (warning但daemon服务正常,判WARN非BLOCKER)",
+  "positive_control": "READY_WITH_WARN (unmodified guard)",
+  "negative_control": "NOT_READY (policy_min_runtime tampered to 9.9.9 -> runtime blocker red)",
+  "post_install_health": "robot healthy, loop 50.0/50.0Hz, bus ok, imu ready — 安装守卫未影响服务",
+  "honesty": "守卫只读检查版本三元组/控制频率(真机实时);安全门控与训练数字属训练期属性不在此脚本检查范围;零写舵机/零intent/零torque/未注册systemd或cron(纯按需运行脚本);本轮真正落地=把调研的'版本对齐硬门禁'从离线判据变成鸭子本地可复跑的只读自检并实际安装+正负对照验证。ship_verdict=NOT_SHIPPABLE不变(物理站立/零位重校仍现场)。"
+}

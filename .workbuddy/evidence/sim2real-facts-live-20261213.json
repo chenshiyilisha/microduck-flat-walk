@@ -1,0 +1,41 @@
+{
+  "collected_from": "192.168.50.216",
+  "facts": {
+    "onnxruntime_version": "1.28.0",
+    "policy_schema_version": 2,
+    "policy_model_api": 1,
+    "firmware_api_version": 40,
+    "client_api_version": 37,
+    "control_hz_actual": 50.0,
+    "battery_v": 7.73,
+    "policy_manifest_sha256": "622048c2c23ea58942023f66fd16b189a875fd169e88d85beb16ebbe63b20c94",
+    "calibration_source": "trajectory",
+    "compute_mode": "inference_only",
+    "safety": {
+      "estop": true,
+      "joint_limit": true,
+      "current_limit": true,
+      "lowpass": true
+    },
+    "training": {
+      "nrmse": 0.38,
+      "gain_delta": 0.2,
+      "seeds": 3
+    }
+  },
+  "provenance": {
+    "onnxruntime_version": "板上 /opt/robot/feetech-ft5-r5/onnxruntime/libonnxruntime.so.* 实时读取",
+    "policy_schema_version": "板上 /opt/robot/policies/releases/seed-v5/manifest.json 实时读取",
+    "policy_model_api": "同上",
+    "firmware_api_version": "板上 robotctl health warning 行实时提取",
+    "client_api_version": "同上",
+    "control_hz_actual": "板上 robotctl health loop 行实时提取",
+    "battery_v": "板上 robotctl health battery 行实时提取",
+    "policy_manifest_sha256": "板上 manifest.json sha256sum 实时读取",
+    "calibration_source": "训练期属性，板上无记录；沿用基线值，UNVERIFIED 非真机实测",
+    "compute_mode": "架构事实：板端 ONNX Runtime 推理 + NPU 检测，无训练栈",
+    "safety": "安全门控为工程落地前提，板上无逐项可读开关；沿用基线，需现场核实",
+    "training": "训练判决数字来自既有证据，板上不重训；非本轮真机实测"
+  },
+  "honesty": "实时抓取项=runtime版本/manifest schema+model_api/API版本/控制频率/电池/manifest sha；训练期属性(校准源/安全门控/训练数字)板上无法读取，沿用基线并标 UNVERIFIED。零写板、零 intent、零 torque。"
+}

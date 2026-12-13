@@ -1398,16 +1398,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-12 续：新增 kws-acceptance/cmd-firewall/aec-selfwake 三工具（A2/A5/A6），台账 70→73。
 # 2026-12-13 续：新增 duck-detector-npu 工具（板端NPU鸭子检测器落地判据），台账 73→74。
 # 2026-12-13 续：新增 embodied-behavior 工具（具身行为层设计判决），台账 74→75。
+# 2026-12-13 续：新增 sim2real-deploy 工具（训练→部署就绪度判据），台账 75→76。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 75 tools（2026-12-13 续：新增 embodied-behavior 工具，74→75）；
+# 真查询：台账 --list 必须含 76 tools（2026-12-13 续：新增 sim2real-deploy 工具，75→76）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '75 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '76 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2493,6 +2494,27 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 20))
 fi
 rm -f "$HERE"/_selftest_eb.log
+
+echo "===== 4.119 sim2real训练→部署就绪度判据（selftest 8 + 真判 13 = 21）====="
+SR="$HERE/../microduck-training/md_sim2real_deploy_readiness_judge.py"
+"$PY" -u "$SR" --selftest > "$HERE/_selftest_sr.log" 2>&1; sr_self_rc=$?
+# 一手调研落地的部署硬门禁：版本三元组对齐(runtime>=策略最低/schema/model_api)、
+# 量化校准用轨迹分布、RK3566只推理、三层安全、训练门槛(nrmse/gain/seeds)。
+# BLOCKER红=NOT_READY；client v37 vs firmware v40 判WARN(一手health仍healthy)。
+# 事故模式一手：runtime 1.20.1<1.23.x 使控制线程不进循环、鸭子站不起来。
+if [ "$sr_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest_sr.log" || \
+   ! grep -q '"verdict": "SIM2REAL_DEPLOY_READY_WITH_WARN"' "$CLI_ROOT/.workbuddy/evidence/sim2real-deploy-readiness-20261213.json" || \
+   ! grep -q '"n_blocker_fail": 0' "$CLI_ROOT/.workbuddy/evidence/sim2real-deploy-readiness-20261213.json" || \
+   ! grep -q '"runtime_meets_policy_min"' "$CLI_ROOT/.workbuddy/evidence/sim2real-deploy-readiness-20261213.json" || \
+   ! grep -q '"calibration_from_trajectory"' "$CLI_ROOT/.workbuddy/evidence/sim2real-deploy-readiness-20261213.json" || \
+   ! grep -q '"client_firmware_api_match"' "$CLI_ROOT/.workbuddy/evidence/sim2real-deploy-readiness-20261213.json"; then
+  echo "SIM2REAL_DEPLOY_GATE_FAIL self=$sr_self_rc"
+  cat "$HERE"/_selftest_sr.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
+fi
+rm -f "$HERE"/_selftest_sr.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

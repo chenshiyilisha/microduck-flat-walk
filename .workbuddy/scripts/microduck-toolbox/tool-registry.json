@@ -1870,12 +1870,28 @@
       },
       "evidence": ".workbuddy/evidence/embodied-behavior-design-20261213.json",
       "note": "2026-12-13 用户'具身智能硬件最大化+刷机不用问'。一手查证:autonomous_behavior.md L3-6 明确 autonomous.rs 16状态机在 daemon 完全不存在=parity audit最大gap;L70-88 duck detector wanted/waiting on mediad;robotd main.rs L2798-2802 ambient sound 无消费者仅debug;worker.rs L30-33 SoundEvent{Noise,Voice},L140-189 事件自带floor×6/cooldown31帧/petting_hold门控但无播放期mic mute;A6 aec-selfwake 确认mic常读无AEC→自身扬声器回声触发sound event是真实风险。判据把两个最小行为判决做成纯函数:环境声→回应(Noise→Inquire,Voice→Chirp,门控顺序disabled>self-audio cooldown>busy/fallen>event throttle,self-audio cooldown=8s为工程保守初值需现场标定非一手定值)+NPU检测冷静态上升沿→Chirp+SORT帧预算(60ms+4%≈16Hz)+VLA算力不可行(RK3566 0.8<20TOPS门槛差25倍)。自检5/5含负对照(有cooldown堵住/无cooldown会自触发、错映射必红、VLA正对照),真判15/15 EMBODIED_BEHAVIOR_DESIGN_OK。诚实:设计判据不证明行为已刷入/听感/真鸭检出;现场无真鸭物理正对照无法远程闭环;零板写零intent零torque;ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "sim2real-deploy",
+      "dir": "microduck-training",
+      "name": "sim2real训练→部署就绪度判据",
+      "triggers": ["具身智能训练", "sim2real", "强化学习部署", "ONNX Runtime版本", "策略对齐", "版本不匹配站不起来", "训练最佳实践", "PPO", "RK3566部署"],
+      "access": "offline",
+      "entry": "md_sim2real_deploy_readiness_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_sim2real_deploy_readiness_judge.py --out $ROOT/.workbuddy/evidence/sim2real-deploy-readiness-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_sim2real_deploy_readiness_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_sim2real_deploy_readiness_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_sim2real_deploy_readiness_judge.py --out $ROOT/.workbuddy/evidence/sim2real-deploy-readiness-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/sim2real-deploy-readiness-20261213.json",
+      "note": "2026-12-13 用户'多查具身智能训练资料+走出一个最佳实践'。多源一手调研(domain_search 2路)+真机只读核证,固化 docs/active/microduck-具身智能训练与部署最佳实践-2026-12-13.md。一手来源:掘金Microduck部署手记(runtime 1.20.1<策略1.23.x→控制线程不进循环鸭子站不起来,三版本绑定+健康检查+自动回滚);CSDN地瓜(实机PID重整定/一阶低通/三层安全);CSDN量化(校准集须用轨迹分布,随机采样min-max失准);Parkour in the Wild arXiv2505.11164(蒸馏40-60%→RL微调80-95%,CNN-LSTM-MLP板载50Hz);小模型VLA handbook(SmolVLA≈5TOPS,RK3566 0.8-1TOPS跑不动)。真机一手:runtime libonnxruntime.so.1.28.0(≥1.23.x规避事故)、manifest schema_version=2/model_api=1/obs61/act14/50Hz、robotctl v37 vs robotd API v40(warning但health healthy→判WARN非BLOCKER)、板50Hz/7.75V。判据BLOCKER12项(runtime≥策略最低/schema/model_api/轨迹校准/只推理/急停+限位+电流+低通/nrmse≤0.4+gainΔ≥0.15+seeds≥3)+WARN1项(client/firmware API)。自检8/8含6组负对照(旧runtime/随机校准/开VLA/拆急停/拆低通/训练不达标必红)+API匹配去warn正对照,真判SIM2REAL_DEPLOY_READY_WITH_WARN(12/12 blocker绿+1 warn)。诚实:不声明已刷机/站立/听感/真鸭检出;训练数字以基线代入非本轮重训,真实重训需GPU+同仪器≥3seed;client/firmware判WARN是设计判据非一手定值;物理动作/零位重校现场拍板;ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2749,
+    "tool_criteria_current": 2770,
     "last_pass": "2026-12-12"
   },
   "common": {}

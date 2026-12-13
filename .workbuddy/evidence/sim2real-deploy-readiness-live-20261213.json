@@ -1,0 +1,121 @@
+{
+  "verdict": "SIM2REAL_DEPLOY_READY_WITH_WARN",
+  "n_blocker": 12,
+  "n_blocker_fail": 0,
+  "n_warn": 1,
+  "n_warn_fail": 1,
+  "n_checks": 13,
+  "blockers": [
+    {
+      "name": "runtime_meets_policy_min",
+      "ok": true,
+      "runtime": "1.28.0",
+      "policy_min": "1.23.0",
+      "note": "一手事故模式：低版本 runtime 使控制线程不进循环（鸭子站不起来）"
+    },
+    {
+      "name": "policy_schema_supported",
+      "ok": true,
+      "got": 2,
+      "want": 2
+    },
+    {
+      "name": "policy_model_api_supported",
+      "ok": true,
+      "got": 1,
+      "want": 1
+    },
+    {
+      "name": "calibration_from_trajectory",
+      "ok": true,
+      "got": "trajectory",
+      "note": "量化校准集须为策略实际轨迹分布；random 采样属假绿（一手 calibration）"
+    },
+    {
+      "name": "compute_inference_only",
+      "ok": true,
+      "got": "inference_only",
+      "note": "RK3566 0.8-1 TOPS 不做在线训练/VLA（一手 edge_vla_bound）"
+    },
+    {
+      "name": "safety_estop",
+      "ok": true,
+      "got": true
+    },
+    {
+      "name": "safety_joint_limit",
+      "ok": true,
+      "got": true
+    },
+    {
+      "name": "safety_current_limit",
+      "ok": true,
+      "got": true
+    },
+    {
+      "name": "safety_lowpass",
+      "ok": true,
+      "got": true
+    },
+    {
+      "name": "training_nrmse_ok",
+      "ok": true,
+      "nrmse": 0.38,
+      "bar": 0.4
+    },
+    {
+      "name": "training_gain_ok",
+      "ok": true,
+      "gain_delta": 0.2,
+      "bar": 0.15
+    },
+    {
+      "name": "training_seeds_ok",
+      "ok": true,
+      "seeds": 3,
+      "bar": 3
+    }
+  ],
+  "warns": [
+    {
+      "name": "client_firmware_api_match",
+      "ok": false,
+      "client": 37,
+      "firmware": 40,
+      "note": "不一致时 robotctl 报 warning 但 daemon 仍服务；设计判据=WARN 非 BLOCKER"
+    }
+  ],
+  "sources": {
+    "runtime_version_incident": "https://juejin.cn/post/7679068398576386084 （从英伟达GPU到RK3566实机部署手记：ONNX Runtime 1.20.1 < 策略要求1.23.x 导致控制线程不进循环、鸭子站不起来；三版本绑定+健康检查+自动回滚）",
+    "runtime_pitfall": "https://d-robotics.csdn.net/6af5542ae5f4ca4eff904d9c.html （RK3566足式部署踩坑：实机PID重整定、动作一阶低通、三层安全限位/急停/电流保护）",
+    "calibration": "https://blog.csdn.net/weixin_34221073/article/details/93240029 （量化校准集必须用策略实际运行轨迹的观测分布，随机采样会使min-max失准）",
+    "train_stack": "https://www.alphaxiv.org/vi/abs/2505.11164 （Parkour in the Wild: 多专家蒸馏+RL微调，DAgger，CNN-LSTM-MLP，50Hz板载）",
+    "edge_vla_bound": "https://github.com/antojoseph/microduck/raw/refs/heads/main/docs/project/npu-bringup.md （RK3566 0.8-1 TOPS，VLA门槛远高于此；本板定位=执行层+感知前端）",
+    "board_facts_20261213": "真机只读 robotctl health / find /opt/robot / policy manifest （2026-12-13 抓取，见证据 sim2real-deploy-readiness-20261213.json）"
+  },
+  "honesty": "本判据基于2026-12-13多源一手调研与真机只读抓取。runtime版本事故、校准集要求、三层安全为一手来源；client/firmware API不匹配判WARN是本工具设计判据（依据一手health输出warning但healthy），非一手定值。训练数字(nrmse/gain/seeds)以基线事实代入，非本轮真机重训结果；真实重训需同仪器≥3seed。判据不声明已刷机/已站立/听感合格；物理动作/零位重校仍现场拍板。ship_verdict=NOT_SHIPPABLE不变。",
+  "facts_used": {
+    "onnxruntime_version": "1.28.0",
+    "policy_min_runtime": "1.23.0",
+    "policy_schema_version": 2,
+    "policy_model_api": 1,
+    "firmware_api_version": 40,
+    "client_api_version": 37,
+    "calibration_source": "trajectory",
+    "compute_mode": "inference_only",
+    "safety": {
+      "estop": true,
+      "joint_limit": true,
+      "current_limit": true,
+      "lowpass": true
+    },
+    "training": {
+      "nrmse": 0.38,
+      "gain_delta": 0.2,
+      "seeds": 3
+    },
+    "control_hz_actual": 50.0,
+    "battery_v": 7.73,
+    "policy_manifest_sha256": "622048c2c23ea58942023f66fd16b189a875fd169e88d85beb16ebbe63b20c94"
+  }
+}
