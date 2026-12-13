@@ -1,0 +1,33 @@
+{
+  "bad_lines": 0,
+  "collected_at_utc": "2026-12-13T13:22:34.044384+00:00",
+  "device": "dsnoop:CARD=aic3104,DEV=0",
+  "expected_display": [
+    "小智同学",
+    "小鸭小鸭"
+  ],
+  "expected_keywords": [
+    "x iǎo y ā x iǎo y ā",
+    "x iǎo y ā x iǎo y ā @小鸭小鸭",
+    "x iǎo zh ì t óng x ué",
+    "x iǎo zh ì t óng x ué @小智同学",
+    "小智同学",
+    "小鸭小鸭"
+  ],
+  "frames_none": 0,
+  "hit_count": 0,
+  "hits": [],
+  "live_started": true,
+  "note": "NO_HIT 不区分没喊/词不对/识别失败；正对照 PASS 仅证真人喊话能命中，非误唤醒率/功耗结论；未接线到动作。",
+  "runner_rc": 0,
+  "safety": {
+    "sends_intent": false,
+    "sets_autostart": false,
+    "touches_robotd": false,
+    "touches_torque": false,
+    "wires_to_action": false
+  },
+  "stderr_head": "KWS_LIVE_START device=dsnoop:CARD=aic3104,DEV=0 chunk=100ms stream=persistent fmt=S32_LE ch=2",
+  "verdict": "NO_HIT",
+  "window_s": 45
+}

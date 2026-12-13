@@ -1,0 +1,38 @@
+{
+  "kind": "KWS_LIVE_STREAM_LOGIC_VERIFY_LOCAL",
+  "method": "100ms chunks -> ONE persistent stream (same path as worker run_live)",
+  "official_source": "sherpa-onnx python-api-examples/keyword-spotter-from-microphone.py",
+  "framing_loss_evidence": "kws-framing-loss-local-20261213.json",
+  "cases": {
+    "zh_3.wav": {
+      "stderr": "STREAM_FILE_START path=/mnt/e/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/kws-positive-control-20261213/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/test_wavs/zh_3.wav rate=16000 chunk=100ms stream=persistent",
+      "hits": [
+        "文森特卡索",
+        "法国"
+      ]
+    },
+    "zh_5.wav": {
+      "stderr": "STREAM_FILE_START path=/mnt/e/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/kws-positive-control-20261213/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/test_wavs/zh_5.wav rate=16000 chunk=100ms stream=persistent",
+      "hits": [
+        "周望军",
+        "落实"
+      ]
+    },
+    "zh_4.wav": {
+      "stderr": "STREAM_FILE_START path=/mnt/e/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/kws-positive-control-20261213/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/test_wavs/zh_4.wav rate=16000 chunk=100ms stream=persistent",
+      "hits": [
+        "蒋友伯",
+        "女儿"
+      ]
+    },
+    "zh_6.wav": {
+      "stderr": "STREAM_FILE_START path=/mnt/e/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/kws-positive-control-20261213/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/test_wavs/zh_6.wav rate=16000 chunk=100ms stream=persistent",
+      "hits": [
+        "朱丽楠",
+        "见面会"
+      ]
+    }
+  },
+  "verdict": "STREAM_LOGIC_OK",
+  "honesty": "本地 x64 验证滚动解码逻辑可命中多字词；不等于板上真人喊话命中（后者依赖人声/发音/麦克风），不接线到动作。"
+}

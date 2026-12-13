@@ -1,0 +1,141 @@
+{
+  "kind": "KWS_FRAMING_FIX_JUDGE",
+  "verdict": "KWS_FRAMING_FIX_OK",
+  "n_checks": 25,
+  "n_pass": 25,
+  "n_fail": 0,
+  "checks": [
+    {
+      "name": "src_exists",
+      "ok": true,
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\kws-worker-src\\src\\main.rs"
+    },
+    {
+      "name": "src_sha",
+      "ok": true,
+      "detail": "4c2a160b3532882dc8563a1757713ec5404112c4bd59176ccd695c3a7d190def"
+    },
+    {
+      "name": "persistent_stream_decl",
+      "ok": true,
+      "detail": "single stream declared once"
+    },
+    {
+      "name": "chunk_100ms",
+      "ok": true,
+      "detail": "100ms chunk"
+    },
+    {
+      "name": "accept_in_loop",
+      "ok": true,
+      "detail": "rolling accept_waveform"
+    },
+    {
+      "name": "reset_same_stream",
+      "ok": true,
+      "detail": "reset same stream on hit"
+    },
+    {
+      "name": "no_decode_samples_in_live",
+      "ok": true,
+      "detail": "create_stream() code calls=2 (wav+live, no per-frame)"
+    },
+    {
+      "name": "old_announcement_gone",
+      "ok": true,
+      "detail": "old 'documented limit' caveat removed"
+    },
+    {
+      "name": "old_src_snapshot",
+      "ok": true,
+      "detail": "a8cf4fb4d42992572461fa0c83dc8457f550d8deb14c87d229907e3ae0a1df80"
+    },
+    {
+      "name": "old_had_frame_limit",
+      "ok": true,
+      "detail": "old code documented the limit"
+    },
+    {
+      "name": "framing_loss_zh_3.",
+      "ok": true,
+      "detail": "baseline=2 per1s=1"
+    },
+    {
+      "name": "framing_loss_zh_5.",
+      "ok": true,
+      "detail": "baseline=2 per1s=1"
+    },
+    {
+      "name": "stream_logic_verdict",
+      "ok": true,
+      "detail": "STREAM_LOGIC_OK"
+    },
+    {
+      "name": "stream_hits_zh_3.",
+      "ok": true,
+      "detail": "got=['文森特卡索', '法国']"
+    },
+    {
+      "name": "stream_hits_zh_5.",
+      "ok": true,
+      "detail": "got=['周望军', '落实']"
+    },
+    {
+      "name": "stream_hits_zh_4.",
+      "ok": true,
+      "detail": "got=['女儿', '蒋友伯']"
+    },
+    {
+      "name": "stream_hits_zh_6.",
+      "ok": true,
+      "detail": "got=['朱丽楠', '见面会']"
+    },
+    {
+      "name": "apply_pre_sha",
+      "ok": true,
+      "detail": "1953245a7c8edd2a4a284dec6f4ba1c0a06663020cf80b35b73e6ef96b3edee1  /opt/robot/kws/md-kws-worker"
+    },
+    {
+      "name": "apply_new_sha",
+      "ok": true,
+      "detail": "e1f1d0bfff66388b3bdde059360bdb883a4b27dcb81a9d57829143da6a38b88f  /opt/robot/kws/md-kws-worker"
+    },
+    {
+      "name": "apply_backup_rc",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "apply_wav_regression",
+      "ok": true,
+      "detail": "OFFICIAL_POSITIVE_PASS"
+    },
+    {
+      "name": "apply_wav_hits",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "old_realvoice_nohit",
+      "ok": true,
+      "detail": "hits=0 frames=184"
+    },
+    {
+      "name": "new_worker_persistent_marker",
+      "ok": true,
+      "detail": "KWS_LIVE_START device=dsnoop:CARD=aic3104,DEV=0 chunk=100ms stream=persistent fmt=S32_LE ch=2"
+    },
+    {
+      "name": "new_realvoice_still_unverified",
+      "ok": true,
+      "detail": "honesty: 真人命中仍 UNVERIFIED，不假装 PASS"
+    }
+  ],
+  "honesty": "本地滚动解码验证+板上部署≠真人喊话命中；两轮真人窗口仍 0 命中，正对照 UNVERIFIED，需带能量诊断的人声复测；未接线到动作；ship_verdict=NOT_SHIPPABLE 不变。",
+  "safety": {
+    "board_write": false,
+    "flash": false,
+    "intent": false,
+    "torque": false
+  }
+}

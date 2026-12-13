@@ -1,0 +1,169 @@
+{
+  "kind": "KWS_WORKER_FRAMING_FIX",
+  "stage": "apply",
+  "old_sha": "1953245a7c8edd2a4a284dec6f4ba1c0a06663020cf80b35b73e6ef96b3edee1",
+  "new_sha": "e1f1d0bfff66388b3bdde059360bdb883a4b27dcb81a9d57829143da6a38b88f",
+  "verified": "2026-12-13",
+  "pre_sha_on_board": "1953245a7c8edd2a4a284dec6f4ba1c0a06663020cf80b35b73e6ef96b3edee1  /opt/robot/kws/md-kws-worker",
+  "pre_sha_matches_expected": true,
+  "backup_rc": 0,
+  "sha_after_backup": "1953245a7c8edd2a4a284dec6f4ba1c0a06663020cf80b35b73e6ef96b3edee1  /opt/robot/kws/md-kws-worker\n1953245a7c8edd2a4a284dec6f4ba1c0a06663020cf80b35b73e6ef96b3edee1  /opt/robot/kws/md-kws-worker.pre-framing-1953245a",
+  "upload_rc": 0,
+  "new_sha_on_board": "e1f1d0bfff66388b3bdde059360bdb883a4b27dcb81a9d57829143da6a38b88f  /opt/robot/kws/md-kws-worker",
+  "new_sha_matches": true,
+  "pos_runner_rc": 0,
+  "positive_result": {
+    "kind": "OFFICIAL_TEST_WAV_POSITIVE_CONTROL_BOARD",
+    "model_tag": "int8-framing-fix",
+    "model_dir": "/opt/robot/kws/model",
+    "bin": true,
+    "kw_exists": true,
+    "model_exists": true,
+    "wavs": [
+      {
+        "wav": "en_0.wav",
+        "rc": 0,
+        "hits": [
+          {
+            "keyword": "LIGHT_UP",
+            "tokens": "L"
+          }
+        ],
+        "none_events": 0,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "en_1.wav",
+        "rc": 0,
+        "hits": [
+          {
+            "keyword": "LOVELY_CHILD",
+            "tokens": "L"
+          }
+        ],
+        "none_events": 0,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_0.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_1.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_2.wav",
+        "rc": 0,
+        "hits": [],
+        "none_events": 1,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_3.wav",
+        "rc": 0,
+        "hits": [
+          {
+            "keyword": "文森特卡索",
+            "tokens": "w"
+          },
+          {
+            "keyword": "法国",
+            "tokens": "f"
+          }
+        ],
+        "none_events": 0,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_4.wav",
+        "rc": 0,
+        "hits": [
+          {
+            "keyword": "蒋友伯",
+            "tokens": "j"
+          },
+          {
+            "keyword": "女儿",
+            "tokens": "n"
+          }
+        ],
+        "none_events": 0,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_5.wav",
+        "rc": 0,
+        "hits": [
+          {
+            "keyword": "周望军",
+            "tokens": "zh"
+          },
+          {
+            "keyword": "落实",
+            "tokens": "l"
+          }
+        ],
+        "none_events": 0,
+        "stderr_head": "",
+        "ok": true
+      },
+      {
+        "wav": "zh_6.wav",
+        "rc": 0,
+        "hits": [
+          {
+            "keyword": "朱丽楠",
+            "tokens": "zh"
+          },
+          {
+            "keyword": "见面会",
+            "tokens": "j"
+          }
+        ],
+        "none_events": 0,
+        "stderr_head": "",
+        "ok": true
+      }
+    ],
+    "total_wavs": 9,
+    "wavs_ok": 9,
+    "total_hits": 10,
+    "unique_keywords": [
+      "LIGHT_UP",
+      "LOVELY_CHILD",
+      "周望军",
+      "女儿",
+      "文森特卡索",
+      "朱丽楠",
+      "法国",
+      "落实",
+      "蒋友伯",
+      "见面会"
+    ],
+    "verdict": "OFFICIAL_POSITIVE_PASS",
+    "honesty": "官方真人录音在我方板上 worker(int8)命中→证明模型/关键词/解码链 aarch64 可用；不等于用户现场喊话命中、不等于误唤醒率、不等于功耗；未接线到动作。",
+    "safety": {
+      "autostart": false,
+      "touches_robotd": false,
+      "torque": false,
+      "intent": false,
+      "config_change": false,
+      "flash": false
+    }
+  },
+  "collected_at_utc": "2026-12-13T13:21:04.377387+00:00"
+}

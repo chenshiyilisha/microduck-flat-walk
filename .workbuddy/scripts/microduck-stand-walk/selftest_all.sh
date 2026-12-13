@@ -1408,16 +1408,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续8：新增 kws-positive-fix 工具（KWS真人正对照根因修复判定），台账 85→86。
 # 2026-12-13 续9：新增 audio-capture-contention 工具（音频capture独占争用根因判定），台账 86→87。
 # 2026-12-13 续10：新增 audio-capture-share-fix 工具（共享capture修复闭环判定），台账 87→88。
+# 2026-12-13 续11：新增 kws-framing-fix 工具（切帧漏检根因+单stream滚动修复），台账 88→89。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 88 tools（2026-12-13 续10：新增 audio-capture-share-fix，87→88）；
+# 真查询：台账 --list 必须含 89 tools（2026-12-13 续11：新增 kws-framing-fix，88→89）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '88 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '89 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2734,6 +2735,26 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 46))
 fi
 rm -f "$HERE"/_selftest_acf.log "$HERE"/_selftest_acf_judge.log
+
+# 2026-12-13 续10：新增 kws-framing-fix 工具（KWS live 切帧漏检根因 + 单stream滚动修复），台账 88→89。
+# 一手：sherpa 官方 keyword-spotter-from-microphone.py 单stream+100ms滚动；本地切帧对照坐实漏检；
+# 本地 stream-file 4/4 命中多字词；板上新 worker sha e1f1d0bf + wav 回归 PASS。真人命中仍 UNVERIFIED。
+KFF="$HERE/../microduck-stable-motion/md_kws_framing_fix_judge.py"
+"$PY" -u "$KFF" --selftest > "$HERE/_selftest_kff.log" 2>&1; kff_self_rc=$?
+"$PY" -u "$KFF" --out "$CLI_ROOT/.workbuddy/evidence/kws-framing-fix-judge-20261213.json" \
+  > "$HERE/_selftest_kff_judge.log" 2>&1; kff_judge_rc=$?
+if [ "$kff_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 2/2 PASS' "$HERE/_selftest_kff.log" || \
+   [ "$kff_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "KWS_FRAMING_FIX_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-framing-fix-judge-20261213.json" || \
+   ! grep -q '"n_pass": 25' "$CLI_ROOT/.workbuddy/evidence/kws-framing-fix-judge-20261213.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/kws-framing-fix-judge-20261213.json"; then
+  echo "KWS_FRAMING_FIX_GATE_FAIL self=$kff_self_rc judge=$kff_judge_rc"
+  cat "$HERE"/_selftest_kff.log "$HERE"/_selftest_kff_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 25))
+fi
+rm -f "$HERE"/_selftest_kff.log "$HERE"/_selftest_kff_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

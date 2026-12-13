@@ -2239,12 +2239,38 @@
       },
       "evidence": ".workbuddy/evidence/audio-capture-share-fix-20261213.json",
       "note": "2026-12-13 用户\"继续\"。一手查 ALSA 官方 pcm_plugins.html + 板上 dsnoop.conf/defaults + 实测共存矩阵：dsnoop 用固定 ipc_key 5678293/ipc_gid audio/ipc_perm 0660 且无 ipc_key_add_uid，root/radxa 可共享；原生多客户端 S32/2ch 双录 rc=0，直接 plug:dsnoop:... 语法失败（Unknown parameter dsnoop:CARD），命名 PCM plug->dsnoop 后 KWS 原生 S32/2ch + pet 风格 S16/1ch 双客户端 rc=0 且均有字节。落地：robotd-params 新增 [audio] capture_device 显式字段（默认 None 保留 legacy 拼 ,0；sha f24d9878→c2c2a23d）+ registry/edit 补齐该键及历史 proximity 键使 robotd-params 单测 111/111 全绿；/etc/asound.conf 定义 pcm.md_mic_shared(type plug; slave dsnoop:CARD=aic3104,DEV=0)；/etc/robot/feetech-ft5/robotd.toml [\"audio\"] 加 \"capture_device\" = \"md_mic_shared\"；WSL cargo board --bin robotd 产物 sha db940b6a，备份 /home/radxa/microduck-audio-share-backup-20261213。刷机一次因 stat %a 格式化 TypeError 未改动板（已复验 old sha 17c83802），修后幂等重跑 FLASH_OK：arecord -D md_mic_shared、petting detection listening 仍在、第二客户端 RC=0、health 50Hz/bus ok/imu ready。KWS live 20s 复验读到 36 帧 KWS_NONE、无 Device busy。判据自检 8 负对照 PASS/真判 46/46 AUDIO_CAPTURE_SHARE_FIX_OK。诚实：真人喊话/误唤醒率/功耗仍 UNVERIFIED；零 intent/零 torque/零物理门，ship_verdict=NOT_SHIPPABLE 不变。"
+    },
+    {
+      "id": "kws-framing-fix",
+      "dir": "microduck-stable-motion",
+      "name": "KWS切帧漏检根因与单stream滚动修复判定",
+      "triggers": [
+        "真人喊话",
+        "喊话不命中",
+        "切帧漏检",
+        "单stream",
+        "滚动喂入",
+        "keyword-spotter-from-microphone",
+        "KWS 0命中",
+        "查资料",
+        "闭环"
+      ],
+      "access": "offline",
+      "entry": "md_kws_framing_fix_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_framing_fix_judge.py --out $ROOT/.workbuddy/evidence/kws-framing-fix-judge-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_framing_fix_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_framing_fix_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_framing_fix_judge.py --out $ROOT/.workbuddy/evidence/kws-framing-fix-judge-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-framing-fix-judge-20261213.json",
+      "note": "2026-12-13 用户问\"真人喊话可以试了吗\"+反复\"有问题查资料\"。开45s窗口真人喊话184帧0命中(旧worker kws-realvoice-positivecontrol-20261213.json)。一手深挖：官方正对照命中10词用官方词表(周望军/LIGHT_UP等)，真人用自定义词表(小鸭小鸭/小智同学)，后者历史合成TTS也0命中；g2p.dict逐字核对读音+tokens.txt核对音素单元均在,词表写法无误;官方python-api-examples/keyword-spotter-from-microphone.py一手证据:循环外create_stream一次+100ms滚动喂同一stream+命中reset同stream。根因=旧worker live每秒create_stream新建帧间无状态,多字词被1s边界切碎。本地切帧对照(kws-framing-loss-local-20261213.json):整段zh_3命中文森特卡索/法国、zh_5命中周望军/落实;切1s逐段新建各只剩1词→坐实。修复:worker live改单stream+100ms滚动+reset同stream,源码sha a8cf4fb4→4c2a160b;本地stream-file复现同解码路径4/4官方wav全命中多字词(result.json STREAM_LOGIC_OK);aarch64产物sha e1f1d0bf,前置sha校验+备份md-kws-worker.pre-framing-1953245a+替换+wav正对照10/9命中(kws-framing-fix-apply-20261213.json)。判据25/25 KWS_FRAMING_FIX_OK+负对照篡改必红。诚实:修复后真人窗口仍0命中(kws-realvoice-positivecontrol-framing-fix-20261213.json,新版只命中时打印故0事件行),真人正对照仍UNVERIFIED,需麦克风能量诊断确认声压;误唤醒率/功耗UNVERIFIED;零intent/零torque/零物理门,ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2937,
+    "tool_criteria_current": 2962,
     "last_pass": "2026-12-12"
   },
   "common": {}

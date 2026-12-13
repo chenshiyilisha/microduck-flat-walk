@@ -116,7 +116,9 @@ fn run_wav(a: &Args, spotter: &KeywordSpotter) -> Result<(), String> {
 }
 
 /// Live capture: spawn `arecord -D DEV -f S32_LE -c 2 -r 16000`, read raw PCM
-/// in 1-second frames, downmix stereo->mono + S32->f32, then decode.
+/// in 100 ms chunks, downmix stereo->mono + S32->f32, and feed ONE persistent
+/// stream — exactly like sherpa-onnx official
+/// `python-api-examples/keyword-spotter-from-microphone.py`.
 ///
 /// WHY S32_LE 2ch: board capture matrix (2026-12-12) proved `dsnoop:CARD=aic3104,DEV=0`
 /// only accepts its native S32_LE/2ch (S16/1ch combos all rc=1). `dsnoop` gives ALSA
@@ -124,8 +126,12 @@ fn run_wav(a: &Args, spotter: &KeywordSpotter) -> Result<(), String> {
 /// also work with S32/2ch but would exclusively own the device. Both are supported
 /// by using the hardware-native format and converting here.
 ///
-/// Each 1s frame is a fresh stream (no state carry) — adequate for keywords <=1s;
-/// longer keywords need a rolling stream (documented limit).
+/// 一手修正（2026-12-13，切帧漏检）：旧实现每 1s `create_stream()` 新建 stream，
+/// 帧间无状态，多字唤醒词被 1s 边界切开后每段都不完整 → 拼不回来。本地对照
+/// （kws-framing-loss-local-20261213.json）：整段喂入 zh_3 命中"文森特卡索/法国"、
+/// zh_5 命中"周望军/落实"；切 1s 逐段新建 stream 则各只剩 1 词。官方实时示例
+/// 明确：循环外 create_stream 一次、每 100ms chunk accept_waveform 到同一 stream、
+/// while is_ready 内 decode/get_result、命中后 reset 同一 stream。照此实现。
 fn run_live(a: &Args, spotter: &KeywordSpotter) -> Result<(), String> {
     let dev = a.device.as_ref().unwrap();
     let mut child = Command::new("arecord")
@@ -135,13 +141,20 @@ fn run_live(a: &Args, spotter: &KeywordSpotter) -> Result<(), String> {
         .map_err(|e| format!("spawn arecord failed: {}", e))?;
     let stdout = child.stdout.take().ok_or("no arecord stdout")?;
     let mut reader = BufReader::new(stdout);
-    let frame_samples = (SAMPLE_RATE as usize) * 1;    // 1s
-    let frame_bytes = frame_samples * 2 * 4;           // 2ch * S32(4B)
-    eprintln!("KWS_LIVE_START device={} frame=1s fmt=S32_LE ch=2", dev);
+
+    // 官方实时写法：一个 stream 全程复用，绝不每帧新建。
+    let chunk_ms = 100i32;
+    let chunk_frames = ((SAMPLE_RATE as f64) * (chunk_ms as f64) / 1000.0) as usize;
+    let chunk_bytes = chunk_frames * 2 * 4; // 2ch * S32(4B)
+    let stream = spotter.create_stream();
+    eprintln!(
+        "KWS_LIVE_START device={} chunk={}ms stream=persistent fmt=S32_LE ch=2",
+        dev, chunk_ms
+    );
     loop {
-        let mut buf = vec![0u8; frame_bytes];
+        let mut buf = vec![0u8; chunk_bytes];
         let mut got = 0usize;
-        while got < frame_bytes {
+        while got < chunk_bytes {
             let n = reader.read(&mut buf[got..]).map_err(|e| format!("read: {}", e))?;
             if n == 0 { break; }
             got += n;
@@ -156,7 +169,20 @@ fn run_live(a: &Args, spotter: &KeywordSpotter) -> Result<(), String> {
                 (((l as f64 + r as f64) / 2.0) / 2147483648.0) as f32
             })
             .collect();
-        decode_samples(spotter, &samples, "live");
+        stream.accept_waveform(SAMPLE_RATE, &samples);
+        while spotter.is_ready(&stream) {
+            spotter.decode(&stream);
+            if let Some(r) = spotter.get_result(&stream) {
+                if !r.keyword.is_empty() {
+                    println!(
+                        "{{\"event\":\"KWS_HIT\",\"keyword\":\"{}\",\"tokens\":\"{}\",\"tag\":\"live\"}}",
+                        json_escape(&r.keyword), json_escape(&r.tokens)
+                    );
+                    // 官方要求：命中后 reset 同一个 stream（不是新建）。
+                    spotter.reset(&stream);
+                }
+            }
+        }
     }
     let _ = child.kill();
     Ok(())
