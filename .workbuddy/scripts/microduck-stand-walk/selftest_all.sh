@@ -1399,16 +1399,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续：新增 duck-detector-npu 工具（板端NPU鸭子检测器落地判据），台账 73→74。
 # 2026-12-13 续：新增 embodied-behavior 工具（具身行为层设计判决），台账 74→75。
 # 2026-12-13 续：新增 KWS桥接/视觉融合/ToF探针 三工具（感知决策执行三层），台账 76→79。
+# 2026-12-13 续2：新增 sensor-degradation 工具（决策层分级降级，举一反三），台账 79→80。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 79 tools（2026-12-13 续：新增 KWS桥接/视觉融合/ToF探针，76→79）；
+# 真查询：台账 --list 必须含 80 tools（2026-12-13 续2：新增 sensor-degradation，79→80）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '79 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '80 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2542,6 +2543,28 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 27))
 fi
 rm -f "$HERE"/_selftest_kb.log "$HERE"/_selftest_vj.log "$HERE"/_selftest_tp.log
+
+echo "===== 4.121 传感器失效分级降级状态机判据（selftest 10 + 真判 1 = 11）====="
+# 2026-12-13 "继续+举一反三"：由 ToF 失效一手诊断引出决策层缺口——现有视觉融合
+# 仲裁只有 timeout_stale→STOP 一刀切。新判据据 Nav2(no_readings_timeout 失效通道
+# 剔除 not current)+PX4(多故障取最高级/按剩余能力分级降级)官方文档，实现分级降级
+# 状态机：online真但0帧⇒不可用(不假绿)、物理门独立最高硬门(HARD_LOCK)、单通道
+# 失效按剩余能力降级、双失效才 SAFE_STOP。allowed 是能力允许集非执行许可。
+SD="$HERE/../microduck-stable-motion/md_sensor_degradation_judge.py"
+"$PY" -u "$SD" --selftest > "$HERE/_selftest_sd.log" 2>&1; sd_self_rc=$?
+"$PY" -u "$SD" --out "$CLI_ROOT/.workbuddy/evidence/sensor-degradation-20261213.json" \
+  > "$HERE/_selftest_sd_judge.log" 2>&1; sd_judge_rc=$?
+if [ "$sd_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 ALL_PASS' "$HERE/_selftest_sd.log" || \
+   [ "$sd_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "SENSOR_DEGRADATION_JUDGE_OK"' "$CLI_ROOT/.workbuddy/evidence/sensor-degradation-20261213.json" || \
+   ! grep -q '"level": "HARD_LOCK"' "$CLI_ROOT/.workbuddy/evidence/sensor-degradation-20261213.json"; then
+  echo "SENSOR_DEGRADATION_GATE_FAIL self=$sd_self_rc judge=$sd_judge_rc"
+  cat "$HERE"/_selftest_sd.log "$HERE"/_selftest_sd_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
+fi
+rm -f "$HERE"/_selftest_sd.log "$HERE"/_selftest_sd_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

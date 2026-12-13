@@ -1,0 +1,206 @@
+{
+  "verdict": "SENSOR_DEGRADATION_JUDGE_OK",
+  "date": "2026-12-13",
+  "kind": "传感器失效分级降级状态机（决策层）+ 板级当前事实映射",
+  "n_ok": 10,
+  "n_checks": 10,
+  "checks": [
+    {
+      "name": "full_all_capabilities",
+      "ok": true,
+      "desc": "全感知可用+物理门开⇒FULL，四类能力全在允许集"
+    },
+    {
+      "name": "online_zero_frames_not_usable",
+      "ok": true,
+      "desc": "online真但0帧⇒tof_usable=False（复用12-13 ToF诊断教训，不假绿）"
+    },
+    {
+      "name": "stale_channel_removed",
+      "ok": true,
+      "desc": "陈旧数据判无效（Nav2 not current / Nav2 source_timeout）"
+    },
+    {
+      "name": "bbox_no_ipc_not_usable",
+      "ok": true,
+      "desc": "bbox有坐标但无本地IPC⇒vision_usable=False（决策层拿不到）"
+    },
+    {
+      "name": "degraded_gaze_only",
+      "ok": true,
+      "desc": "ToF失效视觉在⇒仅注视跟随，禁双腿趋近（Nav2剔除失效源，非一刀切STOP）"
+    },
+    {
+      "name": "degraded_avoid_only",
+      "ok": true,
+      "desc": "视觉失效ToF在⇒仅几何避障，禁注视跟随"
+    },
+    {
+      "name": "all_down_safe_stop",
+      "ok": true,
+      "desc": "双通道失效⇒SAFE_STOP（PX4多故障取最高严重度）"
+    },
+    {
+      "name": "physical_gate_hard_lock",
+      "ok": true,
+      "desc": "物理门关⇒HARD_LOCK即使感知全好（软件判决与物理动作分离）"
+    },
+    {
+      "name": "board_now_hard_lock",
+      "ok": true,
+      "desc": "板级当前(ToF0帧+无本地IPC+物理门关)⇒HARD_LOCK，诚实不放绿"
+    },
+    {
+      "name": "sources_have_urls",
+      "ok": true,
+      "desc": "所有一手结论带官方URL+查证日期"
+    }
+  ],
+  "truth_table": [
+    {
+      "phys_gate_ok": false,
+      "tof_usable": false,
+      "vision_usable": false,
+      "level": "HARD_LOCK",
+      "allowed": [],
+      "reason": "physical_gate_closed_torque_off_or_zero_uncalibrated"
+    },
+    {
+      "phys_gate_ok": false,
+      "tof_usable": false,
+      "vision_usable": true,
+      "level": "HARD_LOCK",
+      "allowed": [],
+      "reason": "physical_gate_closed_torque_off_or_zero_uncalibrated"
+    },
+    {
+      "phys_gate_ok": false,
+      "tof_usable": true,
+      "vision_usable": false,
+      "level": "HARD_LOCK",
+      "allowed": [],
+      "reason": "physical_gate_closed_torque_off_or_zero_uncalibrated"
+    },
+    {
+      "phys_gate_ok": false,
+      "tof_usable": true,
+      "vision_usable": true,
+      "level": "HARD_LOCK",
+      "allowed": [],
+      "reason": "physical_gate_closed_torque_off_or_zero_uncalibrated"
+    },
+    {
+      "phys_gate_ok": true,
+      "tof_usable": false,
+      "vision_usable": false,
+      "level": "SAFE_STOP",
+      "allowed": [],
+      "reason": "all_perception_unusable"
+    },
+    {
+      "phys_gate_ok": true,
+      "tof_usable": false,
+      "vision_usable": true,
+      "level": "DEGRADED_GAZE_ONLY",
+      "allowed": [
+        "gaze_follow",
+        "head_motion"
+      ],
+      "reason": "tof_not_current_keep_gaze_only"
+    },
+    {
+      "phys_gate_ok": true,
+      "tof_usable": true,
+      "vision_usable": false,
+      "level": "DEGRADED_AVOID_ONLY",
+      "allowed": [
+        "geometry_avoid",
+        "leg_motion"
+      ],
+      "reason": "vision_not_current_keep_geometry_avoid"
+    },
+    {
+      "phys_gate_ok": true,
+      "tof_usable": true,
+      "vision_usable": true,
+      "level": "FULL",
+      "allowed": [
+        "gaze_follow",
+        "geometry_avoid",
+        "head_motion",
+        "leg_motion"
+      ],
+      "reason": "all_perception_usable"
+    }
+  ],
+  "allowed_actions_legend": {
+    "geometry_avoid": "ToF 8x8 几何避障（需距离）",
+    "gaze_follow": "bbox→头部注视跟随",
+    "head_motion": "robot.look 只动头颈（物理仍需拍板）",
+    "leg_motion": "双腿趋近（需 ToF 距离避障+物理门+现场拍板）"
+  },
+  "board_now": {
+    "channels": {
+      "tof": false,
+      "vision": false
+    },
+    "level": "HARD_LOCK",
+    "allowed": [],
+    "reason": "physical_gate_closed_torque_off_or_zero_uncalibrated",
+    "note": "allowed 是能力允许集非执行许可；双腿动作仍需零位重校+torque+HOME+现场拍板"
+  },
+  "principle": "物理门独立最高硬门 > 全感知失效SAFE_STOP > 单通道失效分级降级 > FULL",
+  "what_is_proven": [
+    "online≠可用：online真但0帧/stale/无本地IPC ⇒ 通道剔除，不假绿（Nav2 not current + 12-13 ToF教训）",
+    "分级降级真值表：单通道失效按剩余能力降级，非一刀切STOP（Nav2多源剔除 + PX4按剩余能力降级）",
+    "多故障取最高等级：双通道失效⇒SAFE_STOP（PX4 failsafe）",
+    "物理门独立最高硬门：感知全好但torque off/零位未重校⇒HARD_LOCK（软件判决与物理动作分离）"
+  ],
+  "what_is_not_proven": [
+    "真机按此状态机驱动避障/跟随的端到端效果（物理门关+现场未验证）",
+    "通道可用性的时间阈值（no_readings_timeout 等）为工程初值，须现场标定，非一手定值",
+    "stalking/tracking 的 SORT 跟踪在本板实测延迟"
+  ],
+  "sources": {
+    "nav2_range_layer": {
+      "url": "https://docs.nav2.org/configuration/packages/costmap-plugins/range.html",
+      "date": "2026-12-13",
+      "quote": "no_readings_timeout: if the layer does not receive sensor data for this amount of time, the layer will warn the user and the layer will be marked as not current",
+      "kind": "官方文档（失效通道剔除语义）"
+    },
+    "nav2_obstacle_layer": {
+      "url": "https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle/",
+      "date": "2026-12-13",
+      "quote": "observation_sources / expected_update_rate / combination_method=Max: 多源各自独立新鲜度判定后融合",
+      "kind": "官方文档（多源独立新鲜度）"
+    },
+    "nav2_source_timeout": {
+      "url": "https://api.nav2.org/nav2-rolling/html/classnav2__collision__monitor_1_1CostmapSource.html",
+      "date": "2026-12-13",
+      "quote": "source_timeout_: Maximum time interval in which data is considered valid; getSourceData returns true only if valid, non-stale data",
+      "kind": "官方 API 文档（陈旧数据判无效）"
+    },
+    "px4_failsafe": {
+      "url": "https://docs.px4.io/main/en/config/safety",
+      "date": "2026-12-13",
+      "quote": "if multiple failsafes are triggered, the higher-level action is taken; Position Loss 按剩余能力降级 Return/Land/Descend",
+      "kind": "官方文档（多故障取最高级+分级降级）"
+    },
+    "px4_failsafe_zh": {
+      "url": "https://docs.px4.io/v1.17/zh/config/safety",
+      "date": "2026-12-13",
+      "quote": "按严重程度升序的动作集合 None/Warning/Hold/Return/Land/Disarm/Flight termination; COM_POSCTL_NAVL 按可用估计降级",
+      "kind": "官方文档中文版（降级阶梯）"
+    }
+  },
+  "safety": {
+    "board_write": false,
+    "flash": false,
+    "intent": false,
+    "torque": false,
+    "servo": false,
+    "note": "纯离线判据，allowed 为能力允许集非执行许可，不驱动任何物理"
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "ship_verdict_reason": "物理门关(零位未重校/torque off)、ToF 0帧硬件失效、视觉无本地IPC、行为大脑缺失、现场未验证"
+}

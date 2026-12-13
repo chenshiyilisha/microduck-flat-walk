@@ -2009,12 +2009,38 @@
       },
       "evidence": ".workbuddy/evidence/tof-avoidance-probe-20261213.json",
       "note": "2026-12-13 感知层真机落地。连/run/tofd/tof.sock订阅tof.stream读tof.frame(TofFrame{rows,cols,distance_mm[i16],status[u8]}行主序,status=ST VL53L5CX原始三态),几何分区(近身左/中/右+脚下地面)取有效距离最小值,避障仲裁(近障碍AVOID/感知超时STOP/否则IDLE)。自检8/8含负对照(测失败status不算障碍/坏帧拒/超时STOP)。真机实测:订阅accepted=true(sensor VL53L5CX/8x8/15Hz)证明通道与协议正确,但抓0帧——板journal显示传感器反复lost the sensor/stopped answering且14:47后静默1h+,当前ToF硬件层失效(与历史启动超时同源),非探针代码问题,verdict诚实标TOF_AVOIDANCE_PROBE_INCOMPLETE不假绿。t_ns新鲜度门正是为此设计。诚实:只读订阅不发光不发intent不碰torque不驱动舵机不写配置;分区阈值300mm/脚下2行工程初值须标定;零写板;ship_verdict=NOT_SHIPPABLE不变。 【2026-12-13根因诊断补强】新增 sensor_status()：一手据 tof/src/status.rs TofStreamResult::result()——accepted 永远 true 只表订阅有效，真实态在 sensor/unavailable；只读 accepted 会把\"传感器不存在\"误标订阅成功(假绿)。新增2负对照(accepted真但sensor空→online=False必红、sensor=VL53L5CX→online=True)。证据加 sensor_status 字段；传感器明确down时 verdict=TOF_AVOIDANCE_SENSOR_DOWN(仍不放绿)。一手根因时间线+两候选+现场三命令区分见 docs/active/microduck-ToF失效根因一手诊断-20261213.md；历史FULL_PASS(12-03)与真实帧(12-04)证明是退化失效非天生坏，12-03的device0x00是接错线总线拉死的表征。"
+    },
+    {
+      "id": "sensor-degradation",
+      "dir": "microduck-stable-motion",
+      "name": "传感器失效分级降级状态机判据（决策层）",
+      "triggers": [
+        "传感器失效",
+        "分级降级",
+        "举一反三",
+        "决策层",
+        "避障降级",
+        "失效剔除",
+        "failsafe",
+        "Nav2",
+        "PX4"
+      ],
+      "access": "offline",
+      "entry": "md_sensor_degradation_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_sensor_degradation_judge.py --out $ROOT/.workbuddy/evidence/sensor-degradation-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_sensor_degradation_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_sensor_degradation_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_sensor_degradation_judge.py --out $ROOT/.workbuddy/evidence/sensor-degradation-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/sensor-degradation-20261213.json",
+      "note": "2026-12-13 用户'继续+举一反三'，由ToF失效一手诊断引出决策层缺口：现有视觉融合仲裁只有timeout_stale→STOP一刀切。据官方文档(查证12-13)落地分级降级状态机：Nav2 no_readings_timeout失效通道标not current剔除(非假绿)、combination_method多源独立新鲜度、source_timeout陈旧判无效；PX4 failsafe多故障取最高严重度+按剩余能力分级降级(Return→Land→Descend/COM_POSCTL_NAVL)。核心举一反三：online真但0帧⇒通道不可用(复用12-13 ToF诊断教训，accepted≠online≠有帧)；bbox无本地IPC⇒视觉对决策层不可用；物理门(torque off/零位未重校/无HOME)是独立最高硬门⇒HARD_LOCK，与感知好坏无关(软件判决与物理动作分离)。等级：HARD_LOCK>SAFE_STOP(双失效)>DEGRADED_*(单通道按剩余能力)>FULL，allowed是能力允许集非执行许可。自检10/10含5负对照，真判SENSOR_DEGRADATION_JUDGE_OK，板级当前映射HARD_LOCK(ToF0帧+无本地IPC+物理门关)诚实不放绿。诚实：纯离线状态机不发intent不驱动舵机不写板不刷机；阈值(no_readings_timeout等)为工程初值须现场标定；真机端到端避障/跟随未验证；ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2795,
+    "tool_criteria_current": 2808,
     "last_pass": "2026-12-12"
   },
   "common": {}
