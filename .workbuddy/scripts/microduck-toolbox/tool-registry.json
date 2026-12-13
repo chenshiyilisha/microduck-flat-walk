@@ -2035,12 +2035,37 @@
       },
       "evidence": ".workbuddy/evidence/sensor-degradation-20261213.json",
       "note": "2026-12-13 用户'继续+举一反三'，由ToF失效一手诊断引出决策层缺口：现有视觉融合仲裁只有timeout_stale→STOP一刀切。据官方文档(查证12-13)落地分级降级状态机：Nav2 no_readings_timeout失效通道标not current剔除(非假绿)、combination_method多源独立新鲜度、source_timeout陈旧判无效；PX4 failsafe多故障取最高严重度+按剩余能力分级降级(Return→Land→Descend/COM_POSCTL_NAVL)。核心举一反三：online真但0帧⇒通道不可用(复用12-13 ToF诊断教训，accepted≠online≠有帧)；bbox无本地IPC⇒视觉对决策层不可用；物理门(torque off/零位未重校/无HOME)是独立最高硬门⇒HARD_LOCK，与感知好坏无关(软件判决与物理动作分离)。等级：HARD_LOCK>SAFE_STOP(双失效)>DEGRADED_*(单通道按剩余能力)>FULL，allowed是能力允许集非执行许可。自检10/10含5负对照，真判SENSOR_DEGRADATION_JUDGE_OK，板级当前映射HARD_LOCK(ToF0帧+无本地IPC+物理门关)诚实不放绿。诚实：纯离线状态机不发intent不驱动舵机不写板不刷机；阈值(no_readings_timeout等)为工程初值须现场标定；真机端到端避障/跟随未验证；ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "autonomous-state-feasibility",
+      "dir": "microduck-stable-motion",
+      "name": "行为大脑16状态机落地可行性门控判据",
+      "triggers": [
+        "行为大脑",
+        "autonomous",
+        "16状态机",
+        "举一反三",
+        "决策层",
+        "行为层",
+        "状态机门控",
+        "BRAIN_MISSING"
+      ],
+      "access": "offline",
+      "entry": "md_autonomous_state_feasibility_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autonomous_state_feasibility_judge.py --out $ROOT/.workbuddy/evidence/autonomous-state-feasibility-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autonomous_state_feasibility_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autonomous_state_feasibility_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autonomous_state_feasibility_judge.py --out $ROOT/.workbuddy/evidence/autonomous-state-feasibility-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/autonomous-state-feasibility-20261213.json",
+      "note": "2026-12-13 用户'继续+举一反三'，parity§03最大gap=autonomous.rs16状态机不存在(全树find确认)。现有md_embodied_behavior_judge只判缺失+排僵尸，本工具逐状态落地分类。一手(同源树autonomous_behavior.md查证12-13)：L12-13 16状态逐字一致(Chill..Held)、L3-6 autonomous.rs nowhere in daemon、L26 Held pickupdeprecated、L14-38构造子(energy/mood/novelty-grid/ToF freshness/contrast startle/sound noise-vs-voiceself-audio gating/ball/nap/pet)、L106识别问候highest charm但需第二只鸭。SoundTag枚举一手(L2177-2204)只有Chirp/Alarm/Greet/Inquire/Peck/Coo/Wheee(Noise/Voice属SoundEvent)。分类优先级DEPRECATED>NO_TRIGGER(单鸭)>BLOCKED_SENSOR(ToF0帧/gaze无IPC)>GATED_PHYSICAL(物理门)>SOFTWARE_READY，全局BRAIN_MISSING门。复用sensor-degradation的online≠可用口径(ToF online但0帧⇒Wander阻塞不假绿)、摔机物理门独立、A6无AECself-audio风险。自检13/13含负对照(Held废弃即使输入全给/ToF0帧阻塞/物理门守/audio缺失阻塞/brain缺失)，真判AUTONOMOUS_STATE_FEASIBILITY_OK，分类6 SOFTWARE_READY/4 BLOCKED_SENSOR/5 GATED_PHYSICAL/1 DEPRECATED，全局BRAIN_MISSING。诚实：纯离线分类是移植规划输入非已落地，不实现brain不驱动物理，energy/mood数值无一手须标定，真机端到端未验证；ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2808,
+    "tool_criteria_current": 2822,
     "last_pass": "2026-12-12"
   },
   "common": {}

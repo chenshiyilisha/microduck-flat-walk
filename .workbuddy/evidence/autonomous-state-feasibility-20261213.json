@@ -1,0 +1,310 @@
+{
+  "verdict": "AUTONOMOUS_STATE_FEASIBILITY_OK",
+  "date": "2026-12-13",
+  "kind": "行为大脑 16 状态机落地可行性门控 + 板级当前输入映射",
+  "n_ok": 13,
+  "n_checks": 13,
+  "checks": [
+    {
+      "name": "states_16_exact",
+      "ok": true,
+      "desc": "16 状态齐全，首尾与官方 L12-13 一致"
+    },
+    {
+      "name": "held_deprecated_even_with_inputs",
+      "ok": true,
+      "desc": "Held 官方已废弃，输入全可用也不放行(L26)"
+    },
+    {
+      "name": "wander_blocked_by_tof_zero_frames",
+      "ok": true,
+      "desc": "ToF 0帧不可用⇒Wander BLOCKED_SENSOR，不假绿"
+    },
+    {
+      "name": "wander_then_gated_physical",
+      "ok": true,
+      "desc": "ToF恢复但物理门关⇒Wander 降级为 GATED_PHYSICAL(摔机门仍守)"
+    },
+    {
+      "name": "wander_ready_when_all_open",
+      "ok": true,
+      "desc": "ToF+物理门都开⇒Wander 进入可落地分类"
+    },
+    {
+      "name": "turn_in_place_gated_physical",
+      "ok": true,
+      "desc": "原地转向无输入需求但驱动舵机，物理门关必禁"
+    },
+    {
+      "name": "software_ready_chill",
+      "ok": true,
+      "desc": "Chill 纯软件/发声且输入就绪⇒SOFTWARE_READY"
+    },
+    {
+      "name": "software_ready_sneeze",
+      "ok": true,
+      "desc": "Sneeze 纯软件/发声且输入就绪⇒SOFTWARE_READY"
+    },
+    {
+      "name": "software_ready_petted",
+      "ok": true,
+      "desc": "Petted 纯软件/发声且输入就绪⇒SOFTWARE_READY"
+    },
+    {
+      "name": "startle_blocked_no_audio",
+      "ok": true,
+      "desc": "声音反应输入缺失⇒Startle BLOCKED_SENSOR"
+    },
+    {
+      "name": "brain_missing_global",
+      "ok": true,
+      "desc": "autonomous.rs 全树不存在⇒全局 BRAIN_MISSING 门"
+    },
+    {
+      "name": "self_audio_risk_acknowledged",
+      "ok": true,
+      "desc": "A6 无AEC⇒声音反应必须self-audio gating，风险标注不掩盖"
+    },
+    {
+      "name": "sources_have_urls",
+      "ok": true,
+      "desc": "所有一手结论带 URL+查证日期"
+    }
+  ],
+  "states": [
+    "Chill",
+    "LookAround",
+    "Wander",
+    "TurnInPlace",
+    "Zoomies",
+    "Startle",
+    "Stretch",
+    "Ruffle",
+    "Preen",
+    "Sneeze",
+    "Dance",
+    "GroundPick",
+    "Nap",
+    "BallPlay",
+    "Petted",
+    "Held"
+  ],
+  "classification": [
+    {
+      "state": "Chill",
+      "category": "SOFTWARE_READY",
+      "reason": "基础 idle，无输入无移动",
+      "needs": [],
+      "phys": false,
+      "mood": false
+    },
+    {
+      "state": "LookAround",
+      "category": "BLOCKED_SENSOR",
+      "reason": "缺输入: gaze",
+      "needs": [
+        "gaze"
+      ],
+      "phys": false,
+      "mood": false
+    },
+    {
+      "state": "Wander",
+      "category": "BLOCKED_SENSOR",
+      "reason": "缺输入: tof",
+      "needs": [
+        "tof"
+      ],
+      "phys": true,
+      "mood": false
+    },
+    {
+      "state": "TurnInPlace",
+      "category": "GATED_PHYSICAL",
+      "reason": "需双腿移动但物理门关(torque off/零位未重校/无HOME)",
+      "needs": [],
+      "phys": true,
+      "mood": false
+    },
+    {
+      "state": "Zoomies",
+      "category": "GATED_PHYSICAL",
+      "reason": "需双腿移动但物理门关(torque off/零位未重校/无HOME)",
+      "needs": [],
+      "phys": true,
+      "mood": true
+    },
+    {
+      "state": "Startle",
+      "category": "SOFTWARE_READY",
+      "reason": "contrast-based，可纯发声",
+      "needs": [
+        "audio"
+      ],
+      "phys": false,
+      "mood": false
+    },
+    {
+      "state": "Stretch",
+      "category": "GATED_PHYSICAL",
+      "reason": "需双腿移动但物理门关(torque off/零位未重校/无HOME)",
+      "needs": [],
+      "phys": true,
+      "mood": false
+    },
+    {
+      "state": "Ruffle",
+      "category": "GATED_PHYSICAL",
+      "reason": "需双腿移动但物理门关(torque off/零位未重校/无HOME)",
+      "needs": [],
+      "phys": true,
+      "mood": false
+    },
+    {
+      "state": "Preen",
+      "category": "GATED_PHYSICAL",
+      "reason": "需双腿移动但物理门关(torque off/零位未重校/无HOME)",
+      "needs": [],
+      "phys": true,
+      "mood": false
+    },
+    {
+      "state": "Sneeze",
+      "category": "SOFTWARE_READY",
+      "reason": "喷嚏可纯发声",
+      "needs": [],
+      "phys": false,
+      "mood": false
+    },
+    {
+      "state": "Dance",
+      "category": "SOFTWARE_READY",
+      "reason": "独立舞可纯发声；同步舞需同伴",
+      "needs": [],
+      "phys": false,
+      "mood": true
+    },
+    {
+      "state": "GroundPick",
+      "category": "BLOCKED_SENSOR",
+      "reason": "缺输入: tof",
+      "needs": [
+        "tof"
+      ],
+      "phys": true,
+      "mood": false
+    },
+    {
+      "state": "Nap",
+      "category": "SOFTWARE_READY",
+      "reason": "nap cycle，energy 模型触发",
+      "needs": [],
+      "phys": false,
+      "mood": true
+    },
+    {
+      "state": "BallPlay",
+      "category": "BLOCKED_SENSOR",
+      "reason": "缺输入: tof",
+      "needs": [
+        "tof"
+      ],
+      "phys": true,
+      "mood": false
+    },
+    {
+      "state": "Petted",
+      "category": "SOFTWARE_READY",
+      "reason": "抚摸反应，pet_detect 输入+可纯发声",
+      "needs": [
+        "pet"
+      ],
+      "phys": false,
+      "mood": false
+    },
+    {
+      "state": "Held",
+      "category": "DEPRECATED",
+      "reason": "官方标注 pickup detection 已废弃(L26)",
+      "needs": [],
+      "phys": false,
+      "mood": false
+    }
+  ],
+  "summary": {
+    "SOFTWARE_READY": 6,
+    "BLOCKED_SENSOR": 4,
+    "GATED_PHYSICAL": 5,
+    "DEPRECATED": 1
+  },
+  "global_gate": {
+    "brain_exists": false,
+    "verdict": "BRAIN_MISSING",
+    "note": "autonomous.rs 不存在⇒任何状态都无法在 daemon 真正运行；分类是移植规划输入非已落地功能"
+  },
+  "board_inputs": {
+    "tof": false,
+    "gaze": false,
+    "audio": true,
+    "pet": true,
+    "companion": false,
+    "phys_gate": false,
+    "brain_exists": false
+  },
+  "self_audio_risk": true,
+  "priority_rule": "DEPRECATED > NO_TRIGGER > BLOCKED_SENSOR > GATED_PHYSICAL > SOFTWARE_READY；全局 BRAIN_MISSING 门覆盖全部",
+  "what_is_proven": [
+    "16 状态与官方同源树 L12-13 逐字一致",
+    "Held 官方已废弃(L26)，输入全给也不落地",
+    "ToF 0帧⇒Wander/GroundPick/BallPlay BLOCKED_SENSOR（复用 online≠可用，不假绿）",
+    "物理门关⇒所有需双腿状态 GATED_PHYSICAL（摔机门独立于感知）",
+    "autonomous.rs 全树不存在⇒全局 BRAIN_MISSING 门（一手 find 确认）"
+  ],
+  "what_is_not_proven": [
+    "energy/mood 模型的参数与阈值（autonomous.rs 不存在，无一手数值，须设计+现场标定）",
+    "novelty-grid 探索记忆的实现细节（官方仅描述概念）",
+    "真机 16 状态任一状态的端到端行为（brain 缺失+物理门关，无法验证）"
+  ],
+  "landing_decision": {
+    "can_design_now_offline": "纯软件/发声状态(Chill/Startle/Sneeze/Dance独立/Petted)的参考实现",
+    "needs_input_fix": "Wander/GroundPick/BallPlay 需先修 ToF 硬件失效；LookAround 需 mediad 加 bbox 本地 IPC",
+    "needs_physical_signoff": "TurnInPlace/Zoomies/Stretch/Ruffle/Preen 需零位重校+torque+HOME+现场拍板",
+    "drop_or_revive": "Held 需官方拍板复活(重引 pickup detection)或彻底丢弃"
+  },
+  "sources": {
+    "autonomous_behavior_md": {
+      "url": "同源树 docs/ideas/autonomous_behavior.md (Microduck-kissqy 0791fcd)",
+      "date": "2026-12-13",
+      "quote": "L12-13 16-state machine; L3-6 autonomous.rs exists nowhere in daemon; L26 Held pickup deprecated",
+      "kind": "一手官方文档（同源树）"
+    },
+    "parity_audit": {
+      "url": "https://claude.ai/code/artifact/4ea45b32-a298-42ea-bcb4-1d2a7a567948",
+      "date": "2026-12-13",
+      "quote": "parity audit §03: autonomous.rs biggest untracked gap",
+      "kind": "一手审计报告（文档引用 URL）"
+    },
+    "soundtag_proto": {
+      "url": "同源树 duck-ipc-proto/src/lib.rs L2177-2204 (SoundTag enum)",
+      "date": "2026-12-13",
+      "quote": "SoundTag = Chirp/Alarm/Greet/Inquire/Peck/Coo/Wheee; Noise/Voice 属 SoundEvent",
+      "kind": "一手源码枚举"
+    },
+    "tof_freshness": {
+      "url": "同源树 tof/src/main.rs L360/443 (t_ns monotonic clock)",
+      "date": "2026-12-13",
+      "quote": "ToF 帧带单调时钟 t_ns，freshness gating 有源码基础",
+      "kind": "一手源码锚"
+    }
+  },
+  "safety": {
+    "board_write": false,
+    "flash": false,
+    "intent": false,
+    "torque": false,
+    "servo": false,
+    "note": "纯离线可行性分类，不实现 brain、不驱动任何物理"
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "ship_verdict_reason": "行为大脑 autonomous.rs 缺失、ToF 0帧、物理门关、单鸭无社交输入、真机未验证"
+}

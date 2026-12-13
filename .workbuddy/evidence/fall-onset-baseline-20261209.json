@@ -191,7 +191,7 @@
   },
   "can_claim_motion_stable": false,
   "ship_verdict_unchanged": "NOT_SHIPPABLE",
-  "captured_at": "2026-12-13 18:04:19",
+  "captured_at": "2026-12-13 18:13:41",
   "checks": [
     {
       "name": "segments_readable",

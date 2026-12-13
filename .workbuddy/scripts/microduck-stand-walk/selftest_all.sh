@@ -1400,16 +1400,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续：新增 embodied-behavior 工具（具身行为层设计判决），台账 74→75。
 # 2026-12-13 续：新增 KWS桥接/视觉融合/ToF探针 三工具（感知决策执行三层），台账 76→79。
 # 2026-12-13 续2：新增 sensor-degradation 工具（决策层分级降级，举一反三），台账 79→80。
+# 2026-12-13 续3：新增 autonomous-state-feasibility 工具（行为层16状态门控），台账 80→81。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 80 tools（2026-12-13 续2：新增 sensor-degradation，79→80）；
+# 真查询：台账 --list 必须含 81 tools（2026-12-13 续3：新增 autonomous-state-feasibility，80→81）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '80 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '81 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2565,6 +2566,27 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
 fi
 rm -f "$HERE"/_selftest_sd.log "$HERE"/_selftest_sd_judge.log
+
+echo "===== 4.122 行为大脑16状态机落地可行性门控判据（selftest 13 + 真判 1 = 14）====="
+# 2026-12-13 "继续+举一反三"：parity §03 最大 gap=autonomous.rs 16状态机不存在。
+# 现有具身判据只判"缺失+排僵尸"，本工具逐状态分类(DEPRECATED/BLOCKED_SENSOR/
+# GATED_PHYSICAL/SOFTWARE_READY)+全局BRAIN_MISSING门。复用 sensor-degradation 的
+# online≠可用口径(ToF 0帧⇒Wander阻塞)、摔机物理门独立、单鸭无社交触发、self-audio风险。
+AF="$HERE/../microduck-stable-motion/md_autonomous_state_feasibility_judge.py"
+"$PY" -u "$AF" --selftest > "$HERE/_selftest_af.log" 2>&1; af_self_rc=$?
+"$PY" -u "$AF" --out "$CLI_ROOT/.workbuddy/evidence/autonomous-state-feasibility-20261213.json" \
+  > "$HERE/_selftest_af_judge.log" 2>&1; af_judge_rc=$?
+if [ "$af_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 13/13 ALL_PASS' "$HERE/_selftest_af.log" || \
+   [ "$af_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "AUTONOMOUS_STATE_FEASIBILITY_OK"' "$CLI_ROOT/.workbuddy/evidence/autonomous-state-feasibility-20261213.json" || \
+   ! grep -q '"verdict": "BRAIN_MISSING"' "$CLI_ROOT/.workbuddy/evidence/autonomous-state-feasibility-20261213.json"; then
+  echo "AUTONOMOUS_STATE_FEASIBILITY_GATE_FAIL self=$af_self_rc judge=$af_judge_rc"
+  cat "$HERE"/_selftest_af.log "$HERE"/_selftest_af_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 14))
+fi
+rm -f "$HERE"/_selftest_af.log "$HERE"/_selftest_af_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
