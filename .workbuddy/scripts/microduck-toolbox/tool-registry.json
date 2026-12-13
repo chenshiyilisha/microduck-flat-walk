@@ -1854,12 +1854,28 @@
       },
       "evidence": ".workbuddy/evidence/duck-detector-npu-judge-20261213.json",
       "note": "2026-12-13 用户'完全授权+具身智能做到硬件最佳'。调研一手结论:RK3566 0.8TOPS跑不了VLA(SmolVLA 450M在67TOPS Orin单步50.8ms受带宽限);能落地的最佳具身=板端NPU视觉检测+轻量传感融合,参考Hiwonder WonderDuck(RK3566+PPO+ONNX 50Hz+RKNN YOLO)与Pollen官方duck_detector。真机落地(零刷机):配置[duck_detector]enabled=true(默认注释off)+重启mediad;NPU runtime librknnrt.so v2.3.2+driver0.9.8+dtb npu@okay+overlay npu-enable 全部已就绪(订正'NPU关闭'误判)。一手源码锚:detect.rs `.rknn`->NPU后端/REPORT_LOOKS=20@2Hz=10s报告周期/flat-out 95°C-408MHz故2Hz热限制/capture按需wake wait_active;robotd.toml threshold=0.35(INT8非概率)。写板踩坑:radxa SFTP无/etc写权限→sudo base64写;Windows write_text默认CRLF致全文件diff→强制newline='\\n'重写,diff仅367a368(+enabled=true)。验证:启动日志'duck detector on the npu';抓帧唤醒capture(asleep→active)后真出报告 looks=17+12=29帧 took_ms=34/32ms seen=0(空场正常)。判据自检9/9(含4负对照:cpu后端/无报告/错sha/不合理took_ms全红)+真判14/14 DUCK_DETECTOR_NPU_OK。诚实:证明配置启用+NPU加载+真推理报告,不证鸭子检出/准确率(需现场真鸭正对照);capture asleep是省电设计非故障;零板写到电机零intent零torque;ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "embodied-behavior",
+      "dir": "microduck-stable-motion",
+      "name": "具身行为层设计判决",
+      "triggers": ["具身智能", "行为状态机", "环境声反应", "检测跟随", "SORT", "autonomous", "sound reaction", "brain"],
+      "access": "offline",
+      "entry": "md_embodied_behavior_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_embodied_behavior_judge.py --out $ROOT/.workbuddy/evidence/embodied-behavior-design-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_embodied_behavior_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_embodied_behavior_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_embodied_behavior_judge.py --out $ROOT/.workbuddy/evidence/embodied-behavior-design-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/embodied-behavior-design-20261213.json",
+      "note": "2026-12-13 用户'具身智能硬件最大化+刷机不用问'。一手查证:autonomous_behavior.md L3-6 明确 autonomous.rs 16状态机在 daemon 完全不存在=parity audit最大gap;L70-88 duck detector wanted/waiting on mediad;robotd main.rs L2798-2802 ambient sound 无消费者仅debug;worker.rs L30-33 SoundEvent{Noise,Voice},L140-189 事件自带floor×6/cooldown31帧/petting_hold门控但无播放期mic mute;A6 aec-selfwake 确认mic常读无AEC→自身扬声器回声触发sound event是真实风险。判据把两个最小行为判决做成纯函数:环境声→回应(Noise→Inquire,Voice→Chirp,门控顺序disabled>self-audio cooldown>busy/fallen>event throttle,self-audio cooldown=8s为工程保守初值需现场标定非一手定值)+NPU检测冷静态上升沿→Chirp+SORT帧预算(60ms+4%≈16Hz)+VLA算力不可行(RK3566 0.8<20TOPS门槛差25倍)。自检5/5含负对照(有cooldown堵住/无cooldown会自触发、错映射必红、VLA正对照),真判15/15 EMBODIED_BEHAVIOR_DESIGN_OK。诚实:设计判据不证明行为已刷入/听感/真鸭检出;现场无真鸭物理正对照无法远程闭环;零板写零intent零torque;ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2729,
+    "tool_criteria_current": 2749,
     "last_pass": "2026-12-12"
   },
   "common": {}

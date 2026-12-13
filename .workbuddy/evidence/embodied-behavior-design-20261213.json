@@ -1,0 +1,135 @@
+{
+  "checks": [
+    {
+      "detail": "",
+      "got": [
+        "Noise",
+        "Voice"
+      ],
+      "name": "sound_events_are_noise_voice",
+      "ok": true,
+      "want": [
+        "Noise",
+        "Voice"
+      ]
+    },
+    {
+      "detail": "autonomous.rs 不在 daemon = 真正 gap",
+      "got": true,
+      "name": "autonomous_brain_missing",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "0.8 TOPS < 20.0 TOPS 门槛",
+      "got": false,
+      "name": "vla_infeasible_on_board",
+      "ok": true,
+      "want": false
+    },
+    {
+      "detail": "",
+      "got": "Inquire",
+      "name": "noise_above_threshold_emits",
+      "ok": true,
+      "want": "Inquire"
+    },
+    {
+      "detail": "",
+      "got": "Chirp",
+      "name": "voice_above_threshold_emits",
+      "ok": true,
+      "want": "Chirp"
+    },
+    {
+      "detail": "ECO 默认保守",
+      "got": "NONE_DISABLED",
+      "name": "disabled_is_silent",
+      "ok": true,
+      "want": "NONE_DISABLED"
+    },
+    {
+      "detail": "mic 拾音到自身扬声器=A6 无 AEC 真实风险",
+      "got": "NONE_SELF_AUDIO",
+      "name": "self_audio_gated",
+      "ok": true,
+      "want": "NONE_SELF_AUDIO"
+    },
+    {
+      "detail": "",
+      "got": "NONE_BUSY",
+      "name": "busy_gated",
+      "ok": true,
+      "want": "NONE_BUSY"
+    },
+    {
+      "detail": "",
+      "got": "NONE_BUSY",
+      "name": "fallen_gated",
+      "ok": true,
+      "want": "NONE_BUSY"
+    },
+    {
+      "detail": "first=Inquire, second=NONE_THROTTLED",
+      "got": "NONE_THROTTLED",
+      "name": "event_throttled",
+      "ok": true,
+      "want": "NONE_THROTTLED"
+    },
+    {
+      "detail": "",
+      "got": "Chirp",
+      "name": "detection_rise_emits",
+      "ok": true,
+      "want": "Chirp"
+    },
+    {
+      "detail": "",
+      "got": "NONE",
+      "name": "detection_no_rise_silent",
+      "ok": true,
+      "want": "NONE"
+    },
+    {
+      "detail": "",
+      "got": "NONE",
+      "name": "detection_busy_silent",
+      "ok": true,
+      "want": "NONE"
+    },
+    {
+      "detail": "total=62.4ms ~16.0Hz",
+      "got": true,
+      "name": "tracking_nearly_free",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "tracking_hz_reasonable",
+      "ok": true,
+      "want": true
+    }
+  ],
+  "honesty": "设计判据+门控自检，不证明行为已刷入/听感/真鸭子检出；自触发门控针对 A6 无 AEC 真实风险；零板写零intent零torque；ship_verdict=NOT_SHIPPABLE。",
+  "n_checks": 15,
+  "n_fail": 0,
+  "n_ok": 15,
+  "sources": {
+    "A6-aec-selfwake": "aec-selfwake-20261212.json AEC_SELFWAKE_OK: mic常读/无AEC/无播放期门控 → 自身扬声器回声触发sound event是真实未缓解风险",
+    "autonomous_behavior.md": "L3-6 autonomous.rs 不在 daemon=最大gap; L70-88 duck detector wanted/waiting; L18-20 sound reactions noise vs voice",
+    "duck-ipc-proto": "L2177-2191 SoundTag; robot.sound method L677",
+    "main.rs": "L2798-2802 ambient sound 无消费者, try_recv_sound() debug-only",
+    "microduck-tracking": "tracking adds ~4% frame budget; ~15Hz tracked detection",
+    "npu-bringup.md": "检测器终点=发布 state 由 behavior 消费; 2Hz 热限制",
+    "worker.rs": "L30-33 SoundEvent{Noise,Voice}; L140-189 事件门控floor×6/cooldown31帧/petting_hold; L418 petting mute; 无播放期mic mute接口"
+  },
+  "tracking_budget": {
+    "approx_hz": 16.0,
+    "detector_ms": 60.0,
+    "overhead_pct": 4.0,
+    "total_ms": 62.4
+  },
+  "verdict": "EMBODIED_BEHAVIOR_DESIGN_OK"
+}

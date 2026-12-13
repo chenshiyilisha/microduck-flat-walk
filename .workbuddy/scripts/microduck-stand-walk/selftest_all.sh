@@ -1397,16 +1397,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-12 续：新增 watchdog-ramoops 工具（看门狗语义审计+ramoops 可行性判据），台账 69→70。
 # 2026-12-12 续：新增 kws-acceptance/cmd-firewall/aec-selfwake 三工具（A2/A5/A6），台账 70→73。
 # 2026-12-13 续：新增 duck-detector-npu 工具（板端NPU鸭子检测器落地判据），台账 73→74。
+# 2026-12-13 续：新增 embodied-behavior 工具（具身行为层设计判决），台账 74→75。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 74 tools（2026-12-13 续：新增 duck-detector-npu 工具，73→74）；
+# 真查询：台账 --list 必须含 75 tools（2026-12-13 续：新增 embodied-behavior 工具，74→75）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '74 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '75 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2472,6 +2473,26 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 23))
 fi
 rm -f "$HERE"/_selftest_dd.log
+
+echo "===== 4.118 具身行为层设计判决（selftest 5 + 真判 15 = 20）====="
+EB="$HERE/../microduck-stable-motion/md_embodied_behavior_judge.py"
+"$PY" -u "$EB" --selftest > "$HERE/_selftest_eb.log" 2>&1; eb_self_rc=$?
+# 纯离线设计判据：环境声→回应门控真值表 + 检测→注视/发声映射 + SORT帧预算 + VLA算力不可行。
+# 一手依据：autonomous.rs 缺失=最大gap；ambient sound 无消费者；A6无AEC→self-audio门控必需。
+# 判据不证明行为已刷入/听感/真鸭检出；零写板零intent零torque。
+if [ "$eb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 5/5 ALL_PASS' "$HERE/_selftest_eb.log" || \
+   ! grep -q '"verdict": "EMBODIED_BEHAVIOR_DESIGN_OK"' "$CLI_ROOT/.workbuddy/evidence/embodied-behavior-design-20261213.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/embodied-behavior-design-20261213.json" || \
+   ! grep -q '"self_audio_gated"' "$CLI_ROOT/.workbuddy/evidence/embodied-behavior-design-20261213.json" || \
+   ! grep -q '"vla_infeasible_on_board"' "$CLI_ROOT/.workbuddy/evidence/embodied-behavior-design-20261213.json" || \
+   ! grep -q '"tracking_nearly_free"' "$CLI_ROOT/.workbuddy/evidence/embodied-behavior-design-20261213.json"; then
+  echo "EMBODIED_BEHAVIOR_GATE_FAIL self=$eb_self_rc"
+  cat "$HERE"/_selftest_eb.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 20))
+fi
+rm -f "$HERE"/_selftest_eb.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

@@ -1,0 +1,61 @@
+{
+  "verdict": "REGISTRY_GATE_CONSISTENCY_OK",
+  "mode": "real",
+  "registry_tools": 75,
+  "tools_examined": 75,
+  "registry_criteria": 2749,
+  "gate_toolcount_anchor": 75,
+  "counts": {
+    "PASS": 8,
+    "FAIL": 0
+  },
+  "checks": [
+    {
+      "name": "gate_has_toolcount_anchor",
+      "status": "PASS",
+      "detail": "gate_anchor=75"
+    },
+    {
+      "name": "toolcount_gate_matches_registry",
+      "status": "PASS",
+      "detail": "gate=75 registry_expected=75"
+    },
+    {
+      "name": "tool_ids_unique",
+      "status": "PASS",
+      "detail": "dups=[]"
+    },
+    {
+      "name": "no_missing_fields",
+      "status": "PASS",
+      "detail": "n=0 []"
+    },
+    {
+      "name": "access_enum_legal",
+      "status": "PASS",
+      "detail": "n=0 []"
+    },
+    {
+      "name": "entry_files_exist",
+      "status": "PASS",
+      "detail": "n=0 []"
+    },
+    {
+      "name": "criteria_positive",
+      "status": "PASS",
+      "detail": "criteria=2749"
+    },
+    {
+      "name": "no_criteria_claim_conflict",
+      "status": "PASS",
+      "detail": "conflicts=[]"
+    }
+  ],
+  "findings": [],
+  "boundary": {
+    "board_written": false,
+    "files_modified": false,
+    "claim": "static consistency only; selftest truth is gate's own job",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

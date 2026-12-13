@@ -2,6 +2,7 @@
 SSOT=`docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md`；细节见 `docs/active/`、当日日志、backlog。
 
 ## 铁律与举一反三规范
+【硬规则·用户反复强调 2026-12-13】涉及事实/数字/阈值/API/版本/硬件能力/代码行为的判断必须先查一手资料（官方文档、论文原文、仓库源码、板上实测）再下结论，禁止凭记忆或逻辑自行推演；查不到写"证据不足/UNVERIFIED"。用户原话："有问题记得查资料""有问题查资料应该刻进记忆里，不要自己瞎推演"。推演得出的数值（冷却秒数/阈值等）必须标注"待现场标定的工程初值，非一手定值"。动手刷机/改配置前先查同源性、消费链、门控现状、回滚路径。刷机授权口径 2026-12-13 更新：用户"写固件/刷机以后不用问我，只要板子在线直接做"（解除刷机拍板）；物理动作（站立/HOME/0x0B/寄存器写/上力）仍需独立拍板——零位未重校+torque off 远程做有摔机风险，与刷机授权是两回事。
 UNVERIFIED≠PASS、COLLECTED≠PASS、accepted≠物理动作、负对照/改坏必红、ship_verdict=NOT_SHIPPABLE；物理动作/刷机/0x0B/写板/intent 均需独立拍板。一手官方/源码优先；上游有≠板上有；Absent≠证据；freshness=FRESH≠状态有效；读数与算术矛盾⇒错的是读数；hash 按 read_bytes；CLI rc 真跑（勿 `|tail` 吞）；口令不进日志；写类 intent 不暴露 MCP。
 举一反三7条：①复用板上现成门控/通道（SoundSentry/SoundTag/service）②省电↔体验冲突做 ECO/BALANCED/ALERT 真值表、不替用户拍板③权重许可证先于代码许可证④软件提示与物理门（站立/HOME/0x0B/上力）分离⑤结论带 URL+查证日期+边界，二手标非定论⑥反思回流台账/门禁/规范⑦"缺依赖"先查 build.rs + release 资产再下结论：ldconfig/pkg-config 查不到≠不可用（Absent≠不可能）；现代 Rust crate build.rs 自带预编译库下载（ureq），不必本地 cmake/protoc（KWS 可行性已实测翻案）。触发词：举一反三/多查资料/能加什么/加进规范。
 
