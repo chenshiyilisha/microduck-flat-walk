@@ -31,6 +31,14 @@ pet_detect 抚摸、ToF、IMU、电池、mic 常读），但官方 autonomous_be
   行为映射：seen 上升沿且在冷静态 -> Chirp(发现同伴)；bearing -> robot.look（注视，
   仅头部，标注为需现场物理验证，本判据不声称已驱动）。
 
+排除项（一手查证后不作为落地，避免僵尸功能）：
+  - 同伴识别 greet（autonomous_behavior.md:45 "highest charm per line" 官方钦定第一步）：
+    btd 已广播/监听 ChoraleBeacon，robotd 经 intents.take_chorale_heard() 收到，但只被
+    chorale 状态机消费（默认关）。该行为依赖场里有第二只 duck——本机单鸭，永远触发不了，
+    且用户明确"多机合唱不用做"。故不实现（无消费者/无场景 = 僵尸功能）。
+  - "环境声回应"虽可做，但自身扬声器回声无 mic mute（A6 无 AEC）→自触发循环风险真实，
+    听感/误触发无法远程闭环，故只做设计判据、不刷入自动行为。
+
 诚实边界：
   - 本工具是设计判据 + 门控自检，不证明行为已刷入板上、不证明听感、不证明真鸭子检出。
   - 现场无真鸭子（seen=0 空场正常），物理正对照无法远程闭环。
