@@ -1,0 +1,73 @@
+{
+  "verdict": "TOF_RECOVERY_EVIDENCE_OK",
+  "date": "2026-12-13",
+  "n_ok": 5,
+  "n_checks": 5,
+  "checks": [
+    {
+      "name": "good_recovered",
+      "ok": true,
+      "desc": "连续帧+15Hz+4zones⇒判恢复"
+    },
+    {
+      "name": "seq_gap_red",
+      "ok": true,
+      "desc": "seq断档=丢帧⇒不得判恢复"
+    },
+    {
+      "name": "short_frames_red",
+      "ok": true,
+      "desc": "帧数不足⇒不得判恢复"
+    },
+    {
+      "name": "wrong_hz_red",
+      "ok": true,
+      "desc": "1Hz而非15Hz⇒不得判恢复"
+    },
+    {
+      "name": "no_zones_red",
+      "ok": true,
+      "desc": "无距离数据⇒不得判恢复(online≠可用)"
+    }
+  ],
+  "ev_8": {
+    "n_frames": 8,
+    "expected_n": 8,
+    "seq_first": 20468,
+    "seq_last": 20475,
+    "seq_contiguous": true,
+    "hz_recomputed": 14.86,
+    "zones_ok": true,
+    "recovered": true,
+    "verdict": "TOF_AVOIDANCE_PROBE_OK",
+    "selftest": "8/8",
+    "sensor_online": true,
+    "sensor_name": "VL53L5CX",
+    "probe_n_frames": 8,
+    "probe_error": null,
+    "collected_at_utc": "2026-12-13T10:44:09.362872+00:00",
+    "self_consistent": true
+  },
+  "ev_30": {
+    "n_frames": 30,
+    "expected_n": 30,
+    "seq_first": 22019,
+    "seq_last": 22048,
+    "seq_contiguous": true,
+    "hz_recomputed": 15.05,
+    "zones_ok": true,
+    "recovered": true,
+    "verdict": "TOF_AVOIDANCE_PROBE_OK",
+    "selftest": "8/8",
+    "sensor_online": true,
+    "sensor_name": "VL53L5CX",
+    "probe_n_frames": 30,
+    "probe_error": null,
+    "collected_at_utc": "2026-12-13T10:45:36.491184+00:00",
+    "self_consistent": true
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "seq_grew_across_sessions": true,
+  "consistent": true,
+  "conclusion": "重插排线后 ToF 恢复：8帧+30帧均 seq连续/约15Hz/4zone距离有效、sensor online，两会话 seq 递增证明持续推帧非瞬时；印证候选A接线/接触根因，重插为对症修复。诚实边界：修复传感器≠可驱动双腿——torque off/零位未重校物理门独立，长期稳定性(数小时)与端到端避障未验证。"
+}

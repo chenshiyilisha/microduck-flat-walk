@@ -1,0 +1,215 @@
+{
+  "checks": [
+    {
+      "desc": "无障碍帧四区皆1000mm",
+      "name": "zones_clear",
+      "ok": true
+    },
+    {
+      "desc": "无障碍→IDLE",
+      "name": "clear_idle",
+      "ok": true
+    },
+    {
+      "desc": "近身200mm障碍→AVOID",
+      "name": "near_avoid",
+      "ok": true
+    },
+    {
+      "desc": "测失败(zone)的50mm不算障碍",
+      "name": "invalid_status_ignored",
+      "ok": true
+    },
+    {
+      "desc": "感知超时→STOP（独立安全）",
+      "name": "stale_stop",
+      "ok": true
+    },
+    {
+      "desc": "长度不符的坏帧被拒",
+      "name": "bad_frame_rejected",
+      "ok": true
+    },
+    {
+      "desc": "accepted=true 但 sensor=None/unavailable≠空 ⇒ online=False（不假绿）",
+      "name": "fake_accepted_not_online",
+      "ok": true
+    },
+    {
+      "desc": "sensor=VL53L5CX 且无 unavailable ⇒ online=True",
+      "name": "real_sensor_online",
+      "ok": true
+    }
+  ],
+  "collected_at_utc": "2026-12-13T10:44:09.362872+00:00",
+  "date": "2026-12-13",
+  "honesty": "只读订阅证明通道可用+判决可跑; 空场无实物, 检出率/误判率需现场验证; 分区距离阈值(300mm)/脚下带(2行)是工程初值须标定非一手定值; t_ns新鲜度门识别传感器lost/found抖动; 零intent零torque零舵机零写板。",
+  "probe": {
+    "connected": true,
+    "decisions": [
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 20468
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 20469
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 20470
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 20471
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 20472
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 20473
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 20474
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 20475
+      }
+    ],
+    "frames": [
+      {
+        "at_us": 1374185933,
+        "seq": 20468,
+        "t_ns": 1387687062989,
+        "zones": {
+          "floor": 31,
+          "near_center": 16,
+          "near_left": 31,
+          "near_right": 36
+        }
+      },
+      {
+        "at_us": 1374261161,
+        "seq": 20469,
+        "t_ns": 1387762292948,
+        "zones": {
+          "floor": 30,
+          "near_center": 17,
+          "near_left": 30,
+          "near_right": 36
+        }
+      },
+      {
+        "at_us": 1374325513,
+        "seq": 20470,
+        "t_ns": 1387826644801,
+        "zones": {
+          "floor": 29,
+          "near_center": 15,
+          "near_left": 29,
+          "near_right": 34
+        }
+      },
+      {
+        "at_us": 1374389464,
+        "seq": 20471,
+        "t_ns": 1387890595015,
+        "zones": {
+          "floor": 27,
+          "near_center": 16,
+          "near_left": 27,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1374453470,
+        "seq": 20472,
+        "t_ns": 1387954600648,
+        "zones": {
+          "floor": 33,
+          "near_center": 16,
+          "near_left": 33,
+          "near_right": 35
+        }
+      },
+      {
+        "at_us": 1374528297,
+        "seq": 20473,
+        "t_ns": 1388029428669,
+        "zones": {
+          "floor": 31,
+          "near_center": 15,
+          "near_left": 31,
+          "near_right": 36
+        }
+      },
+      {
+        "at_us": 1374592458,
+        "seq": 20474,
+        "t_ns": 1388093590057,
+        "zones": {
+          "floor": 30,
+          "near_center": 19,
+          "near_left": 30,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1374656975,
+        "seq": 20475,
+        "t_ns": 1388158106125,
+        "zones": {
+          "floor": 30,
+          "near_center": 17,
+          "near_left": 30,
+          "near_right": 38
+        }
+      }
+    ],
+    "n_frames": 8,
+    "sensor_status": {
+      "accepted": true,
+      "online": true,
+      "sensor": "VL53L5CX",
+      "unavailable": null
+    },
+    "subscribe": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "accepted": true,
+        "cols": 8,
+        "hz": 15,
+        "rows": 8,
+        "sensor": "VL53L5CX"
+      }
+    }
+  },
+  "runner_rc": 0,
+  "selftest": "8/8",
+  "sensor_status": {
+    "accepted": true,
+    "online": true,
+    "sensor": "VL53L5CX",
+    "unavailable": null
+  },
+  "socket": "/run/tofd/tof.sock",
+  "three_layers": {
+    "decision": "几何分区(近身左/中/右+脚下)+避障仲裁(近障碍AVOID/超时STOP/否则IDLE)",
+    "execution": "本探针不执行; 转头/行走属物理需独立拍板(零位未重校+torque off)",
+    "perception": "连tof.sock订阅流真读8×8深度(seq/at_us/t_ns+距离+status)"
+  },
+  "verdict": "TOF_AVOIDANCE_PROBE_OK"
+}

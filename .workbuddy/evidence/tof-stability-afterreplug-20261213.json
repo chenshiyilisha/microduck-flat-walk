@@ -1,0 +1,567 @@
+{
+  "checks": [
+    {
+      "desc": "无障碍帧四区皆1000mm",
+      "name": "zones_clear",
+      "ok": true
+    },
+    {
+      "desc": "无障碍→IDLE",
+      "name": "clear_idle",
+      "ok": true
+    },
+    {
+      "desc": "近身200mm障碍→AVOID",
+      "name": "near_avoid",
+      "ok": true
+    },
+    {
+      "desc": "测失败(zone)的50mm不算障碍",
+      "name": "invalid_status_ignored",
+      "ok": true
+    },
+    {
+      "desc": "感知超时→STOP（独立安全）",
+      "name": "stale_stop",
+      "ok": true
+    },
+    {
+      "desc": "长度不符的坏帧被拒",
+      "name": "bad_frame_rejected",
+      "ok": true
+    },
+    {
+      "desc": "accepted=true 但 sensor=None/unavailable≠空 ⇒ online=False（不假绿）",
+      "name": "fake_accepted_not_online",
+      "ok": true
+    },
+    {
+      "desc": "sensor=VL53L5CX 且无 unavailable ⇒ online=True",
+      "name": "real_sensor_online",
+      "ok": true
+    }
+  ],
+  "collected_at_utc": "2026-12-13T10:45:36.491184+00:00",
+  "date": "2026-12-13",
+  "honesty": "只读订阅证明通道可用+判决可跑; 空场无实物, 检出率/误判率需现场验证; 分区距离阈值(300mm)/脚下带(2行)是工程初值须标定非一手定值; t_ns新鲜度门识别传感器lost/found抖动; 零intent零torque零舵机零写板。",
+  "probe": {
+    "connected": true,
+    "decisions": [
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22019
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22020
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22021
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22022
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22023
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22024
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22025
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22026
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22027
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22028
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22029
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22030
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22031
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22032
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22033
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22034
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22035
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22036
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22037
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22038
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22039
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22040
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22041
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22042
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22043
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22044
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22045
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22046
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22047
+      },
+      {
+        "command": "STOP",
+        "reason": "sensor_stale",
+        "seq": 22048
+      }
+    ],
+    "frames": [
+      {
+        "at_us": 1477598448,
+        "seq": 22019,
+        "t_ns": 1491099578747,
+        "zones": {
+          "floor": 30,
+          "near_center": 17,
+          "near_left": 30,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1477662711,
+        "seq": 22020,
+        "t_ns": 1491163841188,
+        "zones": {
+          "floor": 29,
+          "near_center": 15,
+          "near_left": 29,
+          "near_right": 50
+        }
+      },
+      {
+        "at_us": 1477726903,
+        "seq": 22021,
+        "t_ns": 1491228033627,
+        "zones": {
+          "floor": 33,
+          "near_center": 17,
+          "near_left": 33,
+          "near_right": 65
+        }
+      },
+      {
+        "at_us": 1477801668,
+        "seq": 22022,
+        "t_ns": 1491302799289,
+        "zones": {
+          "floor": 30,
+          "near_center": 16,
+          "near_left": 30,
+          "near_right": 56
+        }
+      },
+      {
+        "at_us": 1477865954,
+        "seq": 22023,
+        "t_ns": 1491367085939,
+        "zones": {
+          "floor": 30,
+          "near_center": 17,
+          "near_left": 30,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1477930588,
+        "seq": 22024,
+        "t_ns": 1491431719099,
+        "zones": {
+          "floor": 29,
+          "near_center": 16,
+          "near_left": 29,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1477994941,
+        "seq": 22025,
+        "t_ns": 1491496072251,
+        "zones": {
+          "floor": 28,
+          "near_center": 17,
+          "near_left": 28,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1478058984,
+        "seq": 22026,
+        "t_ns": 1491560114769,
+        "zones": {
+          "floor": 30,
+          "near_center": 17,
+          "near_left": 30,
+          "near_right": 39
+        }
+      },
+      {
+        "at_us": 1478133744,
+        "seq": 22027,
+        "t_ns": 1491634874888,
+        "zones": {
+          "floor": 27,
+          "near_center": 17,
+          "near_left": 27,
+          "near_right": 40
+        }
+      },
+      {
+        "at_us": 1478198062,
+        "seq": 22028,
+        "t_ns": 1491699193331,
+        "zones": {
+          "floor": 27,
+          "near_center": 16,
+          "near_left": 27,
+          "near_right": 34
+        }
+      },
+      {
+        "at_us": 1478262680,
+        "seq": 22029,
+        "t_ns": 1491763812199,
+        "zones": {
+          "floor": 31,
+          "near_center": 15,
+          "near_left": 31,
+          "near_right": 38
+        }
+      },
+      {
+        "at_us": 1478327199,
+        "seq": 22030,
+        "t_ns": 1491828330144,
+        "zones": {
+          "floor": 32,
+          "near_center": 18,
+          "near_left": 32,
+          "near_right": 62
+        }
+      },
+      {
+        "at_us": 1478402393,
+        "seq": 22031,
+        "t_ns": 1491903524563,
+        "zones": {
+          "floor": 30,
+          "near_center": 18,
+          "near_left": 30,
+          "near_right": null
+        }
+      },
+      {
+        "at_us": 1478466611,
+        "seq": 22032,
+        "t_ns": 1491967742666,
+        "zones": {
+          "floor": 30,
+          "near_center": 14,
+          "near_left": 30,
+          "near_right": 40
+        }
+      },
+      {
+        "at_us": 1478530735,
+        "seq": 22033,
+        "t_ns": 1492031865391,
+        "zones": {
+          "floor": 30,
+          "near_center": 19,
+          "near_left": 30,
+          "near_right": 36
+        }
+      },
+      {
+        "at_us": 1478594617,
+        "seq": 22034,
+        "t_ns": 1492095747484,
+        "zones": {
+          "floor": 31,
+          "near_center": 15,
+          "near_left": 31,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1478668901,
+        "seq": 22035,
+        "t_ns": 1492170031003,
+        "zones": {
+          "floor": 29,
+          "near_center": 15,
+          "near_left": 29,
+          "near_right": 36
+        }
+      },
+      {
+        "at_us": 1478733003,
+        "seq": 22036,
+        "t_ns": 1492234134185,
+        "zones": {
+          "floor": 30,
+          "near_center": 17,
+          "near_left": 30,
+          "near_right": 51
+        }
+      },
+      {
+        "at_us": 1478797200,
+        "seq": 22037,
+        "t_ns": 1492298331579,
+        "zones": {
+          "floor": 27,
+          "near_center": 16,
+          "near_left": 27,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1478861667,
+        "seq": 22038,
+        "t_ns": 1492362798481,
+        "zones": {
+          "floor": 30,
+          "near_center": 18,
+          "near_left": 30,
+          "near_right": 39
+        }
+      },
+      {
+        "at_us": 1478936761,
+        "seq": 22039,
+        "t_ns": 1492437893439,
+        "zones": {
+          "floor": 30,
+          "near_center": 14,
+          "near_left": 30,
+          "near_right": 57
+        }
+      },
+      {
+        "at_us": 1479001003,
+        "seq": 22040,
+        "t_ns": 1492502134001,
+        "zones": {
+          "floor": 28,
+          "near_center": 18,
+          "near_left": 28,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1479065104,
+        "seq": 22041,
+        "t_ns": 1492566234267,
+        "zones": {
+          "floor": 31,
+          "near_center": 16,
+          "near_left": 31,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1479129473,
+        "seq": 22042,
+        "t_ns": 1492630602875,
+        "zones": {
+          "floor": 32,
+          "near_center": 16,
+          "near_left": 32,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1479193723,
+        "seq": 22043,
+        "t_ns": 1492694853062,
+        "zones": {
+          "floor": 31,
+          "near_center": 16,
+          "near_left": 31,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1479268636,
+        "seq": 22044,
+        "t_ns": 1492769767764,
+        "zones": {
+          "floor": 29,
+          "near_center": 16,
+          "near_left": 29,
+          "near_right": 38
+        }
+      },
+      {
+        "at_us": 1479332872,
+        "seq": 22045,
+        "t_ns": 1492834003073,
+        "zones": {
+          "floor": 27,
+          "near_center": 16,
+          "near_left": 27,
+          "near_right": 37
+        }
+      },
+      {
+        "at_us": 1479397285,
+        "seq": 22046,
+        "t_ns": 1492898417178,
+        "zones": {
+          "floor": 31,
+          "near_center": 15,
+          "near_left": 31,
+          "near_right": 35
+        }
+      },
+      {
+        "at_us": 1479461568,
+        "seq": 22047,
+        "t_ns": 1492962700320,
+        "zones": {
+          "floor": 28,
+          "near_center": 15,
+          "near_left": 28,
+          "near_right": 62
+        }
+      },
+      {
+        "at_us": 1479525758,
+        "seq": 22048,
+        "t_ns": 1493026889544,
+        "zones": {
+          "floor": 30,
+          "near_center": 17,
+          "near_left": 30,
+          "near_right": 37
+        }
+      }
+    ],
+    "n_frames": 30,
+    "sensor_status": {
+      "accepted": true,
+      "online": true,
+      "sensor": "VL53L5CX",
+      "unavailable": null
+    },
+    "subscribe": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "accepted": true,
+        "cols": 8,
+        "hz": 15,
+        "rows": 8,
+        "sensor": "VL53L5CX"
+      }
+    }
+  },
+  "runner_rc": 0,
+  "selftest": "8/8",
+  "sensor_status": {
+    "accepted": true,
+    "online": true,
+    "sensor": "VL53L5CX",
+    "unavailable": null
+  },
+  "socket": "/run/tofd/tof.sock",
+  "three_layers": {
+    "decision": "几何分区(近身左/中/右+脚下)+避障仲裁(近障碍AVOID/超时STOP/否则IDLE)",
+    "execution": "本探针不执行; 转头/行走属物理需独立拍板(零位未重校+torque off)",
+    "perception": "连tof.sock订阅流真读8×8深度(seq/at_us/t_ns+距离+status)"
+  },
+  "verdict": "TOF_AVOIDANCE_PROBE_OK"
+}
