@@ -1401,16 +1401,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续：新增 KWS桥接/视觉融合/ToF探针 三工具（感知决策执行三层），台账 76→79。
 # 2026-12-13 续2：新增 sensor-degradation 工具（决策层分级降级，举一反三），台账 79→80。
 # 2026-12-13 续3：新增 autonomous-state-feasibility 工具（行为层16状态门控），台账 80→81。
+# 2026-12-13 续4：新增 tof-rootcause-evidence 工具（板级证据自洽判定），台账 81→82。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 81 tools（2026-12-13 续3：新增 autonomous-state-feasibility，80→81）；
+# 真查询：台账 --list 必须含 82 tools（2026-12-13 续4：新增 tof-rootcause-evidence，81→82）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '81 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '82 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2587,6 +2588,26 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 14))
 fi
 rm -f "$HERE"/_selftest_af.log "$HERE"/_selftest_af_judge.log
+
+echo "===== 4.123 ToF根因板级证据自洽判定（selftest 4 + 真判 1 = 5）====="
+# 2026-12-13 18:2x 换电池后连板只读复检定性候选A(运行中退化/供电接线类)。
+# 板级脚本 md_tof_rootcause_board.py 经 runner 抓 journal(自检5/5)，证据落盘。
+# 本离线判定器不连板，独立重算 verdict/modes 与证据比对，防篡改/漏列/截断假绿。
+TE="$HERE/../microduck-stable-motion/md_tof_rootcause_evidence_judge.py"
+"$PY" -u "$TE" --selftest > "$HERE/_selftest_te.log" 2>&1; te_self_rc=$?
+"$PY" -u "$TE" --out "$CLI_ROOT/.workbuddy/evidence/tof-rootcause-evidence-20261213.json" \
+  > "$HERE/_selftest_te_judge.log" 2>&1; te_judge_rc=$?
+if [ "$te_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 4/4 ALL_PASS' "$HERE/_selftest_te.log" || \
+   [ "$te_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "TOF_ROOTCAUSE_EVIDENCE_OK"' "$CLI_ROOT/.workbuddy/evidence/tof-rootcause-evidence-20261213.json" || \
+   ! grep -q '"consistent": true' "$CLI_ROOT/.workbuddy/evidence/tof-rootcause-evidence-20261213.json"; then
+  echo "TOF_ROOTCAUSE_EVIDENCE_GATE_FAIL self=$te_self_rc judge=$te_judge_rc"
+  cat "$HERE"/_selftest_te.log "$HERE"/_selftest_te_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 5))
+fi
+rm -f "$HERE"/_selftest_te.log "$HERE"/_selftest_te_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

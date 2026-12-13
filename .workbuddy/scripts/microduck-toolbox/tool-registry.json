@@ -2060,12 +2060,36 @@
       },
       "evidence": ".workbuddy/evidence/autonomous-state-feasibility-20261213.json",
       "note": "2026-12-13 用户'继续+举一反三'，parity§03最大gap=autonomous.rs16状态机不存在(全树find确认)。现有md_embodied_behavior_judge只判缺失+排僵尸，本工具逐状态落地分类。一手(同源树autonomous_behavior.md查证12-13)：L12-13 16状态逐字一致(Chill..Held)、L3-6 autonomous.rs nowhere in daemon、L26 Held pickupdeprecated、L14-38构造子(energy/mood/novelty-grid/ToF freshness/contrast startle/sound noise-vs-voiceself-audio gating/ball/nap/pet)、L106识别问候highest charm但需第二只鸭。SoundTag枚举一手(L2177-2204)只有Chirp/Alarm/Greet/Inquire/Peck/Coo/Wheee(Noise/Voice属SoundEvent)。分类优先级DEPRECATED>NO_TRIGGER(单鸭)>BLOCKED_SENSOR(ToF0帧/gaze无IPC)>GATED_PHYSICAL(物理门)>SOFTWARE_READY，全局BRAIN_MISSING门。复用sensor-degradation的online≠可用口径(ToF online但0帧⇒Wander阻塞不假绿)、摔机物理门独立、A6无AECself-audio风险。自检13/13含负对照(Held废弃即使输入全给/ToF0帧阻塞/物理门守/audio缺失阻塞/brain缺失)，真判AUTONOMOUS_STATE_FEASIBILITY_OK，分类6 SOFTWARE_READY/4 BLOCKED_SENSOR/5 GATED_PHYSICAL/1 DEPRECATED，全局BRAIN_MISSING。诚实：纯离线分类是移植规划输入非已落地，不实现brain不驱动物理，energy/mood数值无一手须标定，真机端到端未验证；ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "tof-rootcause-evidence",
+      "dir": "microduck-stable-motion",
+      "name": "ToF根因板级证据自洽判定",
+      "triggers": [
+        "ToF",
+        "根因",
+        "证据自洽",
+        "换电池",
+        "候选A",
+        "journal",
+        "举一反三"
+      ],
+      "access": "offline",
+      "entry": "md_tof_rootcause_evidence_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_rootcause_evidence_judge.py --out $ROOT/.workbuddy/evidence/tof-rootcause-evidence-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_rootcause_evidence_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_rootcause_evidence_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_rootcause_evidence_judge.py --out $ROOT/.workbuddy/evidence/tof-rootcause-evidence-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/tof-rootcause-evidence-20261213.json",
+      "note": "2026-12-13 18:2x 换电池后连板复检定性ToF根因。认知订正:早先'口令需stdin无法非交互连板'是错的——md_board_runner.py自己从credentials.local.md读口令进内存经stdin喂paramiko/sudo,不进argv/日志/证据,通道一直可用。板级只读脚本 md_tof_rootcause_board.py(在microduck-rpc-capability,经runner推送执行,自检5/5含负对照)抓journal一手铁证:12-11T13:00→12-12T14:00,sensor found×5/ranging×5/lost the sensor×3/stopped answering×3/no ToF sensor×1,12-12 14:00后无新日志=卡死。判决CANDIDATE_A_OPEN_FAIL,modes=[A_OPEN_FAIL,A_FRAME_LOSS]两种A模式并存(不因优先级丢信息),定性候选A(供电/接线/运行中退化)排除候选B半死占用,换电池未修复。i2cdetect/i2cget板上未装(工具缺失非传感器问题)但journal足够定性。本离线判定器不连板,独立重算verdict/modes与证据比对,自检4/4(篡改判决/漏列modes/总线拉死优先级/候选B)真判TOF_ROOTCAUSE_EVIDENCE_OK consistent=True。修复动作(重插排线/查供电上拉/换件)是物理动作留现场;ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2822,
+    "tool_criteria_current": 2827,
     "last_pass": "2026-12-12"
   },
   "common": {}

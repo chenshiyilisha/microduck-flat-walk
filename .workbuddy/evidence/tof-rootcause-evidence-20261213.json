@@ -1,0 +1,49 @@
+{
+  "verdict": "TOF_ROOTCAUSE_EVIDENCE_OK",
+  "date": "2026-12-13",
+  "n_ok": 4,
+  "n_checks": 4,
+  "checks": [
+    {
+      "name": "tamper_verdict_detected",
+      "ok": true,
+      "desc": "原文仅取帧失败⇒重算FRAME_LOSS，若证据写OPEN_FAIL会被识破"
+    },
+    {
+      "name": "both_modes_required",
+      "ok": true,
+      "desc": "两种A模式并存⇒modes必须都含，漏列必红"
+    },
+    {
+      "name": "bus_stuck_priority",
+      "ok": true,
+      "desc": "0x6a全0⇒BUS_STUCK优先于日志"
+    },
+    {
+      "name": "candidate_b",
+      "ok": true,
+      "desc": "ACK且无A证据⇒候选B"
+    }
+  ],
+  "evidence_path": ".workbuddy\\evidence\\tof-rootcause-board-20261213.json",
+  "board_verdict": "CANDIDATE_A_OPEN_FAIL",
+  "board_modes": [
+    "A_OPEN_FAIL",
+    "A_FRAME_LOSS"
+  ],
+  "consistent": true,
+  "journal_counts": {
+    "no_tof_sensor": 1,
+    "lost_the_sensor": 3,
+    "stopped_answering": 3,
+    "sensor_found": 5
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "recomputed_verdict": "CANDIDATE_A_OPEN_FAIL",
+  "recomputed_modes": [
+    "A_OPEN_FAIL",
+    "A_FRAME_LOSS"
+  ],
+  "tofd_active": "active",
+  "conclusion": "候选A(供电/接线/运行中退化)：journal 有 lost/stopped answering 反复掉线 + 一次 open 失败，排除候选B半死占用；换电池未修复，修复动作留现场"
+}

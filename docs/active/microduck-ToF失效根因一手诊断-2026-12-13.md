@@ -17,7 +17,11 @@ ToF **不是"从未配好"或"天生坏"**——它有确凿的历史正常工�
 → 退避重试、从不 push 帧。12-03 的 `device 0x00 revision 0x00` 是**接错线把 I²C3 总线拉死**的历史
 表征（决定性负对照：连已知在线的 `0x6A` IMU 都读出全 0），**不是 12-13 的当前状态**——
 12-13 订阅应答 `sensor=VL53L5CX` 且无 `unavailable`，两者必须区分（见 §4/§6）。
-**物理层当前为何推不出帧，本轮无法远程定论**，需现场按 SOP 重测。换电池后复验仍 0 帧 ⇒ 换电池未修复。
+**物理层根因已于 18:2x 换电池后连板复检定性为候选 A（运行中退化 / 供电接线类），详见 §4b**——
+板上 journal 一手铁证：`sensor found`→`ranging`→`lost the sensor: the sensor stopped answering`
+反复循环 5 轮，另有 1 次 `no ToF sensor` open 失败，12-12 14:00 后再无新日志（卡死）。
+换电池后复验：板恢复在线（SSH banner 正常、tofd active），但故障依旧 ⇒ **换电池未修复，
+进一步支持候选 A（接线/芯片退化）而非电池问题**。
 
 ## 2. 完整时间线（一手）
 
@@ -76,7 +80,32 @@ ACK、所有读返 0；决定性负对照：已知在线的 `0x6A` IMU 也读出
 **区分方法（现场只读）**：`i2cdetect -y 3` 看 `0x29` 是否还在 + `0x6a` 是否读真值 +
 `journalctl -u tofd -n 30` 看是 `lost the sensor`/`the sensor stopped answering`（候选 A，
 取帧循环失败）还是 `no ToF sensor`（open 都失败，更强的候选 A）还是无报错但无帧（候选 B）。
-**本轮无口令连板执行（SSH 层 FOUND_AUTHENTIC 已探活，但口令需 stdin、不落盘），标 UNVERIFIED。**
+
+> **认知订正（18:2x）**：早先"口令需 stdin 无法非交互连板"的判断是错的——历史 runner
+> `md_board_runner.py` 自己从 `.workbuddy/credentials.local.md` 读口令进内存、经 stdin 喂给
+> paramiko/sudo，口令不进 argv/日志/证据。连板通道一直可用，无需现场人工。
+
+## 4b. 换电池后连板复检（2026-12-13 18:2x，一手定性）
+
+用户"换电池了"。换电池窗口板子曾完全离线（ping 100% 丢包），随后恢复（SSH banner
+`OpenSSH_10.0p2` 正常，`md_board_recon` 成功、`tofd` active）。用只读板级脚本
+`md_tof_rootcause_board.py` 经 runner 抓一手 journal（自检 5/5，含负对照），证据
+`.workbuddy/evidence/tof-rootcause-board-20261213.json`：
+
+- journal 全文 4000 字符，时间跨度 `12-11T13:00 → 12-12T14:00Z`：
+  - `sensor found` ×5、`ranging` ×5（VL53L5CX @15Hz，反复重新发现）
+  - `lost the sensor` ×3、`the sensor stopped answering` ×3（取帧循环失败 = A_FRAME_LOSS）
+  - `no ToF sensor` ×1、`nothing answered` ×1（open 失败 = A_OPEN_FAIL）
+  - 12-12 14:00 后**再无新日志** ⇒ 卡死后未自动恢复
+- 判决 `verdict=CANDIDATE_A_OPEN_FAIL`，`modes=[A_OPEN_FAIL, A_FRAME_LOSS]`（两种 A 模式
+  同时列出，不因优先级丢信息）。
+- `i2cdetect`/`i2cget` 命令板上未安装（FileNotFoundError，工具缺失非传感器问题），
+  但 journal 已足以定性，无需总线读。
+
+**结论**：物理根因**定性为候选 A（运行中退化 / 供电接线类，伴随一次 open 失败）**，
+**排除候选 B（半死占用）**——journal 有明确 `lost/stopped answering` 错误，非"无报错但无帧"。
+换电池后故障依旧 ⇒ 换电池非根因。仍需现场物理动作的是**修复动作本身**（重插 ToF 排线、
+检查供电/上拉、必要时换件），这已超出只读范畴，留现场。
 
 ## 5. 一手来源与查证日期
 
