@@ -2212,12 +2212,39 @@
       },
       "evidence": ".workbuddy/evidence/audio-capture-contention-20261213/verdict.json",
       "note": "2026-12-13 用户\"继续\"。一手查清 KWS live 常听 Device busy 根因并固化为判据。板上只读三探针(md_audio_owner_tree/md_audio_share_probe/md_cfg_grep_board):arecord PID66140父链→robotd PID66104(cgroup=system.slice/robotd.service非遗留进程),aic3104唯一capture Subdevices 0/1,dsnoop:CARD=aic3104,DEV=0实测snd_pcm_dsnoop_open unable to open slave/Device busy RC=1,robotd实读/etc/robot/feetech-ft5/robotd.toml:42显式\"pet_detect\"=true(/etc/robot/robotd.toml仍注释默认)。源码一手:robotd-params capture_device()拼,0→plughw:aic3104,0(sha f24d9878),main.rs spawn条件audio.enabled&&pet_detect_resolved&&model.exists(sha8bf5662d),worker.rs spawn_arecord用-D device -f S16_LE -r16000 -c1(sha e4c50deb)。ALSA官方pcm_plugins.html(落盘sha74a08ff1)逐字dsnoop splits one capture stream to more/reading shared buffer from many clients concurrently。根因:pet-detect一级门控用plughw独占唯一subdevice,二级KWS用dsnoop读同一hw slave被挡——两消费者争用,非KWS worker bug(int8/tailpad已另修)。新判据md_audio_capture_contention_judge.py:锚4 sha+12片段(源码/官方)+6板上事实自洽(真实grep非硬编码True)+capture_share_verdict纯函数复刻ALSA共存规则(全dsnoop才共享/任一plughw直连多客户端必争用)+now=CONTENTION;自检8负对照(片段篡改/官方文档篡改/dsnoop不busy/父链非robotd/pet_detect改false/声称已修/声称已共享/规则反例),真判AUDIO_CONTENTION_ROOTCAUSE_OK 29/29。诚实:这是根因诊断+共存规则判据非修复;解开须二选一(①pet worker capture改dsnoop涉robotd固件且device基名与playback共用不能简单改,待拍板 ②关pet_detect失一级门控与省电目标冲突),均需现场验证;真人喊话/误唤醒率/功耗仍UNVERIFIED;零刷机零intent零物理门,ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "audio-capture-share-fix",
+      "dir": "microduck-stable-motion",
+      "name": "音频capture共享修复闭环判定",
+      "triggers": [
+        "音频争用修复",
+        "Device busy修复",
+        "dsnoop",
+        "plug",
+        "md_mic_shared",
+        "capture_device",
+        "KWS常听",
+        "pet-detect",
+        "查资料",
+        "闭环"
+      ],
+      "access": "offline",
+      "entry": "md_audio_capture_share_fix_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_audio_capture_share_fix_judge.py --out $ROOT/.workbuddy/evidence/audio-capture-share-fix-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_audio_capture_share_fix_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_audio_capture_share_fix_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_audio_capture_share_fix_judge.py --out $ROOT/.workbuddy/evidence/audio-capture-share-fix-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/audio-capture-share-fix-20261213.json",
+      "note": "2026-12-13 用户\"继续\"。一手查 ALSA 官方 pcm_plugins.html + 板上 dsnoop.conf/defaults + 实测共存矩阵：dsnoop 用固定 ipc_key 5678293/ipc_gid audio/ipc_perm 0660 且无 ipc_key_add_uid，root/radxa 可共享；原生多客户端 S32/2ch 双录 rc=0，直接 plug:dsnoop:... 语法失败（Unknown parameter dsnoop:CARD），命名 PCM plug->dsnoop 后 KWS 原生 S32/2ch + pet 风格 S16/1ch 双客户端 rc=0 且均有字节。落地：robotd-params 新增 [audio] capture_device 显式字段（默认 None 保留 legacy 拼 ,0；sha f24d9878→c2c2a23d）+ registry/edit 补齐该键及历史 proximity 键使 robotd-params 单测 111/111 全绿；/etc/asound.conf 定义 pcm.md_mic_shared(type plug; slave dsnoop:CARD=aic3104,DEV=0)；/etc/robot/feetech-ft5/robotd.toml [\"audio\"] 加 \"capture_device\" = \"md_mic_shared\"；WSL cargo board --bin robotd 产物 sha db940b6a，备份 /home/radxa/microduck-audio-share-backup-20261213。刷机一次因 stat %a 格式化 TypeError 未改动板（已复验 old sha 17c83802），修后幂等重跑 FLASH_OK：arecord -D md_mic_shared、petting detection listening 仍在、第二客户端 RC=0、health 50Hz/bus ok/imu ready。KWS live 20s 复验读到 36 帧 KWS_NONE、无 Device busy。判据自检 8 负对照 PASS/真判 46/46 AUDIO_CAPTURE_SHARE_FIX_OK。诚实：真人喊话/误唤醒率/功耗仍 UNVERIFIED；零 intent/零 torque/零物理门，ship_verdict=NOT_SHIPPABLE 不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2840,
+    "tool_criteria_current": 2937,
     "last_pass": "2026-12-12"
   },
   "common": {}

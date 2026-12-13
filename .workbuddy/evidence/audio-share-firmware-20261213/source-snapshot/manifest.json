@@ -1,0 +1,21 @@
+{
+  "schema": "microduck-audio-share-source-snapshot/v1",
+  "date": "2026-12-13",
+  "source_tree": ".upstream/control48-full/Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware",
+  "purpose": "audio capture 共享修复：显式 [audio] capture_device + ALSA plug->dsnoop PCM；补齐 registry/edit 中的 audio.capture_device 与历史 proximity 键",
+  "binary_sha256": "db940b6a2cc2e23401a58e5317af5a17653378dc3e42991c45f7eaecfa2ec69e",
+  "files": {
+    "robotd-params-lib.rs": "c2c2a23da3be9f8d34be8354c6cae7579e6d735f377fcb9c5895c49b8c6dcd33",
+    "robotd-params-registry.rs": "4f09009c6af346247511ba0ca1b2dda40a65766a80ea606db5d38378627a739b",
+    "robotd-params-edit.rs": "a9ad400f065cfaaef01d96dbddde1924d5cf5e5fa8aa4fe3ae32b4019ce12999",
+    "robotd-main.rs": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
+    "pet-detect-worker.rs": "e4c50deb28795d86f032527bf58e7e95d119bd75e99a8f61cf8fcd79f21ad614",
+    "cargo-config.toml": "1640af64aa50e1365f7660f35ba3872cb5c0a1f1bc3ead2f1d146c29b1392b44"
+  },
+  "notes": [
+    "robotd-params-lib.rs: capture_device 显式 Option<String>，默认 None 保留 legacy 拼 ,0 行为",
+    "registry/edit: 新增 audio.capture_device；补齐 proximity 5 键使 robotd-params 单测 111/111 全绿",
+    "robotd-main.rs / pet-detect-worker.rs 未改，sha 与修复前一致，作为零回归锚点",
+    "板上回滚点 /home/radxa/microduck-audio-share-backup-20261213"
+  ]
+}

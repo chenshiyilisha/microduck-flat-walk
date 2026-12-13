@@ -1,0 +1,45 @@
+{
+  "alsa_conf_dmix": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "362-pcm.spdif iec958\n363-pcm.hdmi cards.pcm.hdmi\n364:pcm.dmix cards.pcm.dmix\n365-pcm.dsnoop cards.pcm.dsnoop\n366-pcm.modem cards.pcm.modem\n367-pcm.phoneline cards.pcm.phoneline\n368-\n369-#\n370-#  Control interface\n371-#\n372-\t\n373-ctl.default cards.ctl.default\n374-ctl.sysdefault cards.ctl.default\n375-\n376-ctl.hw {\n377-\t@args [ CARD ]\n378-\t@args.CARD {\n379-\t\ttype string\n380-\t\tdefault {\n381-\t\t\t@func getenv\n382-\t\t\tvars [\n383-\t\t\t\tALSA_CTL_CARD\n384-\t\t\t\tALSA_CARD\n385-\t\t\t]\n386-\t\t\tdefault {\n387-\t\t\t\t@func refer\n388-\t\t\t\tname defaults.ctl.card"
+  },
+  "alsa_conf_dsnoop": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "363-pcm.hdmi cards.pcm.hdmi\n364-pcm.dmix cards.pcm.dmix\n365:pcm.dsnoop cards.pcm.dsnoop\n366-pcm.modem cards.pcm.modem\n367-pcm.phoneline cards.pcm.phoneline\n368-\n369-#\n370-#  Control interface\n371-#\n372-\t\n373-ctl.default cards.ctl.default\n374-ctl.sysdefault cards.ctl.default\n375-\n376-ctl.hw {\n377-\t@args [ CARD ]\n378-\t@args.CARD {\n379-\t\ttype string\n380-\t\tdefault {\n381-\t\t\t@func getenv\n382-\t\t\tvars [\n383-\t\t\t\tALSA_CTL_CARD\n384-\t\t\t\tALSA_CARD\n385-\t\t\t]\n386-\t\t\tdefault {\n387-\t\t\t\t@func refer\n388-\t\t\t\tname defaults.ctl.card\n389-\t\t\t}\n390-\t\t}\n391-\t}\n392-\ttype hw\n393-\tcard $CARD"
+  },
+  "alsa_conf_plug": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "212-}\n213-\n214:pcm.plughw {\n215-\t@args [ CARD DEV SUBDEV ]\n216-\t@args.CARD {\n217-\t\ttype string\n218-\t\tdefault {\n219-\t\t\t@func getenv\n220-\t\t\tvars [\n221-\t\t\t\tALSA_PCM_CARD\n222-\t\t\t\tALSA_CARD\n223-\t\t\t]\n224-\t\t\tdefault {\n225-\t\t\t\t@func refer\n226-\t\t\t\tname defaults.pcm.card\n227-\t\t\t}\n228-\t\t}\n229-\t}\n230-\t@args.DEV {\n231-\t\ttype integer\n232-\t\tdefault {\n233-\t\t\t@func igetenv\n234-\t\t\tvars [\n--\n264-}\n265-\n266:pcm.plug {\n267-\t@args [ SLAVE ]\n268-\t@args.SLAVE {\n269-\t\ttype string\n270-\t}\n271-\ttype plug\n272-\tslave.pcm $SLAVE\n273-}\n274-\n275-pcm.shm {\n276-\t@args [ SOCKET PCM ]\n277-\t@args.SOCKET {\n278-\t\ttype string\n279-\t}\n280-\t@args.PCM {\n281-\t\ttype string\n282-\t}\n283-\ttype shm\n284-\tserver $SOCKET\n285-\tpcm $PCM\n286-}"
+  },
+  "arecord_proc": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "66140 root       66104 arecord -D plughw:aic3104,0 -f S16_LE -r 16000 -c 1 -t raw"
+  },
+  "collected_at_utc": "2026-12-13T12:29:26.731564+00:00",
+  "conf_d_files": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "conf_d_grep": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "kind": "ALSA_SHARED_CAPTURE_PROBE_BOARD",
+  "robotd_proc": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "PID USER     CMD\n  66104 root     /opt/robot/fanhao/robotd --socket /run/robotd.sock --params /etc/robot/feetech-ft5/robotd.toml --port /dev/ttyS2"
+  },
+  "runner_rc": 0,
+  "whoami": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "uid=1000(radxa) gid=1000(radxa) groups=1000(radxa),5(tty),6(disk),20(dialout),27(sudo),29(audio),44(video),46(plugdev),60(games),100(users),102(netdev),103(bluetooth),104(docker),989(robot),991(render),995(input),999(systemd-journal)"
+  }
+}

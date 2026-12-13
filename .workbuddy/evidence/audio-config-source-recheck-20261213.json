@@ -1,0 +1,16 @@
+{
+  "/etc/robot/feetech-ft5/robotd.toml": {
+    "audio_section": "",
+    "device_lines": "",
+    "pet_detect_lines": "42:\"pet_detect\" = true"
+  },
+  "/etc/robot/robotd.toml": {
+    "audio_section": "284: [audio]\n285: # The robot's voice (the seeded synth bank under /var/lib/robot/sounds — rendered by the\n286: # release's postinstall, `sounds ensure-bank`) and its ear (the petting classifier on the\n287: # onboard mic). All optional equipment: a board without the codec walks identically and\n288: # stays quiet, and nothing here reaches a health verdict.\n289: # enabled = true\n290: \n291: # ALSA playback device — the TLV320AIC3104 codec that setup-board.sh brings up. The mic\n292: # worker captures from \"<device>,0\".\n293: # device = \"plughw:aic3104\"\n294: \n295: # Where the voice bank lives.\n296: # bank = \"/var/lib/robot/sounds\"\n297: \n298: # Quack once as the control loop comes up — on a headless board that greet is the audible\n299: # \"robotd is running\". Turn it off (and keep the triggers, and the mic) if you restart the\n300: # daemon often enough to be tired of it.\n301: # greet = true\n302: \n303: # Listen for petting on the onboard mic and coo about it. Unset means off — the always-on\n304: # coo wore thin — so this is an opt-in. The model ships in the release\n305: # (models/pet_detect.onnx); thresholds are the classifier's hysteresis (enter above, leave\n306: # below).\n307: #\n308: # The mic is read whenever [audio] is on, but the classifier only runs on audio that stands\n309: # out from the room: in a quiet one this costs nothing beyond the envelope the ambient-sound\n310: # watcher is measuring anyway.\n311: # pet_detect = true\n312: # pet_model = \".../current/models/pet_detect.onnx\"\n313: # pet_enter_threshold = 0.95\n314: # pet_exit_threshold = 0.85\n315: \n316: [theremin]",
+    "device_lines": "",
+    "pet_detect_lines": "305:# (models/pet_detect.onnx); thresholds are the classifier's hysteresis (enter above, leave\n311:# pet_detect = true\n312:# pet_model = \".../current/models/pet_detect.onnx\""
+  },
+  "collected_at_utc": "2026-12-13T12:28:20.000132+00:00",
+  "configure_list_audio": "",
+  "kind": "AUDIO_CONFIG_SOURCE_BOARD",
+  "runner_rc": 0
+}

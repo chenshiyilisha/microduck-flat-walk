@@ -1,0 +1,11 @@
+{
+  "arecord": "129237 root     arecord -D plughw:aic3104,0 -f S16_LE -r 16000 -c 1 -t raw",
+  "asound_exists": false,
+  "asound_sha256": null,
+  "capture_device_line": [],
+  "collected_at_utc": "2026-12-13T12:37:49.420816+00:00",
+  "health": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\nrobot     healthy\n  loop      50.0 of 50.0 Hz · 19699 ticks · 3 missed · last 16 ms ago\n  bus       ok\n  imu       ready\n  battery   7.06 V (29%)",
+  "kind": "AUDIO_SHARE_STATE_BOARD",
+  "robotd_sha256": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "runner_rc": 0
+}

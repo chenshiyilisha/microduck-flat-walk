@@ -1,0 +1,207 @@
+{
+  "collected_at_utc": "2026-12-13T12:38:12.731568+00:00",
+  "kind": "FEETECH_CFG_HEAD_BOARD",
+  "lines": [
+    [
+      1,
+      "[\"bus\"]"
+    ],
+    [
+      2,
+      "\"port\" = \"/dev/ttyS2\""
+    ],
+    [
+      3,
+      "\"protocol\" = \"feetech\""
+    ],
+    [
+      4,
+      "\"feetech_calibration\" = \"/etc/robot/feetech-ft5/hd1910-calibration.toml\""
+    ],
+    [
+      5,
+      ""
+    ],
+    [
+      6,
+      "[\"control\"]"
+    ],
+    [
+      7,
+      "\"hz\" = 50"
+    ],
+    [
+      8,
+      ""
+    ],
+    [
+      9,
+      "[\"policy\"]"
+    ],
+    [
+      10,
+      "\"custom_only\" = true"
+    ],
+    [
+      11,
+      "\"enabled\" = true"
+    ],
+    [
+      12,
+      "\"mode\" = \"walk\""
+    ],
+    [
+      13,
+      "\"walk\" = \"/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx\""
+    ],
+    [
+      14,
+      "\"sitstand\" = \"/opt/robot/feetech-ft5-r5/models/1c94934c6421ec72ed48079cea749668/policy.onnx\""
+    ],
+    [
+      15,
+      "\"stand\" = \"none\""
+    ],
+    [
+      16,
+      "\"ground_pick\" = \"/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx\""
+    ],
+    [
+      17,
+      "\"kick_left\" = \"/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx\""
+    ],
+    [
+      18,
+      "\"kick_right\" = \"/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx\""
+    ],
+    [
+      19,
+      "\"roulade\" = \"/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx\""
+    ],
+    [
+      20,
+      "\"gain\" = 5"
+    ],
+    [
+      21,
+      "\"action_scale\" = 0.7"
+    ],
+    [
+      22,
+      "\"standing_action_scale\" = 1.0"
+    ],
+    [
+      23,
+      "\"ground_pick_period\" = 4.0"
+    ],
+    [
+      24,
+      "\"ground_pick_action_scale\" = 1.0"
+    ],
+    [
+      25,
+      "\"ground_pick_gain_ratio\" = 1.0"
+    ],
+    [
+      26,
+      "\"skill\" = [{ \"name\" = \"roulade\", \"duration\" = 1.0, \"chain\" = true, \"command\" = [0.0, 0.0, 0.0], \"unwind\" = [0.0, 0.0, 0.0], \"unwind_s\" = 0.0, \"params\" = { \"action_scale\" = 1.0, \"gain_ratio\" = 1.0 } }, { \"name\" = \"kick_right\", \"path\" = \"/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx\", \"duration\" = 0.5, \"chain\" = false, \"command\" = [0.0, 0.0, 0.0], \"unwind\" = [0.0, 0.0, 0.0], \"unwind_s\" = 0.0, \"params\" = { \"action_scale\" = 1.0 } }, { \"name\" = \"kick_left\", \"path\" = \"/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx\", \"duration\" = 0.5, \"chain\" = false, \"command\" = [0.0, 0.0, 0.0], \"unwind\" = [0.0, 0.0, 0.0], \"unwind_s\" = 0.0, \"params\" = { \"action_scale\" = 1.0 } }, { \"name\" = \"roller_stand\", \"path\" = \"/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx\", \"duration\" = 5.0, \"chain\" = false, \"command\" = [0.0, 0.0, 0.0], \"unwind\" = [0.0, 0.0, 0.0], \"unwind_s\" = 0.0, \"params\" = { \"action_scale\" = 1.0 } }]"
+    ],
+    [
+      27,
+      ""
+    ],
+    [
+      28,
+      "[\"safety\"]"
+    ],
+    [
+      29,
+      "\"limp_fall\" = false"
+    ],
+    [
+      30,
+      "\"battery_empty_shutdown\" = false"
+    ],
+    [
+      31,
+      ""
+    ],
+    [
+      32,
+      "[\"pad\"]"
+    ],
+    [
+      33,
+      "\"a\" = \"ground_pick\""
+    ],
+    [
+      34,
+      "\"x\" = \"roulade\""
+    ],
+    [
+      35,
+      "\"lb\" = \"kick_left\""
+    ],
+    [
+      36,
+      "\"rb\" = \"kick_right\""
+    ],
+    [
+      37,
+      "\"dpad_down\" = \"sit_toggle\""
+    ],
+    [
+      38,
+      ""
+    ],
+    [
+      39,
+      "[\"audio\"]"
+    ],
+    [
+      40,
+      "\"enabled\" = true"
+    ],
+    [
+      41,
+      "\"device\" = \"plughw:aic3104\""
+    ],
+    [
+      42,
+      "\"pet_detect\" = true"
+    ],
+    [
+      43,
+      "\"bank\" = \"/opt/robot/feetech-ft5-r5/voice-bank\""
+    ],
+    [
+      44,
+      ""
+    ],
+    [
+      45,
+      "[\"proximity\"]"
+    ],
+    [
+      46,
+      "\"enabled\" = true"
+    ],
+    [
+      47,
+      "\"avoid_m\" = 0.20"
+    ],
+    [
+      48,
+      "\"follow_m\" = 0.60"
+    ],
+    [
+      49,
+      "\"min_zones\" = 2"
+    ],
+    [
+      50,
+      "\"sound_on_avoid\" = true"
+    ]
+  ],
+  "runner_rc": 0
+}

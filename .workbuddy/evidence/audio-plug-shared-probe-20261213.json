@@ -1,0 +1,43 @@
+{
+  "arecord_after_restore": {
+    "err": "",
+    "out": "129237 root      129199 arecord -D plughw:aic3104,0 -f S16_LE -r 16000 -c 1 -t raw",
+    "rc": 0
+  },
+  "arecord_after_stop": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "collected_at_utc": "2026-12-13T12:31:17.295885+00:00",
+  "conf_body": "</usr/share/alsa/alsa.conf>\npcm.md_mic_shared {\n    type plug\n    slave.pcm \"dsnoop:CARD=aic3104,DEV=0\"\n}\n",
+  "health_after": {
+    "err": "",
+    "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\nrobot     healthy\n  loop      50.7 of 50.0 Hz · 90 ticks · 0 missed · last 7 ms ago\n  bus       ok\n  imu       ready\n  battery   7.13 V (33%)\n  motors    18 °C max (left_hip_yaw) · 16 °C mean\n  cpu       56 °C\ncentral   not signed in: reachable on its own network only · `robotctl account login`\n\nsoftware\n  updaterd  unavailable — cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)",
+    "rc": 0
+  },
+  "kind": "AUDIO_PLUG_SHARED_PROBE_BOARD",
+  "plug_shared_pair": {
+    "both_rc0_and_nonempty": true,
+    "client_a": {
+      "err": "",
+      "out": "",
+      "rc": 0
+    },
+    "client_b": {
+      "err": "",
+      "out": "",
+      "rc": 0
+    },
+    "sizes": [
+      768044,
+      64044
+    ]
+  },
+  "runner_rc": 0,
+  "start_robotd": {
+    "err": "",
+    "out": "active",
+    "rc": 0
+  }
+}

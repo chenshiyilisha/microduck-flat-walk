@@ -1,0 +1,45 @@
+{
+  "audio_group": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "audio:x:29:radxa\nuid=1000(radxa) gid=1000(radxa) groups=1000(radxa),5(tty),6(disk),20(dialout),27(sudo),29(audio),44(video),46(plugdev),60(games),100(users),999(systemd-journal),995(input),991(render),102(netdev),103(bluetooth),104(docker),989(robot)"
+  },
+  "collected_at_utc": "2026-12-13T12:29:54.992006+00:00",
+  "dmix.format": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "119:defaults.pcm.dmix.format unchanged\n120-defaults.pcm.dmix.card defaults.pcm.card\n121-defaults.pcm.dmix.device defaults.pcm.device\n122-defaults.pcm.dsnoop.card defaults.pcm.card\n123-defaults.pcm.dsnoop.device defaults.pcm.device"
+  },
+  "dmix.rate": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "118:defaults.pcm.dmix.rate 48000\n119-defaults.pcm.dmix.format unchanged\n120-defaults.pcm.dmix.card defaults.pcm.card\n121-defaults.pcm.dmix.device defaults.pcm.device\n122-defaults.pcm.dsnoop.card defaults.pcm.card"
+  },
+  "dsnoop.card": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "122:defaults.pcm.dsnoop.card defaults.pcm.card\n123-defaults.pcm.dsnoop.device defaults.pcm.device\n124-defaults.pcm.front.card defaults.pcm.card\n125-defaults.pcm.front.device defaults.pcm.device\n126-defaults.pcm.rear.card defaults.pcm.card"
+  },
+  "dsnoop.device": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "123:defaults.pcm.dsnoop.device defaults.pcm.device\n124-defaults.pcm.front.card defaults.pcm.card\n125-defaults.pcm.front.device defaults.pcm.device\n126-defaults.pcm.rear.card defaults.pcm.card\n127-defaults.pcm.rear.device defaults.pcm.device"
+  },
+  "ipc_gid": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "113:defaults.pcm.ipc_gid audio\n114-defaults.pcm.ipc_perm 0660\n115-defaults.pcm.tstamp_type default\n116-defaults.pcm.dmix.max_periods 0\n117-defaults.pcm.dmix.channels 2"
+  },
+  "ipc_key": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "112:defaults.pcm.ipc_key 5678293\n113-defaults.pcm.ipc_gid audio\n114-defaults.pcm.ipc_perm 0660\n115-defaults.pcm.tstamp_type default\n116-defaults.pcm.dmix.max_periods 0"
+  },
+  "ipc_perm": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "114:defaults.pcm.ipc_perm 0660\n115-defaults.pcm.tstamp_type default\n116-defaults.pcm.dmix.max_periods 0\n117-defaults.pcm.dmix.channels 2\n118-defaults.pcm.dmix.rate 48000"
+  },
+  "kind": "ALSA_DEFAULTS_PROBE_BOARD",
+  "runner_rc": 0
+}

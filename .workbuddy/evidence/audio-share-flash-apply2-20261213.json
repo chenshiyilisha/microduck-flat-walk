@@ -1,0 +1,163 @@
+{
+  "all_markers_ok": true,
+  "arecord_proc": {
+    "cmd": "ps -eo pid,user,ppid,cmd | grep '[a]record' | head -5",
+    "err": "",
+    "out": " 139193 root      139157 arecord -D md_mic_shared -f S16_LE -r 16000 -c 1 -t raw\n",
+    "rc": 0
+  },
+  "asound": {
+    "appended": false,
+    "created": false,
+    "sha256": "2fdbcf29e47d5833b795bac3b0991830daf44ba7a64cfd9601233f03561fb750"
+  },
+  "backup_verify": {
+    "bad": [],
+    "live_exe": "/opt/robot/fanhao/robotd",
+    "live_exe_sha256": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+    "manifest_sha256": "fdb7e830cd31d6cebb8c5e40b467a504883a766293cdb61c19378d37c0ac2bfb",
+    "ok": true
+  },
+  "binary_sha256_expected": "db940b6a2cc2e23401a58e5317af5a17653378dc3e42991c45f7eaecfa2ec69e",
+  "collected_at_utc": "2026-12-13T12:38:41.409934+00:00",
+  "config": {
+    "changed": true,
+    "path": "/etc/robot/feetech-ft5/robotd.toml",
+    "reason": "inserted",
+    "sha256": "2a2e1dc759ca4d1e14a014408c11e83c965cfaad963a748470ac636208ca3c75"
+  },
+  "elf": {
+    "e_machine": 183,
+    "elf_class": 2,
+    "ok": true,
+    "reason": "aarch64"
+  },
+  "expected_sha256": "db940b6a2cc2e23401a58e5317af5a17653378dc3e42991c45f7eaecfa2ec69e",
+  "install": {
+    "err": "",
+    "rc": 0
+  },
+  "installed_sha256": "db940b6a2cc2e23401a58e5317af5a17653378dc3e42991c45f7eaecfa2ec69e",
+  "markers": {
+    "imu frozen warning: queued one alarm": true,
+    "low battery warning: queued one alarm": true,
+    "proximity: subscribed to depth stream": true,
+    "wake greet: client returned after idle": true
+  },
+  "new_binary": "/tmp/robotd-audio-share-aarch64",
+  "new_sha256": "db940b6a2cc2e23401a58e5317af5a17653378dc3e42991c45f7eaecfa2ec69e",
+  "pet_marker": {
+    "cmd": "journalctl -u robotd --since '3 minutes ago' --no-pager 2>/dev/null | grep 'petting detection listening' | tail -3",
+    "err": "",
+    "out": "Dec 13 20:38:01 microduck robotd[137895]: 2026-12-13T12:38:01.986850Z  WARN robotd: petting detection listening model=/opt/robot/daemon/current/models/pet_detect.onnx\nDec 13 20:38:39 microduck robotd[139157]: 2026-12-13T12:38:39.267719Z  WARN robotd: petting detection listening model=/opt/robot/daemon/current/models/pet_detect.onnx\n",
+    "rc": 0
+  },
+  "provenance": "AUDIO_SHARE_FIRMWARE_APPLY",
+  "rpc_after": {
+    "active": "active",
+    "health": {
+      "result": {
+        "battery": {
+          "percent": 24.166666666666675,
+          "volts": 6.986666666666666
+        },
+        "bus": {
+          "consecutive_errors": 0,
+          "startup_failures": 0
+        },
+        "control_loop": {
+          "achieved_hz": 50.66083659110243,
+          "last_tick_age_ms": 6,
+          "missed": 0,
+          "target_hz": 50.0,
+          "ticks": 81
+        },
+        "cpu_temp_c": 53.125,
+        "cpu_throttle": {
+          "khz": 1800000,
+          "level": 0,
+          "max_khz": 1800000,
+          "max_level": 6
+        },
+        "healthy": true,
+        "imu": {
+          "consecutive_stale_blocks": 0,
+          "ready": true,
+          "stale_blocks": 0
+        },
+        "motors": {
+          "hottest": "left_hip_yaw",
+          "max_c": 18.0,
+          "mean_c": 16.066666666666666
+        }
+      },
+      "status": "OK"
+    },
+    "health_ok": true
+  },
+  "rpc_before": {
+    "health": {
+      "result": {
+        "battery": {
+          "percent": 27.47010032590364,
+          "volts": 7.039521605214458
+        },
+        "bus": {
+          "consecutive_errors": 0,
+          "startup_failures": 0
+        },
+        "control_loop": {
+          "achieved_hz": 50.09879871125968,
+          "last_tick_age_ms": 11,
+          "missed": 0,
+          "target_hz": 50.0,
+          "ticks": 1763
+        },
+        "cpu_temp_c": 55.555,
+        "cpu_throttle": {
+          "khz": 1800000,
+          "level": 0,
+          "max_khz": 1800000,
+          "max_level": 6
+        },
+        "healthy": true,
+        "imu": {
+          "consecutive_stale_blocks": 0,
+          "ready": true,
+          "stale_blocks": 0
+        },
+        "motors": {
+          "hottest": "left_hip_yaw",
+          "max_c": 18.0,
+          "mean_c": 16.066666666666666
+        }
+      },
+      "status": "OK"
+    }
+  },
+  "runner_rc": 0,
+  "second_client": {
+    "cmd": "arecord -D md_mic_shared -f S16_LE -c 1 -r 16000 -d 1 -q /dev/null 2>&1; echo RC=$?",
+    "err": "",
+    "out": "RC=0\n",
+    "rc": 0
+  },
+  "second_client_ok": true,
+  "stage": "flash",
+  "start": {
+    "err": "",
+    "rc": 0
+  },
+  "status": "FLASH_OK",
+  "stderr": "",
+  "stop": {
+    "err": "",
+    "rc": 0
+  },
+  "target": "/opt/robot/fanhao/robotd",
+  "target_mode_owner": {
+    "group": "root",
+    "mode": "755",
+    "owner": "root"
+  }
+}

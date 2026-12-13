@@ -1,10 +1,10 @@
 # 音频 capture 独占争用根因：KWS live 常听 Device busy 的一手定位
 
-日期：2026-12-13　专家视角：栈工（音频链路/唤醒链）　性质：**根因诊断 + 判据固化，非修复**
+日期：2026-12-13　专家视角：栈工（音频链路/唤醒链）　性质：**历史根因诊断 + 判据固化**（修复见 `microduck-音频capture共享修复-ALSA-plug-dsnoop-2026-12-13.md`）
 
 ## 0. 一句话结论
 
-上一轮 KWS worker 的解码 bug（tail padding）已修、官方真人 wav 板上命中 10 词，但 **live 常听仍 `Device busy`**。本轮一手查清：这不是 KWS worker 的问题，而是**一级门控（pet-detect）用 `plughw:aic3104,0` 独占板上唯一的 capture subdevice，二级 KWS 用 `dsnoop` 想读同一个 hw slave 被挡**——两级唤醒链的两个消费者在抢同一只麦克风。诊断已固化为判据 `md_audio_capture_contention_judge.py`（自检 8 负对照、真判 29/29）。**解开方案涉及固件/功能取舍，标待拍板，本轮不改板、不刷机。**
+上一轮 KWS worker 的解码 bug（tail padding）已修、官方真人 wav 板上命中 10 词，但 **live 常听仍 `Device busy`**。本轮一手查清：这不是 KWS worker 的问题，而是**一级门控（pet-detect）用 `plughw:aic3104,0` 独占板上唯一的 capture subdevice，二级 KWS 用 `dsnoop` 想读同一个 hw slave 被挡**——两级唤醒链的两个消费者在抢同一只麦克风。诊断已固化为判据 `md_audio_capture_contention_judge.py`（自检 8 负对照、真判 29/29）。**解开方案涉及固件/功能取舍，标待拍板，本轮不改板、不刷机。** 后续同日已完成修复闭环（显式 `capture_device` + ALSA `plug→dsnoop`，pet 与 KWS 共存，KWS live 读到帧且无 `Device busy`），见修复文档；本文保留为当时诊断证据链。
 
 ## 1. 现象与进展背景
 
@@ -54,11 +54,11 @@
 
 `capture_share_verdict()` 复刻 ALSA 规则，现网 `[(pet,plughw),(kws,dsnoop)]` → `CONTENTION_DIRECT_PLUGHW_EXCLUSIVE`。**这不是 KWS worker 的 bug**（int8/tail-padding 问题已另轮修复并实证），而是 capture 设备独占与共享模式混用。
 
-## 4. 解争用方案（待拍板，本轮不实施）
+## 4. 当时的解争用方案（后续已选①并落地）
 
-两条路都有代价，不替用户拍板：
+两条路当时都有代价，未替用户拍板；后续按用户“刷机不用问/都做”授权选①实现：
 
-1. **把 pet worker 的 capture 也改成 dsnoop**（推荐方向，但属固件改动）：
+1. **把 pet worker 的 capture 也改成 dsnoop**（推荐方向且后续已落地；实现采用显式 `capture_device` + 命名 `plug→dsnoop` PCM，而非直接改 playback `device`）：
    - 让一级门控和二级 KWS 都走 `dsnoop:CARD=aic3104`，共享同一 buffer。
    - 卡点：`capture_device()` 从 `[audio] device`（当前 `plughw:aic3104`）派生，而该 `device` 同时给 playback（`sound::Sound::new`）用；**不能简单改 `device`**，否则播放设备也被改成 dsnoop（capture-only）而坏掉。需要在 robotd 增加独立的 capture 设备配置项或显式 dsnoop 派生逻辑 → 改共享源码 + 重编译 + 刷机 + 动 sha 锚点 + 真机验证一级门控与二级唤醒共存。属独立拍板。
 2. **关掉 `pet_detect`**（改配置一行）：释放 capture 让 KWS 独用，但**失去一级 SoundSentry 门控**，与"安静时零推理、省电"的两级唤醒目标冲突；且关一级后 KWS 常开推理的功耗/误唤醒仍未验证。
@@ -76,6 +76,6 @@
 ## 6. 边界（没有翻绿的部分）
 
 - 本轮**零刷机、零写板配置、零 intent、零上力、零寄存器、零 HOME/0x0B**；所有板级探针只读。
-- 诊断 PASS ≠ 已修复：live 常听仍不可用，解争用方案待拍板。
+- 诊断 PASS ≠ 当时已修复：本文成稿时 live 常听仍不可用；后续修复轮已单独闭环，见 `microduck-音频capture共享修复-ALSA-plug-dsnoop-2026-12-13.md`。
 - 真人喊话正对照、误唤醒率、功耗、两级唤醒共存后的行为——全 UNVERIFIED。
 - `ship_verdict = NOT_SHIPPABLE` 不变。

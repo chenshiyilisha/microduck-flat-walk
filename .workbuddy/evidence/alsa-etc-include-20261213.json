@@ -1,0 +1,8 @@
+{
+  "collected_at_utc": "2026-12-13T12:36:19.957255+00:00",
+  "kind": "ALSA_ETC_INCLUDE_BOARD",
+  "rc": 0,
+  "runner_rc": 0,
+  "stderr": "",
+  "stdout": "/usr/share/alsa/alsa.conf:14:\t\t\t\"/etc/asound.conf|||/usr/etc/asound.conf\"\n/usr/share/alsa/alsa.conf:15:\t\t\t\"~/.asoundrc\"\n"
+}

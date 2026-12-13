@@ -1,0 +1,8 @@
+{
+  "collected_at_utc": "2026-12-13T12:36:09.436785+00:00",
+  "kind": "ALSA_MAIN_TAIL_BOARD",
+  "rc": 0,
+  "runner_rc": 0,
+  "stderr": "",
+  "stdout": "\t\t}\n\t}\n\t@args.SUBDEV {\n\t\ttype integer\n\t\tdefault {\n\t\t\t@func refer\n\t\t\tname defaults.timer.subdevice\n\t\t}\n\t}\n\ttype hw\n\tclass $CLASS\n\tsclass $SCLASS\n\tcard $CARD\n\tdevice $DEV\n\tsubdevice $SUBDEV\n\thint {\n\t\tdescription \"Direct timer device\"\n\t\tdevice $DEV\n\t}\n}\n"
+}

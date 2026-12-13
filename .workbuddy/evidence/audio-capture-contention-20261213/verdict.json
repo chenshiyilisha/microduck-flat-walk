@@ -12,9 +12,9 @@
     {
       "kind": "同源固件源码(一手)",
       "path": ".upstream/control48-full/Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/robotd-params/src/lib.rs",
-      "sha256": "f24d987813ff90decc5288fbce1494f1e50956f8d3f07ac58cd62ceadbfb933b",
+      "sha256": "c2c2a23da3be9f8d34be8354c6cae7579e6d735f377fcb9c5895c49b8c6dcd33",
       "date": "2026-12-13",
-      "claim": "capture_device() 给 playback device 拼 ,0 → plughw:aic3104,0；pet_detect 默认 false，板上显式 true 才 spawn"
+      "claim": "历史 capture_device() 给 playback device 拼 ,0 → plughw:aic3104,0；现保留为 legacy fallback，新增显式 capture_device 覆盖（修复判据另证）；pet_detect 默认 false，板上显式 true 才 spawn"
     },
     {
       "kind": "同源固件源码(一手)",
@@ -62,8 +62,8 @@
   "checks": [
     {
       "name": "sha_params",
-      "got": "f24d987813ff90decc5288fbce1494f1e50956f8d3f07ac58cd62ceadbfb933b",
-      "want": "f24d987813ff90decc5288fbce1494f1e50956f8d3f07ac58cd62ceadbfb933b",
+      "got": "c2c2a23da3be9f8d34be8354c6cae7579e6d735f377fcb9c5895c49b8c6dcd33",
+      "want": "c2c2a23da3be9f8d34be8354c6cae7579e6d735f377fcb9c5895c49b8c6dcd33",
       "ok": true
     },
     {

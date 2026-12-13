@@ -14,8 +14,9 @@ Device or resource busy。ALSA 官方文档：dsnoop 能把一路 capture 分给
  2. 锚定源码：capture_device() 拼 ",0" → plughw 独占、spawn 条件、spawn_arecord 参数；
  3. 复刻 ALSA 共存规则纯函数：共享须全部走 dsnoop，任一 plughw 直连即独占 → 争用。
 
-诚实边界：这是根因诊断 + 共存规则判据，不是修复。解争用需把 pet worker capture 也改
-成 dsnoop(robotd 固件改动) 或二选一关掉其一，属待拍板，本判据不实施、零刷机零 intent。
+诚实边界：这是历史根因诊断 + 共存规则判据，不是修复本身。2026-12-13 后续已用
+md_audio_capture_share_fix_judge.py 固化修复闭环（显式 capture_device + ALSA plug→dsnoop）；
+本判据保留当时现网事实与规则，零刷机零 intent。
 来源 URL + 查证日期 2026-12-13 逐条落 evidence。
 """
 import argparse
@@ -29,7 +30,7 @@ EV = os.path.join(ROOT, ".workbuddy", "evidence")
 
 # 源码锚（一手 2026-12-13 实算 sha256）
 EXPECT_SHA = {
-    "params": "f24d987813ff90decc5288fbce1494f1e50956f8d3f07ac58cd62ceadbfb933b",
+    "params": "c2c2a23da3be9f8d34be8354c6cae7579e6d735f377fcb9c5895c49b8c6dcd33",
     "main": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
     "worker": "e4c50deb28795d86f032527bf58e7e95d119bd75e99a8f61cf8fcd79f21ad614",
     "alsa_doc": "74a08ff1952fb6d1c0cd120ba06b11fac755f138813193fd9dae07c9965d828f",
@@ -61,7 +62,7 @@ SOURCES = [
      "date": "2026-12-13", "sha256": EXPECT_SHA["alsa_doc"],
      "claim": "dsnoop splits one capture stream to more / reading the shared capture buffer from many clients concurrently; slave(hw) 独占语义 + 客户端须同走 dsnoop"},
     {"kind": "同源固件源码(一手)", "path": REL["params"], "sha256": EXPECT_SHA["params"],
-     "date": "2026-12-13", "claim": "capture_device() 给 playback device 拼 ,0 → plughw:aic3104,0；pet_detect 默认 false，板上显式 true 才 spawn"},
+     "date": "2026-12-13", "claim": "历史 capture_device() 给 playback device 拼 ,0 → plughw:aic3104,0；现保留为 legacy fallback，新增显式 capture_device 覆盖（修复判据另证）；pet_detect 默认 false，板上显式 true 才 spawn"},
     {"kind": "同源固件源码(一手)", "path": REL["main"], "sha256": EXPECT_SHA["main"],
      "date": "2026-12-13", "claim": "pet worker spawn 条件 audio.enabled && pet_detect_resolved && model.exists；alsa_device=capture_device()"},
     {"kind": "同源固件源码(一手)", "path": REL["worker"], "sha256": EXPECT_SHA["worker"],

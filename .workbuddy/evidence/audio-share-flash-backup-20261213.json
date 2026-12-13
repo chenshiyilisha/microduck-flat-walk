@@ -1,0 +1,37 @@
+{
+  "binary_sha256_expected": null,
+  "collected_at_utc": "2026-12-13T12:37:02.602647+00:00",
+  "created_at_epoch": 1797165421.2123728,
+  "dest": "/home/radxa/microduck-audio-share-backup-20261213",
+  "items": [
+    {
+      "archive": "/home/radxa/microduck-audio-share-backup-20261213/opt__robot__fanhao.tar.gz",
+      "archive_bytes": 3092077,
+      "archive_sha256": "8f9410057b4a2f32af4c8e37c8511da7865b39ed81bc7405743016392727fc87",
+      "path": "/opt/robot/fanhao",
+      "status": "BACKED_UP",
+      "tar_rc": 0,
+      "tar_stderr": ""
+    },
+    {
+      "archive": "/home/radxa/microduck-audio-share-backup-20261213/etc__robot__feetech-ft5.tar.gz",
+      "archive_bytes": 3419,
+      "archive_sha256": "d01e51e8618e6749aae8a19bac19ffdceeaec204b45edfb532129bc83eca950f",
+      "path": "/etc/robot/feetech-ft5",
+      "status": "BACKED_UP",
+      "tar_rc": 0,
+      "tar_stderr": ""
+    },
+    {
+      "path": "/etc/asound.conf",
+      "status": "ABSENT"
+    }
+  ],
+  "live_exe": "/opt/robot/fanhao/robotd",
+  "live_exe_sha256": "17c8380227efc5ae5c42f351cf9dc65c0abfcccb87b8f1fdf3f1a890635860df",
+  "provenance": "AUDIO_SHARE_FIRMWARE_PREFLASH_BACKUP",
+  "runner_rc": 0,
+  "service": "NRestarts=0\nExecMainStartTimestamp=Sun 2026-12-13 20:31:14 CST\nActiveState=active\n",
+  "stage": "backup",
+  "stderr": ""
+}
