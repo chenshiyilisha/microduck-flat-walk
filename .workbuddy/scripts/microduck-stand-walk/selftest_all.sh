@@ -1391,15 +1391,21 @@ rm -f "$HERE"/_selftest_smj.log "$HERE"/_smj_base.log
 echo "===== 4.61 统一工具箱 CLI + 只读MCP（selftest 26 + MCP 21 = 47）====="
 TB="$HERE/../microduck-toolbox/md_toolbox.py"
 MCP="$HERE/../microduck-toolbox/mcp_server.py"
+# 2026-12-12 续：新增 kws-build-feasibility 工具（KWS 编译可行性判据），台账 66→67。
+# 2026-12-12 续：新增 wake-greet 工具（唤醒问候固件判据），台账 67→68。
+# 2026-12-12 续：新增 kws-decision-gate 工具（KWS 声学判决门判据），台账 68→69。
+# 2026-12-12 续：新增 watchdog-ramoops 工具（看门狗语义审计+ramoops 可行性判据），台账 69→70。
+# 2026-12-12 续：新增 kws-acceptance/cmd-firewall/aec-selfwake 三工具（A2/A5/A6），台账 70→73。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 50 tools；MCP stdio initialize 握手必须回 2025-06-18
+# 真查询：台账 --list 必须含 73 tools（2026-12-12 续：新增 A2/A5/A6 三判据工具，70→73）；
+# MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '50 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '73 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -1999,6 +2005,452 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 19))
 fi
 rm -f "$HERE"/_selftest_lbl.log
+
+echo "===== 4.94 直立非limp行走录帧判据（selftest 16 + 真证据 1 = 17）====="
+UWJ="$HERE/../microduck-stable-motion/md_upright_walk_judge.py"
+"$PY" -u "$UWJ" --selftest > "$HERE/_selftest_uwj.log" 2>&1; uwj_self_rc=$?
+# 真证据：已有 751 帧是 held+deadman、无 odom/gyro，必须判 NOT_UPRIGHT_WALK（不假绿成走路）。
+if [ "$uwj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 16/16 ALL_PASS' "$HERE/_selftest_uwj.log" || \
+   ! grep -q '"verdict": "NOT_UPRIGHT_WALK"' "$CLI_ROOT/.workbuddy/evidence/upright-walk-judge-real751-20261212.json" || \
+   ! grep -q '"can_claim_motion_stable": false' "$CLI_ROOT/.workbuddy/evidence/upright-walk-judge-real751-20261212.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$CLI_ROOT/.workbuddy/evidence/upright-walk-judge-real751-20261212.json"; then
+  echo "UPRIGHT_WALK_GATE_FAIL self=$uwj_self_rc"
+  cat "$HERE"/_selftest_uwj.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 17))
+fi
+rm -f "$HERE"/_selftest_uwj.log
+
+echo "===== 4.95 低电压触发捕获探针（selftest 19 + 板级空闲证据 1 = 20）====="
+LBT="$HERE/../microduck-low-battery/md_lowbat_trigger_probe_board.py"
+"$PY" -u "$LBT" --selftest > "$HERE/_selftest_lbt.log" 2>&1; lbt_self_rc=$?
+# 空闲实测须诚实判 NOT_TRIGGERED（电压全程高于 7.00 且无 emit），不假绿成 TRIGGER_OK。
+if [ "$lbt_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 19/19 PASS' "$HERE/_selftest_lbt.log" || \
+   ! grep -q '"verdict": "NOT_TRIGGERED"' "$CLI_ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json" || \
+   ! grep -q '"sha_match": true' "$CLI_ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json" || \
+   ! grep -q '"can_claim_audible": false' "$CLI_ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json" || \
+   ! grep -q '"warn_v": 7.0' "$CLI_ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json"; then
+  echo "LOW_BAT_TRIGGER_GATE_FAIL self=$lbt_self_rc"
+  cat "$HERE"/_selftest_lbt.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 20))
+fi
+rm -f "$HERE"/_selftest_lbt.log
+
+echo "===== 4.96 台账-门禁一致性元审计（selftest 7 + 真判 1 = 8）====="
+RGC="$HERE/../microduck-toolbox/md_registry_gate_consistency_judge.py"
+"$PY" -u "$RGC" --selftest > "$HERE/_selftest_rgc.log" 2>&1; rgc_self_rc=$?
+"$PY" -u "$RGC" --out "$CLI_ROOT/.workbuddy/evidence/registry-gate-consistency-20261212.json" \
+  > "$HERE/_rgc_base.log" 2>&1; rgc_base_rc=$?
+if [ "$rgc_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 ALL_PASS' "$HERE/_selftest_rgc.log" || \
+   [ "$rgc_base_rc" -ne 0 ] || \
+   ! grep -q 'REGISTRY_GATE_CONSISTENCY_OK PASS 8 FAIL 0' "$HERE/_rgc_base.log"; then
+  echo "REGISTRY_GATE_CONSISTENCY_GATE_FAIL self=$rgc_self_rc base=$rgc_base_rc"
+  cat "$HERE"/_selftest_rgc.log "$HERE"/_rgc_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 8))
+fi
+rm -f "$HERE"/_selftest_rgc.log "$HERE"/_rgc_base.log
+
+echo "===== 4.97 证据链自洽审计（selftest 6 + 真判 1 = 7）====="
+EIJ="$HERE/../microduck-toolbox/md_evidence_integrity_judge.py"
+"$PY" -u "$EIJ" --selftest > "$HERE/_selftest_eij.log" 2>&1; eij_self_rc=$?
+"$PY" -u "$EIJ" --out "$CLI_ROOT/.workbuddy/evidence/evidence-integrity-20261212.json" \
+  > "$HERE/_eij_base.log" 2>&1; eij_base_rc=$?
+if [ "$eij_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_eij.log" || \
+   [ "$eij_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT EVIDENCE_INTEGRITY_OK' "$HERE/_eij_base.log" || \
+   ! grep -q 'findings=0' "$HERE/_eij_base.log"; then
+  echo "EVIDENCE_INTEGRITY_GATE_FAIL self=$eij_self_rc base=$eij_base_rc"
+  cat "$HERE"/_selftest_eij.log "$HERE"/_eij_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 7))
+fi
+rm -f "$HERE"/_selftest_eij.log "$HERE"/_eij_base.log
+
+echo "===== 4.98 无界NN safety clamp 边界守卫（selftest 6 + 真判 1 = 7）====="
+UNCJ="$HERE/../microduck-stable-motion/md_unbounded_nn_clamp_judge.py"
+"$PY" -u "$UNCJ" --selftest > "$HERE/_selftest_uncj.log" 2>&1; uncj_self_rc=$?
+"$PY" -u "$UNCJ" --out "$CLI_ROOT/.workbuddy/evidence/unbounded-nn-clamp-20261212.json" \
+  > "$HERE/_uncj_base.log" 2>&1; uncj_base_rc=$?
+if [ "$uncj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_uncj.log" || \
+   [ "$uncj_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT CLAMP_BOUNDARY_OK' "$HERE/_uncj_base.log" || \
+   ! grep -q 'FAIL 0' "$HERE/_uncj_base.log"; then
+  echo "UNBOUNDED_NN_CLAMP_GATE_FAIL self=$uncj_self_rc base=$uncj_base_rc"
+  cat "$HERE"/_selftest_uncj.log "$HERE"/_uncj_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 7))
+fi
+rm -f "$HERE"/_selftest_uncj.log "$HERE"/_uncj_base.log
+
+echo "===== 4.99 启动等待归因边界守卫（selftest 6 + 真判 1 = 7）====="
+BWAB="$HERE/../microduck-stable-motion/md_boot_wait_attribution_boundary_judge.py"
+"$PY" -u "$BWAB" --selftest > "$HERE/_selftest_bwab.log" 2>&1; bwab_self_rc=$?
+"$PY" -u "$BWAB" --out "$CLI_ROOT/.workbuddy/evidence/boot-wait-attribution-boundary-20261212.json" \
+  > "$HERE/_bwab_base.log" 2>&1; bwab_base_rc=$?
+if [ "$bwab_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_bwab.log" || \
+   [ "$bwab_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT ATTRIBUTION_BOUNDARY_OK' "$HERE/_bwab_base.log" || \
+   ! grep -q 'physical=UNVERIFIED' "$HERE/_bwab_base.log"; then
+  echo "BOOT_WAIT_ATTRIBUTION_GATE_FAIL self=$bwab_self_rc base=$bwab_base_rc"
+  cat "$HERE"/_selftest_bwab.log "$HERE"/_bwab_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 7))
+fi
+rm -f "$HERE"/_selftest_bwab.log "$HERE"/_bwab_base.log
+
+echo "===== 4.100 工具调用图谱僵尸审计（selftest 6 + 真判 1 = 7）====="
+TZJ="$HERE/../microduck-toolbox/md_tool_graph_zombie_judge.py"
+"$PY" -u "$TZJ" --selftest > "$HERE/_selftest_tzj.log" 2>&1; tzj_self_rc=$?
+"$PY" -u "$TZJ" --out "$CLI_ROOT/.workbuddy/evidence/tool-graph-zombie-20261212.json" \
+  > "$HERE/_tzj_base.log" 2>&1; tzj_base_rc=$?
+if [ "$tzj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_tzj.log" || \
+   [ "$tzj_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT TOOL_GRAPH_OK_WITH_BLINDSPOTS' "$HERE/_tzj_base.log" || \
+   ! grep -q 'zombies=0' "$HERE/_tzj_base.log"; then
+  echo "TOOL_GRAPH_ZOMBIE_GATE_FAIL self=$tzj_self_rc base=$tzj_base_rc"
+  cat "$HERE"/_selftest_tzj.log "$HERE"/_tzj_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 7))
+fi
+rm -f "$HERE"/_selftest_tzj.log "$HERE"/_tzj_base.log
+
+echo "===== 4.101 开源机器人十轮借鉴审计（selftest 12 + 真判 1 = 13）====="
+OSR="$HERE/../microduck-stable-motion/md_opensource_robotics_10round_judge.py"
+"$PY" -u "$OSR" --selftest > "$HERE/_selftest_osh.log" 2>&1; osh_self_rc=$?
+"$PY" -u "$OSR" --out "$CLI_ROOT/.workbuddy/evidence/opensource-robotics-10round-20261212.json" \
+  > "$HERE/_osh_base.log" 2>&1; osh_base_rc=$?
+if [ "$osh_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 12/12 ALL_PASS' "$HERE/_selftest_osh.log" || \
+   [ "$osh_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT OPENSOURCE_10ROUND_OK' "$HERE/_osh_base.log" || \
+   ! grep -q 'items 10' "$HERE/_osh_base.log"; then
+  echo "OPENSOURCE_10ROUND_GATE_FAIL self=$osh_self_rc base=$osh_base_rc"
+  cat "$HERE"/_selftest_osh.log "$HERE"/_osh_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 13))
+fi
+rm -f "$HERE"/_selftest_osh.log "$HERE"/_osh_base.log
+
+echo "===== 4.102 候选功能举一反三审计（selftest 8 + 真判 1 = 9）====="
+FCA="$HERE/../microduck-stable-motion/md_feature_candidate_audit.py"
+"$PY" -u "$FCA" --selftest > "$HERE/_selftest_fca.log" 2>&1; fca_self_rc=$?
+"$PY" -u "$FCA" --out "$CLI_ROOT/.workbuddy/evidence/feature-candidate-audit-20261212.json" \
+  > "$HERE/_fca_base.log" 2>&1; fca_base_rc=$?
+if [ "$fca_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8' "$HERE/_selftest_fca.log" || \
+   [ "$fca_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT FEATURE_CANDIDATE_AUDIT_OK' "$HERE/_fca_base.log" || \
+   ! grep -q 'NEEDS_APPROVAL' "$HERE/_fca_base.log" || \
+   grep -q 'READY_OFFLINE' "$HERE/_fca_base.log"; then
+  echo "FEATURE_CANDIDATE_AUDIT_GATE_FAIL self=$fca_self_rc base=$fca_base_rc"
+  cat "$HERE"/_selftest_fca.log "$HERE"/_fca_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 9))
+fi
+rm -f "$HERE"/_selftest_fca.log "$HERE"/_fca_base.log
+
+echo "===== 4.103 十五轮技术深挖借鉴审计（selftest 18 + 真判 1 = 19）====="
+T15="$HERE/../microduck-stable-motion/md_15round_tech_judge.py"
+"$PY" -u "$T15" --selftest > "$HERE/_selftest_t15.log" 2>&1; t15_self_rc=$?
+"$PY" -u "$T15" --out "$CLI_ROOT/.workbuddy/evidence/15round-tech-judge-20261212.json" \
+  > "$HERE/_t15_base.log" 2>&1; t15_base_rc=$?
+if [ "$t15_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 18/18 ALL_PASS' "$HERE/_selftest_t15.log" || \
+   [ "$t15_base_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT TECH15ROUND_OK' "$HERE/_t15_base.log" || \
+   ! grep -q 'items 15' "$HERE/_t15_base.log"; then
+  echo "TECH15ROUND_GATE_FAIL self=$t15_self_rc base=$t15_base_rc"
+  cat "$HERE"/_selftest_t15.log "$HERE"/_t15_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 19))
+fi
+rm -f "$HERE"/_selftest_t15.log "$HERE"/_t15_base.log
+
+echo "===== 4.104 可落地项·板级只读探针（selftest 11 + 真证据 1 = 12）====="
+LBP="$HERE/../microduck-rpc-capability/md_landing_board_probe.py"
+"$PY" -u "$LBP" --selftest > "$HERE/_selftest_lbp.log" 2>&1; lbp_self_rc=$?
+# 真证据：板级只读真采须 LANDING_BOARD_OK、10/10 字段可读、counter 诚实标 UNVERIFIED、
+# 零副作用；真证据靠 md_board_runner 现场采集后落盘，门禁只核对不变量（不现场连板）。
+if [ "$lbp_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 PASS' "$HERE/_selftest_lbp.log" || \
+   ! grep -q '"verdict": "LANDING_BOARD_OK"' "$CLI_ROOT/.workbuddy/evidence/landing-board-probe-20261212.json" || \
+   ! grep -q '"runner_rc": 0' "$CLI_ROOT/.workbuddy/evidence/landing-board-probe-20261212.json" || \
+   ! grep -q '"health_ok": true' "$CLI_ROOT/.workbuddy/evidence/landing-board-probe-20261212.json" || \
+   ! grep -q '"bootcount_counter_readable": false' "$CLI_ROOT/.workbuddy/evidence/landing-board-probe-20261212.json" || \
+   ! grep -q '"attribution": "UNVERIFIED_COUNTER_UNREADABLE"' "$CLI_ROOT/.workbuddy/evidence/landing-board-probe-20261212.json" || \
+   ! grep -q 'no intent/no write/no sound/no flash' "$CLI_ROOT/.workbuddy/evidence/landing-board-probe-20261212.json"; then
+  echo "LANDING_BOARD_PROBE_GATE_FAIL self=$lbp_self_rc"
+  cat "$HERE"/_selftest_lbp.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 12))
+fi
+rm -f "$HERE"/_selftest_lbp.log
+
+echo "===== 4.105 F02 IMU冻结提示预备判据（selftest 8 + 真判 1 = 9）====="
+IFJ="$HERE/../microduck-stable-motion/md_imu_frozen_warn_judge.py"
+"$PY" -u "$IFJ" --selftest > "$HERE/_selftest_ifj.log" 2>&1; ifj_self_rc=$?
+"$PY" -u "$IFJ" --out "$CLI_ROOT/.workbuddy/evidence/imu-frozen-warn-prep-20261212.json" \
+  > "$HERE/_ifj_base.log" 2>&1; ifj_base_rc=$?
+# 真判须 IMU_FROZEN_PREP_OK 且诚实标注未实现（不假绿成已刷机上线）。
+if [ "$ifj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 PASS' "$HERE/_selftest_ifj.log" || \
+   [ "$ifj_base_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "IMU_FROZEN_PREP_OK"' "$CLI_ROOT/.workbuddy/evidence/imu-frozen-warn-prep-20261212.json" || \
+   ! grep -q '"kind": "PREPARATORY_JUDGE_NOT_IMPLEMENTED"' "$CLI_ROOT/.workbuddy/evidence/imu-frozen-warn-prep-20261212.json" || \
+   ! grep -q '"firmware_changed": false' "$CLI_ROOT/.workbuddy/evidence/imu-frozen-warn-prep-20261212.json"; then
+  echo "IMU_FROZEN_PREP_GATE_FAIL self=$ifj_self_rc base=$ifj_base_rc"
+  cat "$HERE"/_selftest_ifj.log "$HERE"/_ifj_base.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 9))
+fi
+rm -f "$HERE"/_selftest_ifj.log "$HERE"/_ifj_base.log
+
+echo "===== 4.106 F02 IMU冻结发声固件刷后核验（selftest 15 + 证据核对 10 = 25）====="
+PFJ="$HERE/../microduck-low-battery/md_f02_postflash_judge.py"
+"$PY" -u "$PFJ" --selftest > "$HERE/_selftest_pfj.log" 2>&1; pfj_self_rc=$?
+# 真证据：刷机 FLASH_OK + 回读 sha 一致 + F02/低电两标记；错 sha 负对照 PRECHECK_FAIL；
+# 刷后判据 F02_POSTFLASH_OK + IMU 未冻结正确静默（无误报）。门禁核对落盘证据，不现场连板。
+if [ "$pfj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 15/15 PASS' "$HERE/_selftest_pfj.log" || \
+   ! grep -q '"status": "FLASH_OK"' "$CLI_ROOT/.workbuddy/evidence/f02-flash-20261212.json" || \
+   ! grep -q '"installed_sha256": "2bf432be18aba3236375e6626e9d4ac087ea2f7fac2978ee8a215fda6508ed86"' "$CLI_ROOT/.workbuddy/evidence/f02-flash-20261212.json" || \
+   ! grep -q '"imu frozen warning: queued one alarm": true' "$CLI_ROOT/.workbuddy/evidence/f02-flash-20261212.json" || \
+   ! grep -q '"low battery warning: queued one alarm": true' "$CLI_ROOT/.workbuddy/evidence/f02-flash-20261212.json" || \
+   ! grep -q '"status": "PRECHECK_FAIL"' "$CLI_ROOT/.workbuddy/evidence/f02-flash-verify-neg-20261212.json" || \
+   ! grep -q '"verdict": "F02_POSTFLASH_OK"' "$CLI_ROOT/.workbuddy/evidence/f02-postflash-judge-20261212.json" || \
+   ! grep -q '"sha_match": true' "$CLI_ROOT/.workbuddy/evidence/f02-postflash-judge-20261212.json" || \
+   ! grep -q '"f02_false_alarm_hits": 0' "$CLI_ROOT/.workbuddy/evidence/f02-postflash-judge-20261212.json" || \
+   ! grep -q '"imu_stale_run": 0' "$CLI_ROOT/.workbuddy/evidence/f02-postflash-judge-20261212.json"; then
+  echo "F02_POSTFLASH_GATE_FAIL self=$pfj_self_rc"
+  cat "$HERE"/_selftest_pfj.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 25))
+fi
+rm -f "$HERE"/_selftest_pfj.log
+
+echo "===== 4.107 待机唤醒平衡判据（selftest 12 + 证据核对 8 = 20）====="
+SWB="$HERE/../microduck-stable-motion/md_standby_wake_balance_judge.py"
+"$PY" -u "$SWB" --selftest > "$HERE/_selftest_swb.log" 2>&1; swb_self_rc=$?
+# 离线证据判据：真判 OK + 两级门控架构 + 三模式 + 源锚 sha + KWS 许可证争议如实标注。
+# 门禁核对落盘证据，不下载 KWS 模型、不连板、不刷机。
+if [ "$swb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 12/12 ALL_PASS' "$HERE/_selftest_swb.log" || \
+   ! grep -q '"verdict": "STANDBY_BALANCE_OK"' "$CLI_ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_ARCHITECTURE_JUDGE_NOT_FLASHED"' "$CLI_ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json" || \
+   ! grep -q '"n_truth_ok": 11' "$CLI_ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json" || \
+   ! grep -q '"sha_match": true' "$CLI_ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json" || \
+   ! grep -q '"tier2_on_gate": true' "$CLI_ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json" || \
+   ! grep -q '"APACHE-2.0_CONFIRMED' "$CLI_ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json" || \
+   ! grep -q '"firmware_changed": false' "$CLI_ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json"; then
+  echo "STANDBY_BALANCE_GATE_FAIL self=$swb_self_rc"
+  cat "$HERE"/_selftest_swb.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 20))
+fi
+rm -f "$HERE"/_selftest_swb.log
+
+echo "===== 4.108 KWS 许可证与本地模型制品（selftest 11 + 证据核对 8 = 19）====="
+KWSL="$HERE/../microduck-stable-motion/md_kws_license_judge.py"
+"$PY" -u "$KWSL" --selftest > "$HERE/_selftest_kwsl.log" 2>&1; kwsl_self_rc=$?
+# 一手 API 证据判据：许可证 Apache-2.0 已由作者/维护者确认，但逐文件 lexicon 追问仍开放。
+# 门禁核对落盘证据与本地模型制品，不连板、不刷机、不跑 KWS。
+if [ "$kwsl_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 ALL_PASS' "$HERE/_selftest_kwsl.log" || \
+   ! grep -q '"verdict": "KWS_LICENSE_CLEARED_APACHE2"' "$CLI_ROOT/.workbuddy/evidence/kws-license-judge-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_LICENSE_AND_ARTIFACT_JUDGE"' "$CLI_ROOT/.workbuddy/evidence/kws-license-judge-20261212.json" || \
+   ! grep -q '"n_pass": 18' "$CLI_ROOT/.workbuddy/evidence/kws-license-judge-20261212.json" || \
+   ! grep -q '"weights": "APACHE-2.0_CONFIRMED_BY_AUTHOR_AND_MAINTAINER"' "$CLI_ROOT/.workbuddy/evidence/kws-license-judge-20261212.json" || \
+   ! grep -q '"lexicon_separate_answer": "UNANSWERED_2026-12-12"' "$CLI_ROOT/.workbuddy/evidence/kws-license-judge-20261212.json" || \
+   ! grep -q '"board_write": false' "$CLI_ROOT/.workbuddy/evidence/kws-license-judge-20261212.json" || \
+   ! grep -q '"commercial_use": "PERMITTED_UNDER_APACHE-2.0_DECLARATION_NOT_LEGAL_ADVICE"' "$CLI_ROOT/.workbuddy/evidence/kws-license-judge-20261212.json"; then
+  echo "KWS_LICENSE_GATE_FAIL self=$kwsl_self_rc"
+  cat "$HERE"/_selftest_kwsl.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 19))
+fi
+rm -f "$HERE"/_selftest_kwsl.log
+
+echo "===== 4.109 KWS 模型制品完整性（selftest 11 + 证据核对 8 = 19）====="
+KWSI="$HERE/../microduck-stable-motion/md_kws_model_integrity_judge.py"
+"$PY" -u "$KWSI" --selftest > "$HERE/_selftest_kwsi.log" 2>&1; kwsi_self_rc=$?
+# 纯离线：本地 22 blob 逐文件对官方 ModelScope 清单 sha256（二进制原 sha / 文本 LF 归一化）。
+# 门禁核对落盘证据，不连板、不刷机、不跑 KWS；en.phone 对 phone-based 模型非必需。
+if [ "$kwsi_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 ALL_PASS' "$HERE/_selftest_kwsi.log" || \
+   ! grep -q '"verdict": "KWS_MODEL_INTEGRITY_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_ARTIFACT_INTEGRITY_JUDGE"' "$CLI_ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json" || \
+   ! grep -q '"n_pass": 12' "$CLI_ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json" || \
+   ! grep -q '"n_official_blobs": 22' "$CLI_ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json" || \
+   ! grep -q '"en_phone_required": false' "$CLI_ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json" || \
+   ! grep -q '"board_write": false' "$CLI_ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json" || \
+   ! grep -q '"suspend": false' "$CLI_ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json"; then
+  echo "KWS_MODEL_INTEGRITY_GATE_FAIL self=$kwsi_self_rc"
+  cat "$HERE"/_selftest_kwsi.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 19))
+fi
+rm -f "$HERE"/_selftest_kwsi.log
+
+echo "===== 4.110 KWS 编译可行性（selftest 9 + 证据核对 8 = 17）====="
+KWSB="$HERE/../microduck-stable-motion/md_kws_build_feasibility_judge.py"
+"$PY" -u "$KWSB" --selftest > "$HERE/_selftest_kwsb.log" 2>&1; kwsb_self_rc=$?
+# 纯离线：一手 release/crate API + 源码锚 + 实测预编译库清单，纠正"缺库不可编译"误判。
+# 门禁核对落盘证据，不连板、不刷机；可编译≠听懂唤醒词。
+if [ "$kwsb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 ALL_PASS' "$HERE/_selftest_kwsb.log" || \
+   ! grep -q '"verdict": "KWS_BUILD_FEASIBLE"' "$CLI_ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_FEASIBILITY_JUDGE"' "$CLI_ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json" || \
+   ! grep -q '"n_pass": 17' "$CLI_ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json" || \
+   ! grep -q '"v2.0.4"' "$CLI_ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json" || \
+   ! grep -q '"board_write": false' "$CLI_ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json" || \
+   ! grep -q '"torque": false' "$CLI_ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json" || \
+   ! grep -q '"flash": false' "$CLI_ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json"; then
+  echo "KWS_BUILD_FEASIBILITY_GATE_FAIL self=$kwsb_self_rc"
+  cat "$HERE"/_selftest_kwsb.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 17))
+fi
+rm -f "$HERE"/_selftest_kwsb.log
+
+# 2026-12-12 续：新增 wake-greet 工具（客户端返回唤醒问候固件判据），台账 67→68。
+echo "===== 4.111 wake-greet 唤醒问候固件判据（selftest 8 + 证据核对 10 = 18）====="
+WGJ="$HERE/../microduck-low-battery/md_wake_greet_judge.py"
+"$PY" -u "$WGJ" --selftest > "$HERE/_selftest_wg.log" 2>&1; wg_self_rc=$?
+# 离线核对：源码锚+纯函数行为+编译产物 sha/标记+刷前刷中刷后证据链。
+# 真实发声需现场人耳(UNVERIFIED)，本门禁只保证代码在板/无误报/零回归。
+if [ "$wg_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 PASS' "$HERE/_selftest_wg.log" || \
+   ! grep -q '"verdict": "WAKE_GREET_OK"' "$CLI_ROOT/.workbuddy/evidence/wake-greet-judge-20261212.json" || \
+   ! grep -q '"n_pass": 37' "$CLI_ROOT/.workbuddy/evidence/wake-greet-judge-20261212.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/wake-greet-judge-20261212.json" || \
+   ! grep -q '"status": "FLASH_OK"' "$CLI_ROOT/.workbuddy/evidence/wg-flash-20261212.json" || \
+   ! grep -q '"dc4594bf55b83231073f2e5605b91ccb40bb37448590199d78d3ed1886f6f49f"' "$CLI_ROOT/.workbuddy/evidence/wg-postflash-check-20261212.json" || \
+   ! grep -q '"verdict": "WAKEGREET_POSTFLASH_OK"' "$CLI_ROOT/.workbuddy/evidence/wg-postflash-check-20261212.json" || \
+   ! grep -q '"status": "PRECHECK_FAIL"' "$CLI_ROOT/.workbuddy/evidence/wg-flash-verify-neg-20261212.json"; then
+  echo "WAKE_GREET_GATE_FAIL self=$wg_self_rc"
+  cat "$HERE"/_selftest_wg.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 18))
+fi
+rm -f "$HERE"/_selftest_wg.log
+
+# 2026-12-12 续：新增 kws-decision-gate 工具（KWS 声学判决门判据），台账 68→69。
+# 2026-12-12 续：新增 watchdog-ramoops 工具（看门狗语义审计+ramoops 可行性判据），台账 69→70。
+# 2026-12-12 续：新增 kws-acceptance/cmd-firewall/aec-selfwake 三工具（A2/A5/A6），台账 70→73。
+echo "===== 4.112 KWS 声学判决门判据（selftest 14 + 真判 42 = 56）====="
+KDG="$HERE/../microduck-stable-motion/md_kws_decision_gate_judge.py"
+"$PY" -u "$KDG" --selftest > "$HERE/_selftest_kdg.log" 2>&1; kdg_self_rc=$?
+# 纯离线核对：一手源码锚/sha + L0 sherpa 内置判决链核实 + L1 应用层后处理真值表 + 兑换率数学 + 负对照。
+# 关键订正：sherpa 短语级解码自带阈值且无置信度输出，判决门落点是应用层后处理而非在输出上叠概率门。
+# 阈值数字来自别人硬件，须现场标定；KWS 未上板/未测误唤醒；零板写零刷机零 intent。
+if [ "$kdg_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 14/14 ALL_PASS' "$HERE/_selftest_kdg.log" || \
+   ! grep -q '"verdict": "KWS_DECISION_GATE_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json" || \
+   ! grep -q '"n_pass": 42' "$CLI_ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_DECISION_GATE_JUDGE"' "$CLI_ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json" || \
+   ! grep -q '"L0_sherpa_builtin"' "$CLI_ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json" || \
+   ! grep -q '"L1_app_postprocessing"' "$CLI_ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json" || \
+   ! grep -q '"kws_on_board": false' "$CLI_ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json" || \
+   ! grep -q '"board_write": false' "$CLI_ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json"; then
+  echo "KWS_DECISION_GATE_GATE_FAIL self=$kdg_self_rc"
+  cat "$HERE"/_selftest_kdg.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 56))
+fi
+rm -f "$HERE"/_selftest_kdg.log
+
+echo "===== 4.113 看门狗语义审计 + ramoops 可行性判据（selftest 13 + 真判 39 = 52）====="
+WR="$HERE/../microduck-stable-motion/md_watchdog_ramoops_judge.py"
+"$PY" -u "$WR" --selftest > "$HERE/_selftest_wr.log" 2>&1; wr_self_rc=$?
+# 纯离线核对：源码锚（系统级 watchdog Absent/业务停滞检测 Present）+ 喂狗语义四维度真值表 + 负对照
+# + ramoops 五关可行性 + kernel.org 一手文档锚/sha。诚实:系统级 watchdog NOT_APPLICABLE(不伪造告警)、
+# ramoops NOT_FLASHED、reset_type UNVERIFIED 不翻绿；零板写零刷机零 intent。
+if [ "$wr_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 13/13 ALL_PASS' "$HERE/_selftest_wr.log" || \
+   ! grep -q '"verdict": "WATCHDOG_RAMOOPS_AUDIT_OK"' "$CLI_ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json" || \
+   ! grep -q '"n_pass": 39' "$CLI_ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_WATCHDOG_RAMOOPS_AUDIT"' "$CLI_ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json" || \
+   ! grep -q '"system_watchdog": "NOT_APPLICABLE' "$CLI_ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json" || \
+   ! grep -q '"status": "NOT_FLASHED' "$CLI_ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json" || \
+   ! grep -q '"board_write": false' "$CLI_ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json" || \
+   ! grep -q '"flash": false' "$CLI_ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json"; then
+  echo "WATCHDOG_RAMOOPS_GATE_FAIL self=$wr_self_rc"
+  cat "$HERE"/_selftest_wr.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 52))
+fi
+rm -f "$HERE"/_selftest_wr.log
+
+echo "===== 4.114 KWS 验收四指标判据（selftest 6 + 真判 15 = 21）====="
+KA="$HERE/../microduck-stable-motion/md_kws_acceptance_judge.py"
+"$PY" -u "$KA" --selftest > "$HERE/_selftest_ka.log" 2>&1; ka_self_rc=$?
+# 纯离线核对验收协议：四指标联合+误唤醒次/24h口径+三场景(含自播回声)+cooldown+统计充分性
+# +JB/T 14938-2025 标准号官方核实+限值标解读非正文+二次确认工作点。KWS 未上板非真测声学。
+if [ "$ka_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_ka.log" || \
+   ! grep -q '"verdict": "KWS_ACCEPTANCE_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-acceptance-20261212.json" || \
+   ! grep -q '"n_pass": 15' "$CLI_ROOT/.workbuddy/evidence/kws-acceptance-20261212.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/kws-acceptance-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_KWS_ACCEPTANCE_JUDGE"' "$CLI_ROOT/.workbuddy/evidence/kws-acceptance-20261212.json" || \
+   ! grep -q '"status": "官方平台核实存在' "$CLI_ROOT/.workbuddy/evidence/kws-acceptance-20261212.json" || \
+   ! grep -q '"kws_on_board": false' "$CLI_ROOT/.workbuddy/evidence/kws-acceptance-20261212.json"; then
+  echo "KWS_ACCEPTANCE_GATE_FAIL self=$ka_self_rc"
+  cat "$HERE"/_selftest_ka.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
+fi
+rm -f "$HERE"/_selftest_ka.log
+
+echo "===== 4.115 指令防火墙语义覆盖审计（selftest 8 + 真判 22 = 30）====="
+CF="$HERE/../microduck-stable-motion/md_cmd_firewall_judge.py"
+"$PY" -u "$CF" --selftest > "$HERE/_selftest_cf.log" 2>&1; cf_self_rc=$?
+# 纯离线核对：SAME(clamp/no-replay/trip 源码锚 PRESENT) + ENHANCEMENT(令牌桶/突变/LOCKDOWN Absent 是核对事实)
+# + 三语义真值表 + 负对照。只借 RoboShield v2 语义不搬实现；零板写零刷机零 intent。
+if [ "$cf_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest_cf.log" || \
+   ! grep -q '"verdict": "CMD_FIREWALL_AUDIT_OK"' "$CLI_ROOT/.workbuddy/evidence/cmd-firewall-20261212.json" || \
+   ! grep -q '"n_pass": 22' "$CLI_ROOT/.workbuddy/evidence/cmd-firewall-20261212.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/cmd-firewall-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_CMD_FIREWALL_AUDIT"' "$CLI_ROOT/.workbuddy/evidence/cmd-firewall-20261212.json" || \
+   ! grep -q '"ENHANCEMENT_absent"' "$CLI_ROOT/.workbuddy/evidence/cmd-firewall-20261212.json" || \
+   ! grep -q '"firmware_modified": false' "$CLI_ROOT/.workbuddy/evidence/cmd-firewall-20261212.json"; then
+  echo "CMD_FIREWALL_GATE_FAIL self=$cf_self_rc"
+  cat "$HERE"/_selftest_cf.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 30))
+fi
+rm -f "$HERE"/_selftest_cf.log
+
+echo "===== 4.116 AEC 自反馈回声冲突判据（selftest 7 + 真判 16 = 23）====="
+AS="$HERE/../microduck-stable-motion/md_aec_selfwake_judge.py"
+"$PY" -u "$AS" --selftest > "$HERE/_selftest_as.log" 2>&1; as_self_rc=$?
+# 纯离线核对：板上 voice/greet/mic 常读/同 codec 证据锚 + 三层防护决策真值表 + 负对照。
+# KWS 未上板属前瞻设计约束非现网故障；若做真 AEC 涉音频路由(B-5)需拍板；零板写零 intent。
+if [ "$as_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 ALL_PASS' "$HERE/_selftest_as.log" || \
+   ! grep -q '"verdict": "AEC_SELFWAKE_OK"' "$CLI_ROOT/.workbuddy/evidence/aec-selfwake-20261212.json" || \
+   ! grep -q '"n_pass": 16' "$CLI_ROOT/.workbuddy/evidence/aec-selfwake-20261212.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/aec-selfwake-20261212.json" || \
+   ! grep -q '"kind": "OFFLINE_AEC_SELFWAKE_JUDGE"' "$CLI_ROOT/.workbuddy/evidence/aec-selfwake-20261212.json" || \
+   ! grep -q '"three_layer_defense"' "$CLI_ROOT/.workbuddy/evidence/aec-selfwake-20261212.json" || \
+   ! grep -q '"audio_route_changed": false' "$CLI_ROOT/.workbuddy/evidence/aec-selfwake-20261212.json"; then
+  echo "AEC_SELFWAKE_GATE_FAIL self=$as_self_rc"
+  cat "$HERE"/_selftest_as.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 23))
+fi
+rm -f "$HERE"/_selftest_as.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

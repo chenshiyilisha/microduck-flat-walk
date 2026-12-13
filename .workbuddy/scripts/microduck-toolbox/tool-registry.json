@@ -1316,7 +1316,14 @@
       "id": "low-battery-longrun",
       "dir": "microduck-low-battery",
       "name": "低电补丁刷后长期运行稳定性只读探针",
-      "triggers": ["低电量", "长期稳定性", "刷后复核", "误报", "重启风暴", "uptime"],
+      "triggers": [
+        "低电量",
+        "长期稳定性",
+        "刷后复核",
+        "误报",
+        "重启风暴",
+        "uptime"
+      ],
       "access": "board-read",
       "entry": "md_lowbat_longrun_probe_board.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-low-battery/md_lowbat_longrun_probe_board.py --timeout 120",
@@ -1327,12 +1334,516 @@
       },
       "evidence": ".workbuddy/evidence/lowbat-longrun-20261212.json",
       "note": "2026-12-12 刷后长期稳定性首次闭环(纯只读)。区别于low-battery-verify的10分钟瞬时窗:本探针90分钟journal窗,真判LONGRUN_OK——uptime 51.8min/NRestarts=0/低电误报0/总线error 0/控制环49.97Hz ticks155277/sha=aeeb9abd未变/电压7.57V。判据:sha匹配+三marker+无误报+NRestarts=0+active+health.result.healthy+hz∈[40,60]。负对照:错误expected-sha必LONGRUN_UNVERIFIED rc=4。诚实边界:当前7.57V高于7.00V触发线,只证正常电压不误响,不证低压会响(真实听感仍UNVERIFIED)。零intent/上力/HOME/0x0B/寄存器写"
+    },
+    {
+      "id": "upright-walk-judge",
+      "dir": "microduck-stable-motion",
+      "name": "直立非limp行走录帧判定器",
+      "triggers": [
+        "走路录帧",
+        "非limp",
+        "直立行走",
+        "upright walk",
+        "odom",
+        "gyro",
+        "UPRIGHT_WALK"
+      ],
+      "access": "offline",
+      "entry": "md_upright_walk_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_upright_walk_judge.py --segment NAME=PATH",
+      "selftest": "--selftest  (16/16, 含held/limp/fallen/gravity倒置/缺odom/缺gyro/关节冻结/缺文件/帧数不足/聚合 负对照 + 真751帧诚实判NOT_UPRIGHT_WALK)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_upright_walk_judge.py --selftest",
+        "真判751帧": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_upright_walk_judge.py --segment real751=$ROOT/.workbuddy/evidence/duck-rec-50hz-20261211.ndjson --out $ROOT/.workbuddy/evidence/upright-walk-judge-real751-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/upright-walk-judge-real751-20261212.json",
+      "note": "2026-12-12 走路非limp录帧空白闭环(离线判据)。根因:原duck_rec.py的keep漏odom/gyro,751帧全policy=held+deadman,根本不是走路帧。一手RobotState(lib.rs:2651-2680)有safety.limp/fallen/gravity+odom.position+gyro。判据分级:UPRIGHT_WALK_OK(walk帧≥50%+limp/fallen≤2%+gravity对齐+关节动+odom位移≥5cm+gyro在)/NOT_UPRIGHT_WALK(明确反证)/UNVERIFIED(缺odom或gyro,不补零)。真判751帧NOT_UPRIGHT_WALK(reasons policy_not_walk+limp_detected)。边界:只证这段帧是直立走,can_claim_motion_stable=False,ship_verdict=NOT_SHIPPABLE。配套duck_rec_walk.py补字段给现场录帧用"
+    },
+    {
+      "id": "low-battery-trigger-probe",
+      "dir": "microduck-low-battery",
+      "name": "低电压真实触发捕获板级只读探针",
+      "triggers": [
+        "低电压",
+        "降压触发",
+        "听感",
+        "emit",
+        "clear",
+        "迟滞",
+        "冷却",
+        "可控电源"
+      ],
+      "access": "board-read",
+      "entry": "md_lowbat_trigger_probe_board.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-low-battery/md_lowbat_trigger_probe_board.py --args '--watch 180 --interval 0.5' --timeout 240",
+      "selftest": "--selftest  (19/19, 含阈值派生/系数漂移/sha漂移/health坏/restart/下探无emit/emit无下探/emit高压/no-clear/未达清除线/emit超次/缺min/缺emit 负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-low-battery/md_lowbat_trigger_probe_board.py --selftest",
+        "板上空闲实测": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-low-battery/md_lowbat_trigger_probe_board.py --args '--watch 20 --interval 0.5' --out $ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json --timeout 90"
+      },
+      "evidence": ".workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json",
+      "note": "2026-12-12 低电压听感空白闭环(板级只读探针)。阈值从model.rs常量派生不硬编码:6.6+0.25*1.6=7.00触发/6.6+0.35*1.6=7.16清除/60s冷却。轮询robot.health.battery.volts+journal抓emit/clear marker。判据:LOW_BAT_TRIGGER_OK(emit≥1+clear≥1+emit时≤7.00+曾达清除线+冷却次数合理+sha匹配+health OK)/NOT_TRIGGERED(全程无emit且未下探)/UNVERIFIED(矛盾证据)。板上20s空闲实测NOT_TRIGGERED(40样本7.96-8.06V)。浮点坑:常量统一走derive_thresholds round(2)避免7.15999。边界:can_claim_audible=False,只证固件emit声音队列,听感须人耳;RPC方法面无电压注入,必须现场真实降压。零intent/上力/0x0B/寄存器写"
+    },
+    {
+      "id": "registry-gate-consistency",
+      "dir": "microduck-toolbox",
+      "name": "台账-门禁一致性元审计",
+      "triggers": [
+        "台账门禁一致",
+        "硬编码漂移",
+        "工具数同步",
+        "改台账忘改门禁",
+        "TOOLBOX_GATE_FAIL"
+      ],
+      "access": "offline",
+      "entry": "md_registry_gate_consistency_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_registry_gate_consistency_judge.py --out $ROOT/.workbuddy/evidence/registry-gate-consistency-20261212.json",
+      "selftest": "--selftest (7/7, 含工具数漂移/门禁锚点丢失/entry缺失/非法access/重复id 负对照)",
+      "evidence": ".workbuddy/evidence/registry-gate-consistency-20261212.json",
+      "note": "2026-12-12 固化反复踩坑:台账工具数与selftest_all.sh §4.61硬编码'N tools'双写,改一侧忘另一侧致全量门禁TOOLBOX_GATE_FAIL。真判REGISTRY_GATE_CONSISTENCY_OK(8判据/52工具/2306判据当时)。判据总数在门禁无硬编码故不设假想冲突检查。复合entry(sim-truth)豁免单文件校验。零板写只读。"
+    },
+    {
+      "id": "evidence-integrity",
+      "dir": "microduck-toolbox",
+      "name": "证据链自洽审计",
+      "triggers": [
+        "证据自洽",
+        "假绿",
+        "verdict与checks矛盾",
+        "计数写入不一致",
+        "evidence integrity"
+      ],
+      "access": "offline",
+      "entry": "md_evidence_integrity_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_evidence_integrity_judge.py --out $ROOT/.workbuddy/evidence/evidence-integrity-20261212.json",
+      "selftest": "--selftest (6/6, 含假绿/计数漂移/n_pass漂移 负对照 + 业务分类键豁免)",
+      "evidence": ".workbuddy/evidence/evidence-integrity-20261212.json",
+      "note": "2026-12-12 扫描291个JSON/116带verdict。三维度:C1 verdict含_OK却checks有FAIL(假绿)/C2 counts标准键声明与checks实际不符/C3 n_pass/n_fail声明不符。口径:counts用业务分类键(dr-effective的EFFECTIVE/NO_OP_MASKED)豁免C2否则误报;verdict含否定词时FAIL是一致诚实红不算假绿。真判EVIDENCE_INTEGRITY_OK(0矛盾)。只读。"
+    },
+    {
+      "id": "unbounded-nn-clamp",
+      "dir": "microduck-stable-motion",
+      "name": "无界NN输出safety clamp边界守卫",
+      "triggers": [
+        "无界NN",
+        "clamp",
+        "safety兜底",
+        "ONNX动作越界",
+        "关节限位",
+        "NaN refuse"
+      ],
+      "access": "offline",
+      "entry": "md_unbounded_nn_clamp_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_unbounded_nn_clamp_judge.py --out $ROOT/.workbuddy/evidence/unbounded-nn-clamp-20261212.json",
+      "selftest": "--selftest (6/6, 含no_clamp/clamp_nan/clamp_twist 负对照)",
+      "evidence": ".workbuddy/evidence/unbounded-nn-clamp-20261212.json",
+      "note": "2026-12-12 纠正旧记忆表述'ONNX+100→315靠safety clamp'。一手链路:ONNX无界raw→×action_scale(0.1..2.0)→home+scale→held_joint_positions覆盖有限值→Safety::apply(NaN/inf refuse写hold不clamp,有限值clamp到JOINT_LIMITS)。真兜底是关节目标clamp(±π量级)不是twist clamp。一手源在DuckBuddy主树duck-control/src/{model.rs,safety.rs}(control48精简树model.rs只有JOINT_IDS无JOINT_LIMITS)。真判CLAMP_BOUNDARY_OK(9判据/+100×2触发15次clamp)。Python复刻非Rust二进制,不证机器人不摔/ONNX不产极端值。零板写。"
+    },
+    {
+      "id": "boot-wait-attribution-boundary",
+      "dir": "microduck-stable-motion",
+      "name": "启动等待归因边界守卫",
+      "triggers": [
+        "启动等待",
+        "1h58m根因",
+        "归因边界",
+        "假绿归因",
+        "reg40无应答",
+        "物理根因UNVERIFIED"
+      ],
+      "access": "offline",
+      "entry": "md_boot_wait_attribution_boundary_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_boot_wait_attribution_boundary_judge.py --out $ROOT/.workbuddy/evidence/boot-wait-attribution-boundary-20261212.json",
+      "selftest": "--selftest (6/6, 含越界归因/缺对照/缺startup证据 负对照)",
+      "evidence": ".workbuddy/evidence/boot-wait-attribution-boundary-20261212.json",
+      "note": "2026-12-12 防把boot-contrast/startup-error的*_JUDGE_OK误读成物理根因已定位。离线可排除5项(设计如此/单舵机坏/校验错/永久故障/多次抖动叠加),不能判定1项(电源时序vs固件握手窗口需示波器重叠窗口)。真判ATTRIBUTION_BOUNDARY_OK(6判据/physical=UNVERIFIED)。只读零intent零扭矩。"
+    },
+    {
+      "id": "tool-graph-zombie",
+      "dir": "microduck-toolbox",
+      "name": "工具调用图谱僵尸审计",
+      "triggers": [
+        "僵尸制品",
+        "工具无人调用",
+        "回归盲区",
+        "tool graph",
+        "固化验证"
+      ],
+      "access": "offline",
+      "entry": "md_tool_graph_zombie_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_tool_graph_zombie_judge.py --out $ROOT/.workbuddy/evidence/tool-graph-zombie-20261212.json",
+      "selftest": "--selftest (6/6, 含僵尸工具/字段缺失 负对照)",
+      "evidence": ".workbuddy/evidence/tool-graph-zombie-20261212.json",
+      "note": "2026-12-12 落实用户长期偏好'避免无人调用的僵尸制品'。分层口径:entry既不在门禁也不在docs/Skill=僵尸(FAIL);offline/offline-network未进门禁=回归盲区(WARN非FAIL);board-write/read/mixed不进门禁正确(一次性/需现场)。真判TOOL_GRAPH_OK_WITH_BLINDSPOTS(52工具/0僵尸/5盲区:hat-inventory/servo-diag/wifi-qr/sim-truth/stand-walk)。盲区补门禁属独立动作不自动改。只读。"
+    },
+    {
+      "id": "opensource-robotics-10round",
+      "dir": "microduck-stable-motion",
+      "name": "开源机器人十轮借鉴审计判据",
+      "triggers": [
+        "开源机器人",
+        "借鉴",
+        "十轮",
+        "OpenCat",
+        "LeRobot",
+        "BehaviorTree",
+        "Nav2",
+        "PX4",
+        "Isaac Lab",
+        "micro-ROS",
+        "MuJoCo Menagerie",
+        "Reachy",
+        "rosbag2",
+        "MCAP"
+      ],
+      "access": "offline",
+      "entry": "md_opensource_robotics_10round_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_opensource_robotics_10round_judge.py",
+      "selftest": "--selftest  (12/12, 含无借项/来源无日期/空启示/反事实 4 注入负对照 + PX4断力禁借/LeRobot录帧根因 2 锚点守卫)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_opensource_robotics_10round_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_opensource_robotics_10round_judge.py --out $ROOT/.workbuddy/evidence/opensource-robotics-10round-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/opensource-robotics-10round-20261212.json",
+      "note": "2026-12-12 用户'查开源机器人值得借鉴的,来10轮'。10合1判据,每项一手来源URL+查证日期2026-12-12+事实+对我方启示+边界。分层BORROW/BORROW_IF/REFERENCE/KNOWLEDGE/ALREADY/NOT_BORROWABLE。10项:①OpenCat(BORROW 归零校准+角度限位,印证0x0B摆姿物理前提,参数不可照搬)②LeRobot(BORROW 同名特征+state/action分列+stats归一化,正对录帧漏odom/gyro根因)③BehaviorTree.CPP(KNOWLEDGE 每tick重评估+onHalted清理,仅语义层)④Nav2(REFERENCE RecoveryNode有限重试+SKIPPED+haltChild,借intent拒绝即清请求防B22)⑤PX4(BORROW_IF 三级+反应延迟+上电前阻止+单向锁存,land/return断力动作明确不可搬双足)⑥Isaac Lab(REFERENCE ADR/DR印证软件侧天花板非翻案+观测新鲜度同构)⑦micro-ROS(REFERENCE client/agent分层+传输可插拔,印证现有IPC分层)⑧MuJoCo Menagerie(BORROW 统一资产底座=同仪器可比+每子模型许可证对应OpenMV边界)⑨Reachy(REFERENCE goto插值vs直写印证HOME ramp+Move可取消)⑩rosbag2/MCAP(BORROW 自描述schema+分文件限损,正对录帧根因另一半)。真判OPENSOURCE_10ROUND_OK(10项/6借/4参考/24检查),知识层对照不证真机不解除BLOCKED零板写。"
+    },
+    {
+      "id": "feature-candidate-audit",
+      "dir": "microduck-stable-motion",
+      "name": "候选功能举一反三审计判据",
+      "triggers": [
+        "加什么功能",
+        "举一反三",
+        "还能加什么",
+        "低电举一反三",
+        "候选功能",
+        "feature candidate",
+        "提示功能",
+        "可监测可提示"
+      ],
+      "access": "offline",
+      "entry": "md_feature_candidate_audit.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_feature_candidate_audit.py --out $ROOT/.workbuddy/evidence/feature-candidate-audit-20261212.json",
+      "selftest": "--selftest  (8/8, 含抹sha/抹字段/谎报分层/声称已实现/低电重复/无先例/xiaozhi当一手 7 负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_feature_candidate_audit.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_feature_candidate_audit.py --out $ROOT/.workbuddy/evidence/feature-candidate-audit-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/feature-candidate-audit-20261212.json",
+      "note": "2026-12-12 用户'举一反三加功能+多查资料'。把'还能加什么'做成可复核判据:每项须一手字段锚(sha+片段)+同构先例+四层分流(READY_OFFLINE/NEEDS_APPROVAL/ON_SITE/NOT_APPLICABLE)。8候选全部NEEDS_APPROVAL:①舵机过温②IMU冻结(STALE_RUN_WARN=25一手)③控制环掉速④总线启动失败⑤舵机过流堵转⑥SoC过热⑦开机完成/网络错误提示音⑧电量分级播报。一手:duck-ipc-proto lib.rs(HealthResult字段全标'reported never judged')/bus.rs(STALE_RUN_WARN=25)/rest.rs(RestReason::Hot上游有≠板上有)/thermal.rs/低电范式main.rs。二手旁证:xiaozhi-esp32 v1.4.4官方release列系统音效(开机完成/网络错误)+低电多语言提示+电量显示管理(github.com/78/xiaozhi-esp32/releases/tag/v1.4.4 查证2026-12-12)。真判FEATURE_CANDIDATE_AUDIT_OK(45check/0FAIL)。诚实:不实现/不改固件/不刷机/不发intent,全部需独立拍板,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "md-15round-tech-judge",
+      "dir": "microduck-stable-motion",
+      "name": "十五轮技术深挖借鉴审计判据",
+      "triggers": [
+        "再来15轮",
+        "十五轮",
+        "技术深挖",
+        "来15轮",
+        "15轮",
+        "按这个节奏",
+        "一手技术借鉴"
+      ],
+      "access": "offline",
+      "entry": "md_15round_tech_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_15round_tech_judge.py --out $ROOT/.workbuddy/evidence/15round-tech-judge-20261212.json",
+      "selftest": "--selftest  (18/18, 含抹一手来源日期/谎报已落地/抹痛点/无启示/无可借项/错项数 + 3 个诚实锚 共10负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_15round_tech_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_15round_tech_judge.py --out $ROOT/.workbuddy/evidence/15round-tech-judge-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/15round-tech-judge-20261212.json",
+      "note": "2026-12-12 用户'按这个节奏,给我来15轮'。承接五轮元审计/十轮开源借鉴/候选功能举一反三,再做十五轮一手技术深挖。每轮=我方一个真实未闭环痛点+一手来源(官方规格书/官方仓库/标准原文/论文,带查证日期2026-12-12)+fact可核查字段+insight落我方痛点+boundary诚实边界。15主题:①飞特STS3215官方电子保护(70°C/2A,对应F01过温)②MIT Cheetah MPC+WBIC(PATH3推进耦合)③LIPM/ZMP/CapturePoint(30s跌倒)④PS5 DualSense HID(配对未闭环)⑤VL53L5CX盖片串扰(ToF带盖)⑥Eclipse Zenoh分层(IPC暴露面)⑦Linux PREEMPT_RT(帧p50 119ms时序)⑧W3C TraceContext(证据链新鲜度)⑨ISO10218-1:2025(E-Stop移除,明文排除消费机器人)⑩Gazebo ODE接触模型(同仪器可比)⑪ROS2 QoS(STALE/deadman)⑫TI TCA9548A I2C mux(地址冲突)⑬U-Boot bootcount(NRestarts=0归因,读0无法区分真零)⑭AprilTag3(摆码解码)⑮Madgwick/Fusion互补滤波(走路加速度污染姿态)。分层BORROW/BORROW_IF/REFERENCE/KNOWLEDGE/ALREADY/NOT_BORROWABLE,真判TECH15ROUND_OK(items15/borrowable10/reference5/38check)。铁律:上游有≠板上有/Absent≠证据/不照搬参数/需拍板项不自动生效;纯离线零板写零intent,不解除任何BLOCKED,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "landing-board-probe",
+      "dir": "microduck-rpc-capability",
+      "name": "可落地项·板级只读探针（候选字段可读性 + bootcount 归因）",
+      "triggers": [
+        "能落地的落地",
+        "落地",
+        "板级只读",
+        "字段可读性",
+        "bootcount核查",
+        "候选字段在板"
+      ],
+      "access": "board-read",
+      "entry": "md_landing_board_probe.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_landing_board_probe.py --timeout 60 --out $ROOT/.workbuddy/evidence/landing-board-probe-20261212.json",
+      "selftest": "--selftest  (11/11, 含 health旧形状/字段缺失/归因谎报/counter自相矛盾/负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_landing_board_probe.py --selftest",
+        "板级真采(需SSH)": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_landing_board_probe.py --timeout 60 --out $ROOT/.workbuddy/evidence/landing-board-probe-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/landing-board-probe-20261212.json",
+      "note": "2026-12-12 用户'把能落地的落地'。全板级只读、零副作用:①robot.health 快照确认 F01/F02/F04/F05/F06 候选依赖的10个一手字段在本板真实可读(battery/motors.max_c/hottest/imu.consecutive_stale_blocks/bus.startup_failures/cpu_temp_c 等),真采10/10可读;②bootcount归因核查:本板fw_printenv缺失(rc=-1)、mmc启动无mtd分区、无uboot env文件⇒counter读不到,归因诚实标UNVERIFIED_COUNTER_UNREADABLE,不伪造PASS(印证U-Boot'读0无法区分真零')。COLLECTED≠PASS:字段可读只证可监测,不证任何提示功能已实现。不intent/不写/不发声/不刷机。真判LANDING_BOARD_OK,自检11/11。门禁靠离线selftest+核对真证据不变量接入(不现场连板)。"
+    },
+    {
+      "id": "imu-frozen-warn-prep",
+      "dir": "microduck-stable-motion",
+      "name": "F02 IMU冻结提示·预备判据（离线、未实现）",
+      "triggers": [
+        "IMU冻结",
+        "F02",
+        "冻结提示预备",
+        "imu frozen",
+        "STALE_RUN_WARN",
+        "FROZEN_RUN"
+      ],
+      "access": "offline",
+      "entry": "md_imu_frozen_warn_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_imu_frozen_warn_judge.py --out $ROOT/.workbuddy/evidence/imu-frozen-warn-prep-20261212.json",
+      "selftest": "--selftest  (8/8, 含 50Hz×0.5s派生25读、负比率、NaN/inf/负数no-op、真值表12行)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_imu_frozen_warn_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_imu_frozen_warn_judge.py --out $ROOT/.workbuddy/evidence/imu-frozen-warn-prep-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/imu-frozen-warn-prep-20261212.json",
+      "note": "2026-12-12 用户'把能落地的落地'。把候选F02(IMU冻结提示)做成与已落地低电判据同构的预备判据(未实现):①源锚bus.rs sha a3b7ea94…/lib.rs sha 74479b7c…+精确片段(STALE_RUN_WARN=25/FROZEN_RUN=25/frozen比较>=/orientation is frozen日志);②阈值派生50Hz×0.5s=25读并与两处常量核对;③Python复刻冻结提示状态机12行真值表(首次触发/一次性/恢复清除/500读冷却/未知no-op)。自检8/8(抓出并修复负数no-op缺口)、真判IMU_FROZEN_PREP_OK。诚实:上游bus.rs只记日志不发声,发声是新增行为、改固件需独立拍板;本工具没改main.rs/没刷机/没发声,跑的是SPEC复刻非Rust二进制;kind=PREPARATORY_JUDGE_NOT_IMPLEMENTED,真机冻结发声UNVERIFIED,COLLECTED/REPLICA_OK≠PASS。手机手柄/物理不涉。 2026-12-12 续:用户授权F02发声落地后,预备判据的SPEC已在main.rs实现并刷机(见f02-postflash-judge工具);本工具继续作为上游源锚+SPEC真值表守卫(main.rs侧行为由md_f02_postflash_judge.py+Rust单测守),历史真判证据不回写。"
+    },
+    {
+      "id": "f02-postflash-judge",
+      "dir": "microduck-low-battery",
+      "name": "F02 IMU冻结发声固件·刷后核验判据",
+      "triggers": [
+        "F02刷后",
+        "IMU冻结刷机",
+        "f02 postflash",
+        "刷后核验",
+        "2bf432be"
+      ],
+      "access": "board-read",
+      "entry": "md_f02_postflash_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-low-battery/md_f02_postflash_judge.py --timeout 120 --out $ROOT/.workbuddy/evidence/f02-postflash-judge-20261212.json",
+      "selftest": "--selftest  (15/15, 含 sha漂移/两F02标记缺失/低电标记缺失/误报/重启风暴/服务停/健康坏/IMU未就绪/hz异常/nrestarts字符串类型负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-low-battery/md_f02_postflash_judge.py --selftest",
+        "板级核验(需SSH)": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-low-battery/md_f02_postflash_judge.py --timeout 120 --out $ROOT/.workbuddy/evidence/f02-postflash-judge-20261212.json",
+        "刷机流程": "$PY -u $ROOT/.workbuddy/scripts/microduck-low-battery/md_f02_flash.py --stage verify|flash --sha256 2bf432be... --out ..."
+      },
+      "evidence": ".workbuddy/evidence/f02-postflash-judge-20261212.json",
+      "note": "2026-12-12 用户'授权F02发声落地'+'其他能落地的也落地'。F02 IMU冻结发声固件已授权改main.rs(sha b00ca812…)+WSL离线交叉编译aarch64(binary sha 2bf432be…)+板级全量备份(回滚点aeeb9abd低电版)+原子替换刷机。实现:复用低电SoundTag::Alarm队列,IMU_FROZEN_WARN_RUN=25(50Hz×0.5s=FROZEN_RUN派生)/500读冷却(上游节奏)/一次性latch+恢复清除,只入声音队列不坐下不断力不动torque/policy。Rust单测3个全过(全量21个既有失败baseline同源298 vs 295+F02的3个,零回归)。刷机三阶段:backup→verify(PRECHECK_OK,错sha负对照PRECHECK_FAIL/rc4)→flash(FLASH_OK回读sha一致/F02+低电两标记都在/RPC healthy 50Hz/IMU ready)。刷后判据15/15自检+真判F02_POSTFLASH_OK(sha匹配/三标记/无误报/NRestarts=0/active/健康/IMU未冻结正确静默)。修一个真实bug:systemctl的NRestarts是字符串'0'致判据假红,collect里转int+加字符串负对照。诚实:当前IMU未冻结(stale_run=0)只证'无误报',真实冻结发声仍UNVERIFIED(需注入冻结样本/现场人耳),ship_verdict=NOT_SHIPPABLE。三源码判据(lowbat/startup-envelope/thermal)sha已同步b00ca812…且全绿,历史证据不回写。"
+    },
+    {
+      "id": "standby-wake-balance",
+      "dir": "microduck-stable-motion",
+      "name": "待机唤醒平衡判据",
+      "triggers": [
+        "待机",
+        "开机",
+        "语音唤醒",
+        "最省电",
+        "平衡",
+        "举一反三"
+      ],
+      "access": "offline",
+      "entry": "md_standby_wake_balance_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_standby_wake_balance_judge.py --out $ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_standby_wake_balance_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_standby_wake_balance_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_standby_wake_balance_judge.py --out $ROOT/.workbuddy/evidence/standby-balance-judge-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/standby-balance-judge-20261212.json",
+      "note": "2026-12-12 用户'加待机开机/语音唤醒/最省电/举一反三'。核心痛点:最省电与语音唤醒物理互斥(常开mic+KWS最费电)。平衡解=两级唤醒:一级SoundSentry RMS能量门控(板上现成pet-detect worker.rs sha e4c50deb…,安静时跳过mel+CNN零推理,源码原话'what decides whether the classifier runs at all')+二级sherpa-onnx zh-en 3M KWS(仅门控命中后推理)。三模式:ECO(仅门控+网络/RTC唤醒,零语音)/BALANCED(门控→KWS两级,推荐)/ALERT(KWS常开最费电)。真判STANDBY_BALANCE_OK:源锚worker/lib sha+7片段全命中,11/11真值表,自检12/12。一手:sherpa-onnx README(KWS+VAD+arm64+RK NPU+Rust API,查证2026-12-12)/kws-models checksum(zh-en-3M-2025-12-20 sha 68447f4f…)/Linux rtc.txt wakealarm(freeze+mem实测)/openWakeWord(80ms帧+Silero VAD门控)。诚实:KWS模型已离线克隆到.workbuddy/evidence/kws-model-20261212/,许可证经一手复核为Apache-2.0(#3760关闭转#3802;作者pkufool 2026-10-08声明;维护者csukuangfj 2026-10-26确认;ModelScope API/README一致;tokens.txt/en.phone逐文件追问仍UNANSWERED),见kws-license-model工具;suspend后SoC停摆无法跑KWS(硬件天花板)故语音唤醒只在浅待机成立;唤醒→站立受物理门(homed/零位)约束本轮未碰;零intent零上力零刷机,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "kws-license-model",
+      "dir": "microduck-stable-motion",
+      "name": "KWS 许可证与本地模型制品判据",
+      "triggers": [
+        "KWS",
+        "许可证",
+        "语音唤醒",
+        "模型下载",
+        "Apache-2.0",
+        "商用授权"
+      ],
+      "access": "offline",
+      "entry": "md_kws_license_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_license_judge.py --out $ROOT/.workbuddy/evidence/kws-license-judge-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_license_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_license_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_license_judge.py --out $ROOT/.workbuddy/evidence/kws-license-judge-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-license-judge-20261212.json",
+      "note": "2026-12-12 用户'先把能做的都做了,真机站立还无法进行'。一手 API 证据落 .workbuddy/evidence/kws-license-20261212/(issue3760/3802+comments+release+modelscope,查证2026-12-12)。纠正旧记忆:sherpa KWS 权重许可证不再是 UNRESOLVED——#3760 于2026-08-10关闭指向#3802;模型作者 pkufool 2026-10-08 'I updated the license in modelscope repo (Apache 2.0).';维护者 csukuangfj 2026-10-26 'So both KWS models mentioned in the PR title use Apache 2.0.';ModelScope API License='Apache License 2.0' 且 README front matter 一致;GitHub release asset sha256=68447f4f…/size=32885699。本地从 ModelScope git 克隆 afc4a534… 129.23MiB 到 .workbuddy/evidence/kws-model-20261212/modelscope-zh-en-3M(含 ONNX/tokens.txt/g2p.dict)。GitHub release 直链经本机代理 502 未取到,改用官方 ModelScope 同源仓库成功。真判 KWS_LICENSE_CLEARED_APACHE2(18/18,11/11负对照自检)。诚实边界:tokens.txt/en.phone逐文件归属追问在#3802末条2026-12-12T05:36:56Z仍UNANSWERED,商用留档保留caveat;模型到位≠声学唤醒验证,未在板上跑KWS,站立物理门未碰。"
+    },
+    {
+      "id": "kws-model-integrity",
+      "dir": "microduck-stable-motion",
+      "name": "KWS 模型制品完整性判据",
+      "triggers": [
+        "KWS",
+        "模型完整性",
+        "sha256",
+        "语音唤醒",
+        "文件校验",
+        "en.phone"
+      ],
+      "access": "offline",
+      "entry": "md_kws_model_integrity_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_model_integrity_judge.py --out $ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_model_integrity_judge.py --selftest",
+      "note": "2026-12-12 用户'把能做的做了'(真机站立不可进行)。纯离线逐文件核对本地 clone 22 blob 与官方 ModelScope API 清单 sha256/size：19 二进制原 sha MATCH、3 文本 CRLF→LF 归一化 MATCH(Windows checkout 换行坑)。一手锚：modelscope_filelist.json sha779fb940…(26 条/22 blob)、keyword-spotter.cc sha91d3fce… 原文 'never builds a BPE encoder ... it does not need bpe_vocab'(跨行)。纠正错误前提：本模型 phone-based(tokens=音素+g2p.dict)，官方清单无 en.phone，KWS 不需 lexicon，此前'en.phone 归属 UNANSWERED 阻断落地'站不住。自检 11/11(9 类负对照)、真判 KWS_MODEL_INTEGRITY_OK 12/12。完整性 PASS≠声学唤醒可用，未上板跑 KWS/未测唤醒词误唤醒，零 intent 零刷机零板写。",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_model_integrity_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_model_integrity_judge.py --out $ROOT/.workbuddy/evidence/kws-model-integrity-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-model-integrity-20261212.json"
+    },
+    {
+      "id": "kws-build-feasibility",
+      "dir": "microduck-stable-motion",
+      "name": "KWS worker 编译可行性判据",
+      "triggers": [
+        "KWS",
+        "编译可行性",
+        "交叉编译",
+        "sherpa-onnx",
+        "语音唤醒",
+        "cmake"
+      ],
+      "access": "offline",
+      "entry": "md_kws_build_feasibility_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_build_feasibility_judge.py --out $ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_build_feasibility_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_build_feasibility_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_build_feasibility_judge.py --out $ROOT/.workbuddy/evidence/kws-build-feasibility-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-build-feasibility-20261212.json",
+      "note": "2026-12-12 用户'没验证的部分查资料把他验证了'。纠正误判:一度因 WSL/板 ldconfig 查不到 sherpa-onnx + WSL 缺 cmake/ninja/protoc 判'KWS worker 不可编译'。一手查证(crates.io API + crates.io 下载 sys crate 解包 build.rs + GitHub release API,均 2026-12-12)证明:sherpa-onnx v2.0.4 Rust crate 带 KeywordSpotter/KeywordSpotterConfig KWS API(kws.rs 有 keywords_file/keywords_buf);sys build.rs build-dependencies 只有 bzip2/tar/ureq/zip,无 cmake/protoc,自动从 release v2.0.4 拉预编译 sherpa-onnx-v2.0.4-linux-aarch64-static-lib.tar.bz2(sha c0bf26fb…/size 23947180,HTTP200)。实测 WSL cargo check --target aarch64-unknown-linux-gnu 成功(4m19s),预编译 libsherpa-onnx-core.a/libonnxruntime.a 等 17 个 .a 落 target/。自检 9/9(7负对照)、真判 KWS_BUILD_FEASIBLE 17/17。诚实边界:可编译≠听懂唤醒词(未部署模型到板/未测唤醒词误唤醒功耗),Absent≠不可能(ldconfig查不到≠不可用)。零板写零刷机零intent。"
+    },
+    {
+      "id": "wake-greet",
+      "dir": "microduck-low-battery",
+      "name": "唤醒问候固件判据",
+      "triggers": [
+        "唤醒问候",
+        "待机唤醒",
+        "Greet",
+        "固件刷机",
+        "wake-greet",
+        "零回归"
+      ],
+      "access": "offline",
+      "entry": "md_wake_greet_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-low-battery/md_wake_greet_judge.py --out $ROOT/.workbuddy/evidence/wake-greet-judge-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-low-battery/md_wake_greet_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-low-battery/md_wake_greet_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-low-battery/md_wake_greet_judge.py --out $ROOT/.workbuddy/evidence/wake-greet-judge-20261212.json",
+        "板侧只读复核": "$PYV $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-low-battery/md_wg_postflash_check_board.py --out $ROOT/.workbuddy/evidence/wg-postflash-check-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/wake-greet-judge-20261212.json",
+      "note": "2026-12-12 用户授权刷机固件改动+选'刷最小可真验增量'。定位 F02 实际源码树(control48-full/Microduck-kissqy,main.rs b00ca812→6b6b2aa8/intents ecf2313d),在 robotd 落地纯软件 wake-greet:客户端控制活动经 apply_intent 被动打戳(Intents.last_control_us),静默60s后再次活动→带120s冷却播一次 SoundTag::Greet,复用 F02 同一声音队列,不碰 torque/policy/上力/物理门。Rust 真机编译前单测 6/6(5正+1修正fixture),全量 robotd 304 pass/21 fail(=F02 baseline 21,零回归);WSL cargo board aarch64 产物 sha dc4594bf…/7161152B,三套标记(wake-greet+F02+低电)齐全。刷机三阶段:backup(回滚点2bf432be F02版,3目录全BACKED_UP+sha)→verify(PRECHECK_OK,篡改sha负对照PRECHECK_FAIL rc4)→flash(FLASH_OK,回读sha一致,RPC healthy 50.6Hz/7.68V/errors0/NRestarts0)。独立只读复核 WAKEGREET_POSTFLASH_OK。源码sha同步:4个判据(low_battery_warn/feature_candidate/startup_envelope/thermal_guard)expect_sha b00ca812→6b6b2aa8,历史证据不回写,全量门禁恢复 rc0。新判据 md_wake_greet_judge.py selftest 8/8 真判 WAKE_GREET_OK 37/37。诚实:真实'离席60s回来听到greet'需现场人耳 UNVERIFIED;零 intent 由agent发出、零上力、零物理门、零站立,ship_verdict=NOT_SHIPPABLE 不变。"
+    },
+    {
+      "id": "kws-decision-gate",
+      "dir": "microduck-stable-motion",
+      "name": "KWS 声学判决门判据",
+      "triggers": [
+        "声学判决门",
+        "KWS 判决",
+        "误唤醒",
+        "迟滞双阈值",
+        "多帧投票",
+        "二次确认",
+        "静音门控",
+        "冷却",
+        "decision gate",
+        "待机唤醒"
+      ],
+      "access": "offline",
+      "entry": "md_kws_decision_gate_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_decision_gate_judge.py --out $ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_decision_gate_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_decision_gate_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_decision_gate_judge.py --out $ROOT/.workbuddy/evidence/kws-decision-gate-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-decision-gate-20261212.json",
+      "note": "2026-12-12 用户'继续做+再查空白'。360°审计 A1 落地。一手检索带来关键订正:sherpa-onnx KeywordSpotter 是短语级解码,自带判决链(keywords_threshold=0.25 作用在每 token 平均 softmax 后验、num_trailing_blanks=1、1.5s 静音自动 Reset),KeywordResult 不返回置信度——故'在 sherpa 输出上再叠概率阈值门'是重复判据且无分数可用。判据据此拆两层:L0(sherpa 内置,仅核实源码锚/sha 不重造)+L1(应用层后处理:能量/静音门→滑窗投票5帧4票+迟滞hi0.85/lo0.55→二次确认→冷却1500ms→播放期门控A6)。经 GitHub contents API 拉 4 个一手源码(kernel/keyword-spotter.h 等)落 .workbuddy/evidence/kws-decision-gate-20261212/ 并算 sha。真判 42/42 KWS_DECISION_GATE_OK,自检 14/14,负对照:篡改源码锚→翻红、二次确认退化到50%→误唤醒回12次/天、迟滞参数改坏→行为变。一手来源(均查证2026-12-12):百度开发者中心 developer.baidu.com/article/detail.html?id=10101492、21ic a/1017861 + a/1014844、microWakeWord-rs tuning/cooldowns、Orion WAKEWORD.md、IEEE Access doi 10.1109/ACCESS.2021.3139508。诚实:纯 Python 状态机复刻+源码锚核对,非真跑 sherpa/真麦克风;阈值数字来自别人硬件须我方现场标定;KWS 未上板/未测误唤醒功耗;零板写零刷机零 intent;ship_verdict=NOT_SHIPPABLE 不变。"
+    },
+    {
+      "id": "watchdog-ramoops",
+      "dir": "microduck-stable-motion",
+      "name": "看门狗语义审计 + ramoops 可行性判据",
+      "triggers": [
+        "看门狗",
+        "喂狗权",
+        "watchdog",
+        "ramoops",
+        "pstore",
+        "崩溃现场"
+      ],
+      "access": "offline",
+      "entry": "md_watchdog_ramoops_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_watchdog_ramoops_judge.py --out $ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_watchdog_ramoops_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_watchdog_ramoops_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_watchdog_ramoops_judge.py --out $ROOT/.workbuddy/evidence/watchdog-ramoops-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/watchdog-ramoops-20261212.json",
+      "note": "2026-12-12 用户'继续'。360°审计 A3/A4 落地。源码核实结论:我方无系统级硬件 watchdog/systemd WatchdogSec//dev/watchdog(12 service 全无 WatchdogSec=,grep 全树无 sd_notify/WDIOC)→NOT_APPLICABLE(逐条核对事实,不伪造告警);源码三处 watchdog 实为 robotd/trunk_imu_i2c.rs 的 IMU 数据流停滞检测器(业务前进语义+失败锁存,测试锚 a_bno08x_answering_garbage...2s 重开)、bno08x.rs 芯片复位原因字段、service_data.py 概念引用。判据复刻喂狗语义四维度(心跳=序号非布尔/故障锁存断言即停喂/喂狗权归监督者/窗口 W>=T>=0x40)真值表+负对照(停滞不得喂/故障锁存/窗口过早拒绝/监督者不得清除)+ramoops 五关(冷复位保留/地址不冲突/先归档再unlink/CONFIG_PSTORE+RAM/看门狗场景ECC)。kernel.org ramoops.html 一手文档经 curl 拉取落 .workbuddy/evidence/watchdog-ramoops-20261212/ 并算 sha。真判 39/39 WATCHDOG_RAMOOPS_AUDIT_OK,自检 13/13;自检曾抓出 fault_latch_clear_once 真 bug(监督器顺手清反解锁)并修正。一手来源(均查证 2026-12-12):21ic a/1014504、EET-China WdgM a520953、freedesktop systemd.service/sd_watchdog_enabled、Midnight 心跳演练、kernel.org ramoops.html、ramoops.yaml、oeforum t/1094。诚实:系统级 watchdog Absent 是 NOT_APPLICABLE 非缺失告警;ramoops NOT_FLASHED;reset_type/清标志路径/窗口参数需现场核实,UNVERIFIED 不翻绿;零板写零刷机零 intent;ship_verdict=NOT_SHIPPABLE 不变。"
+    },
+    {
+      "id": "kws-acceptance",
+      "dir": "microduck-stable-motion",
+      "name": "KWS 验收四指标协议判据",
+      "triggers": ["KWS 验收", "误唤醒", "次24小时", "四指标", "DET", "唤醒率"],
+      "access": "offline",
+      "entry": "md_kws_acceptance_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_acceptance_judge.py --out $ROOT/.workbuddy/evidence/kws-acceptance-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_acceptance_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_acceptance_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_acceptance_judge.py --out $ROOT/.workbuddy/evidence/kws-acceptance-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-acceptance-20261212.json",
+      "note": "2026-12-12 用户'都做'+'有问题记得查资料'。360°审计 A2 落地。KWS 未上板不测声学,只验验收协议本身:四指标联合(唤醒率/误唤醒次24h/响应时延/待机功耗)+误唤醒按次/24h非百分比(99.9%静帧虚高)+三场景(安静/中噪/自播回声A6)+cooldown≥TTS尾音+统计充分性(≥24h/每格≥50)+标准号官方核实+限值标解读非正文+二次确认工作点。用户提醒查资料:核实 JB/T 14938-2025 真实存在(std.samr.gov.cn/hbba.sacinfo.org.cn 官方平台:发布2025-05-09/实施2025-11-01/现行/备案100626-2025),但具体限值(静音≤1/中噪≤3/响应≤500ms)来自 antpedia 解读正文需购买→标'解读非正文'不假一手法。真判 15/15 KWS_ACCEPTANCE_OK,自检 6/6;负对照:缺指标/百分比口径/篡改限值来源标注→翻红;踩坑 % 格式化 bug(99.9%被当格式符)已修。一手来源(2026-12-12):std.samr.gov.cn 官方、ndls.org.cn、antpedia(二手标解读)、TTAF 043-2019、GB/T 36464.2 解读、Interspeech2018 Hey Siri DET、21ic a/1017861。诚实:家电口径桌面机器人参考非强制,须我方场景重标;纯协议判据非真测声学;KWS 未上板;零板写零刷机零 intent;ship_verdict=NOT_SHIPPABLE 不变。"
+    },
+    {
+      "id": "cmd-firewall",
+      "dir": "microduck-stable-motion",
+      "name": "指令防火墙语义覆盖审计",
+      "triggers": ["指令防火墙", "令牌桶", "限速", "突变检测", "LOCKDOWN", "重放"],
+      "access": "offline",
+      "entry": "md_cmd_firewall_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_cmd_firewall_judge.py --out $ROOT/.workbuddy/evidence/cmd-firewall-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_cmd_firewall_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_cmd_firewall_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_cmd_firewall_judge.py --out $ROOT/.workbuddy/evidence/cmd-firewall-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/cmd-firewall-20261212.json",
+      "note": "2026-12-12 用户'都做'。360°审计 A5 落地,借 RoboShield v2 语义只审未覆盖三项。源码核实(先查再下结论):SAME已覆盖=NaN整批拒绝+clamp_command(deployment.rs:133)+STALE禁重放(control_socket/input_channel/service_channel 'no action replay')+trip计数;ENHANCEMENT未覆盖=关节指令令牌桶/一步突变Δu_max/LOCKDOWN保持最后安全位姿+显式解锁。全树 grep 的 rate-limit 是网络层(1200req/60s)与日志 trip 非关节指令层→Absent 是核对事实非告警。判据复刻令牌桶(refill/突发)+突变(|u_k-u_k-1|>Δu_max)+LOCKDOWN(失败即安全/开机锁定/仅显式解锁)+真值表+负对照。真判 22/22 CMD_FIREWALL_AUDIT_OK,自检 8/8;负对照:篡改clamp锚/令牌枯竭/突变超限/故障锁定→全红。一手来源(2026-12-12):RoboShield v2 Discourse、RobotLens rate limiter、MAVLink replay-freshness、Synapticon SLS/SMS、GB11291.2 手动重置、safety-filter 术语。诚实:架构不同(ROS2/DDS网关1.37µs vs 我方Unix socket+intent)只借语义不搬实现;三处 ENHANCEMENT 是实际未覆盖非判据失败,上板须拍板;零板写零刷机零 intent;ship_verdict=NOT_SHIPPABLE 不变。"
+    },
+    {
+      "id": "aec-selfwake",
+      "dir": "microduck-stable-motion",
+      "name": "AEC 自反馈回声冲突判据",
+      "triggers": ["AEC", "自唤醒", "回声", "barge-in", "播放期门控", "wake-greet"],
+      "access": "offline",
+      "entry": "md_aec_selfwake_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_aec_selfwake_judge.py --out $ROOT/.workbuddy/evidence/aec-selfwake-20261212.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_aec_selfwake_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_aec_selfwake_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_aec_selfwake_judge.py --out $ROOT/.workbuddy/evidence/aec-selfwake-20261212.json"
+      },
+      "evidence": ".workbuddy/evidence/aec-selfwake-20261212.json",
+      "note": "2026-12-12 用户'都做'。360°审计 A6 落地,项目功能组合特有冲突(wake-greet 已刷播报×未来 KWS 常听)。板上证据核实(audio-config-probe-20261212.json):[audio]enabled/greet 注释但默认true + 'The mic is read whenever [audio] is on'(mic常读) + ALSA plughw:aic3104 播放/拾音同codec + 无AEC/无播放期门控痕迹→KWS未上板故非现网故障但若KWS落地自唤醒是真实设计约束。判据复刻三层防护(①AEC参考通道根治 iAEC DDD FRR降56%/算力低两数量级 ②播放期动态抬阈值+近端存在性相关性判定 ③半双工mic门控牺牲barge-in)+trigger_level多帧投票+cooldown≥TTS尾音+真值表+负对照。真判 16/16 AEC_SELFWAKE_OK,自检 7/7;负对照:篡改音频锚/无防护=RISK不假SAFE/冷却短于尾音→全红;踩坑 JSON raw bytes 转义反斜杠致锚不命中→改解析JSON取字符串值。一手来源(2026-12-12):Amazon iAEC论文、US12033631B1自触发专利、京东JoyInside三模式、openWakeWord调优社区、腾讯五层过滤L4爆发封锁、HCI barge-in受限于AEC、HomeAssistant cooldown源码。诚实:KWS未上板属前瞻设计约束非现网故障;无公开定量门限抬升曲线各家经验调参;真AEC涉音频路由(B-5)需拍板;零板写零刷机零 intent;ship_verdict=NOT_SHIPPABLE 不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2269,
+    "tool_criteria_current": 2704,
     "last_pass": "2026-12-12"
   },
   "common": {}

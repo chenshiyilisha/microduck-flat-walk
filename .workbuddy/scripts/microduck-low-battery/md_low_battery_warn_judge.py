@@ -39,7 +39,10 @@ MODEL_REL = ("Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b"
 DEFAULT_UPSTREAM = ("E:/WorkBuddy/2026-10-23-08-26-15/.upstream/"
                     "control48-full")
 
-EXPECT_MAIN_SHA = "92f923566967b55fe5d3578d3848535e99b4d76f90a81d47eac89a8271802405"
+# 2026-12-12: F02 IMU-frozen warning added on top of the low-battery patch.
+# New main.rs sha b00ca812... — low-battery fragments/behaviour unchanged (appended only).
+# Historical post-flash evidence for the aeeb9abd/92f92356 build is NOT rewritten.
+EXPECT_MAIN_SHA = "6b6b2aa86ed89b7ed7a6980c00412a6e115c8bb697cd60983b26f326a892e550"
 EXPECT_MODEL_SHA = "98108bb15b9930c7096e5bfff032d7fb8effe6c39e8059d24f9a9ebed325df60"
 
 # Exact source fragments whose presence defines "the rule is still implemented".

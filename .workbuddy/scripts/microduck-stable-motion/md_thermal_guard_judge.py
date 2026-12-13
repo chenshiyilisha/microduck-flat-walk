@@ -103,7 +103,8 @@ SOURCES = {
         "path": f"{CTRL}/robotd/src/main.rs",
         # 2026-12-12 合法变更：同文件新增低电提示，原 sha 2abc9861… 见
         # main.rs.bak-lowbat-20261212；thermal 遥测锚点未动，历史证据 sha 不回写。
-        "sha256": "92f923566967b55fe5d3578d3848535e99b4d76f90a81d47eac89a8271802405",
+        # 2026-12-12 再追加 F02 IMU冻结发声（sha b00ca812…），thermal 遥测锚点仍未动。
+        "sha256": "6b6b2aa86ed89b7ed7a6980c00412a6e115c8bb697cd60983b26f326a892e550",
         "anchors": [
             "fn motor_thermal(&self) -> Option<proto::MotorThermal>",
             "pub struct MotorThermal {",

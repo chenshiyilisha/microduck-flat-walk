@@ -125,8 +125,8 @@
     },
     "patched_main": {
       "status": "PASS",
-      "sha256": "92f923566967b55fe5d3578d3848535e99b4d76f90a81d47eac89a8271802405",
-      "expect_sha256": "92f923566967b55fe5d3578d3848535e99b4d76f90a81d47eac89a8271802405",
+      "sha256": "6b6b2aa86ed89b7ed7a6980c00412a6e115c8bb697cd60983b26f326a892e550",
+      "expect_sha256": "6b6b2aa86ed89b7ed7a6980c00412a6e115c8bb697cd60983b26f326a892e550",
       "missing_anchors": [],
       "detail": "sha+锚点一致"
     },
