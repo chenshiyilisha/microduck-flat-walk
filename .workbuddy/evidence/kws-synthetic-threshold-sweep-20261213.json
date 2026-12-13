@@ -1,0 +1,90 @@
+{
+  "collected_at_utc": "2026-12-13T06:18:35.384640+00:00",
+  "note": "Synthetic SAPI TTS only; threshold sweep is sensitivity evidence, NOT a pass.",
+  "cases": [
+    {
+      "file": "kws-tts-xiaoya-16k.wav",
+      "score": 1.0,
+      "threshold": 0.25,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-xiaozhi-16k.wav",
+      "score": 1.0,
+      "threshold": 0.25,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-neg-16k.wav",
+      "score": 1.0,
+      "threshold": 0.25,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-xiaoya-16k.wav",
+      "score": 1.0,
+      "threshold": 0.05,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-xiaozhi-16k.wav",
+      "score": 1.0,
+      "threshold": 0.05,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-neg-16k.wav",
+      "score": 1.0,
+      "threshold": 0.05,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-xiaoya-16k.wav",
+      "score": 1.0,
+      "threshold": 0.01,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-xiaozhi-16k.wav",
+      "score": 1.0,
+      "threshold": 0.01,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-neg-16k.wav",
+      "score": 1.0,
+      "threshold": 0.01,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-xiaoya-16k.wav",
+      "score": 3.0,
+      "threshold": 0.05,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-xiaozhi-16k.wav",
+      "score": 3.0,
+      "threshold": 0.05,
+      "rc": 0,
+      "hits": []
+    },
+    {
+      "file": "kws-tts-neg-16k.wav",
+      "score": 3.0,
+      "threshold": 0.05,
+      "rc": 0,
+      "hits": []
+    }
+  ]
+}

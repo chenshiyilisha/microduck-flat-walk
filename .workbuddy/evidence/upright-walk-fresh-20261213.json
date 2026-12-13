@@ -1,0 +1,36 @@
+{
+  "verdict": "NOT_UPRIGHT_WALK",
+  "segments": [
+    {
+      "name": "walk",
+      "path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\walk-fresh-20261213.ndjson",
+      "readable": true,
+      "sha256": "acda20dab010ada76559447e98d6f6447d37c0092a09bffbcbfb669f27f145f0",
+      "n_frames": 751,
+      "n_bad_lines": 0,
+      "walk_frames": 0,
+      "walk_ratio": 0.0,
+      "limp_frames": 751,
+      "limp_ratio": 1.0,
+      "fallen_frames": 0,
+      "fallen_ratio": 0.0,
+      "upright_frames": 751,
+      "upright_ratio": 1.0,
+      "safety_frames": 751,
+      "gyro_frames": 751,
+      "odom_span_m": 0.0007504979252368127,
+      "joint_motion_rad": 0.0,
+      "verdict": "NOT_UPRIGHT_WALK",
+      "reasons": [
+        "policy_not_walk",
+        "limp_detected"
+      ]
+    }
+  ],
+  "n_ok": 0,
+  "n_not": 1,
+  "n_unverified": 0,
+  "can_claim_motion_stable": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "provenance": "UPRIGHT_WALK_JUDGE_NDJSON_REPLAY"
+}

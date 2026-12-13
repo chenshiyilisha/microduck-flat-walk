@@ -2022,11 +2022,11 @@ else
 fi
 rm -f "$HERE"/_selftest_uwj.log
 
-echo "===== 4.95 低电压触发捕获探针（selftest 19 + 板级空闲证据 1 = 20）====="
+echo "===== 4.95 低电压触发捕获探针（selftest 21 + 板级空闲证据 1 = 22）====="
 LBT="$HERE/../microduck-low-battery/md_lowbat_trigger_probe_board.py"
 "$PY" -u "$LBT" --selftest > "$HERE/_selftest_lbt.log" 2>&1; lbt_self_rc=$?
 # 空闲实测须诚实判 NOT_TRIGGERED（电压全程高于 7.00 且无 emit），不假绿成 TRIGGER_OK。
-if [ "$lbt_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 19/19 PASS' "$HERE/_selftest_lbt.log" || \
+if [ "$lbt_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_lbt.log" || \
    ! grep -q '"verdict": "NOT_TRIGGERED"' "$CLI_ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json" || \
    ! grep -q '"sha_match": true' "$CLI_ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json" || \
    ! grep -q '"can_claim_audible": false' "$CLI_ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json" || \
@@ -2035,7 +2035,7 @@ if [ "$lbt_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 19/19 PASS' "$HERE/_selftest_
   cat "$HERE"/_selftest_lbt.log 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 20))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 22))
 fi
 rm -f "$HERE"/_selftest_lbt.log
 

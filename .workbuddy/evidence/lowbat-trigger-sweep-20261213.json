@@ -1,0 +1,74 @@
+{
+  "can_claim_audible": false,
+  "clear_count": 0,
+  "clear_events": [],
+  "collected_at_utc": "2026-12-13T06:15:28.321744+00:00",
+  "emit_count": 0,
+  "emit_events": [],
+  "health_ok": true,
+  "interval": 0.5,
+  "journal_rc": 0,
+  "max_volts": 7.0209,
+  "min_volts": 6.9646,
+  "n_samples": 359,
+  "nrestarts": 0,
+  "provenance": "LOW_BATTERY_TRIGGER_PROBE_BOARD",
+  "runner_rc": 0,
+  "samples": "TRUNCATED_359",
+  "samples_head": [
+    {
+      "t": 0.081,
+      "v": 7.0209
+    },
+    {
+      "t": 0.583,
+      "v": 7.0194
+    },
+    {
+      "t": 1.085,
+      "v": 7.0194
+    },
+    {
+      "t": 1.588,
+      "v": 7.0175
+    },
+    {
+      "t": 2.09,
+      "v": 7.0175
+    }
+  ],
+  "samples_tail": [
+    {
+      "t": 178.017,
+      "v": 6.9903
+    },
+    {
+      "t": 178.519,
+      "v": 6.9899
+    },
+    {
+      "t": 179.021,
+      "v": 6.9899
+    },
+    {
+      "t": 179.523,
+      "v": 6.9923
+    },
+    {
+      "t": 180.025,
+      "v": 6.9923
+    }
+  ],
+  "sha256": "dc4594bf55b83231073f2e5605b91ccb40bb37448590199d78d3ed1886f6f49f",
+  "sha_match": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "target": "/opt/robot/fanhao/robotd",
+  "thresholds": {
+    "clear_v": 7.16,
+    "cooldown_s": 60,
+    "warn_v": 7.0
+  },
+  "verdict": "UNVERIFIED",
+  "volts_at_emit": null,
+  "watch_seconds": 180.2
+}

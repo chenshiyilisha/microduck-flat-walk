@@ -1,0 +1,43 @@
+{
+  "cases": [
+    {
+      "file": "kws-tts-xiaoya-16k.wav",
+      "hits": [],
+      "local_sha256": "dd250489bf051f3ea2ebb34cd3db4f9e69050acfc05cc12ce63a8491cb439f3e",
+      "remote_path": "/opt/robot/kws/kws-tts-xiaoya-16k.wav",
+      "remote_size": 58570,
+      "stderr_tail": "",
+      "stdout_tail": "{\"event\":\"KWS_NONE\",\"tag\":\"/opt/robot/kws/kws-tts-xiaoya-16k.wav\"}\n",
+      "worker_rc": 0
+    },
+    {
+      "file": "kws-tts-xiaozhi-16k.wav",
+      "hits": [],
+      "local_sha256": "c56a7d4398674929bf284d574370f552de0b63567e1bb590f6436b435c0957ff",
+      "remote_path": "/opt/robot/kws/kws-tts-xiaozhi-16k.wav",
+      "remote_size": 60970,
+      "stderr_tail": "",
+      "stdout_tail": "{\"event\":\"KWS_NONE\",\"tag\":\"/opt/robot/kws/kws-tts-xiaozhi-16k.wav\"}\n",
+      "worker_rc": 0
+    },
+    {
+      "file": "kws-tts-neg-16k.wav",
+      "hits": [],
+      "local_sha256": "294e0b4f12f776656e3e6a418e92846722a18d96ff77ddfa0b538cb63f875ba9",
+      "remote_path": "/opt/robot/kws/kws-tts-neg-16k.wav",
+      "remote_size": 74248,
+      "stderr_tail": "",
+      "stdout_tail": "{\"event\":\"KWS_NONE\",\"tag\":\"/opt/robot/kws/kws-tts-neg-16k.wav\"}\n",
+      "worker_rc": 0
+    }
+  ],
+  "collected_at_utc": "2026-12-13T06:13:41.582135+00:00",
+  "safety": "wav-mode only; no device capture, no intent, no torque, no autostart",
+  "source": "Windows SAPI COM Microsoft Huihui Desktop (synthetic TTS, NOT human voice)",
+  "summary": {
+    "human_positive_control": "UNVERIFIED (synthetic TTS cannot prove human voice)",
+    "synthetic_negative_hits": 0,
+    "synthetic_positive_hits": 0,
+    "verdict": "NO_CONCLUSIVE_HIT"
+  }
+}

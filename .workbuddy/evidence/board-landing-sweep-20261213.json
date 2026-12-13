@@ -1,0 +1,97 @@
+{
+  "attribution": "UNVERIFIED_COUNTER_UNREADABLE",
+  "bootcount": {
+    "cmdline_has_bootcount": false,
+    "env_files": [],
+    "fw_printenv_counter_lines": [],
+    "fw_printenv_rc": -1,
+    "mtd_has_partitions": false,
+    "mtd_sample": "dev:    size   erasesize  name"
+  },
+  "bootcount_counter_readable": false,
+  "bootcount_counter_value": null,
+  "candidate_map": {
+    "bus.consecutive_errors": "F04_bus_startup",
+    "bus.startup_failures": "F04_bus_startup",
+    "cpu_temp_c": "F06_soc_overheat",
+    "imu.consecutive_stale_blocks": "F02_imu_frozen",
+    "motors.hottest": "F01_servo_overtemp",
+    "motors.max_c": "F05_servo_overcurrent"
+  },
+  "collected_at_utc": "2026-12-13T06:11:37.610419+00:00",
+  "control_status": {
+    "achieved_hz": 50.022533091406316,
+    "healthy": true,
+    "n_servos": null
+  },
+  "field_paths": {
+    "battery.percent": [
+      "battery",
+      "percent"
+    ],
+    "battery.volts": [
+      "battery",
+      "volts"
+    ],
+    "bus.consecutive_errors": [
+      "bus",
+      "consecutive_errors"
+    ],
+    "bus.startup_failures": [
+      "bus",
+      "startup_failures"
+    ],
+    "control_loop.achieved_hz": [
+      "control_loop",
+      "achieved_hz"
+    ],
+    "cpu_temp_c": [
+      "cpu_temp_c"
+    ],
+    "imu.consecutive_stale_blocks": [
+      "imu",
+      "consecutive_stale_blocks"
+    ],
+    "imu.ready": [
+      "imu",
+      "ready"
+    ],
+    "motors.hottest": [
+      "motors",
+      "hottest"
+    ],
+    "motors.max_c": [
+      "motors",
+      "max_c"
+    ]
+  },
+  "field_presence": {
+    "battery.percent": true,
+    "battery.volts": true,
+    "bus.consecutive_errors": true,
+    "bus.startup_failures": true,
+    "control_loop.achieved_hz": true,
+    "cpu_temp_c": true,
+    "imu.consecutive_stale_blocks": true,
+    "imu.ready": true,
+    "motors.hottest": true,
+    "motors.max_c": true
+  },
+  "field_values": {
+    "battery.percent": 26.73893757694879,
+    "battery.volts": 7.02782300123118,
+    "bus.consecutive_errors": 0,
+    "bus.startup_failures": 0,
+    "control_loop.achieved_hz": 50.022533091406316,
+    "cpu_temp_c": 55.0,
+    "imu.consecutive_stale_blocks": 0,
+    "imu.ready": true,
+    "motors.hottest": "left_hip_yaw",
+    "motors.max_c": 17.0
+  },
+  "health_ok": true,
+  "provenance": "LANDING_BOARD_READONLY_PROBE",
+  "runner_rc": 0,
+  "side_effects": "NONE (read-only health + /proc + /boot); no intent/no write/no sound/no flash",
+  "verdict": "LANDING_BOARD_OK"
+}

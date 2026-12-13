@@ -1,0 +1,27 @@
+{
+  "provenance": "LOW_BATTERY_REAL_NATURAL_DISCHARGE_EMIT_OBSERVED",
+  "collected_at_utc": "2026-12-13T06:22:00+00:00",
+  "board": "192.168.50.216",
+  "source": "sudo journalctl -u robotd --since today --no-pager | grep low battery warning",
+  "observed_line": "Dec 13 14:12:54 microduck robotd[1048]: 2026-12-13T06:12:54.188804Z  WARN robotd: low battery warning: queued one alarm volts=\"7.00\" threshold=\"7.00\"",
+  "installed_binary_sha256": "dc4594bf55b83231073f2e5605b91ccb40bb37448590199d78d3ed1886f6f49f",
+  "thresholds": {
+    "warn_v": 7.0,
+    "clear_v": 7.16,
+    "cooldown_s": 60
+  },
+  "natural_discharge_observation": {
+    "watch_window_s": 180,
+    "min_volts": 6.9646,
+    "max_volts": 7.0209,
+    "emit_count_in_window_as_reported_by_old_probe": 0,
+    "root_cause_of_zero": "probe used a fixed journal lookback of 30 seconds; emit at 14:12:54 fell inside the 180 s watch but outside the 30 s lookback",
+    "fixed_probe": "journal lookback = watch + 15 s; EXPECTED_SHA synced to installed dc4594bf...; selftest 21/21"
+  },
+  "clear_observed": false,
+  "clear_gap": "battery never returned to >= 7.16 V; hysteresis clear half of the loop remains UNVERIFIED",
+  "can_claim_audible": false,
+  "verdict": "FIRMWARE_EMIT_OBSERVED_ON_REAL_DISCHARGE_FULL_LOOP_UNVERIFIED",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "safety": "read-only journal/health polling; no voltage injection, no intent, no torque, no寄存器 write"
+}

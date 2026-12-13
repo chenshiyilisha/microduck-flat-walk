@@ -1376,13 +1376,13 @@
       "access": "board-read",
       "entry": "md_lowbat_trigger_probe_board.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-low-battery/md_lowbat_trigger_probe_board.py --args '--watch 180 --interval 0.5' --timeout 240",
-      "selftest": "--selftest  (19/19, 含阈值派生/系数漂移/sha漂移/health坏/restart/下探无emit/emit无下探/emit高压/no-clear/未达清除线/emit超次/缺min/缺emit 负对照)",
+      "selftest": "--selftest  (21/21, 含阈值派生/系数漂移/journal窗覆盖watch+15s/固定30s漏读负对照/sha漂移/health坏/restart/下探无emit/emit无下探/emit高压/no-clear/未达清除线/emit超次/缺min/缺emit 负对照)",
       "common": {
         "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-low-battery/md_lowbat_trigger_probe_board.py --selftest",
         "板上空闲实测": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_board_runner.py $ROOT/.workbuddy/scripts/microduck-low-battery/md_lowbat_trigger_probe_board.py --args '--watch 20 --interval 0.5' --out $ROOT/.workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json --timeout 90"
       },
       "evidence": ".workbuddy/evidence/lowbat-trigger-probe-idle-20261212.json",
-      "note": "2026-12-12 低电压听感空白闭环(板级只读探针)。阈值从model.rs常量派生不硬编码:6.6+0.25*1.6=7.00触发/6.6+0.35*1.6=7.16清除/60s冷却。轮询robot.health.battery.volts+journal抓emit/clear marker。判据:LOW_BAT_TRIGGER_OK(emit≥1+clear≥1+emit时≤7.00+曾达清除线+冷却次数合理+sha匹配+health OK)/NOT_TRIGGERED(全程无emit且未下探)/UNVERIFIED(矛盾证据)。板上20s空闲实测NOT_TRIGGERED(40样本7.96-8.06V)。浮点坑:常量统一走derive_thresholds round(2)避免7.15999。边界:can_claim_audible=False,只证固件emit声音队列,听感须人耳;RPC方法面无电压注入,必须现场真实降压。零intent/上力/0x0B/寄存器写"
+      "note": "2026-12-12 低电压听感空白闭环(板级只读探针)。阈值从model.rs常量派生不硬编码:6.6+0.25*1.6=7.00触发/6.6+0.35*1.6=7.16清除/60s冷却。轮询robot.health.battery.volts+journal抓emit/clear marker。判据:LOW_BAT_TRIGGER_OK(emit≥1+clear≥1+emit时≤7.00+曾达清除线+冷却次数合理+sha匹配+health OK)/NOT_TRIGGERED(全程无emit且未下探)/UNVERIFIED(矛盾证据)。板上20s空闲实测NOT_TRIGGERED(40样本7.96-8.06V)。浮点坑:常量统一走derive_thresholds round(2)避免7.15999。边界:can_claim_audible=False,只证固件emit声音队列,听感须人耳;RPC方法面无电压注入,必须现场真实降压。零intent/上力/0x0B/寄存器写。2026-12-13订真bug:journal回看窗固定30s漏读180s窗内emit(实测14:12:54告警被漏)→改为watch+15s;EXPECTED_SHA同步dc4594bf(F02+wake-greet版),历史idle证据不回写"
     },
     {
       "id": "registry-gate-consistency",
@@ -1843,7 +1843,7 @@
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2704,
+    "tool_criteria_current": 2706,
     "last_pass": "2026-12-12"
   },
   "common": {}
