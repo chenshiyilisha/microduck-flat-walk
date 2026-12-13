@@ -1,0 +1,129 @@
+{
+  "checks": [
+    {
+      "detail": "diff 只加一行 enabled = true",
+      "got": true,
+      "name": "cfg_one_line_add",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": "67ceb72c71583c2fe9c4f05c0d6a161c13545c5e320d61ca95f4c15dcd889350",
+      "name": "cfg_sha_match",
+      "ok": true,
+      "want": "67ceb72c71583c2fe9c4f05c0d6a161c13545c5e320d61ca95f4c15dcd889350"
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "cfg_backup_exists",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": "npu",
+      "name": "backend_is_npu",
+      "ok": true,
+      "want": "npu"
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "npu_api_ver",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "npu_driver_ver",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "rknn_model_path",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "has_periodic_report",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "report_count_ge_1",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "total inference looks=29",
+      "got": true,
+      "name": "inference_looks_ge_5",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "took_ms=[34.0, 32.4]",
+      "got": true,
+      "name": "took_ms_reasonable",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "capture_asleep_seen",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "",
+      "got": true,
+      "name": "capture_active_seen",
+      "ok": true,
+      "want": true
+    },
+    {
+      "detail": "seen=0 空场正常，不声称检出鸭子",
+      "got": true,
+      "name": "no_fake_duck_claim",
+      "ok": true,
+      "want": true
+    }
+  ],
+  "honesty": "证明配置启用+NPU后端加载+有消费者时真出推理报告；不证明鸭子被检出/识别准确率(seen=0空场正常)；capture asleep是省电设计非故障；零板写零intent零torque；ship_verdict=NOT_SHIPPABLE。",
+  "n_checks": 14,
+  "n_fail": 0,
+  "n_ok": 14,
+  "reports": [
+    {
+      "looks": 17,
+      "seen": 0,
+      "starved": 2,
+      "took_ms": 34.0,
+      "total_looks": 17
+    },
+    {
+      "looks": 12,
+      "seen": 0,
+      "starved": 8,
+      "took_ms": 32.4,
+      "total_looks": 29
+    }
+  ],
+  "sources": {
+    "detect.rs": "mediad/src/detect.rs: `.rknn`->Npu后端(L78-87); REPORT_LOOKS=20@2Hz(L11-13,64); inspect_next/wait_active(L233)",
+    "kernel": "CONFIG_PSTORE=y / ramoops@110000 / librknnrt.so v2.3.2 / driver 0.9.8 (2026-12-13 板上只读实测)",
+    "robotd.toml": "/etc/robot/robotd.toml [duck_detector] L360-395: enabled默认注释; model未设NPU优先; threshold=0.35; hz=2热限制"
+  },
+  "total_inference_looks": 29,
+  "verdict": "DUCK_DETECTOR_NPU_OK"
+}

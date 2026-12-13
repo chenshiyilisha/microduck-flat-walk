@@ -1,0 +1,9 @@
+{
+  "collected_at_utc": "2026-12-13T06:36:56.579000+00:00",
+  "threads": "  72065   72065 mediad           0.7 S<sl\n  72065   72162 duck-detect      0.0 S<sl\n",
+  "detect_tids": [
+    "72162"
+  ],
+  "cpu_ticks": "52 30/52 30",
+  "detect_log": "Dec 13 14:35:18 microduck mediad[72065]: 2026-12-13T06:35:18.533606Z  INFO mediad::detect: duck detector on the npu model=/opt/robot/detector/current/duck_detect.rknn api=2.3.2 (429f97ae6b@2025-04-09T09:09:27) driver=0.9.8\n"
+}

@@ -1,0 +1,30 @@
+{
+  "bin_exec": true,
+  "bin_exists": true,
+  "bin_sha256": "e425cae2dad3fd14299fc3c38c86f42562c0a8d12716f25546207db3285a0f1f",
+  "bin_size": 28466696,
+  "collected_at_utc": "2026-12-13T05:54:26.253395+00:00",
+  "keywords": [
+    "x iǎo y ā x iǎo y ā @小鸭小鸭",
+    "x iǎo zh ì t óng x ué @小智同学"
+  ],
+  "live_mode_probe": {
+    "err": "KWS_LIVE_START device=dsnoop:CARD=aic3104,DEV=0 frame=1s fmt=S32_LE ch=2",
+    "out": "{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}\n{\"event\":\"KWS_NONE\",\"tag\":\"live\"}",
+    "rc": 124
+  },
+  "model_files": [],
+  "runner_rc": 0,
+  "safety": {
+    "note": "独立 worker，仅读音频 + stdout 打印事件；接线到动作是独立授权决定。",
+    "sends_intent": false,
+    "sets_autostart": false,
+    "touches_robotd": false,
+    "touches_torque": false
+  },
+  "wav_mode": {
+    "err": "",
+    "out": "{\"event\":\"KWS_NONE\",\"tag\":\"/opt/robot/kws/test_silence.wav\"}",
+    "rc": 0
+  }
+}

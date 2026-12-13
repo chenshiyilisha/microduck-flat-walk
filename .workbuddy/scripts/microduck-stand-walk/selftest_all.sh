@@ -1396,16 +1396,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-12 续：新增 kws-decision-gate 工具（KWS 声学判决门判据），台账 68→69。
 # 2026-12-12 续：新增 watchdog-ramoops 工具（看门狗语义审计+ramoops 可行性判据），台账 69→70。
 # 2026-12-12 续：新增 kws-acceptance/cmd-firewall/aec-selfwake 三工具（A2/A5/A6），台账 70→73。
+# 2026-12-13 续：新增 duck-detector-npu 工具（板端NPU鸭子检测器落地判据），台账 73→74。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 73 tools（2026-12-12 续：新增 A2/A5/A6 三判据工具，70→73）；
+# 真查询：台账 --list 必须含 74 tools（2026-12-13 续：新增 duck-detector-npu 工具，73→74）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '73 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '74 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2346,6 +2347,7 @@ rm -f "$HERE"/_selftest_wg.log
 # 2026-12-12 续：新增 kws-decision-gate 工具（KWS 声学判决门判据），台账 68→69。
 # 2026-12-12 续：新增 watchdog-ramoops 工具（看门狗语义审计+ramoops 可行性判据），台账 69→70。
 # 2026-12-12 续：新增 kws-acceptance/cmd-firewall/aec-selfwake 三工具（A2/A5/A6），台账 70→73。
+# 2026-12-13 续：新增 duck-detector-npu 工具（板端NPU鸭子检测器落地判据），台账 73→74。
 echo "===== 4.112 KWS 声学判决门判据（selftest 14 + 真判 42 = 56）====="
 KDG="$HERE/../microduck-stable-motion/md_kws_decision_gate_judge.py"
 "$PY" -u "$KDG" --selftest > "$HERE/_selftest_kdg.log" 2>&1; kdg_self_rc=$?
@@ -2451,6 +2453,25 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 23))
 fi
 rm -f "$HERE"/_selftest_as.log
+
+echo "===== 4.117 板端NPU鸭子检测器落地判据（selftest 9 + 真判 14 = 23）====="
+DD="$HERE/../microduck-stable-motion/md_duck_detector_npu_judge.py"
+"$PY" -u "$DD" --selftest > "$HERE/_selftest_dd.log" 2>&1; dd_self_rc=$?
+# 纯离线核对三方证据：配置启用diff+sha / NPU后端加载marker / 有消费者时真出looks报告。
+# 判据只读证据 JSON，零写板零 intent；capture asleep 是省电设计非故障。
+if [ "$dd_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 ALL_PASS' "$HERE/_selftest_dd.log" || \
+   ! grep -q '"verdict": "DUCK_DETECTOR_NPU_OK"' "$CLI_ROOT/.workbuddy/evidence/duck-detector-npu-judge-20261213.json" || \
+   ! grep -q '"n_fail": 0' "$CLI_ROOT/.workbuddy/evidence/duck-detector-npu-judge-20261213.json" || \
+   ! grep -q '"total_inference_looks": 29' "$CLI_ROOT/.workbuddy/evidence/duck-detector-npu-judge-20261213.json" || \
+   ! grep -q '"backend_is_npu"' "$CLI_ROOT/.workbuddy/evidence/duck-detector-npu-judge-20261213.json" || \
+   ! grep -q '"has_periodic_report"' "$CLI_ROOT/.workbuddy/evidence/duck-detector-npu-judge-20261213.json"; then
+  echo "DUCK_DETECTOR_NPU_GATE_FAIL self=$dd_self_rc"
+  cat "$HERE"/_selftest_dd.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 23))
+fi
+rm -f "$HERE"/_selftest_dd.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

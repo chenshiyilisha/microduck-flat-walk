@@ -1,0 +1,29 @@
+{
+  "bad_lines": 0,
+  "base": "/opt/robot/kws",
+  "baseline_pass": true,
+  "collect_window_s": 120,
+  "collected_at_utc": "2026-12-13T04:14:58.046747+00:00",
+  "device": "dsnoop:CARD=aic3104,DEV=0",
+  "duration_s": 0,
+  "frames_sufficient": true,
+  "frames_total": 393,
+  "hit_keywords": {},
+  "hit_rate": 0.0,
+  "kws_hit": 0,
+  "kws_none": 393,
+  "live_started": true,
+  "runner_rc": 0,
+  "safety": {
+    "note": "独立 worker，仅读音频+stdout 打印；静音基线≠真实环境误唤醒率，不接线到动作。",
+    "sends_intent": false,
+    "sets_autostart": false,
+    "touches_robotd": false,
+    "touches_torque": false
+  },
+  "stderr_has_error": false,
+  "stderr_head": "KWS_LIVE_START device=dsnoop:CARD=aic3104,DEV=0 frame=1s fmt=S32_LE ch=2",
+  "stderr_tail": "KWS_LIVE_START device=dsnoop:CARD=aic3104,DEV=0 frame=1s fmt=S32_LE ch=2",
+  "verdict": "SILENCE_BASELINE_PASS",
+  "worker_rc": 124
+}

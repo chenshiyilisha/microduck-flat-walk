@@ -1,0 +1,82 @@
+{
+  "kind": "KERNEL_DUMP_DIRECT_PARSE",
+  "note": "管理员权限下按 _DUMP_HEADER64 一手解析；权威布局来自 Volatility crash64.json + memf-format crate 双源交叉验证",
+  "dumps": [
+    {
+      "file": "121326-21140-01.dmp",
+      "sig": "PAGEDU64",
+      "machine": "0x8664",
+      "bugcheck": "0x9f",
+      "arg1": "0x4",
+      "arg2": "0x12c",
+      "arg3": "0xffff820740d02080",
+      "arg4": "0xfffff58866aef620"
+    },
+    {
+      "file": "121326-24406-01.dmp",
+      "sig": "PAGEDU64",
+      "machine": "0x8664",
+      "bugcheck": "0x9f",
+      "arg1": "0x4",
+      "arg2": "0x12c",
+      "arg3": "0xffffbd02230ba040",
+      "arg4": "0xffff970bd72ef620"
+    }
+  ],
+  "param_semantics": {
+    "source": "learn.microsoft.com/zh-cn/windows-hardware/drivers/debugger/bug-check-0x9f--driver-power-state-failure (一手官方, 查证2026-12-13)",
+    "arg1=4": "电源状态转换超时,等待与PnP子系统同步 (power state transition timed out waiting to synchronize with the PnP subsystem)",
+    "arg2": "超时值(秒) = 0x12c = 300s",
+    "arg3": "当前持有即插即用(PnP)锁的线程 (thread currently holding PnP lock)",
+    "arg4": "nt!_TRIAGE_9F_PNP 结构地址 (tail ef620 三次一致)",
+    "debug_command": "dt nt!_TRIAGE_9F_PNP <Arg4> (NOT !irp - that is subtype 3)",
+    "correction_note": "此前误把 subtype3 语义(arg3=PDO,arg4=blocked IRP)套到 subtype4; 一手官方文档订正。原始日志\"arg1=4=等待PnP同步超时,arg2=300s\"是对的。"
+  },
+  "correction": "【2026-12-13 12:40 订正】本字段旧值误写 arg3=PDO/arg4=blocked IRP（那是 subtype 3 语义），与上方 param_semantics 一手官方语义自相矛盾。按项目铁律『读数矛盾⇒错的是读数』，作废旧值：正确为 arg3=持PnP锁线程、arg4=nt!_TRIAGE_9F_PNP 结构地址。上方 param_semantics 为准。",
+  "responsibility": "MODULE_ATTRIBUTED_VIA_WER_BUCKET - WER Report.wer 的 Response.BucketId 两次稳定指向 0x9F_4_[PCI_]ndis!ndisAcquireMiniportPnPEventLock（等价 !analyze -v 的 Failure.Bucket，微软官方案例格式一致）。定责到模块/函数级=NDIS miniport PnP 事件锁；最终第三方驱动定论仍需 WinDbg dt nt!_TRIAGE_9F_PNP <arg4>（微软CDN 403 未装成）。详见 wer-bucket-attribution-20261213.json。",
+  "network_check": {
+    "clash_verge_tun": "NOT_PRESENT",
+    "default_route": "0.0.0.0/0 -> 192.168.50.1 (WLAN) only",
+    "fake_ip_dns": false,
+    "outline_tap0": "Disconnected, no route",
+    "conclusion": "当前断网/403 与 Clash TUN 无关（虚拟网卡未启用）"
+  },
+  "network_root_cause_correction": {
+    "user_report": "虚拟网卡刚才卸载了",
+    "before": {
+      "github_direct": "timeout/DNS污染到坏IP",
+      "windbg_cdn": "403"
+    },
+    "after": {
+      "github_direct": "HTTP=200 ip=20.6.7.17 t=0.36s",
+      "icmp": "223.5.5.5 TTL52 4ms",
+      "domestic": "baidu HTTP=200",
+      "windbg_cdn": "still 403 (区域封锁,与虚拟网卡无关)"
+    },
+    "conclusion": "国际网络中断的主因=虚拟网卡（Microsoft Hyper-V 嵌套虚拟化网络 l1vhlwf + TUN 类），卸载后 GitHub 恢复 200。此前归因\"会话代理假性断网\"不完整——代理只是叠加因素。",
+    "lesson": "断网归因要纳入\"虚拟网卡启用态\"这一层：TUN/Hyper-V 虚拟交换机可劫持路由与DNS。卸载网卡=最强对照实验。"
+  },
+  "driver_evidence_from_dump": {
+    "method": "管理员权限读 dump（PAGEDU64）提取 .sys 模块名 + driverquery/VersionInfo 一手定性",
+    "network_virtualization_suspects": {
+      "l1vhlwf.sys": "Nested Network Virtualization (Microsoft) - 当前Stopped，随虚拟网卡卸载而停",
+      "vwifimp.sys": "虚拟WiFi微型端口 (Microsoft)",
+      "tunnel.sys": "Microsoft Tunnel Miniport",
+      "netwtw14.sys": "Intel Wireless 适配器 2025/1"
+    },
+    "other_correlated": {
+      "ipf_cpu.sys/ipf_lf.sys": "Intel IPF 电源管理(2024/5)",
+      "wudfrd.sys": "UMDF Reflector",
+      "hyper_v_vmswitch": "事件日志反复端口还原失败"
+    },
+    "responsibility": "MODULE_ATTRIBUTED - 以上是 dump 模块+事件日志线索；WER bucket 独立佐证 ndis!ndisAcquireMiniportPnPEventLock（NDIS miniport PnP 锁），与 l1vhlwf/vmswitch 虚拟网络驱动方向一致，但具体第三方驱动仍需 WinDbg 定论。",
+    "0x9f_arg_semantics": "【已订正】arg1=4 电源转换等待PnP同步超时; arg2=300秒 watchdog; arg3=持PnP锁线程; arg4=nt!_TRIAGE_9F_PNP 结构地址(tail ef620 三次一致)。旧值 arg3=PDO/arg4=blocked IRP 作废。",
+    "wer_bucket": {
+      "source": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\Kernel_9f_*\\Report.wer 的 Response.BucketId (一手, 查证2026-12-13)",
+      "dump_121326_21140": "0x9F_4_ndis!ndisAcquireMiniportPnPEventLock",
+      "dump_121326_24406": "0x9F_4_PCI_ndis!ndisAcquireMiniportPnPEventLock",
+      "meaning": "0x9F=DRIVER_POWER_STATE_FAILURE; _4_=subcode arg1=4; ndis!<func>=Failure.Bucket 责任模块/函数(微软官方 !analyze 同机制)",
+      "independence": "与 dump 直接解析、事件日志是三条独立证据链，同指 NDIS miniport PnP 锁等待超时"
+    }
+  }
+}

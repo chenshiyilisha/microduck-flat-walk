@@ -1,0 +1,75 @@
+{
+  "collected_at_utc": "2026-12-13T03:41:34.217075+00:00",
+  "failed_raw": {
+    "err": "",
+    "out": "UNIT LOAD ACTIVE SUB DESCRIPTION\n\n0 loaded units listed.\n",
+    "rc": 0
+  },
+  "failed_services": [],
+  "journal_errors": {
+    "all": [
+      "date failed: Error writing registry cache to /.cache/gstreamer-1.0/registry.aarch64.bin: No such file or directory",
+      "Dec 12 22:00:12 microduck mpp[1064]: mpp_info: mpp version: 2edfc6db author: Chandler Chen 2022-11-22 [vepu540c_hevc]: fix argb8888 encode error",
+      "Dec 12 22:00:12 microduck mediad[1064]: 2026-12-12T14:00:12.949393Z ERROR gst: Bitrate handling is not supported yet for mpph264enc cat=webrtcsink src=webrtcsink0 file=net/webrtc/src/webrtcsink/imp.rs line=1798",
+      "Dec 12 22:00:12 microduck kernel: rga: 1064   1296  : failed to calculating buffer size!",
+      "Dec 12 22:00:13 microduck kernel: rga: 1064   1296  : ID[1]: job buffer map failed!",
+      "Dec 12 22:00:13 microduck kernel: rga: 1064   1296  : ID[1]: dst channel map job buffer failed!",
+      "Dec 12 22:00:13 microduck kernel: rga: 1064   1296  : ID[1]: failed to map buffer",
+      "Dec 12 22:00:13 microduck kernel: rga: 1064   1296  : ID[1]: rga_job_commit: failed to map job info",
+      "Dec 12 22:00:13 microduck kernel: rga: 1064   1296  : ID[1]: task[0] job_commit failed.",
+      "Dec 12 22:00:13 microduck kernel: rga: 1064   1296  : ID[1]: request commit failed!",
+      "Dec 12 22:00:13 microduck kernel: rga: 1064   1296  : request[1] abort! finished 0 failed 0 running_abort 0 todo_abort 0",
+      "Dec 12 22:00:13 microduck kernel: rga: 1064   1296  : ID[1]: submit failed!",
+      "Dec 12 22:00:13 microduck mediad[1064]: 2026-12-12T14:00:12.997247Z  WARN gst: failed to blit cat=mpp src=- file=../s/gst/rockchipmpp/gstmpp.c line=255",
+      "Dec 12 22:00:25 microduck tofd[695]: 2026-12-12T14:00:25.218729Z  WARN tofd: lost the sensor error=the sensor stopped answering",
+      "Dec 12 22:00:28 microduck robotd[1048]: 2026-12-12T14:00:28.087444Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [12, 200] consecutive=1 also=0"
+    ]
+  },
+  "runner_rc": 0,
+  "sockets": [
+    "configd.sock",
+    "robotd.sock"
+  ],
+  "units": {
+    "btd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "configd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "gamesir-xboxd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "md-wifi-qr": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "mediad": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "padd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "robotd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "updaterd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n",
+      "rc": 0
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "provenance": "KWS_ONBOARD_FINAL_20261213",
+  "kind": "ONBOARD_DEPLOY_AND_VERIFY",
+  "verified": "2026-12-13",
+  "board": {
+    "host": "192.168.50.216",
+    "hostkey": "MATCH (pinned anchor)",
+    "health": "runner_rc=0, sockets=[configd.sock, robotd.sock], no failed services",
+    "ping": "3-4ms TTL=64, ARP cc-c8-37-e3-f2-1a"
+  },
+  "deploy": {
+    "stage": "deploy",
+    "deployed": true,
+    "runner_rc": 0,
+    "remote_base": "/opt/robot/kws",
+    "contents": ["md-kws-worker", "keywords.txt", "test_silence.wav", "test_noise.wav", "model/ (4 files)"],
+    "safety": "no autostart / no robotd / no torque / no intent / no config change; rollback=rm -rf /opt/robot/kws",
+    "fix_applied": "/opt/robot 是 root:root 755，radxa 用户 sftp.mkdir 静默失败→ENOENT；改为 sudo 建目录+chown 给 radxa 后 sftp.put（口令仅 stdin）"
+  },
+  "verify": {
+    "stage": "verify",
+    "runner_rc": 0,
+    "bin_exists": true,
+    "bin_exec": true,
+    "bin_size": 28466696,
+    "bin_sha256": "e425cae2dad3fd14299fc3c38c86f42562c0a8d12716f25546207db3285a0f1f",
+    "sha_matches_local_build": true,
+    "keywords": ["小鸭小鸭", "小智同学"],
+    "wav_mode": {"rc": 0, "result": "KWS_NONE", "tag": "test_silence.wav", "note": "模型加载+关键词解析+onnx 解码链在 aarch64 板上真实可用"},
+    "live_mode": {
+      "rc": 124,
+      "live_started": true,
+      "stderr_marker": "KWS_LIVE_START device=dsnoop:CARD=aic3104,DEV=0 frame=1s fmt=S32_LE ch=2",
+      "decode_frames": 33,
+      "frames_result": "all KWS_NONE",
+      "duration_sec": 20,
+      "note": "rc=124 是 timeout 强杀预期值；33 帧证明 arecord+dsnoop 打开成功且每 1s 读满一帧并 decode；静音环境零误唤醒"
+    },
+    "false_negative_fixed": "初版 verify live timeout=4s < KeywordSpotter::create 实测 9s（模型加载慢），在 create 完成前杀进程→看不到 KWS_LIVE_START 假阴性；改 timeout 20s + stdbuf 后稳定读到 33 帧"
+  },
+  "proven": [
+    "KWS worker 已真上板 /opt/robot/kws，sha 与本机编译产物逐字节一致",
+    "aarch64 板上 wav 模式模型加载+解码链可用（静音 KWS_NONE）",
+    "aarch64 板上 live 模式 arecord+dsnoop(原生 S32_LE 2ch)+decode 全链路可用，20s 读 33 帧",
+    "静音环境零误唤醒（wav 1 帧 + live 33 帧 + 本机 wav 2 帧全部 KWS_NONE）"
+  ],
+  "not_proven": [
+    "真人喊 小鸭小鸭/小智同学 能否触发 KWS_HIT（唯一正对照，需现场人声）",
+    "误唤醒率（需带真实环境噪声长时统计）",
+    "功耗/待机影响（未接电流表）",
+    "与 wake-greet 的联动接线（刻意未做：接线到动作是独立授权决定）"
+  ],
+  "safety": {"board_write": "仅 /opt/robot/kws 新目录（可回滚）", "flash": false, "intent": false, "torque": false, "autostart": false, "config_change": false},
+  "ship_verdict": "NOT_SHIPPABLE",
+  "ship_verdict_reason": "正对照（真人唤醒命中）未做；当前 worker 是独立只读进程，stdout 打印事件但未接任何动作，接线需单独授权"
+}

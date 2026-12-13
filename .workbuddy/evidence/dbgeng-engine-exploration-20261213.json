@@ -1,0 +1,34 @@
+{
+  "kind": "DBGENG_ENGINE_EXPLORATION",
+  "date": "2026-12-13",
+  "goal": "绕过 WinDbg 安装包 CDN 403，用系统自带 dbgeng.dll + comtypes 直接跑 !analyze -v / dt nt!_TRIAGE_9F_PNP，把蓝屏从模块级定责提升到具体第三方驱动",
+  "outcome": "CAPABILITY_BUILT_BUT_BLOCKED_BY_ENV",
+  "achieved": {
+    "engine": "C:\\Windows\\System32\\dbgeng.dll 10.0.26100.1 的 COM 接口经 comtypes 完整驱动：DebugCreate / QueryInterface / SetOutputCallbacks / SetOutputMask / OpenDumpFile / SetSymbolPath / WaitForEvent / Execute / FlushCallbacks 全部 hr=0",
+    "dump_attach": "两个 PAGEDU64 mini dump 均成功打开并 WaitForEvent；bugcheck=0x9F (0x4,0x12c,thread,0x...ef620) 与 WER 一致",
+    "symbol_download": "从 NuGet 微软官方包 Microsoft.Debugging.Platform.SymSrv 提取 symsrv.dll，经 add_dll_directory 供 System32 dbgeng 使用；符号服务器 msdl.microsoft.com 成功下载 355 个符号文件，含 ndis.sys/vmswitch.sys/NdisVirtualBus.sys/vwifibus.sys/wdiwifi.sys",
+    "output_capture": "IDebugOutputCallbacks COM 回调 + FlushCallbacks 后，输出捕获从 2755 → 26879 字符（微软文档确认引擎合并小输出需 flush）",
+    "tool": ".workbuddy/scripts/microduck-rpc-capability/md_dbgeng_analyze.py"
+  },
+  "critical_pitfalls": {
+    "vtable_parse": "★【已修复】按 STDMETHOD(name) 简单正则解析 DbgEng.h 漏掉 3 个可变参数方法(...)，致 IDebugControl slot 偏移 +3：Execute 真值=66(非63)、WaitForEvent=93、GetExecutionStatus=49；误调 slot63=Evaluate 把 OutputControl=2 当字符串指针读 → access violation 0x2。改为按 PURE; 分块解析 + 一手 slot 断言。",
+    "wrong_iid": "IID_IDebugControl 真实=5182e668-105e-416e-ad92-24ef800424ba；IID_IDebugSymbols=8c31e98c-983a-48a5-9016-6fe5d667a950（均以 Win11 DbgEng.h 为准，不猜）",
+    "nuget_new_dbgeng_hangs": "NuGet 包里的新版 dbgeng.dll(10.7MB) 与 comtypes 构建 95 方法接口交互时进程卡死(SIGTERM)；改用 System32 稳定版 dbgeng.dll + NuGet 仅提供 symsrv.dll 搜索路径后正常",
+    "flush_required": "Execute 输出不会立即到回调；必须每条命令后 client.FlushCallbacks()，否则只捕获到 dump 加载阶段输出"
+  },
+  "hard_blockers": {
+    "ntoskrnl_pdb": "mini dump 里 ntoskrnl.exe 时间戳无法验证(Unable to verify timestamp)，symsrv 无法匹配 ntoskrnl.pdb → 内核栈无法符号化，kv 拿不到 Child-SP/RetAddr/Call Site",
+    "extension_dll": "!analyze -v 依赖 kdexts.dll/ext.dll/kext.dll，实测本机全部缺失；官方 NuGet 的 DbgEng/SymSrv/SrcSrv 包均不含这些扩展；仅存在于 WinDbg 安装包(windbg.download.prss.microsoft.com，本机 403)或第三方下载站(供应链风险，未采用)",
+    "symbols_missing_for_stack": "虽有 340 个 .sys 符号，但无 ntoskrnl.pdb 则栈帧无符号名"
+  },
+  "conclusion": "dbgeng 引擎链路已打通并固化（可复用：换完整 dump 或补 ntoskrnl.pdb 后即可出 !analyze），但当前 mini dump + 缺扩展 DLL 环境下无法产出 !analyze -v 的具体第三方驱动定论。蓝屏归因仍以等价权威证据 WER BucketId=ndis!ndisAcquireMiniportPnPEventLock（两次一致）为准（见 wer-bucket-attribution-20261213.json）。",
+  "next_if_user_wants_final_driver": "需在有正常国际出口的机器安装官方 WinDbg(winget/Store)，打开 dump 跑 !analyze -v + dt nt!_TRIAGE_9F_PNP ffff970bd72ef620；或提供完整 MEMORY.DMP(PAGE+DUMP)。当前环境不硬闯第三方下载站。",
+  "evidence_files": [
+    "dbgeng-analyze-121326-24406.log",
+    "dbgeng-builtin-cmds.log",
+    "DbgEng-win11.h",
+    "dbgeng-pkgs/microsoft.debugging.platform.{symsrv,dbgeng}.nupkg",
+    "dbgeng-runtime/ (提取的 amd64 DLL)"
+  ],
+  "safety": "全程只读 dump + 本地/官方 NuGet 下载到 .workbuddy/evidence，未改 System32、未改系统配置/注册表/路由。C:\\Symbols 符号缓存为只读分析副产物。"
+}

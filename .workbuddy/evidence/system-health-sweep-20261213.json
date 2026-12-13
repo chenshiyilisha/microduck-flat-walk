@@ -1,0 +1,61 @@
+{
+  "collected_at_utc": "2026-12-13T06:12:00.162114+00:00",
+  "failed_raw": {
+    "err": "",
+    "out": "UNIT LOAD ACTIVE SUB DESCRIPTION\n\n0 loaded units listed.\n",
+    "rc": 0
+  },
+  "failed_services": [],
+  "journal_errors": {
+    "all": [
+      "Dec 13 14:11:19 microduck robotd[1048]: 2026-12-13T06:11:19.202118Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 32] consecutive=1 also=0"
+    ]
+  },
+  "runner_rc": 0,
+  "sockets": [
+    "configd.sock",
+    "robotd.sock"
+  ],
+  "units": {
+    "btd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "configd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "gamesir-xboxd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "md-wifi-qr": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "mediad": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "padd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "robotd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+      "rc": 0
+    },
+    "updaterd": {
+      "err": "",
+      "out": "Result=success\nExecMainStatus=0\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n",
+      "rc": 0
+    }
+  }
+}

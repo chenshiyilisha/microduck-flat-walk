@@ -1838,12 +1838,28 @@
       },
       "evidence": ".workbuddy/evidence/aec-selfwake-20261212.json",
       "note": "2026-12-12 用户'都做'。360°审计 A6 落地,项目功能组合特有冲突(wake-greet 已刷播报×未来 KWS 常听)。板上证据核实(audio-config-probe-20261212.json):[audio]enabled/greet 注释但默认true + 'The mic is read whenever [audio] is on'(mic常读) + ALSA plughw:aic3104 播放/拾音同codec + 无AEC/无播放期门控痕迹→KWS未上板故非现网故障但若KWS落地自唤醒是真实设计约束。判据复刻三层防护(①AEC参考通道根治 iAEC DDD FRR降56%/算力低两数量级 ②播放期动态抬阈值+近端存在性相关性判定 ③半双工mic门控牺牲barge-in)+trigger_level多帧投票+cooldown≥TTS尾音+真值表+负对照。真判 16/16 AEC_SELFWAKE_OK,自检 7/7;负对照:篡改音频锚/无防护=RISK不假SAFE/冷却短于尾音→全红;踩坑 JSON raw bytes 转义反斜杠致锚不命中→改解析JSON取字符串值。一手来源(2026-12-12):Amazon iAEC论文、US12033631B1自触发专利、京东JoyInside三模式、openWakeWord调优社区、腾讯五层过滤L4爆发封锁、HCI barge-in受限于AEC、HomeAssistant cooldown源码。诚实:KWS未上板属前瞻设计约束非现网故障;无公开定量门限抬升曲线各家经验调参;真AEC涉音频路由(B-5)需拍板;零板写零刷机零 intent;ship_verdict=NOT_SHIPPABLE 不变。"
+    },
+    {
+      "id": "duck-detector-npu",
+      "dir": "microduck-stable-motion",
+      "name": "板端NPU鸭子检测器落地判据",
+      "triggers": ["具身智能", "NPU", "duck-detector", "RK3566", "视觉检测", "rknn", "mediad"],
+      "access": "offline",
+      "entry": "md_duck_detector_npu_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_duck_detector_npu_judge.py --out $ROOT/.workbuddy/evidence/duck-detector-npu-judge-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_duck_detector_npu_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_duck_detector_npu_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_duck_detector_npu_judge.py --out $ROOT/.workbuddy/evidence/duck-detector-npu-judge-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/duck-detector-npu-judge-20261213.json",
+      "note": "2026-12-13 用户'完全授权+具身智能做到硬件最佳'。调研一手结论:RK3566 0.8TOPS跑不了VLA(SmolVLA 450M在67TOPS Orin单步50.8ms受带宽限);能落地的最佳具身=板端NPU视觉检测+轻量传感融合,参考Hiwonder WonderDuck(RK3566+PPO+ONNX 50Hz+RKNN YOLO)与Pollen官方duck_detector。真机落地(零刷机):配置[duck_detector]enabled=true(默认注释off)+重启mediad;NPU runtime librknnrt.so v2.3.2+driver0.9.8+dtb npu@okay+overlay npu-enable 全部已就绪(订正'NPU关闭'误判)。一手源码锚:detect.rs `.rknn`->NPU后端/REPORT_LOOKS=20@2Hz=10s报告周期/flat-out 95°C-408MHz故2Hz热限制/capture按需wake wait_active;robotd.toml threshold=0.35(INT8非概率)。写板踩坑:radxa SFTP无/etc写权限→sudo base64写;Windows write_text默认CRLF致全文件diff→强制newline='\\n'重写,diff仅367a368(+enabled=true)。验证:启动日志'duck detector on the npu';抓帧唤醒capture(asleep→active)后真出报告 looks=17+12=29帧 took_ms=34/32ms seen=0(空场正常)。判据自检9/9(含4负对照:cpu后端/无报告/错sha/不合理took_ms全红)+真判14/14 DUCK_DETECTOR_NPU_OK。诚实:证明配置启用+NPU加载+真推理报告,不证鸭子检出/准确率(需现场真鸭正对照);capture asleep是省电设计非故障;零板写到电机零intent零torque;ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2706,
+    "tool_criteria_current": 2729,
     "last_pass": "2026-12-12"
   },
   "common": {}

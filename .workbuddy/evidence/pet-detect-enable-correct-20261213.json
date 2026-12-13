@@ -1,0 +1,11 @@
+{
+  "collected_at_utc": "2026-12-13T06:47:46.249918+00:00",
+  "note": "纠正:robotd经systemd drop-in --params读/etc/robot/feetech-ft5/robotd.toml;mediad读/etc/robot/robotd.toml",
+  "feetech_orig_sha": "9a00a14d80311eeaa0651fef0f98cd5e74e5fb631cc732e234e43a6e6074914d",
+  "main_restored_sha": "67ceb72c71583c2fe9c4f05c0d6a161c13545c5e320d61ca95f4c15dcd889350",
+  "main_restored_ok": true,
+  "feetech_new_sha": "3adeaee358e3ff5eba258b89418342052b5fa996437231c07f5af0eb6fafb047",
+  "feetech_sha_match": true,
+  "feetech_diff": "41a42\n> \"pet_detect\" = true",
+  "robotd_active": "active"
+}

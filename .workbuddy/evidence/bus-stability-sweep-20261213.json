@@ -1,0 +1,1188 @@
+{
+  "collected_at_utc": "2026-12-13T06:11:50.630099+00:00",
+  "provenance": "BUS_STABILITY_READONLY_PROBE",
+  "robotd_journal": {
+    "out": "tor_max_c=\"18\" cpu_c=\"48\"\nDec 13 12:46:16 microduck robotd[1048]: 2026-12-13T04:46:16.347805Z  INFO robotd: control loop total=195316 hz=\"50.0\" missed=3 bus_drops=0 driving=false fallen=false battery_v=\"7.65\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 12:51:16 microduck robotd[1048]: 2026-12-13T04:51:16.688585Z  INFO robotd: control loop total=210333 hz=\"50.0\" missed=3 bus_drops=0 driving=false fallen=false battery_v=\"7.62\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 12:56:16 microduck robotd[1048]: 2026-12-13T04:56:16.887722Z  INFO robotd: control loop total=225343 hz=\"50.0\" missed=3 bus_drops=0 driving=false fallen=false battery_v=\"7.57\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:01:17 microduck robotd[1048]: 2026-12-13T05:01:17.348707Z  INFO robotd: control loop total=240366 hz=\"50.0\" missed=3 bus_drops=0 driving=false fallen=false battery_v=\"7.56\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:06:18 microduck robotd[1048]: 2026-12-13T05:06:18.008511Z  INFO robotd: control loop total=255399 hz=\"50.0\" missed=3 bus_drops=0 driving=false fallen=false battery_v=\"7.54\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:11:18 microduck robotd[1048]: 2026-12-13T05:11:18.468147Z  INFO robotd: control loop total=270422 hz=\"50.0\" missed=3 bus_drops=0 driving=false fallen=false battery_v=\"7.51\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:16:18 microduck robotd[1048]: 2026-12-13T05:16:18.948582Z  INFO robotd: control loop total=285446 hz=\"50.0\" missed=3 bus_drops=0 driving=false fallen=false battery_v=\"7.47\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:17:54 microduck robotd[1048]: 2026-12-13T05:17:54.081542Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 13, 14] consecutive=1 also=0\nDec 13 13:20:32 microduck robotd[1048]: 2026-12-13T05:20:32.801500Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read checksum error; missing IDs [11, 14] consecutive=1 also=0\nDec 13 13:21:19 microduck robotd[1048]: 2026-12-13T05:21:19.268260Z  INFO robotd: control loop total=300462 hz=\"50.0\" missed=5 bus_drops=2 driving=false fallen=false battery_v=\"7.46\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:26:19 microduck robotd[1048]: 2026-12-13T05:26:19.828165Z  INFO robotd: control loop total=315490 hz=\"50.0\" missed=5 bus_drops=0 driving=false fallen=false battery_v=\"7.44\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:31:20 microduck robotd[1048]: 2026-12-13T05:31:20.208214Z  INFO robotd: control loop total=330509 hz=\"50.0\" missed=5 bus_drops=0 driving=false fallen=false battery_v=\"7.41\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:36:20 microduck robotd[1048]: 2026-12-13T05:36:20.628587Z  INFO robotd: control loop total=345530 hz=\"50.0\" missed=5 bus_drops=0 driving=false fallen=false battery_v=\"7.37\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:41:21 microduck robotd[1048]: 2026-12-13T05:41:21.127777Z  INFO robotd: control loop total=360555 hz=\"50.0\" missed=5 bus_drops=0 driving=false fallen=false battery_v=\"7.35\" motor_max_c=\"18\" cpu_c=\"48\"\nDec 13 13:44:21 microduck robotd[1048]: 2026-12-13T05:44:21.901702Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [21, 24] consecutive=1 also=0\nDec 13 13:45:32 microduck robotd[1048]: 2026-12-13T05:45:32.961453Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 13] consecutive=1 also=0\nDec 13 13:46:21 microduck robotd[1048]: 2026-12-13T05:46:21.628481Z  INFO robotd: control loop total=375580 hz=\"50.0\" missed=7 bus_drops=2 driving=false fallen=false battery_v=\"7.29\" motor_max_c=\"18\" cpu_c=\"52\"\nDec 13 13:47:44 microduck robotd[1048]: 2026-12-13T05:47:44.802192Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [11, 12, 33] consecutive=1 also=0\nDec 13 13:49:56 microduck robotd[1048]: 2026-12-13T05:49:56.001554Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 13] consecutive=1 also=1\nDec 13 13:51:02 microduck robotd[1048]: 2026-12-13T05:51:02.561592Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [12, 34] consecutive=1 also=2\nDec 13 13:51:22 microduck robotd[1048]: 2026-12-13T05:51:22.208563Z  INFO robotd: control loop total=390609 hz=\"50.0\" missed=13 bus_drops=6 driving=false fallen=false battery_v=\"7.25\" motor_max_c=\"19\" cpu_c=\"52\"\nDec 13 13:52:13 microduck robotd[1048]: 2026-12-13T05:52:13.601793Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [11, 12, 33] consecutive=1 also=1\nDec 13 13:54:42 microduck robotd[1048]: 2026-12-13T05:54:42.721933Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [11, 33] consecutive=1 also=3\nDec 13 13:55:54 microduck robotd[1048]: 2026-12-13T05:55:54.402359Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 32] consecutive=1 also=5\nDec 13 13:56:22 microduck robotd[1048]: 2026-12-13T05:56:22.708147Z  INFO robotd: control loop total=405634 hz=\"50.0\" missed=25 bus_drops=12 driving=false fallen=false battery_v=\"7.18\" motor_max_c=\"18\" cpu_c=\"53\"\nDec 13 13:57:47 microduck robotd[1048]: 2026-12-13T05:57:47.041197Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 13] consecutive=1 also=1\nDec 13 13:59:41 microduck robotd[1048]: 2026-12-13T05:59:41.602062Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [12, 34] consecutive=1 also=2\nDec 13 14:00:45 microduck robotd[1048]: 2026-12-13T06:00:45.602088Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 32] consecutive=1 also=3\nDec 13 14:01:23 microduck robotd[1048]: 2026-12-13T06:01:23.167842Z  INFO robotd: control loop total=420657 hz=\"50.0\" missed=34 bus_drops=9 driving=false fallen=false battery_v=\"7.13\" motor_max_c=\"18\" cpu_c=\"52\"\nDec 13 14:02:21 microduck robotd[1048]: 2026-12-13T06:02:21.601437Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 13, 14] consecutive=1 also=0\nDec 13 14:03:35 microduck robotd[1048]: 2026-12-13T06:03:35.202006Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [11, 33] consecutive=1 also=2\nDec 13 14:04:52 microduck robotd[1048]: 2026-12-13T06:04:52.001606Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [12, 200] consecutive=1 also=0\nDec 13 14:06:23 microduck robotd[1048]: 2026-12-13T06:06:23.669153Z  INFO robotd: control loop total=435682 hz=\"50.0\" missed=43 bus_drops=9 driving=false fallen=false battery_v=\"7.08\" motor_max_c=\"18\" cpu_c=\"51\"\nDec 13 14:06:24 microduck robotd[1048]: 2026-12-13T06:06:24.161933Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [11, 14] consecutive=1 also=4\nDec 13 14:07:56 microduck robotd[1048]: 2026-12-13T06:07:56.321804Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [11, 33] consecutive=1 also=2\nDec 13 14:09:00 microduck robotd[1048]: 2026-12-13T06:09:00.541495Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [12, 34] consecutive=1 also=4\nDec 13 14:10:08 microduck robotd[1048]: 2026-12-13T06:10:08.802160Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 32] consecutive=1 also=0\nDec 13 14:11:19 microduck robotd[1048]: 2026-12-13T06:11:19.202118Z  WARN robotd: bus read failed error=bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 11, 12, 32] consecutive=1 also=0\nDec 13 14:11:24 microduck robotd[1048]: 2026-12-13T06:11:24.209775Z  INFO robotd: control loop total=450709 hz=\"50.0\" missed=54 bus_drops=11 driving=false fallen=false battery_v=\"7.04\" motor_max_c=\"17\" cpu_c=\"52\"\n",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "samples": [
+    {
+      "all_joints_fresh": true,
+      "cycle": 451858,
+      "joints": [
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 20,
+          "missing_total": 0,
+          "name": "left_hip_yaw",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 21,
+          "missing_total": 1,
+          "name": "left_hip_roll",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 22,
+          "missing_total": 0,
+          "name": "left_hip_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 23,
+          "missing_total": 0,
+          "name": "left_knee",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 24,
+          "missing_total": 1,
+          "name": "left_ankle",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 30,
+          "missing_total": 0,
+          "name": "neck_pitch",
+          "sample_age_ms": 4,
+          "volts": 6.9
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 31,
+          "missing_total": 0,
+          "name": "head_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 32,
+          "missing_total": 7,
+          "name": "head_yaw",
+          "sample_age_ms": 4,
+          "volts": 6.9
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 33,
+          "missing_total": 12,
+          "name": "head_roll",
+          "sample_age_ms": 4,
+          "volts": 6.9
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 34,
+          "missing_total": 13,
+          "name": "mouth",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 10,
+          "missing_total": 22,
+          "name": "right_hip_yaw",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 11,
+          "missing_total": 18,
+          "name": "right_hip_roll",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 12,
+          "missing_total": 20,
+          "name": "right_hip_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 13,
+          "missing_total": 17,
+          "name": "right_knee",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 14,
+          "missing_total": 6,
+          "name": "right_ankle",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        }
+      ],
+      "last_cycle_error": null,
+      "native_all_joints_fresh": true,
+      "partial_sample": false,
+      "partial_samples_total": 0,
+      "stale_joint_ids": [],
+      "status": "OK"
+    },
+    {
+      "all_joints_fresh": true,
+      "cycle": 451883,
+      "joints": [
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 20,
+          "missing_total": 0,
+          "name": "left_hip_yaw",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 21,
+          "missing_total": 1,
+          "name": "left_hip_roll",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 22,
+          "missing_total": 0,
+          "name": "left_hip_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 23,
+          "missing_total": 0,
+          "name": "left_knee",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 24,
+          "missing_total": 1,
+          "name": "left_ankle",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 30,
+          "missing_total": 0,
+          "name": "neck_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 31,
+          "missing_total": 0,
+          "name": "head_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 32,
+          "missing_total": 7,
+          "name": "head_yaw",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 33,
+          "missing_total": 12,
+          "name": "head_roll",
+          "sample_age_ms": 4,
+          "volts": 6.9
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 34,
+          "missing_total": 13,
+          "name": "mouth",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 10,
+          "missing_total": 22,
+          "name": "right_hip_yaw",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 11,
+          "missing_total": 18,
+          "name": "right_hip_roll",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 12,
+          "missing_total": 20,
+          "name": "right_hip_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 13,
+          "missing_total": 17,
+          "name": "right_knee",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 14,
+          "missing_total": 6,
+          "name": "right_ankle",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        }
+      ],
+      "last_cycle_error": null,
+      "native_all_joints_fresh": true,
+      "partial_sample": false,
+      "partial_samples_total": 0,
+      "stale_joint_ids": [],
+      "status": "OK"
+    },
+    {
+      "all_joints_fresh": true,
+      "cycle": 451909,
+      "joints": [
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 20,
+          "missing_total": 0,
+          "name": "left_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 21,
+          "missing_total": 1,
+          "name": "left_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 22,
+          "missing_total": 0,
+          "name": "left_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 23,
+          "missing_total": 0,
+          "name": "left_knee",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 24,
+          "missing_total": 1,
+          "name": "left_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 30,
+          "missing_total": 0,
+          "name": "neck_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 31,
+          "missing_total": 0,
+          "name": "head_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 32,
+          "missing_total": 7,
+          "name": "head_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 33,
+          "missing_total": 12,
+          "name": "head_roll",
+          "sample_age_ms": 5,
+          "volts": 6.9
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 34,
+          "missing_total": 13,
+          "name": "mouth",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 10,
+          "missing_total": 22,
+          "name": "right_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 11,
+          "missing_total": 18,
+          "name": "right_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 12,
+          "missing_total": 20,
+          "name": "right_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 13,
+          "missing_total": 17,
+          "name": "right_knee",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 14,
+          "missing_total": 6,
+          "name": "right_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        }
+      ],
+      "last_cycle_error": null,
+      "native_all_joints_fresh": true,
+      "partial_sample": false,
+      "partial_samples_total": 0,
+      "stale_joint_ids": [],
+      "status": "OK"
+    },
+    {
+      "all_joints_fresh": true,
+      "cycle": 451934,
+      "joints": [
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 20,
+          "missing_total": 0,
+          "name": "left_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 21,
+          "missing_total": 1,
+          "name": "left_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 22,
+          "missing_total": 0,
+          "name": "left_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 23,
+          "missing_total": 0,
+          "name": "left_knee",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 24,
+          "missing_total": 1,
+          "name": "left_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 30,
+          "missing_total": 0,
+          "name": "neck_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 31,
+          "missing_total": 0,
+          "name": "head_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 32,
+          "missing_total": 7,
+          "name": "head_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 33,
+          "missing_total": 12,
+          "name": "head_roll",
+          "sample_age_ms": 5,
+          "volts": 6.9
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 34,
+          "missing_total": 13,
+          "name": "mouth",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 10,
+          "missing_total": 22,
+          "name": "right_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 11,
+          "missing_total": 18,
+          "name": "right_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 12,
+          "missing_total": 20,
+          "name": "right_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 13,
+          "missing_total": 17,
+          "name": "right_knee",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 14,
+          "missing_total": 6,
+          "name": "right_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        }
+      ],
+      "last_cycle_error": null,
+      "native_all_joints_fresh": true,
+      "partial_sample": false,
+      "partial_samples_total": 0,
+      "stale_joint_ids": [],
+      "status": "OK"
+    },
+    {
+      "all_joints_fresh": true,
+      "cycle": 451959,
+      "joints": [
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 20,
+          "missing_total": 0,
+          "name": "left_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 21,
+          "missing_total": 1,
+          "name": "left_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 22,
+          "missing_total": 0,
+          "name": "left_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 23,
+          "missing_total": 0,
+          "name": "left_knee",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 24,
+          "missing_total": 1,
+          "name": "left_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 30,
+          "missing_total": 0,
+          "name": "neck_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 31,
+          "missing_total": 0,
+          "name": "head_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 32,
+          "missing_total": 7,
+          "name": "head_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 33,
+          "missing_total": 12,
+          "name": "head_roll",
+          "sample_age_ms": 5,
+          "volts": 6.9
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 34,
+          "missing_total": 13,
+          "name": "mouth",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 10,
+          "missing_total": 22,
+          "name": "right_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 11,
+          "missing_total": 18,
+          "name": "right_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 12,
+          "missing_total": 20,
+          "name": "right_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 13,
+          "missing_total": 17,
+          "name": "right_knee",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 14,
+          "missing_total": 6,
+          "name": "right_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        }
+      ],
+      "last_cycle_error": null,
+      "native_all_joints_fresh": true,
+      "partial_sample": false,
+      "partial_samples_total": 0,
+      "stale_joint_ids": [],
+      "status": "OK"
+    },
+    {
+      "all_joints_fresh": true,
+      "cycle": 451984,
+      "joints": [
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 20,
+          "missing_total": 0,
+          "name": "left_hip_yaw",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 21,
+          "missing_total": 1,
+          "name": "left_hip_roll",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 22,
+          "missing_total": 0,
+          "name": "left_hip_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 23,
+          "missing_total": 0,
+          "name": "left_knee",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 24,
+          "missing_total": 1,
+          "name": "left_ankle",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 30,
+          "missing_total": 0,
+          "name": "neck_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 31,
+          "missing_total": 0,
+          "name": "head_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 32,
+          "missing_total": 7,
+          "name": "head_yaw",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 33,
+          "missing_total": 12,
+          "name": "head_roll",
+          "sample_age_ms": 4,
+          "volts": 6.9
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 34,
+          "missing_total": 13,
+          "name": "mouth",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 10,
+          "missing_total": 22,
+          "name": "right_hip_yaw",
+          "sample_age_ms": 4,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 11,
+          "missing_total": 18,
+          "name": "right_hip_roll",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 12,
+          "missing_total": 20,
+          "name": "right_hip_pitch",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 13,
+          "missing_total": 17,
+          "name": "right_knee",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 14,
+          "missing_total": 6,
+          "name": "right_ankle",
+          "sample_age_ms": 4,
+          "volts": 7.1000000000000005
+        }
+      ],
+      "last_cycle_error": null,
+      "native_all_joints_fresh": true,
+      "partial_sample": false,
+      "partial_samples_total": 0,
+      "stale_joint_ids": [],
+      "status": "OK"
+    },
+    {
+      "all_joints_fresh": true,
+      "cycle": 452010,
+      "joints": [
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 20,
+          "missing_total": 0,
+          "name": "left_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 21,
+          "missing_total": 1,
+          "name": "left_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 22,
+          "missing_total": 0,
+          "name": "left_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 23,
+          "missing_total": 0,
+          "name": "left_knee",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 24,
+          "missing_total": 1,
+          "name": "left_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 30,
+          "missing_total": 0,
+          "name": "neck_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 31,
+          "missing_total": 0,
+          "name": "head_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 32,
+          "missing_total": 7,
+          "name": "head_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 33,
+          "missing_total": 12,
+          "name": "head_roll",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 34,
+          "missing_total": 13,
+          "name": "mouth",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 10,
+          "missing_total": 22,
+          "name": "right_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 11,
+          "missing_total": 18,
+          "name": "right_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 12,
+          "missing_total": 20,
+          "name": "right_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 13,
+          "missing_total": 17,
+          "name": "right_knee",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 14,
+          "missing_total": 6,
+          "name": "right_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        }
+      ],
+      "last_cycle_error": null,
+      "native_all_joints_fresh": true,
+      "partial_sample": false,
+      "partial_samples_total": 0,
+      "stale_joint_ids": [],
+      "status": "OK"
+    },
+    {
+      "all_joints_fresh": true,
+      "cycle": 452035,
+      "joints": [
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 20,
+          "missing_total": 0,
+          "name": "left_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 21,
+          "missing_total": 1,
+          "name": "left_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 22,
+          "missing_total": 0,
+          "name": "left_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 23,
+          "missing_total": 0,
+          "name": "left_knee",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 24,
+          "missing_total": 1,
+          "name": "left_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 30,
+          "missing_total": 0,
+          "name": "neck_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 31,
+          "missing_total": 0,
+          "name": "head_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 32,
+          "missing_total": 7,
+          "name": "head_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 33,
+          "missing_total": 12,
+          "name": "head_roll",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 34,
+          "missing_total": 13,
+          "name": "mouth",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 10,
+          "missing_total": 22,
+          "name": "right_hip_yaw",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 11,
+          "missing_total": 18,
+          "name": "right_hip_roll",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 12,
+          "missing_total": 20,
+          "name": "right_hip_pitch",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 13,
+          "missing_total": 17,
+          "name": "right_knee",
+          "sample_age_ms": 5,
+          "volts": 7.1000000000000005
+        },
+        {
+          "consecutive_missing": 0,
+          "feedback_fresh": true,
+          "id": 14,
+          "missing_total": 6,
+          "name": "right_ankle",
+          "sample_age_ms": 5,
+          "volts": 7.0
+        }
+      ],
+      "last_cycle_error": null,
+      "native_all_joints_fresh": true,
+      "partial_sample": false,
+      "partial_samples_total": 0,
+      "stale_joint_ids": [],
+      "status": "OK"
+    }
+  ],
+  "sock": "/run/robotd.sock"
+}

@@ -1,0 +1,12 @@
+{
+  "action": "enable_pet_detect",
+  "collected_at_utc": "2026-12-13T06:46:15.205314+00:00",
+  "target_sha256": "a1add8689f25da65b672f0cc0a232490f318c5928d72104566730cfa5768a567",
+  "change": "[audio] +pet_detect = true (1 line, LF)",
+  "revert": "sudo sed -i \"/^pet_detect = true$/d\" /etc/robot/robotd.toml && sudo systemctl restart robotd",
+  "pre_sha256": "67ceb72c71583c2fe9c4f05c0d6a161c13545c5e320d61ca95f4c15dcd889350",
+  "post_sha256": "a1add8689f25da65b672f0cc0a232490f318c5928d72104566730cfa5768a567",
+  "sha_match": true,
+  "diff": "311a312\n> pet_detect = true",
+  "robotd_active": "active"
+}

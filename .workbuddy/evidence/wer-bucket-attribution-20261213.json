@@ -1,0 +1,70 @@
+{
+  "wer_dir": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive",
+  "exists": true,
+  "reports": [
+    {
+      "event_type": "BlueScreen",
+      "event_time": "134416078665154209",
+      "boot_id": "325",
+      "params": {
+        "sig0": "9f",
+        "sig1": "4",
+        "sig2": "12c",
+        "sig3": "ffffbd02230ba040",
+        "sig4": "ffff970bd72ef620",
+        "sig5": "10_0_26300",
+        "sig6": "0_0",
+        "sig7": "768_1"
+      },
+      "bucket_id": "0x9F_4_PCI_ndis!ndisAcquireMiniportPnPEventLock",
+      "attribution": {
+        "raw": "0x9F_4_PCI_ndis!ndisAcquireMiniportPnPEventLock",
+        "bugcheck": "0x9F",
+        "subcode": 4,
+        "prefix": "PCI",
+        "fault_module": "ndis",
+        "fault_function": "ndisAcquireMiniportPnPEventLock",
+        "valid": true
+      },
+      "report_file": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\Kernel_9f_a719478a8eb443aed6e1edc59532a34cc44eef_00000000_cab_085b9527-1945-4b41-b194-018a51ac527f\\Report.wer"
+    },
+    {
+      "event_type": "BlueScreen",
+      "event_time": "134416054830692153",
+      "boot_id": "324",
+      "params": {
+        "sig0": "9f",
+        "sig1": "4",
+        "sig2": "12c",
+        "sig3": "ffff820740d02080",
+        "sig4": "fffff58866aef620",
+        "sig5": "10_0_26300",
+        "sig6": "0_0",
+        "sig7": "768_1"
+      },
+      "bucket_id": "0x9F_4_ndis!ndisAcquireMiniportPnPEventLock",
+      "attribution": {
+        "raw": "0x9F_4_ndis!ndisAcquireMiniportPnPEventLock",
+        "bugcheck": "0x9F",
+        "subcode": 4,
+        "prefix": null,
+        "fault_module": "ndis",
+        "fault_function": "ndisAcquireMiniportPnPEventLock",
+        "valid": true
+      },
+      "report_file": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\Kernel_9f_bf2e7fbfeb6d1c4188719a8b0f430c67f19b1a8_00000000_cab_d37144f0-93d5-4369-babe-c442bcd65908\\Report.wer"
+    }
+  ],
+  "summary": {
+    "report_count": 2,
+    "fault_modules": [
+      "ndis"
+    ],
+    "fault_functions": [
+      "ndisAcquireMiniportPnPEventLock"
+    ],
+    "consistent": true
+  },
+  "generated_utc": "2026-12-13T04:37:22.403492+00:00",
+  "tool": "md_wer_bucket_audit.py"
+}

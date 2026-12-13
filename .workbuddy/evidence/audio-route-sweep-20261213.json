@@ -1,0 +1,35 @@
+{
+  "aplay_l": {
+    "err": "",
+    "out": "null\n    Discard all samples (playback) or generate zero samples (capture)\nhw:CARD=rockchiphdmi0,DEV=0\n    rockchip-hdmi0, fe400000.i2s-i2s-hifi i2s-hifi-0\n    Direct hardware device without any conversions\nplughw:CARD=rockchiphdmi0,DEV=0\n    rockchip-hdmi0, fe400000.i2s-i2s-hifi i2s-hifi-0\n    Hardware device with all software conversions\ndefault:CARD=rockchiphdmi0\n    rockchip-hdmi0, fe400000.i2s-i2s-hifi i2s-hifi-0\n    Default Audio Device\nsysdefault:CARD=rockchiphdmi0\n    rockchip-hdmi0, fe400000.i2s-i2s-hifi i2s-hifi-0\n    Default Audio Device\ndmix:CARD=rockchiphdmi0,DEV=0\n    rockchip-hdmi0, fe400000.i2s-i2s-hifi i2s-hifi-0\n    Direct sample mixing device\nhw:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Direct hardware device without any conversions\nplughw:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Hardware device with all software conversions\ndefault:CARD=aic3104\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Default Audio Device\nsysdefault:CARD=aic3104\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Default Audio Device\ndmix:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Direct sample mixing device",
+    "rc": 0
+  },
+  "arecord_l": {
+    "err": "",
+    "out": "null\n    Discard all samples (playback) or generate zero samples (capture)\nhw:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Direct hardware device without any conversions\nplughw:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Hardware device with all software conversions\ndefault:CARD=aic3104\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Default Audio Device\nsysdefault:CARD=aic3104\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Default Audio Device\ndsnoop:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Direct sample snooping device",
+    "rc": 0
+  },
+  "asound_conf": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "captured_at_utc": "2026-12-13T06:12:05Z",
+  "collected_at_utc": "2026-12-13T06:12:04.941857+00:00",
+  "mic_openers": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "proc_audio": {
+    "err": "",
+    "out": "mediad      1064  0.0  2.9 1268860 29424 ?       Ssl  11:41   0:01 /opt/robot/feetech-ft5-r5/mediad",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "snd_devices": {
+    "err": "",
+    "out": "total 0\ndrwxr-xr-x  3 root root      200 Dec 12 22:59 .\ndrwxr-xr-x 18 root root     3880 Dec 12 22:59 ..\ndrwxr-xr-x  2 root root       80 Dec 12 22:00 by-path\ncrw-rw----  1 root audio 116,  3 Dec 12 22:59 controlC0\ncrw-rw----  1 root audio 116,  6 Dec 12 22:00 controlC1\ncrw-rw----  1 root audio 116,  2 Dec 12 22:59 pcmC0D0p\ncrw-rw----  1 root audio 116,  5 Dec 12 22:00 pcmC1D0c\ncrw-rw----  1 root audio 116,  4 Dec 12 22:00 pcmC1D0p\ncrw-rw----  1 root audio 116,  1 Dec 12 22:00 seq\ncrw-rw----  1 root audio 116, 33 Dec 12 22:00 timer",
+    "rc": 0
+  }
+}

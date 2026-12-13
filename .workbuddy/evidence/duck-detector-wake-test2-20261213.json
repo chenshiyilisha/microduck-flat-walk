@@ -1,0 +1,19 @@
+{
+  "collected_at_utc": "2026-12-13T06:38:54.455280+00:00",
+  "method": "hold capture active ~22s via robotctl frame every 1.5s",
+  "capture_states": [
+    "{\"active\":false,\"error\":null,\"status\":\"asleep\"}",
+    "{\"active\":true,\"error\":null,\"status\":\"active\"}",
+    "{\"active\":false,\"error\":null,\"status\":\"asleep\"}",
+    "{\"active\":true,\"error\":null,\"status\":\"active\"}",
+    "{\"active\":false,\"error\":null,\"status\":\"asleep\"}",
+    "{\"active\":true,\"error\":null,\"status\":\"active\"}",
+    "{\"active\":false,\"error\":null,\"status\":\"asleep\"}",
+    "{\"active\":true,\"error\":null,\"status\":\"active\"}",
+    "{\"active\":false,\"error\":null,\"status\":\"asleep\"}",
+    "{\"active\":false,\"error\":null,\"status\":\"asleep\"}",
+    "{\"active\":false,\"error\":null,\"status\":\"asleep\"}"
+  ],
+  "detector_log": "Dec 13 14:34:56 microduck mediad[71371]: 2026-12-13T06:34:56.251153Z  INFO mediad::detect: duck detector on the npu model=/opt/robot/detector/current/duck_detect.rknn api=2.3.2 (429f97ae6b@2025-04-09T09:09:27) driver=0.9.8\nDec 13 14:35:18 microduck mediad[72065]: 2026-12-13T06:35:18.533606Z  INFO mediad::detect: duck detector on the npu model=/opt/robot/detector/current/duck_detect.rknn api=2.3.2 (429f97ae6b@2025-04-09T09:09:27) driver=0.9.8\nDec 13 14:38:36 microduck mediad[72065]: 2026-12-13T06:38:36.009365Z  INFO mediad::detect: duck detector looks=17 seen=0 starved=2 took_ms=\"34.0\" total_looks=17 total_seen=0\nDec 13 14:38:51 microduck mediad[72065]: 2026-12-13T06:38:51.725183Z  INFO mediad::detect: duck detector looks=12 seen=0 starved=8 took_ms=\"32.4\" total_looks=29 total_seen=0\n",
+  "has_periodic_report": true
+}

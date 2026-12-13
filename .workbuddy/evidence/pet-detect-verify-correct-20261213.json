@@ -1,0 +1,6 @@
+{
+  "collected_at_utc": "2026-12-13T06:48:06.295547+00:00",
+  "marker_log": "Dec 13 14:47:54 microduck robotd[9343]: 2026-12-13T06:47:54.276753Z  WARN robotd: petting detection listening model=/opt/robot/daemon/current/models/pet_detect.onnx\n",
+  "health": "healthy True hz 50.01 bus_err 0 battery 7.99",
+  "pet_worker_listening": true
+}

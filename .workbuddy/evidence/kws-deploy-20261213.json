@@ -1,0 +1,10 @@
+{
+  "collected_at_utc": "2026-12-13T03:42:27.835793+00:00",
+  "deployed": true,
+  "remote_base": "/opt/robot/kws",
+  "runner_rc": 0,
+  "safety": "no autostart / no robotd / no torque / no intent / no config change",
+  "stage": "deploy",
+  "stderr": "",
+  "stdout_raw": "/opt/robot/kws:\ntotal 27912\ndrwxr-xr-x 3 radxa radxa     4096 Dec 13 11:42 .\ndrwxr-xr-x 9 root  root      4096 Dec 13 11:42 ..\n-rw-rw-r-- 1 radxa radxa       80 Dec 13 11:42 keywords.txt\n-rwxrwxr-x 1 radxa radxa 28466696 Dec 13 11:42 md-kws-worker\ndrwxr-xr-x 2 radxa radxa     4096 Dec 13 11:42 model\n-rw-rw-r-- 1 radxa radxa    64044 Dec 13 11:42 test_noise.wav\n-rw-rw-r-- 1 radxa radxa    32044 Dec 13 11:42 test_silence.wav\n\n/opt/robot/kws/model:\ntotal 5336\ndrwxr-xr-x 2 radxa radxa    4096 Dec 13 11:42 .\ndrwxr-xr-x 3 radxa radxa    4096 Dec 13 11:42 ..\n-rw-rw-r-- 1 radxa radxa  759829 Dec 13 11:42 decoder-epoch-13-avg-2-chunk-16-left-64.onnx\n-rw-rw-r-- 1 radxa radxa 4599656 Dec 13 11:42 encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx\n-rw-rw-r-- 1 radxa radxa   86629 Dec 13 11:42 joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx\n-rw-rw-r-- 1 radxa radxa    2191 Dec 13 11:42 tokens.txt\n"
+}

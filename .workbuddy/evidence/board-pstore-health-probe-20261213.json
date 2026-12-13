@@ -1,0 +1,5 @@
+{
+  "collected_at_utc": "2026-12-13T06:31:01.619912+00:00",
+  "stdout": "=== PSTORE CONTENT (sudo) ===\ntotal 0\ndrwxr-x---  2 root root 0 Dec 12 22:59 .\ndrwxr-xr-x 10 root root 0 Aug  4  2017 ..\n=== RAMOOPS in DTS ===\nramoops@110000\n,ramoops\n/reserved-memory/ramoops@110000\nramoops\n=== reserved-memory ===\nreserved-memory\n/reserved-memory\n/reserved-memory/drm-logo@0\n/reserved-memory/drm-cubic-lut@0\n/reserved-memory/ramoops@110000\n=== FULL HEALTH KEYS ===\n{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"battery\": {\"percent\": 17.704595109438117, \"volts\": 6.8832735217510095}, \"bus\": {\"consecutive_errors\": 0, \"startup_failures\": 0}, \"control_loop\": {\"achieved_hz\": 49.98112777590648, \"last_tick_age_ms\": 3, \"missed\": 85, \"target_hz\": 50.0, \"ticks\": 509849}, \"cpu_temp_c\": 55.0, \"cpu_throttle\": {\"khz\": 1800000, \"level\": 0, \"max_khz\": 1800000, \"max_level\": 6}, \"healthy\": true, \"imu\": {\"consecutive_stale_blocks\": 0, \"ready\": true, \"stale_blocks\": 0}, \"motors\": {\"hottest\": \"left_hip_yaw\", \"max_c\": 17.0, \"mean_c\": 15.133333333333333}}}\n",
+  "stderr": ""
+}

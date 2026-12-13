@@ -1,0 +1,16 @@
+{
+  "action": "enable_duck_detector_npu",
+  "collected_at_utc": "2026-12-13T06:34:43.623607+00:00",
+  "config_path": "/etc/robot/robotd.toml",
+  "target_sha256": "67ceb72c71583c2fe9c4f05c0d6a161c13545c5e320d61ca95f4c15dcd889350",
+  "change": "[duck_detector] +enabled = true (1 line)",
+  "revert": "sudo cp /etc/robot/robotd.toml.before-duckdetector /etc/robot/robotd.toml && sudo systemctl restart mediad",
+  "pre_sha256": "1363eb4474ca334b203255b0d3b196240939e703c639f6a18d32715314a3576f",
+  "backup": "-rw-r--r-- 1 root root 28323 Dec  2 22:02 /etc/robot/robotd.toml.before-duckdetector",
+  "post_sha256": "67ceb72c71583c2fe9c4f05c0d6a161c13545c5e320d61ca95f4c15dcd889350",
+  "sha_match": true,
+  "diff": "367a368\n> enabled = true",
+  "mediad_active": "active",
+  "fix_crlf_at": "2026-12-13T06:35:07.641958+00:00",
+  "diff_only_one_line": false
+}

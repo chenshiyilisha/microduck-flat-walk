@@ -1,0 +1,15 @@
+{
+  "bin_candidates": [],
+  "binaries": [],
+  "captured_at_epoch": 1797142329.8792574,
+  "collected_at_utc": "2026-12-13T06:12:09.128450+00:00",
+  "live_exe_path": null,
+  "note": "read-only; no write, no intent, no torque",
+  "provenance": "BOARD_FIRMWARE_VERSION_READONLY_PROBE",
+  "robotd_process_lines": [
+    "   1048 Sun Dec 13 11:41:07 2026 /opt/robot/fanhao/robotd --socket /run/robotd.sock --params /etc/robot/feetech-ft5/robotd.toml --port /dev/ttyS2",
+    "   1069 Sun Dec 13 11:41:07 2026 /opt/robot/feetech-ft5-r5/padd --socket /run/robotd.sock --config /etc/robot/feetech-ft5/robotd.toml --max-head 2.5 --input-settings /etc/robot/feetech-ft5/pad-settings.json"
+  ],
+  "runner_rc": 0,
+  "version_cli": "robotctl 0.15.1\n---\nbash: line 1: robotd: command not found"
+}

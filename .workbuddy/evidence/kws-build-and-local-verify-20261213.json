@@ -1,0 +1,65 @@
+{
+  "provenance": "KWS_BUILD_AND_LOCAL_VERIFY_20261213",
+  "kind": "OFFLINE_BUILD_EVIDENCE + LOCAL_WAV_NEGATIVE_CONTROL",
+  "verified": "2026-12-13",
+  "honesty": "本证据证明：(1) sherpa-onnx v2.0.4 静态库经 gh-proxy 镜像完整下载并 tar 校验；(2) KWS worker 交叉编译(aarch64)与本机编译(x86_64)均成功产出可执行二进制；(3) 本机 wav 模式负对照（静音/噪声均 KWS_NONE）证明模型加载+关键词解析+onnx 解码链可用且不误触发。不证明：真人喊唤醒词能被识别、板上音频采集链路、误唤醒率、功耗——这些须板上线 + 现场人声验证。ship_verdict=NOT_SHIPPABLE。",
+  "download": {
+    "channel": "https://gh-proxy.com/<original github release url> (curl --noproxy '*' -4)",
+    "reason": "会话代理 :47584 只放行国内(baidu 200/github 000 remote_ip=127.0.0.1)，GitHub 主站直连 DNS 轮询到 20.x 坏 IP 超时；release 资产 CDN(185.199.x) HEAD=200；gh-proxy.com 镜像实测可用支持 Range",
+    "aarch64": {"file": "sherpa-onnx-v2.0.4-linux-aarch64-static-lib.tar.bz2", "size": 23947180, "tar_ok": true},
+    "x64": {"file": "sherpa-onnx-v2.0.4-linux-x64-static-lib.tar.bz2", "size": 25417761, "tar_ok": true},
+    "scripts": ["download_libs_mirror.sh", "build_kws_worker.sh"],
+    "bugs_fixed": [
+      "download_libs_mirror.sh: 原两库共用一个 EXPECT_SIZE(23947180) 导致 x64(25417761) 空转 retry，改为按库分别设定",
+      "build_kws_worker.sh: 同样 EXPECT_SIZE 硬编码 bug，改为 case 分支按 ARCH 设定"
+    ]
+  },
+  "build_chain": {
+    "env_detected": "build.rs resolve_lib_dir(): SHERPA_ONNX_LIB_DIR 是存在目录即直接返回，跳过 ureq 下载（已核实源码 L114-126）",
+    "cargo": "WSL rustc 1.99.1，需 source ~/.cargo/env（PATH 问题非缺失），sys 源在 rsproxy.cn 镜像",
+    "link_error_fixed": "首次 aarch64 链接失败 cannot find -lstdc++：aarch64 sysroot 只有运行时 libstdc++.so.6，缺开发链接锚；装 libstdc++-13-dev-arm64-cross + 建 libstdc++.so 软链后通过（运行时有≠链接可用，举一反三）"
+  },
+  "binaries": {
+    "aarch64": {
+      "path": ".workbuddy/evidence/kws-worker-src/target/aarch64-unknown-linux-gnu/release/md-kws-worker",
+      "sha256": "e425cae2dad3fd14299fc3c38c86f42562c0a8d12716f25546207db3285a0f1f",
+      "size": 28466696,
+      "elf": "ELF 64-bit LSB pie executable, ARM aarch64, dynamically linked",
+      "needed": ["libstdc++.so.6", "libm.so.6", "libgcc_s.so.1", "libc.so.6"],
+      "needed_note": "均为板子 glibc 系统自带运行时库，无新增运行时依赖"
+    },
+    "x86_64": {
+      "path": ".workbuddy/evidence/kws-worker-src/target/release/md-kws-worker",
+      "sha256": "6b5ec2c4b690ff6a06504109fc286d2c990e72e107a554acdeb6de75519089ef",
+      "size": 32533848,
+      "used_for": "本机 wav 解码链验证"
+    }
+  },
+  "local_wav_verify": {
+    "keywords": ["小鸭小鸭", "小智同学"],
+    "keywords_oov": "0（由 md_kws_keywords_gen.py 用 g2p.dict 生成，selftest 8/8）",
+    "model": "modelscope-zh-en-3M int8 transducer (encoder/decoder/joiner/tokens)",
+    "negative_controls": [
+      {"wav": "test_silence.wav", "format": "16k mono 1s", "expect": "KWS_NONE", "got": "KWS_NONE", "rc": 0, "pass": true},
+      {"wav": "test_noise.wav", "format": "16k mono 2s", "expect": "KWS_NONE", "got": "KWS_NONE", "rc": 0, "pass": true}
+    ],
+    "what_proven": "模型加载+关键词解析+onnx 解码链可用，静音/噪声不误触发",
+    "what_not_proven": "真唤醒词识别（无本机 TTS/样例音频，且 TTS≠真人）、板上音频采集、误唤醒率、功耗"
+  },
+  "board_status": {
+    "host": "192.168.50.216",
+    "online": false,
+    "evidence": "ICMP 目标不可达 / ARP 无条目 / TCP 22+8790+8080 全 TimeoutError",
+    "deploy_blocked": true,
+    "deploy_scripts_ready": ["md_kws_deploy.py (deploy/verify/rollback)", "md_kws_verify_board.py"],
+    "safety": "部署脚本不设自启、不碰 robotd/torque/intent、不改配置、可 rollback"
+  },
+  "next_steps": [
+    "用户把板接上线/上电后确认 192.168.50.216 可达",
+    "md_kws_deploy.py --stage deploy 上传 worker+模型+关键词",
+    "md_kws_deploy.py --stage verify（wav 静音 KWS_NONE / live 读1帧不崩）",
+    "真人喊 小鸭小鸭/小智同学 现场验证命中率与误唤醒率（唯一正对照）"
+  ],
+  "safety": {"board_write": false, "flash": false, "intent": false, "torque": false, "sound": false, "autostart": false},
+  "ship_verdict": "NOT_SHIPPABLE"
+}

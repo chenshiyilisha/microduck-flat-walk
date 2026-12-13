@@ -1,0 +1,18 @@
+{
+  "collected_at_utc": "2026-12-13T03:43:58.220727+00:00",
+  "frames_seen": false,
+  "live_started": false,
+  "live_unbuffered": {
+    "err": "",
+    "out": "",
+    "rc": 124,
+    "sec": 7.0
+  },
+  "runner_rc": 0,
+  "wav_timing": {
+    "err": "",
+    "out": "{\"event\":\"KWS_NONE\",\"tag\":\"/opt/robot/kws/test_silence.wav\"}",
+    "rc": 0,
+    "sec": 9.4
+  }
+}

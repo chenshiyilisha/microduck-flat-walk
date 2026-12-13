@@ -1,0 +1,5 @@
+{
+  "collected_at_utc": "2026-12-13T06:35:41.043979+00:00",
+  "periodic_log": "Dec 13 14:34:56 microduck mediad[71371]: 2026-12-13T06:34:56.251153Z  INFO mediad::detect: duck detector on the npu model=/opt/robot/detector/current/duck_detect.rknn api=2.3.2 (429f97ae6b@2025-04-09T09:09:27) driver=0.9.8\nDec 13 14:35:18 microduck mediad[72065]: 2026-12-13T06:35:18.533606Z  INFO mediad::detect: duck detector on the npu model=/opt/robot/detector/current/duck_detect.rknn api=2.3.2 (429f97ae6b@2025-04-09T09:09:27) driver=0.9.8\n",
+  "thread": "  72065   72162 duck-detect      0.0 S<sl\n"
+}

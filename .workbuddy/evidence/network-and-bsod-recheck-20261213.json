@@ -1,0 +1,62 @@
+{
+  "provenance": "NETWORK_AND_BSOD_RECHECK_20261213",
+  "kind": "READ_ONLY_DIAGNOSIS",
+  "verified": "2026-12-13 12:00 GMT+8",
+  "user_report": "又断网了，重启电脑提示有故障",
+  "conclusion": "两个独立问题叠加：(1) 断网=会话代理假性断网（系统网络配置未变，同 12-13 上午归因）；(2) 重启故障=真蓝屏 0x9F DRIVER_POWER_STATE_FAILURE，系统级驱动电源状态问题，与断网无因果关系。",
+  "network_layer": {
+    "physical_icmp": {"target": "223.5.5.5", "result": "TTL=52 4ms 0% loss", "pass": true},
+    "dns": {"target": "baidu.com", "pass": true},
+    "wlan": {"ip": "192.168.50.106", "gw": "192.168.50.1", "link": "866.7Mbps", "status": "Up"},
+    "default_route": "0.0.0.0/0 via 192.168.50.1 (唯一，无 /1 split-tunnel 劫持)",
+    "domestic_tcp_direct": {"url": "https://www.baidu.com", "HTTP": 200, "ip": "153.3.238.28", "t": "0.197s", "pass": true},
+    "international_tcp_direct": {"url": "https://github.com", "HTTP": 000, "ip": "20.247.166.64", "note": "直连 DNS 轮询到 20.x 坏 IP 超时，非本次新现象"},
+    "session_proxy": {
+      "env": "HTTP_PROXY/HTTPS_PROXY=http://127.0.0.1:18254 (端口从上午 :26325→:47584→:18254 每次会话重启变化)",
+      "domestic_via_proxy": {"HTTP": 200, "ip": "127.0.0.1"},
+      "international_via_proxy": {"HTTP": 000, "note": "代理上游不通，假性断网根因"}
+    },
+    "verdict": "系统网络配置完全正常（ICMP/DNS/国内TCP/路由全通）。断网=会话代理上游不通导致的假性断网，与上午归因一致。未改任何系统网络配置。"
+  },
+  "bsod": {
+    "verdict": "真蓝屏，非假性",
+    "bugcheck": "0x0000009F DRIVER_POWER_STATE_FAILURE",
+    "params": "0x9F (0x4, 0x12c=300秒, thread, 0x...ef620)",
+    "param_meaning": "参数1=0x4 电源状态转换超时等待 PnP 子系统同步；参数2=0x12c=300秒超时阈值（微软官方文档确认）",
+    "official_doc": "https://learn.microsoft.com/zh-cn/windows-hardware/drivers/debugger/bug-check-0x9f--driver-power-state-failure",
+    "occurrences": [
+      {"time": "2026-12-11 21:35", "dump": "121126-24718-01.dmp"},
+      {"time": "2026-12-13 11:17", "dump": "121326-21140-01.dmp"},
+      {"time": "2026-12-13 11:57", "dump": "121326-24406-01.dmp"}
+    ],
+    "pattern": "三次 bugcheck 参数完全一致，参数4 尾数均 ef620（同一驱动对象可能性高）；两次在'用户正常重启(1074)后约6分钟'蓝屏（11:11重启→11:17崩；11:51重启→11:57崩）",
+    "pre_crash_events_common": [
+      "Hyper-V VmSwitch 端口配置还原失败 状态=找不到对象名 (FSE Switch, 4端口)",
+      "Intel(R) Platform License Manager Service 连接超时 45000ms",
+      "ipf_uf.exe (Intel Innovation Platform Framework, ipf_cpu.inf) 重置电源方案 GUID 8c5e...35c(高性能)",
+      "Windows Firewall 配置读取失败 (2042)",
+      "Kernel-PnP 219: \\Driver\\WUDFRd 加载失败 (Intel IPF Processor Participant)",
+      "Intel(R) PCI Express Root Port #13 - 7A34 设备状态 Unknown"
+    ],
+    "system_power_context": "S0 低电量待机(Modern Standby) + 虚拟机监控程序启用(Hyper-V) + Hyper-V 虚拟交换机(FSE Switch/FSE HostVnic)动态创建删除；快速启动已禁用(HiberbootEnabled=0)",
+    "suspects_not_verdict": [
+      "Hyper-V vmswitch (vmswitch.sys 版本 26100.amd64 Dec 4 2026) 端口还原竞争",
+      "Intel Innovation Platform Framework / ipf_uf.exe / WUDFRd 电源方案重置",
+      "Intel Platform License Manager Service 超时"
+    ],
+    "responsibility_boundary": "0x9F 参数1=0x4 按微软官方必须用 WinDbg 分析 dump（nt!TRIAGE_9F_PNP / 持有 PnP 锁线程）才能定责任驱动，不能仅凭事件时间相关断定。本机无 WinDbg/kd，dump 读取需管理员权限（沙箱不可提权，未绕过）。以上 suspects 为高度相关线索，非定论。",
+    "note_positive": "WUDFRd 事件219 按微软文档通常可安全忽略（UMDF 驱动重试即加载）；ipf_cpu.inf 驱动日期 2025-05 非新装；无法确认近期新增第三方驱动触发。"
+  },
+  "causality": {
+    "bsod_caused_by_my_work": "无证据。三次崩溃跨 12-11/12-13，参数完全一致，指向系统固有驱动电源状态问题；本机 KWS 编译/上板操作不涉及 Windows 内核 PnP/电源管理。不臆断归因。",
+    "network_caused_by_bsod": "重启导致会话代理端口变化(26325→47584→18254)，代理上游不通→假性断网。这是重启的间接后果，非蓝屏直接损坏网络。"
+  },
+  "recommendations": [
+    "断网：不需修系统；需要国际网络时另找可用通道（如 gh-proxy 镜像直连）或等会话代理上游恢复",
+    "蓝屏：需管理员权限用 WinDbg 打开 C:\\Windows\\Minidump\\121326-24406-01.dmp 执行 !analyze -v + dt nt!TRIAGE_9F_PNP 定位责任驱动（我无权读取dump，需用户手动或授权提权）",
+    "临时规避：S0 Modern Standby + Hyper-V 端口还原竞争，可尝试关闭 Hyper-V/WSL2 或更新 Intel 芯片组/IPF 驱动 + BIOS（需用户决定，涉及系统级改动，未擅自执行）",
+    "不要删 dump/跑注册表清理工具/装第三方'蓝屏修复'软件（微软明确不建议）"
+  ],
+  "safety": {"read_only": true, "system_network_changed": false, "driver_changed": false, "registry_changed": false, "permission_escalation": false},
+  "ship_verdict": "N/A (diagnosis only)"
+}

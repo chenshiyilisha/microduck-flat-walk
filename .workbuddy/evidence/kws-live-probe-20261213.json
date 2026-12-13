@@ -1,0 +1,18 @@
+{
+  "arecord_dsnoop": {
+    "err": "",
+    "out": "RC=0",
+    "rc": 0
+  },
+  "collected_at_utc": "2026-12-13T03:43:21.058663+00:00",
+  "decode_frames_seen": false,
+  "init_fail": false,
+  "live_started": false,
+  "notes": "live_started=arecord spawn 成功; decode_frames_seen=至少读满1帧并 decode; 静音环境预期 KWS_NONE",
+  "runner_rc": 0,
+  "worker_live": {
+    "err": "",
+    "out": "",
+    "rc": 124
+  }
+}
