@@ -1795,7 +1795,14 @@
       "id": "kws-acceptance",
       "dir": "microduck-stable-motion",
       "name": "KWS 验收四指标协议判据",
-      "triggers": ["KWS 验收", "误唤醒", "次24小时", "四指标", "DET", "唤醒率"],
+      "triggers": [
+        "KWS 验收",
+        "误唤醒",
+        "次24小时",
+        "四指标",
+        "DET",
+        "唤醒率"
+      ],
       "access": "offline",
       "entry": "md_kws_acceptance_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_acceptance_judge.py --out $ROOT/.workbuddy/evidence/kws-acceptance-20261212.json",
@@ -1811,7 +1818,14 @@
       "id": "cmd-firewall",
       "dir": "microduck-stable-motion",
       "name": "指令防火墙语义覆盖审计",
-      "triggers": ["指令防火墙", "令牌桶", "限速", "突变检测", "LOCKDOWN", "重放"],
+      "triggers": [
+        "指令防火墙",
+        "令牌桶",
+        "限速",
+        "突变检测",
+        "LOCKDOWN",
+        "重放"
+      ],
       "access": "offline",
       "entry": "md_cmd_firewall_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_cmd_firewall_judge.py --out $ROOT/.workbuddy/evidence/cmd-firewall-20261212.json",
@@ -1827,7 +1841,14 @@
       "id": "aec-selfwake",
       "dir": "microduck-stable-motion",
       "name": "AEC 自反馈回声冲突判据",
-      "triggers": ["AEC", "自唤醒", "回声", "barge-in", "播放期门控", "wake-greet"],
+      "triggers": [
+        "AEC",
+        "自唤醒",
+        "回声",
+        "barge-in",
+        "播放期门控",
+        "wake-greet"
+      ],
       "access": "offline",
       "entry": "md_aec_selfwake_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_aec_selfwake_judge.py --out $ROOT/.workbuddy/evidence/aec-selfwake-20261212.json",
@@ -1843,7 +1864,15 @@
       "id": "duck-detector-npu",
       "dir": "microduck-stable-motion",
       "name": "板端NPU鸭子检测器落地判据",
-      "triggers": ["具身智能", "NPU", "duck-detector", "RK3566", "视觉检测", "rknn", "mediad"],
+      "triggers": [
+        "具身智能",
+        "NPU",
+        "duck-detector",
+        "RK3566",
+        "视觉检测",
+        "rknn",
+        "mediad"
+      ],
       "access": "offline",
       "entry": "md_duck_detector_npu_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_duck_detector_npu_judge.py --out $ROOT/.workbuddy/evidence/duck-detector-npu-judge-20261213.json",
@@ -1859,7 +1888,16 @@
       "id": "embodied-behavior",
       "dir": "microduck-stable-motion",
       "name": "具身行为层设计判决",
-      "triggers": ["具身智能", "行为状态机", "环境声反应", "检测跟随", "SORT", "autonomous", "sound reaction", "brain"],
+      "triggers": [
+        "具身智能",
+        "行为状态机",
+        "环境声反应",
+        "检测跟随",
+        "SORT",
+        "autonomous",
+        "sound reaction",
+        "brain"
+      ],
       "access": "offline",
       "entry": "md_embodied_behavior_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_embodied_behavior_judge.py --out $ROOT/.workbuddy/evidence/embodied-behavior-design-20261213.json",
@@ -1875,7 +1913,17 @@
       "id": "sim2real-deploy",
       "dir": "microduck-training",
       "name": "sim2real训练→部署就绪度判据",
-      "triggers": ["具身智能训练", "sim2real", "强化学习部署", "ONNX Runtime版本", "策略对齐", "版本不匹配站不起来", "训练最佳实践", "PPO", "RK3566部署"],
+      "triggers": [
+        "具身智能训练",
+        "sim2real",
+        "强化学习部署",
+        "ONNX Runtime版本",
+        "策略对齐",
+        "版本不匹配站不起来",
+        "训练最佳实践",
+        "PPO",
+        "RK3566部署"
+      ],
       "access": "offline",
       "entry": "md_sim2real_deploy_readiness_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_sim2real_deploy_readiness_judge.py --out $ROOT/.workbuddy/evidence/sim2real-deploy-readiness-20261213.json",
@@ -1891,7 +1939,15 @@
       "id": "kws-wake-bridge",
       "dir": "microduck-stable-motion",
       "name": "KWS唤醒→发声转发编排判据",
-      "triggers": ["KWS", "语音唤醒", "小鸭小鸭", "小智同学", "wake bridge", "发声转发", "quack"],
+      "triggers": [
+        "KWS",
+        "语音唤醒",
+        "小鸭小鸭",
+        "小智同学",
+        "wake bridge",
+        "发声转发",
+        "quack"
+      ],
       "access": "offline",
       "entry": "md_kws_wake_bridge_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_wake_bridge_judge.py --out $ROOT/.workbuddy/evidence/kws-wake-bridge-20261213.json",
@@ -1907,7 +1963,18 @@
       "id": "visual-sensor-fusion",
       "dir": "microduck-stable-motion",
       "name": "视觉+传感器融合三层可行性判据",
-      "triggers": ["具身智能", "视觉融合", "自动避障", "自动跟随", "感知层", "决策层", "执行层", "举一反三", "SORT", "gaze"],
+      "triggers": [
+        "具身智能",
+        "视觉融合",
+        "自动避障",
+        "自动跟随",
+        "感知层",
+        "决策层",
+        "执行层",
+        "举一反三",
+        "SORT",
+        "gaze"
+      ],
       "access": "offline",
       "entry": "md_visual_sensor_fusion_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_visual_sensor_fusion_judge.py --out $ROOT/.workbuddy/evidence/visual-sensor-fusion-20261213.json",
@@ -1923,7 +1990,15 @@
       "id": "tof-avoidance-probe",
       "dir": "microduck-stable-motion",
       "name": "ToF 8x8感知+避障判决真机探针",
-      "triggers": ["ToF", "深度传感器", "避障", "感知层", "VL53L5CX", "tof.stream", "几何分区"],
+      "triggers": [
+        "ToF",
+        "深度传感器",
+        "避障",
+        "感知层",
+        "VL53L5CX",
+        "tof.stream",
+        "几何分区"
+      ],
       "access": "board-read",
       "entry": "md_tof_avoidance_probe_board.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_avoidance_probe_board.py --selftest",
@@ -1933,7 +2008,7 @@
         "真机探针": "上传板侧运行 --probe,证据拉回 .workbuddy/evidence/tof-avoidance-probe-20261213.json"
       },
       "evidence": ".workbuddy/evidence/tof-avoidance-probe-20261213.json",
-      "note": "2026-12-13 感知层真机落地。连/run/tofd/tof.sock订阅tof.stream读tof.frame(TofFrame{rows,cols,distance_mm[i16],status[u8]}行主序,status=ST VL53L5CX原始三态),几何分区(近身左/中/右+脚下地面)取有效距离最小值,避障仲裁(近障碍AVOID/感知超时STOP/否则IDLE)。自检6/6含负对照(测失败status不算障碍/坏帧拒/超时STOP)。真机实测:订阅accepted=true(sensor VL53L5CX/8x8/15Hz)证明通道与协议正确,但抓0帧——板journal显示传感器反复lost the sensor/stopped answering且14:47后静默1h+,当前ToF硬件层失效(与历史启动超时同源),非探针代码问题,verdict诚实标TOF_AVOIDANCE_PROBE_INCOMPLETE不假绿。t_ns新鲜度门正是为此设计。诚实:只读订阅不发光不发intent不碰torque不驱动舵机不写配置;分区阈值300mm/脚下2行工程初值须标定;零写板;ship_verdict=NOT_SHIPPABLE不变。"
+      "note": "2026-12-13 感知层真机落地。连/run/tofd/tof.sock订阅tof.stream读tof.frame(TofFrame{rows,cols,distance_mm[i16],status[u8]}行主序,status=ST VL53L5CX原始三态),几何分区(近身左/中/右+脚下地面)取有效距离最小值,避障仲裁(近障碍AVOID/感知超时STOP/否则IDLE)。自检8/8含负对照(测失败status不算障碍/坏帧拒/超时STOP)。真机实测:订阅accepted=true(sensor VL53L5CX/8x8/15Hz)证明通道与协议正确,但抓0帧——板journal显示传感器反复lost the sensor/stopped answering且14:47后静默1h+,当前ToF硬件层失效(与历史启动超时同源),非探针代码问题,verdict诚实标TOF_AVOIDANCE_PROBE_INCOMPLETE不假绿。t_ns新鲜度门正是为此设计。诚实:只读订阅不发光不发intent不碰torque不驱动舵机不写配置;分区阈值300mm/脚下2行工程初值须标定;零写板;ship_verdict=NOT_SHIPPABLE不变。 【2026-12-13根因诊断补强】新增 sensor_status()：一手据 tof/src/status.rs TofStreamResult::result()——accepted 永远 true 只表订阅有效，真实态在 sensor/unavailable；只读 accepted 会把\"传感器不存在\"误标订阅成功(假绿)。新增2负对照(accepted真但sensor空→online=False必红、sensor=VL53L5CX→online=True)。证据加 sensor_status 字段；传感器明确down时 verdict=TOF_AVOIDANCE_SENSOR_DOWN(仍不放绿)。一手根因时间线+两候选+现场三命令区分见 docs/active/microduck-ToF失效根因一手诊断-20261213.md；历史FULL_PASS(12-03)与真实帧(12-04)证明是退化失效非天生坏，12-03的device0x00是接错线总线拉死的表征。"
     }
   ],
   "gates": {

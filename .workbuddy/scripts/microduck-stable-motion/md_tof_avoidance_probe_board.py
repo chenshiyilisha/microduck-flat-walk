@@ -137,13 +137,44 @@ def selftest():
     bad = {"method": "tof.frame", "params": {"rows": 8, "cols": 8, "distance_mm": [1, 2]}}
     ck("bad_frame_rejected", parse_frame(bad) is None, "长度不符的坏帧被拒")
 
+    # 订阅状态提取：accepted=true 但无传感器 → online=False（负对照：假绿必红）
+    fake = {"result": {"accepted": True, "sensor": None,
+                       "unavailable": "device 0x00 revision 0x00, neither VL53L5CX nor VL53L8CX"}}
+    st_fake = sensor_status(fake)
+    ck("fake_accepted_not_online", st_fake["accepted"] and not st_fake["online"],
+       "accepted=true 但 sensor=None/unavailable≠空 ⇒ online=False（不假绿）")
+    real = {"result": {"accepted": True, "sensor": "VL53L5CX", "unavailable": None}}
+    ck("real_sensor_online", sensor_status(real)["online"],
+       "sensor=VL53L5CX 且无 unavailable ⇒ online=True")
+
     n = len(checks); ok = sum(1 for c in checks if c["ok"])
     return checks, ok, n
 
 
+def sensor_status(sub):
+    """从 tof.stream 订阅应答提取真实传感器状态。
+
+    一手依据（tof/src/status.rs TofStreamResult::result，板上同源 rev 1fa8438）：
+      accepted 永远为 true —— 只表示"订阅有效，帧来了会推给你"，不代表传感器在线。
+      sensor   有芯片才非空（如 'VL53L5CX'）；
+      unavailable 无芯片时给出原因（如 'device 0x00 revision 0x00...'）。
+    只读 accepted 会把"传感器不存在"误标成订阅成功（假绿），必须读这两个字段。
+    """
+    res = (sub or {}).get("result") or {}
+    sensor = res.get("sensor")
+    unavailable = res.get("unavailable")
+    return {
+        "accepted": bool(res.get("accepted", False)),
+        "sensor": sensor,
+        "unavailable": unavailable,
+        "online": bool(sensor) and not unavailable,
+    }
+
+
 def run_probe(n_frames, subscribe_timeout):
     """真机订阅 tof.sock 抓帧。返回证据 dict。"""
-    result = {"connected": False, "subscribe": None, "frames": [], "decisions": []}
+    result = {"connected": False, "subscribe": None, "sensor_status": None,
+              "frames": [], "decisions": []}
     s = None
     try:
         s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -152,6 +183,7 @@ def run_probe(n_frames, subscribe_timeout):
         result["connected"] = True
         sub = call(s, "tof.stream", {}, subscribe_timeout)
         result["subscribe"] = sub
+        result["sensor_status"] = sensor_status(sub)
         f = s.makefile("rb")
         s.settimeout(min(subscribe_timeout, 2.0))
         deadline = time.time() + subscribe_timeout
@@ -199,11 +231,19 @@ def main():
     if a.probe:
         r = run_probe(a.frames, a.timeout)
         checks, ok, n = selftest()
+        ss = r.get("sensor_status") or {}
+        # accepted=true 是订阅有效，不是传感器在线（status.rs 源码事实）。
+        # 传感器明确 down（unavailable 非空 / sensor 空）时给独立 verdict，但一律不放绿。
+        sensor_down = bool(ss) and not ss.get("online")
+        verdict = ("TOF_AVOIDANCE_PROBE_OK" if ok == n and r.get("connected")
+                   and r["n_frames"] > 0 else
+                   "TOF_AVOIDANCE_SENSOR_DOWN" if sensor_down else
+                   "TOF_AVOIDANCE_PROBE_INCOMPLETE")
         out = {
-            "verdict": ("TOF_AVOIDANCE_PROBE_OK" if ok == n and r.get("connected")
-                        and r["n_frames"] > 0 else "TOF_AVOIDANCE_PROBE_INCOMPLETE"),
+            "verdict": verdict,
             "date": "2026-12-13", "socket": TOF_SOCK,
             "selftest": "%d/%d" % (ok, n), "checks": checks,
+            "sensor_status": ss,
             "probe": r,
             "three_layers": {
                 "perception": "连tof.sock订阅流真读8×8深度(seq/at_us/t_ns+距离+status)",

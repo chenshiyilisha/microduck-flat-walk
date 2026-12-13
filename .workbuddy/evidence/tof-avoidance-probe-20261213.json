@@ -2,7 +2,7 @@
   "verdict": "TOF_AVOIDANCE_PROBE_INCOMPLETE",
   "date": "2026-12-13",
   "socket": "/run/tofd/tof.sock",
-  "selftest": "6/6",
+  "selftest": "8/8",
   "checks": [
     {
       "name": "zones_clear",
@@ -33,6 +33,16 @@
       "name": "bad_frame_rejected",
       "ok": true,
       "desc": "长度不符的坏帧被拒"
+    },
+    {
+      "name": "fake_accepted_not_online",
+      "ok": true,
+      "desc": "accepted=true 但 sensor=None/unavailable≠空 ⇒ online=False（不假绿）"
+    },
+    {
+      "name": "real_sensor_online",
+      "ok": true,
+      "desc": "sensor=VL53L5CX 且无 unavailable ⇒ online=True"
     }
   ],
   "probe": {
@@ -58,5 +68,12 @@
     "decision": "几何分区(近身左/中/右+脚下)+避障仲裁(近障碍AVOID/超时STOP/否则IDLE)",
     "execution": "本探针不执行; 转头/行走属物理需独立拍板(零位未重校+torque off)"
   },
-  "honesty": "只读订阅证明通道可用+判决可跑; 空场无实物, 检出率/误判率需现场验证; 分区距离阈值(300mm)/脚下带(2行)是工程初值须标定非一手定值; t_ns新鲜度门识别传感器lost/found抖动; 零intent零torque零舵机零写板。"
+  "honesty": "只读订阅证明通道可用+判决可跑; 空场无实物, 检出率/误判率需现场验证; 分区距离阈值(300mm)/脚下带(2行)是工程初值须标定非一手定值; t_ns新鲜度门识别传感器lost/found抖动; 零intent零torque零舵机零写板。",
+  "sensor_status": {
+    "accepted": true,
+    "sensor": "VL53L5CX",
+    "unavailable": null,
+    "online": true,
+    "note": "订阅应答时刻 tofd 状态为 up(sensor=VL53L5CX,无unavailable);但抓0帧、读超时。说明传感器曾被识别/加载过,卡在\"open后推不出帧\"(main.rs:349-379 data_ready/read_frame失败→status.down→重试),不同于12-03接错线总线拉死的device0x00(那次sensor=None且unavailable非空)。"
+  }
 }

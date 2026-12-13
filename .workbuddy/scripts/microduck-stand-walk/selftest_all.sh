@@ -2516,7 +2516,7 @@ else
 fi
 rm -f "$HERE"/_selftest_sr.log
 
-echo "===== 4.120 感知/决策/执行三层判据（KWS桥接8 + 视觉融合11 + ToF探针6 = 25）====="
+echo "===== 4.120 感知/决策/执行三层判据（KWS桥接8 + 视觉融合11 + ToF探针8 = 27）====="
 KB="$HERE/../microduck-stable-motion/md_kws_wake_bridge_judge.py"
 VJ="$HERE/../microduck-stable-motion/md_visual_sensor_fusion_judge.py"
 TP="$HERE/../microduck-stable-motion/md_tof_avoidance_probe_board.py"
@@ -2530,7 +2530,7 @@ TP="$HERE/../microduck-stable-motion/md_tof_avoidance_probe_board.py"
 # ToF传感器当前失效(14:47后静默)是真机现状,门禁只校验自检逻辑与证据落盘,不要求真机抓帧绿。
 if [ "$kb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest_kb.log" || \
    [ "$vj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 ALL_PASS' "$HERE/_selftest_vj.log" || \
-   [ "$tp_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_tp.log" || \
+   [ "$tp_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest_tp.log" || \
    ! grep -q '"verdict": "KWS_WAKE_BRIDGE_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-wake-bridge-20261213.json" || \
    ! grep -q '"verdict": "VISUAL_SENSOR_FUSION_JUDGE_OK"' "$CLI_ROOT/.workbuddy/evidence/visual-sensor-fusion-20261213.json" || \
    ! grep -q '"avoid_beats_follow"' "$CLI_ROOT/.workbuddy/evidence/visual-sensor-fusion-20261213.json" || \
@@ -2539,7 +2539,7 @@ if [ "$kb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest
   cat "$HERE"/_selftest_kb.log "$HERE"/_selftest_vj.log "$HERE"/_selftest_tp.log 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 25))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 27))
 fi
 rm -f "$HERE"/_selftest_kb.log "$HERE"/_selftest_vj.log "$HERE"/_selftest_tp.log
 
