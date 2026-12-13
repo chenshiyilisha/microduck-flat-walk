@@ -1,0 +1,62 @@
+{
+  "verdict": "TOF_AVOIDANCE_PROBE_INCOMPLETE",
+  "date": "2026-12-13",
+  "socket": "/run/tofd/tof.sock",
+  "selftest": "6/6",
+  "checks": [
+    {
+      "name": "zones_clear",
+      "ok": true,
+      "desc": "无障碍帧四区皆1000mm"
+    },
+    {
+      "name": "clear_idle",
+      "ok": true,
+      "desc": "无障碍→IDLE"
+    },
+    {
+      "name": "near_avoid",
+      "ok": true,
+      "desc": "近身200mm障碍→AVOID"
+    },
+    {
+      "name": "invalid_status_ignored",
+      "ok": true,
+      "desc": "测失败(zone)的50mm不算障碍"
+    },
+    {
+      "name": "stale_stop",
+      "ok": true,
+      "desc": "感知超时→STOP（独立安全）"
+    },
+    {
+      "name": "bad_frame_rejected",
+      "ok": true,
+      "desc": "长度不符的坏帧被拒"
+    }
+  ],
+  "probe": {
+    "connected": true,
+    "subscribe": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "accepted": true,
+        "cols": 8,
+        "hz": 15,
+        "rows": 8,
+        "sensor": "VL53L5CX"
+      }
+    },
+    "frames": [],
+    "decisions": [],
+    "error": "OSError: cannot read from timed out object",
+    "n_frames": 0
+  },
+  "three_layers": {
+    "perception": "连tof.sock订阅流真读8×8深度(seq/at_us/t_ns+距离+status)",
+    "decision": "几何分区(近身左/中/右+脚下)+避障仲裁(近障碍AVOID/超时STOP/否则IDLE)",
+    "execution": "本探针不执行; 转头/行走属物理需独立拍板(零位未重校+torque off)"
+  },
+  "honesty": "只读订阅证明通道可用+判决可跑; 空场无实物, 检出率/误判率需现场验证; 分区距离阈值(300mm)/脚下带(2行)是工程初值须标定非一手定值; t_ns新鲜度门识别传感器lost/found抖动; 零intent零torque零舵机零写板。"
+}

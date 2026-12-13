@@ -1886,12 +1886,60 @@
       },
       "evidence": ".workbuddy/evidence/sim2real-deploy-readiness-20261213.json",
       "note": "2026-12-13 用户'多查具身智能训练资料+走出一个最佳实践'。多源一手调研(domain_search 2路)+真机只读核证,固化 docs/active/microduck-具身智能训练与部署最佳实践-2026-12-13.md。一手来源:掘金Microduck部署手记(runtime 1.20.1<策略1.23.x→控制线程不进循环鸭子站不起来,三版本绑定+健康检查+自动回滚);CSDN地瓜(实机PID重整定/一阶低通/三层安全);CSDN量化(校准集须用轨迹分布,随机采样min-max失准);Parkour in the Wild arXiv2505.11164(蒸馏40-60%→RL微调80-95%,CNN-LSTM-MLP板载50Hz);小模型VLA handbook(SmolVLA≈5TOPS,RK3566 0.8-1TOPS跑不动)。真机一手:runtime libonnxruntime.so.1.28.0(≥1.23.x规避事故)、manifest schema_version=2/model_api=1/obs61/act14/50Hz、robotctl v37 vs robotd API v40(warning但health healthy→判WARN非BLOCKER)、板50Hz/7.75V。判据BLOCKER12项(runtime≥策略最低/schema/model_api/轨迹校准/只推理/急停+限位+电流+低通/nrmse≤0.4+gainΔ≥0.15+seeds≥3)+WARN1项(client/firmware API)。自检8/8含6组负对照(旧runtime/随机校准/开VLA/拆急停/拆低通/训练不达标必红)+API匹配去warn正对照,真判SIM2REAL_DEPLOY_READY_WITH_WARN(12/12 blocker绿+1 warn)。诚实:不声明已刷机/站立/听感/真鸭检出;训练数字以基线代入非本轮重训,真实重训需GPU+同仪器≥3seed;client/firmware判WARN是设计判据非一手定值;物理动作/零位重校现场拍板;ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "kws-wake-bridge",
+      "dir": "microduck-stable-motion",
+      "name": "KWS唤醒→发声转发编排判据",
+      "triggers": ["KWS", "语音唤醒", "小鸭小鸭", "小智同学", "wake bridge", "发声转发", "quack"],
+      "access": "offline",
+      "entry": "md_kws_wake_bridge_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_wake_bridge_judge.py --out $ROOT/.workbuddy/evidence/kws-wake-bridge-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_wake_bridge_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_wake_bridge_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_wake_bridge_judge.py --out $ROOT/.workbuddy/evidence/kws-wake-bridge-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-wake-bridge-20261213.json",
+      "note": "2026-12-13 用户'授权继续做+该落地的都落地'。KWS worker已上板(/opt/robot/kws sha e425cae2 与本地编译产物一致),wav/live全链路可用+静音零误唤醒(kws-onboard-final),其not_proven唯一缺动作项=联动接线(独立授权决定)。一手:sherpa官方kws文档(KWS=tiny ASR只解码给定关键词,beam search only trigger given keywords,threshold作用于decoded token sequence声学概率⇒鸭子自身单声quack不可能匹配'小鸭小鸭'音节,自触发风险与Noise/Voice能量检测本质不同);robotctl run_quack(main.rs:572-588)经robotd.sock发Chirp,板上实跑🦆;worker源码声明never talks to robotd/no intent/no torque。判据=收到KWS_HIT→是否转发quack的编排状态机,门控顺序enabled>not_hit>cooldown>latch,自检8/8含负对照(关闭必不转发/冷却内必不转发/latch不重复/none释放滞回/短语解码自触发免疫),真判KWS_WAKE_BRIDGE_OK。诚实:纯离线复刻+一手锚核对,真人喊唤醒能否命中仍UNVERIFIED需现场人声;cooldown8s工程初值需标定;只发声音不发intent不碰torque不驱动舵机;ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "visual-sensor-fusion",
+      "dir": "microduck-stable-motion",
+      "name": "视觉+传感器融合三层可行性判据",
+      "triggers": ["具身智能", "视觉融合", "自动避障", "自动跟随", "感知层", "决策层", "执行层", "举一反三", "SORT", "gaze"],
+      "access": "offline",
+      "entry": "md_visual_sensor_fusion_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_visual_sensor_fusion_judge.py --out $ROOT/.workbuddy/evidence/visual-sensor-fusion-20261213.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_visual_sensor_fusion_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_visual_sensor_fusion_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_visual_sensor_fusion_judge.py --out $ROOT/.workbuddy/evidence/visual-sensor-fusion-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/visual-sensor-fusion-20261213.json",
+      "note": "2026-12-13 用户'视觉和传感器结合功能(自动避障/自动跟随)多查资料+举一反三+感知决策执行三层强化'。多源一手调研(RK3566 0.8TOPS最可落地栈=YOLO11n INT8 NPU+8x8ToF几何+IMU姿态补偿+SORT跟踪+~4%帧预算几乎免费+规则状态机仲裁+50Hz ONNX策略;DeepSORT/ReID/DETR/单目深度不可行;Springer CanSat 8x8ToF+检测10/10精确0m;npu-bringup yolo11n mAP50 0.976)全部带URL+查证日期。板上一手查证三条现成通道真实可用性:duck_detector已启用bbox有坐标但无本地IPC(只推WebRTC,需改mediad);tof.sock存在(/run/tofd/tof.sock订正先前漏看)订阅accepted(VL53L5CX/8x8/15Hz)但传感器14:47后静默真机探针0帧;head_imu无消费者;robot.look只动头颈(源码单测);行走被摔机门禁止;autonomous.rs行为大脑缺失=parity最大gap。判据自检11/11:避障抢占跟随仲裁真值表(超时STOP)+三条通道真实边界+物理门+来源URL。诚实:本判据不执行物理;Empty场真目标检出/跟踪/避障效果需现场;SORT 2-4.5ms是推算未实测;ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "tof-avoidance-probe",
+      "dir": "microduck-stable-motion",
+      "name": "ToF 8x8感知+避障判决真机探针",
+      "triggers": ["ToF", "深度传感器", "避障", "感知层", "VL53L5CX", "tof.stream", "几何分区"],
+      "access": "board-read",
+      "entry": "md_tof_avoidance_probe_board.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_avoidance_probe_board.py --selftest",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_avoidance_probe_board.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_avoidance_probe_board.py --selftest",
+        "真机探针": "上传板侧运行 --probe,证据拉回 .workbuddy/evidence/tof-avoidance-probe-20261213.json"
+      },
+      "evidence": ".workbuddy/evidence/tof-avoidance-probe-20261213.json",
+      "note": "2026-12-13 感知层真机落地。连/run/tofd/tof.sock订阅tof.stream读tof.frame(TofFrame{rows,cols,distance_mm[i16],status[u8]}行主序,status=ST VL53L5CX原始三态),几何分区(近身左/中/右+脚下地面)取有效距离最小值,避障仲裁(近障碍AVOID/感知超时STOP/否则IDLE)。自检6/6含负对照(测失败status不算障碍/坏帧拒/超时STOP)。真机实测:订阅accepted=true(sensor VL53L5CX/8x8/15Hz)证明通道与协议正确,但抓0帧——板journal显示传感器反复lost the sensor/stopped answering且14:47后静默1h+,当前ToF硬件层失效(与历史启动超时同源),非探针代码问题,verdict诚实标TOF_AVOIDANCE_PROBE_INCOMPLETE不假绿。t_ns新鲜度门正是为此设计。诚实:只读订阅不发光不发intent不碰torque不驱动舵机不写配置;分区阈值300mm/脚下2行工程初值须标定;零写板;ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2770,
+    "tool_criteria_current": 2795,
     "last_pass": "2026-12-12"
   },
   "common": {}

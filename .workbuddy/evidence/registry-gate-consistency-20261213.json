@@ -1,10 +1,10 @@
 {
   "verdict": "REGISTRY_GATE_CONSISTENCY_OK",
   "mode": "real",
-  "registry_tools": 76,
-  "tools_examined": 76,
-  "registry_criteria": 2770,
-  "gate_toolcount_anchor": 76,
+  "registry_tools": 79,
+  "tools_examined": 79,
+  "registry_criteria": 2795,
+  "gate_toolcount_anchor": 79,
   "counts": {
     "PASS": 8,
     "FAIL": 0
@@ -13,12 +13,12 @@
     {
       "name": "gate_has_toolcount_anchor",
       "status": "PASS",
-      "detail": "gate_anchor=76"
+      "detail": "gate_anchor=79"
     },
     {
       "name": "toolcount_gate_matches_registry",
       "status": "PASS",
-      "detail": "gate=76 registry_expected=76"
+      "detail": "gate=79 registry_expected=79"
     },
     {
       "name": "tool_ids_unique",
@@ -43,7 +43,7 @@
     {
       "name": "criteria_positive",
       "status": "PASS",
-      "detail": "criteria=2770"
+      "detail": "criteria=2795"
     },
     {
       "name": "no_criteria_claim_conflict",

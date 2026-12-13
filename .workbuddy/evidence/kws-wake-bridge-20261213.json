@@ -1,0 +1,124 @@
+{
+  "verdict": "KWS_WAKE_BRIDGE_OK",
+  "date": "2026-12-13",
+  "kind": "KWS_HIT → quack(Chirp) 转发编排判据（纯离线复刻 + 一手锚核对）",
+  "n_ok": 8,
+  "n_checks": 8,
+  "checks": [
+    {
+      "name": "first_hit_forwards",
+      "ok": true,
+      "desc": "首次命中应转发一次并置 latch/时间戳"
+    },
+    {
+      "name": "disabled_never_forwards",
+      "ok": true,
+      "desc": "关闭时命中也绝不转发（opt-in/off=invisible）"
+    },
+    {
+      "name": "cooldown_blocks",
+      "ok": true,
+      "desc": "距上次转发 5s<8s 冷却，必不转发"
+    },
+    {
+      "name": "latch_blocks_repeat",
+      "ok": true,
+      "desc": "已 latch 的命中 burst 内不重复转发"
+    },
+    {
+      "name": "none_releases_latch",
+      "ok": true,
+      "desc": "KWS_NONE 应释放 latch，为下一次命中复位"
+    },
+    {
+      "name": "after_cooldown_forwards",
+      "ok": true,
+      "desc": "距上次 9s>=8s 冷却且未 latch，应再次转发"
+    },
+    {
+      "name": "phrase_decode_not_energy",
+      "ok": true,
+      "desc": "KWS=短语级 token 序列解码且 worker 不发 intent ⇒ 自身 quack 不会匹配'小鸭小鸭'"
+    },
+    {
+      "name": "board_sha_documented",
+      "ok": true,
+      "desc": "板级证据记录了与本地产物一致的 worker sha"
+    }
+  ],
+  "truth_table": [
+    {
+      "enabled": true,
+      "event": "KWS_HIT",
+      "forward": true,
+      "reason": "forward"
+    },
+    {
+      "enabled": true,
+      "event": "KWS_NONE",
+      "forward": false,
+      "reason": "not_hit_release_latch"
+    },
+    {
+      "enabled": false,
+      "event": "KWS_HIT",
+      "forward": false,
+      "reason": "disabled"
+    },
+    {
+      "enabled": false,
+      "event": "KWS_NONE",
+      "forward": false,
+      "reason": "disabled"
+    }
+  ],
+  "gating_order": "enabled > not_hit > cooldown > latch",
+  "default_cooldown_s": 8.0,
+  "cooldown_honesty": "8s 为工程保守初值，非一手定值，须现场标定（自身 quack 经 aic3104 回拾 + 真人重复喊话节流）",
+  "sources": {
+    "sherpa_kws_doc": {
+      "url": "https://k2-fsa.github.io/sherpa/onnx/kws/index.html",
+      "date": "2026-12-13",
+      "quote": "beam search decoder to make the system only trigger the given keywords; trigger threshold defines the minimum acoustic probability of decoded sequences (token sequences)",
+      "kind": "官方文档（KWS=短语级解码，非能量检测）"
+    },
+    "robotctl_quack": {
+      "url": "firmware/robotctl/src/main.rs:572-588 (本地同源树)",
+      "date": "2026-12-13",
+      "quote": "Client::connect_to(\"robotd\") ... Call::RobotSound(SoundParams{tag: Chirp, hold: None})",
+      "kind": "一手源码（quack 经 robotd.sock 发 Chirp 声音，板上实跑🦆）"
+    },
+    "kws_worker_safety": {
+      "url": ".workbuddy/evidence/kws-worker-src/src/main.rs:top",
+      "date": "2026-12-13",
+      "quote": "this binary NEVER talks to robotd / sends intent / writes config / touches torque",
+      "kind": "一手源码（worker 只读发声事件，接线到动作是本判据的独立层）"
+    },
+    "kws_onboard_final": {
+      "url": ".workbuddy/evidence/kws-onboard-final-20261213.json",
+      "date": "2026-12-13",
+      "quote": "worker on board sha e425cae2…, wav/live chain OK, silence zero false alarm; not_proven: 真人唤醒命中 + 与 wake-greet 联动(独立授权)",
+      "kind": "板级实测证据"
+    }
+  },
+  "what_is_proven": [
+    "转发编排门控状态机的正/负对照（关闭/冷却/latch/滞回/短语解码自触发免疫）",
+    "KWS 是短语级 token 序列解码而非能量检测（官方文档一手），自身 quack 不构成'小鸭小鸭'音节序列",
+    "robotctl quack 经 robotd.sock 发 Chirp 的 IPC 通路（源码锚 + 板上实跑🦆）"
+  ],
+  "what_is_not_proven": [
+    "真人喊'小鸭小鸭/小智同学'能否触发 KWS_HIT（唯一声学正对照，需现场人声）",
+    "板上常驻桥接后的真实误唤醒率与功耗（需长时统计/电流表）",
+    "转发发声的听感是否合适（需现场人耳）"
+  ],
+  "safety": {
+    "board_write": "无（本判据纯离线）",
+    "flash": false,
+    "intent": false,
+    "torque": false,
+    "servo": false,
+    "note": "转发仅发 robotctl quack(声音)；不发 intent/不碰 torque/不驱动舵机/不改配置/不刷机"
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "ship_verdict_reason": "真人声学正对照未闭环；本判据只证明编排逻辑正确，不证明真人唤醒命中或听感合格"
+}

@@ -1398,17 +1398,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-12 续：新增 kws-acceptance/cmd-firewall/aec-selfwake 三工具（A2/A5/A6），台账 70→73。
 # 2026-12-13 续：新增 duck-detector-npu 工具（板端NPU鸭子检测器落地判据），台账 73→74。
 # 2026-12-13 续：新增 embodied-behavior 工具（具身行为层设计判决），台账 74→75。
-# 2026-12-13 续：新增 sim2real-deploy 工具（训练→部署就绪度判据），台账 75→76。
+# 2026-12-13 续：新增 KWS桥接/视觉融合/ToF探针 三工具（感知决策执行三层），台账 76→79。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 76 tools（2026-12-13 续：新增 sim2real-deploy 工具，75→76）；
+# 真查询：台账 --list 必须含 79 tools（2026-12-13 续：新增 KWS桥接/视觉融合/ToF探针，76→79）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '76 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '79 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2515,6 +2515,33 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
 fi
 rm -f "$HERE"/_selftest_sr.log
+
+echo "===== 4.120 感知/决策/执行三层判据（KWS桥接8 + 视觉融合11 + ToF探针6 = 25）====="
+KB="$HERE/../microduck-stable-motion/md_kws_wake_bridge_judge.py"
+VJ="$HERE/../microduck-stable-motion/md_visual_sensor_fusion_judge.py"
+TP="$HERE/../microduck-stable-motion/md_tof_avoidance_probe_board.py"
+"$PY" -u "$KB" --selftest > "$HERE/_selftest_kb.log" 2>&1; kb_self_rc=$?
+"$PY" -u "$VJ" --selftest > "$HERE/_selftest_vj.log" 2>&1; vj_self_rc=$?
+"$PY" -u "$TP" --selftest > "$HERE/_selftest_tp.log" 2>&1; tp_self_rc=$?
+# 一手调研+板上查证固化的三层判据：
+# 感知层: duck_detector bbox有但无本地IPC / tof sock存在但传感器失效 / head_imu无消费者;
+# 决策层: 避障抢占跟随仲裁真值表(timestamp超时→STOP);
+# 执行层: robot.look只动头颈(物理需拍板), 行走被摔机风险门禁止; 行为大脑autonomous.rs缺失。
+# ToF传感器当前失效(14:47后静默)是真机现状,门禁只校验自检逻辑与证据落盘,不要求真机抓帧绿。
+if [ "$kb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_PASS' "$HERE/_selftest_kb.log" || \
+   [ "$vj_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 ALL_PASS' "$HERE/_selftest_vj.log" || \
+   [ "$tp_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_tp.log" || \
+   ! grep -q '"verdict": "KWS_WAKE_BRIDGE_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-wake-bridge-20261213.json" || \
+   ! grep -q '"verdict": "VISUAL_SENSOR_FUSION_JUDGE_OK"' "$CLI_ROOT/.workbuddy/evidence/visual-sensor-fusion-20261213.json" || \
+   ! grep -q '"avoid_beats_follow"' "$CLI_ROOT/.workbuddy/evidence/visual-sensor-fusion-20261213.json" || \
+   ! grep -q '"verdict": "TOF_AVOIDANCE_PROBE_INCOMPLETE"' "$CLI_ROOT/.workbuddy/evidence/tof-avoidance-probe-20261213.json"; then
+  echo "VISUAL_SENSOR_FUSION_GATE_FAIL kb=$kb_self_rc vj=$vj_self_rc tp=$tp_self_rc"
+  cat "$HERE"/_selftest_kb.log "$HERE"/_selftest_vj.log "$HERE"/_selftest_tp.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 25))
+fi
+rm -f "$HERE"/_selftest_kb.log "$HERE"/_selftest_vj.log "$HERE"/_selftest_tp.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

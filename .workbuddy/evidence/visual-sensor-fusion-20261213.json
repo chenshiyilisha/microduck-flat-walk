@@ -1,0 +1,216 @@
+{
+  "verdict": "VISUAL_SENSOR_FUSION_JUDGE_OK",
+  "date": "2026-12-13",
+  "kind": "视觉+传感器融合(避障/注视跟随)可行性判据 + 板上现成通道一手快照",
+  "n_ok": 11,
+  "n_checks": 11,
+  "checks": [
+    {
+      "name": "avoid_beats_follow",
+      "ok": true,
+      "desc": "近身有障碍+正在跟随 → 避障抢占(生存优先于任务)"
+    },
+    {
+      "name": "follow_when_clear",
+      "ok": true,
+      "desc": "无障碍+跟随激活 → 跟随"
+    },
+    {
+      "name": "avoid_without_follow",
+      "ok": true,
+      "desc": "有障碍无跟随 → 仍避障"
+    },
+    {
+      "name": "idle_when_nothing",
+      "ok": true,
+      "desc": "无障碍无任务 → idle"
+    },
+    {
+      "name": "stale_forces_stop",
+      "ok": true,
+      "desc": "感知超时 → 独立停(不依赖感知层保证安全)"
+    },
+    {
+      "name": "walking_blocked",
+      "ok": true,
+      "desc": "torque off+零位未重校 ⇒ 行走不可用(摔机风险)"
+    },
+    {
+      "name": "look_head_only",
+      "ok": true,
+      "desc": "robot.look 只动头颈(源码单测锚)，但物理动作仍需拍板"
+    },
+    {
+      "name": "bbox_no_local_ipc",
+      "ok": true,
+      "desc": "bbox 有坐标但无本地IPC ⇒ 注视跟随需改mediad(诚实边界)"
+    },
+    {
+      "name": "tof_socket_present_but_stale",
+      "ok": true,
+      "desc": "订正:socket存在(/run/tofd/tof.sock)订阅accepted,但传感器失效无帧(真机探针0帧)"
+    },
+    {
+      "name": "brain_missing",
+      "ok": true,
+      "desc": "行为大脑缺失=避障/跟随无决策层(官方最大gap)"
+    },
+    {
+      "name": "sources_have_urls",
+      "ok": true,
+      "desc": "所有一手结论带URL+查证日期"
+    }
+  ],
+  "arbitration_truth_table": [
+    {
+      "obstacle_near": false,
+      "following": false,
+      "sensor_stale": false,
+      "command": "IDLE",
+      "reason": "no_task_no_obstacle"
+    },
+    {
+      "obstacle_near": false,
+      "following": false,
+      "sensor_stale": true,
+      "command": "STOP",
+      "reason": "sensor_stale_timeout"
+    },
+    {
+      "obstacle_near": false,
+      "following": true,
+      "sensor_stale": false,
+      "command": "FOLLOW",
+      "reason": "follow_when_clear"
+    },
+    {
+      "obstacle_near": false,
+      "following": true,
+      "sensor_stale": true,
+      "command": "STOP",
+      "reason": "sensor_stale_timeout"
+    },
+    {
+      "obstacle_near": true,
+      "following": false,
+      "sensor_stale": false,
+      "command": "AVOID",
+      "reason": "avoidance_outpriority_over_follow"
+    },
+    {
+      "obstacle_near": true,
+      "following": false,
+      "sensor_stale": true,
+      "command": "STOP",
+      "reason": "sensor_stale_timeout"
+    },
+    {
+      "obstacle_near": true,
+      "following": true,
+      "sensor_stale": false,
+      "command": "AVOID",
+      "reason": "avoidance_outpriority_over_follow"
+    },
+    {
+      "obstacle_near": true,
+      "following": true,
+      "sensor_stale": true,
+      "command": "STOP",
+      "reason": "sensor_stale_timeout"
+    }
+  ],
+  "priority": "避障(生存) > 跟随(任务); 感知超时→STOP",
+  "board_channels": {
+    "duck_detector": {
+      "enabled": true,
+      "bbox_available": true,
+      "local_ipc": false,
+      "note": "NPU已启用14/14; bbox只在WebRTC peer, IPC无最近sighting RPC"
+    },
+    "tof_8x8": {
+      "protocol": true,
+      "socket_on_board": true,
+      "sensor_ranging": false,
+      "note": "订正: socket实为/run/tofd/tof.sock(子目录,先前ls /run/*.sock漏看),订阅应答accepted=true(VL53L5CX/8x8/15Hz);但板journal显示传感器反复lost/stopped answering且14:47后静默,真机探针抓0帧⇒当前无稳定深度流"
+    },
+    "head_imu": {
+      "protocol": true,
+      "consumer": false,
+      "note": "head_imu.stream定义存在但无消费者, 开了烧3.5-4.5%核"
+    },
+    "robot_look": {
+      "available": true,
+      "physical": true,
+      "moves_legs": false,
+      "note": "单测确认只动头颈; 仍是物理动作需独立拍板"
+    },
+    "walking": {
+      "available": false,
+      "physical": true,
+      "note": "torque off+零位未重校+无HOME ⇒ 摔机风险, 禁止"
+    },
+    "behavior_brain": {
+      "exists": false,
+      "note": "autonomous.rs 16状态机缺失=避障/跟随的大脑不存在"
+    }
+  },
+  "sources": {
+    "tracking_feasibility": {
+      "url": "https://github.com/AlexBodner/microduck-tracking/blob/main/benchmark/hardware-feasibility.md",
+      "date": "2026-12-13",
+      "quote": "SORT update 2.0-4.5ms; tracker adds ~4% frame budget; tracking effectively free once you have detection",
+      "kind": "一手基准（RK3566 跟踪器可行性）"
+    },
+    "runtime_arch": {
+      "url": "https://github.com/SaberOnGo/open-microduck/blob/main/docs/en/software/runtime-architecture.md",
+      "date": "2026-12-13",
+      "quote": "ToF depth processing = normal geometry/filtering code, not AI; camera images and raw 8x8 ToF not in 61-D locomotion input",
+      "kind": "一手架构文档"
+    },
+    "tospringer": {
+      "url": "https://link.springer.com/chapter/10.1007/978-3-032-28454-9_39",
+      "date": "2026-12-13",
+      "quote": "8x8 ToF(VL53L5CX) + SSD MobileNet detection, 10/10 trials exact 0m contact, better than vision-only",
+      "kind": "论文原文（多区ToF+视觉融合）"
+    },
+    "npu_bringup": {
+      "url": "https://github.com/mvanhorn/microduck/raw/refs/heads/main/docs/project/npu-bringup.md",
+      "date": "2026-12-13",
+      "quote": "yolo11n 320 INT8 150 frames mAP50 0.976; detector终点=state stream by behavior消费(本地behavior未接)",
+      "kind": "一手项目文档"
+    },
+    "autonomous_gap": {
+      "url": "firmware/docs/ideas/autonomous_behavior.md L3-6 (本地同源树)",
+      "date": "2026-12-13",
+      "quote": "autonomous.rs exists nowhere in the daemon; 16-state machine; biggest untracked gap in parity audit",
+      "kind": "一手源码文档"
+    }
+  },
+  "what_is_proven": [
+    "避障抢占跟随的优先级仲裁真值表(含感知超时停止)",
+    "板上感知通道的真实可用性(bbox无本地IPC/ToF无socket/head_imu无消费者)",
+    "robot.look只动头颈(源码单测)、行走被摔机风险门禁止",
+    "行为大脑autonomous.rs缺失=避障/跟随的决策层不存在(官方一手)"
+  ],
+  "what_is_not_proven": [
+    "真目标(NPU检出seen>0)→bbox→注视→robot.look的端到端跟随效果(空场+物理拍板)",
+    "ToF 8×8 真实深度流: socket存在且订阅accepted, 但传感器反复lost且14:47后静默, 真机探针0帧⇒当前无稳定深度(硬件层问题)",
+    "SORT 跟踪在本板 A55 上的实测延迟(2-4.5ms是Geekbench×25推算, 官方标未实测)"
+  ],
+  "landing_decision": {
+    "can_land_now_offline": "本判据+仲裁真值表+通道快照(工程决策可执行化)",
+    "needs_firmware": "bbox本地IPC(mediad加RPC)/ToF订阅(tofd socket)/行为大脑(autonomous状态机)",
+    "needs_physical_signoff": "robot.look转头、任何行走(零位重校+torque+HOME)",
+    "not_recommended": "DeepSORT/ReID/DETR/单目深度(0.8TOPS不可行), head_imu盲开(无消费者烧电)"
+  },
+  "safety": {
+    "board_write": false,
+    "flash": false,
+    "intent": false,
+    "torque": false,
+    "servo": false,
+    "note": "纯离线判据, 不驱动任何物理"
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "ship_verdict_reason": "避障/跟随的物理执行链(感知IPC+行为大脑+舵机)未打通, 零位未重校, 真目标/现场未验证"
+}
