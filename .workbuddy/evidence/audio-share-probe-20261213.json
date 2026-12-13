@@ -1,0 +1,43 @@
+{
+  "alsa_conf_has_dsnoop": {
+    "/etc/asound.conf": false,
+    "/usr/share/alsa/alsa.conf.d/50-asound.conf": false
+  },
+  "alsa_conf_snippets": {
+    "/etc/asound.conf": "",
+    "/usr/share/alsa/alsa.conf.d/50-asound.conf": ""
+  },
+  "aplay_l": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "**** List of CAPTURE Hardware Devices ****\ncard 1: aic3104 [aic3104], device 0: fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0 [fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0]\n  Subdevices: 0/1\n  Subdevice #0: subdevice #0"
+  },
+  "arecord_L": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "null\n    Discard all samples (playback) or generate zero samples (capture)\nhw:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Direct hardware device without any conversions\nplughw:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Hardware device with all software conversions\ndefault:CARD=aic3104\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Default Audio Device\nsysdefault:CARD=aic3104\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Default Audio Device\ndsnoop:CARD=aic3104,DEV=0\n    aic3104, fe430000.i2s-tlv320aic3x-hifi tlv320aic3x-hifi-0\n    Direct sample snooping device"
+  },
+  "arecord_process": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "66140   66104 arecord -D plughw:aic3104,0 -f S16_LE -r 16000 -c 1 -t raw"
+  },
+  "collected_at_utc": "2026-12-13T12:16:16.407851+00:00",
+  "dsnoop_test_open": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "ALSA lib pcm_dsnoop.c:567:(snd_pcm_dsnoop_open) unable to open slave\narecord: main:850: audio open error: Device or resource busy\nRC=1"
+  },
+  "kind": "AUDIO_CAPTURE_SHARE_PROBE_BOARD",
+  "robotd_audio_configs": [
+    {
+      "active_lines": [],
+      "path": "/etc/robot/feetech-ft5/robotd.toml"
+    },
+    {
+      "active_lines": [],
+      "path": "/etc/robot/robotd.toml"
+    }
+  ],
+  "runner_rc": 0
+}

@@ -1,0 +1,242 @@
+{
+  "kind": "AUDIO_CAPTURE_CONTENTION_ROOTCAUSE",
+  "verdict": "AUDIO_CONTENTION_ROOTCAUSE_OK",
+  "sources": [
+    {
+      "kind": "官方文档(一手)",
+      "url": "https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html",
+      "date": "2026-12-13",
+      "sha256": "74a08ff1952fb6d1c0cd120ba06b11fac755f138813193fd9dae07c9965d828f",
+      "claim": "dsnoop splits one capture stream to more / reading the shared capture buffer from many clients concurrently; slave(hw) 独占语义 + 客户端须同走 dsnoop"
+    },
+    {
+      "kind": "同源固件源码(一手)",
+      "path": ".upstream/control48-full/Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/robotd-params/src/lib.rs",
+      "sha256": "f24d987813ff90decc5288fbce1494f1e50956f8d3f07ac58cd62ceadbfb933b",
+      "date": "2026-12-13",
+      "claim": "capture_device() 给 playback device 拼 ,0 → plughw:aic3104,0；pet_detect 默认 false，板上显式 true 才 spawn"
+    },
+    {
+      "kind": "同源固件源码(一手)",
+      "path": ".upstream/control48-full/Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/robotd/src/main.rs",
+      "sha256": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
+      "date": "2026-12-13",
+      "claim": "pet worker spawn 条件 audio.enabled && pet_detect_resolved && model.exists；alsa_device=capture_device()"
+    },
+    {
+      "kind": "同源固件源码(一手)",
+      "path": ".upstream/control48-full/Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/pet-detect/src/worker.rs",
+      "sha256": "e4c50deb28795d86f032527bf58e7e95d119bd75e99a8f61cf8fcd79f21ad614",
+      "date": "2026-12-13",
+      "claim": "spawn_arecord 用 -D <device> plughw:aic3104,0；PetConfig 默认 alsa_device=plughw:aic3104,0"
+    },
+    {
+      "kind": "板上只读证据(一手)",
+      "path": ".workbuddy/evidence/audio-owner-tree-20261213.json",
+      "date": "2026-12-13",
+      "claim": "arecord PID 父链 66140→66104(/opt/robot/fanhao/robotd)→1，cgroup=system.slice/robotd.service；fuser 显示 root arecord 独占 /dev/snd/pcmC1D0c"
+    },
+    {
+      "kind": "板上只读证据(一手)",
+      "path": ".workbuddy/evidence/audio-share-probe-20261213.json",
+      "date": "2026-12-13",
+      "claim": "aic3104 Subdevices 0/1；dsnoop:CARD=aic3104,DEV=0 在 arecord 占用时 snd_pcm_dsnoop_open unable to open slave / Device or resource busy RC=1"
+    },
+    {
+      "kind": "板上只读证据(一手)",
+      "path": ".workbuddy/evidence/audio-config-source-20261213.json",
+      "date": "2026-12-13",
+      "claim": "robotd 实际读 /etc/robot/feetech-ft5/robotd.toml:42 显式 \"pet_detect\" = true；/etc/robot/robotd.toml 仍是注释默认"
+    }
+  ],
+  "facts": {
+    "arecord_child_of_robotd": true,
+    "arecord_in_robotd_cgroup": true,
+    "fuser_shows_arecord": true,
+    "single_capture_subdevice": true,
+    "dsnoop_busy": true,
+    "pet_detect_true_in_effective_cfg": true
+  },
+  "now_verdict": "CONTENTION_DIRECT_PLUGHW_EXCLUSIVE",
+  "now_reason": "存在 plughw/hw 直连独占 slave，多客户端不可共存",
+  "checks": [
+    {
+      "name": "sha_params",
+      "got": "f24d987813ff90decc5288fbce1494f1e50956f8d3f07ac58cd62ceadbfb933b",
+      "want": "f24d987813ff90decc5288fbce1494f1e50956f8d3f07ac58cd62ceadbfb933b",
+      "ok": true
+    },
+    {
+      "name": "sha_main",
+      "got": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
+      "want": "8bf5662db89056a2132354db07e1568f4404f0fc8742bea258edd4c9411cadc0",
+      "ok": true
+    },
+    {
+      "name": "sha_worker",
+      "got": "e4c50deb28795d86f032527bf58e7e95d119bd75e99a8f61cf8fcd79f21ad614",
+      "want": "e4c50deb28795d86f032527bf58e7e95d119bd75e99a8f61cf8fcd79f21ad614",
+      "ok": true
+    },
+    {
+      "name": "sha_alsa_doc",
+      "got": "74a08ff1952fb6d1c0cd120ba06b11fac755f138813193fd9dae07c9965d828f",
+      "want": "74a08ff1952fb6d1c0cd120ba06b11fac755f138813193fd9dae07c9965d828f",
+      "ok": true
+    },
+    {
+      "name": "frag_params_capture_append",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_params_capture_has_comma",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_params_default_device",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_params_pet_default_off",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_main_spawn_gate",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_main_spawn_alsa",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_worker_arecord_plughw",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_worker_arecord_cmd",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_worker_arecord_args",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_alsa_dsnoop_splits",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_alsa_dsnoop_concurrent",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "frag_alsa_dsnoop_type",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "fact_arecord_child_of_robotd",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "fact_arecord_in_robotd_cgroup",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "fact_fuser_shows_arecord",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "fact_single_capture_subdevice",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "fact_dsnoop_busy",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "fact_pet_detect_true_in_effective_cfg",
+      "got": true,
+      "want": true,
+      "ok": true
+    },
+    {
+      "name": "now_verdict",
+      "got": "CONTENTION_DIRECT_PLUGHW_EXCLUSIVE",
+      "want": "CONTENTION_DIRECT_PLUGHW_EXCLUSIVE",
+      "ok": true
+    },
+    {
+      "name": "rule_all_dsnoop",
+      "got": "SHAREABLE_VIA_DSNOOP",
+      "want": "SHAREABLE_VIA_DSNOOP",
+      "ok": true
+    },
+    {
+      "name": "rule_two_plughw",
+      "got": "CONTENTION_DIRECT_PLUGHW_EXCLUSIVE",
+      "want": "CONTENTION_DIRECT_PLUGHW_EXCLUSIVE",
+      "ok": true
+    },
+    {
+      "name": "rule_single_plughw",
+      "got": "SINGLE_EXCLUSIVE_OK",
+      "want": "SINGLE_EXCLUSIVE_OK",
+      "ok": true
+    },
+    {
+      "name": "rule_empty",
+      "got": "NO_CAPTURE_CLIENT",
+      "want": "NO_CAPTURE_CLIENT",
+      "ok": true
+    },
+    {
+      "name": "not_claim_fixed",
+      "got": false,
+      "want": false,
+      "ok": true
+    },
+    {
+      "name": "not_claim_shared",
+      "got": false,
+      "want": false,
+      "ok": true
+    }
+  ],
+  "n_pass": 29,
+  "n_checks": 29,
+  "n_fail": 0,
+  "honesty": "根因诊断 + ALSA 共存规则判据，非修复。现网 pet-worker(plughw:aic3104,0) 独占唯一 subdevice，KWS(dsnoop) 实测 Device busy。解开须二选一：①把 pet worker capture 改 dsnoop (robotd 固件改动,待拍板,且 device 基名与 playback 共用不能简单改) ②关掉 pet_detect (失去一级 SoundSentry 门控,与两级唤醒省电目标冲突)。均需现场验证。真人喊话正对照/误唤醒率/功耗仍 UNVERIFIED；零刷机零 intent 零物理门；ship_verdict=NOT_SHIPPABLE 不变。"
+}

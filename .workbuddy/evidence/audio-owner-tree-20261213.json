@@ -1,0 +1,59 @@
+{
+  "ancestor_trees": [
+    {
+      "ancestor_chain": [
+        {
+          "cgroup": "0::/system.slice/robotd.service",
+          "cmdline": "arecord -D plughw:aic3104,0 -f S16_LE -r 16000 -c 1 -t raw",
+          "pid": 66140,
+          "ppid": 66104,
+          "stat": {
+            "starttime": "333394",
+            "state": "S",
+            "stime": "337",
+            "utime": "3873"
+          }
+        },
+        {
+          "cgroup": "0::/system.slice/robotd.service",
+          "cmdline": "/opt/robot/fanhao/robotd --socket /run/robotd.sock --params /etc/robot/feetech-ft5/robotd.toml --port /dev/ttyS2",
+          "pid": 66104,
+          "ppid": 1,
+          "stat": {
+            "starttime": "333246",
+            "state": "S",
+            "stime": "28464",
+            "utime": "15100"
+          }
+        },
+        {
+          "cgroup": "0::/init.scope",
+          "cmdline": "/sbin/init",
+          "pid": 1,
+          "ppid": 0,
+          "stat": {
+            "starttime": "0",
+            "state": "S",
+            "stime": "3694",
+            "utime": "9880"
+          }
+        }
+      ],
+      "arecord_pid": 66140
+    }
+  ],
+  "arecord_pids": [
+    {
+      "cmdline": "arecord -D plughw:aic3104,0 -f S16_LE -r 16000 -c 1 -t raw",
+      "pid": 66140
+    }
+  ],
+  "collected_at_utc": "2026-12-13T12:14:41.480745+00:00",
+  "fuser_err": "",
+  "fuser_rc": 0,
+  "fuser_snd": "USER        PID ACCESS COMMAND\n/dev/snd/pcmC1D0c:   root      66140 F...m arecord",
+  "kind": "AUDIO_OWNER_TREE_BOARD",
+  "ps_snapshot": "333       1 systemd+ Sun Dec 13 18:20:47 2026 Ss   /usr/lib/systemd/systemd-resolved\n    334       1 systemd+ Sun Dec 13 18:20:47 2026 Ssl  /usr/lib/systemd/systemd-timesyncd\n    358       1 root     Sun Dec 13 18:20:48 2026 Ss   /usr/lib/systemd/systemd-udevd\n    360       1 systemd+ Sun Dec 13 18:20:48 2026 Ss   /usr/lib/systemd/systemd-networkd\n    523       1 root     Sun Dec 13 18:20:50 2026 Ss   /usr/lib/systemd/systemd-journald\n    647       1 message+ Sun Dec 13 18:20:52 2026 Ss   /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only\n    677       1 root     Sun Dec 13 18:20:52 2026 Ss   /usr/lib/systemd/systemd-logind\n   1045       1 mediad   Sun Dec 13 18:20:55 2026 S<sl /opt/robot/feetech-ft5-r5/mediad\n  66140   66104 root     Sun Dec 13 19:16:13 2026 S    arecord -D plughw:aic3104,0 -f S16_LE -r 16000 -c 1 -t raw\n 115558       1 radxa    Sun Dec 13 20:14:38 2026 Ss   /usr/lib/systemd/systemd --user\n 115579  115558 radxa    Sun Dec 13 20:14:39 2026 Ss   /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only",
+  "runner_rc": 0,
+  "systemctl_audio_units": "alsa-restore.service                        loaded    active   exited  Save/Restore Sound Card State\nalsa-state.service                          loaded    inactive dead    Manage Sound Card State (restore and store)\nbtd.service                                 loaded    active   running Robot BLE transport adapter\nconfigd.service                             loaded    active   running Robot config service (wifi, identity)\nduck-journal.service                        loaded    active   running Microduck 系统日志实时抄写到卡上（每秒写盘，拔电不丢）\nduck-rec.service                            loaded    active   running Microduck 上机测试记录（50 Hz 状态 + 每 0.5 s 电压、温度、WiFi、蓝牙；只读，每秒写盘）\nldconfig.service                            loaded    inactive dead    Rebuild Dynamic Linker Cache\nmd-wifi-qr.service                          loaded    active   running MicroDuck WiFi QR provisioning daemon (explicit trigger only)\nmediad.service                              loaded    active   running Robot media and WebRTC gateway\nmicroduck-setup.service                     loaded    inactive dead    Microduck R5 first-boot Wi-Fi onboarding (independent of robotd)\npadd.service                                loaded    active   running Robot gamepad intent client\nrobotd.service                              loaded    active   running Robot control daemon\ntofd.service                                loaded    active   running Robot head ToF sensor daemon\nupdaterd.service                            loaded    inactive dead    Robot update daemon"
+}
