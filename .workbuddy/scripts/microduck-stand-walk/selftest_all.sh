@@ -2967,7 +2967,7 @@ XBOR="$HERE/../microduck-toolbox/md_xbotics_borrow_judge.py"
 # 只做纯离线 selftest + facts 审计；不 clone 对仓、不改在跑训练、零板写。
 "$PY" -u "$XBOR" --selftest > "$HERE/_selftest_xbor.log" 2>&1; xbor_self_rc=$?
 "$PY" -u "$XBOR" --out "$HERE/_xbor_audit.json" > "$HERE/_xbor_audit_console.log" 2>&1; xbor_audit_rc=$?
-if [ "$xbor_self_rc" -ne 0 ] || ! grep -q 'selftest 33/33' "$HERE/_selftest_xbor.log" || \
+if [ "$xbor_self_rc" -ne 0 ] || ! grep -q 'SELFTEST PASS 33/33' "$HERE/_selftest_xbor.log" || \
    [ "$xbor_audit_rc" -ne 0 ] || \
    ! grep -q 'XBOTICS_BORROW_AUDIT_OK' "$HERE/_xbor_audit_console.log" || \
    ! grep -q '"verdict": "XBOTICS_BORROW_AUDIT_OK"' "$HERE/_xbor_audit.json"; then
