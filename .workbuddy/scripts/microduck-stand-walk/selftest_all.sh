@@ -1416,14 +1416,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 98 tools（2026-12-14 续19：新增 training-resume-plan，97→98）；
+# 真查询：台账 --list 必须含 99 tools（2026-12-14 续20：新增 pilot-verdict-chain，98→99）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 23/23 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '98 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '99 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -1852,9 +1852,11 @@ else
 fi
 rm -f "$HERE"/_selftest_cd.log "$HERE"/_cd_base.log
 
-echo "===== 4.86 训练杠杆判定：gain必须同nRMSE看/跨plant天花板不可复用/单seed不升级（selftest 9 + 三臂真判 3 = 12）====="
+echo "===== 4.86 训练杠杆判定：gain必须同nRMSE看/跨plant天花板不可复用/单seed不升级（selftest 14 + 三臂真判 3 = 17）====="
 TLJ="$HERE/../microduck-training/md_training_leverage_judge.py"
 SWROOT="$CLI_ROOT/microduck-software"
+# 2026-12-14 续20：judge 新增 judge_seed_variance()（方向性方差判据，selftest 9→14）；
+# 对称性试点卖点"降 seed 波动"此前未进判决链，本工具补上，CLI 见 --seed-gains。
 "$PY" -u "$TLJ" --selftest > "$HERE/_selftest_tlj.log" 2>&1; tlj_self_rc=$?
 "$PY" -u "$TLJ" \
   --freq-json "$SWROOT/out/plantFreq_kp5_v45.json" \
@@ -1866,19 +1868,24 @@ SWROOT="$CLI_ROOT/microduck-software"
 # Negative control through the real CLI: nRMSE-only "improvement" must be rejected.
 "$PY" -u "$TLJ" --arm "FALSE_GREEN:0.50:0.52:3:1.10:0.60" \
   > "$HERE/_tlj_neg.log" 2>&1; tlj_neg_rc=$?
-if [ "$tlj_self_rc" -ne 0 ] || ! grep -q 'selftest 9/9' "$HERE/_selftest_tlj.log" || \
+# 2026-12-14 续20：seed-gains 正对照——sym 臂逐-seed gain 更集中 => VARIANCE_REDUCED。
+"$PY" -u "$TLJ" --seed-gains 'GATE_SYM:0.40,0.45,0.50:0.47,0.48,0.49' \
+  > "$HERE/_tlj_var.log" 2>&1; tlj_var_rc=$?
+if [ "$tlj_self_rc" -ne 0 ] || ! grep -q 'selftest 14/14' "$HERE/_selftest_tlj.log" || \
    [ "$tlj_base_rc" -ne 0 ] || \
    ! grep -q 'HD1910_kp8_std_tight: TRAINING_LEVER_REJECTED' "$HERE/_tlj_base.log" || \
    ! grep -q 'XL330_std_tight_history: TRAINING_LEVER_REJECTED' "$HERE/_tlj_base.log" || \
    [ "$tlj_neg_rc" -ne 0 ] || \
-   ! grep -q 'FALSE_GREEN: TRAINING_LEVER_REJECTED' "$HERE/_tlj_neg.log"; then
-  echo "TRAINING_LEVER_GATE_FAIL self=$tlj_self_rc base=$tlj_base_rc neg=$tlj_neg_rc"
-  cat "$HERE"/_selftest_tlj.log "$HERE"/_tlj_base.log "$HERE"/_tlj_neg.log 2>&1
+   ! grep -q 'FALSE_GREEN: TRAINING_LEVER_REJECTED' "$HERE/_tlj_neg.log" || \
+   [ "$tlj_var_rc" -ne 0 ] || \
+   ! grep -q 'GATE_SYM-variance: VARIANCE_REDUCED' "$HERE/_tlj_var.log"; then
+  echo "TRAINING_LEVER_GATE_FAIL self=$tlj_self_rc base=$tlj_base_rc neg=$tlj_neg_rc var=$tlj_var_rc"
+  cat "$HERE"/_selftest_tlj.log "$HERE"/_tlj_base.log "$HERE"/_tlj_neg.log "$HERE"/_tlj_var.log 2>&1
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 12))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 17))
 fi
-rm -f "$HERE"/_selftest_tlj.log "$HERE"/_tlj_base.log "$HERE"/_tlj_neg.log
+rm -f "$HERE"/_selftest_tlj.log "$HERE"/_tlj_base.log "$HERE"/_tlj_neg.log "$HERE"/_tlj_var.log
 
 echo "===== 4.87 低电提示固件刷后核验（selftest 15 + 真证据 1 + 负对照 1 = 17）====="
 LBV="$HERE/../microduck-low-battery/md_lowbat_verify_board.py"
@@ -2935,6 +2942,24 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 31))
 fi
 rm -f "$HERE"/_selftest_trp.log "$HERE"/_selftest_trp_judge.log
+
+echo "===== 4.140 判决链一致性+事后自动判决（selftest 10 + 空摘要诚实拒绝真判 1 = 11）====="
+PVC="$HERE/../microduck-training/md_pilot_verdict_chain_judge.py"
+# 2026-12-14 续20：eval→summary→judge 数据契约审计 + 复用 judge 出完整判决。
+# 只做 selftest 与"未成型目录必须 EMPTY 拒绝"；绝不碰在跑训练的 summary/result。
+"$PY" -u "$PVC" --selftest > "$HERE/_selftest_pvc.log" 2>&1; pvc_self_rc=$?
+"$PY" -u "$PVC" --audit --evidence-dir "$CLI_ROOT/.workbuddy/evidence/symmetry-pilot-20261214" \
+  --suffix formal > "$HERE/_pvc_neg.log" 2>&1; pvc_neg_rc=$?
+if [ "$pvc_self_rc" -ne 0 ] || ! grep -q 'selftest 10/10' "$HERE/_selftest_pvc.log" || \
+   [ "$pvc_neg_rc" -ne 3 ] || \
+   ! grep -q 'SUMMARY_EMPTY_NOT_FORMED' "$HERE/_pvc_neg.log"; then
+  echo "PILOT_VERDICT_CHAIN_GATE_FAIL self=$pvc_self_rc empty_rc=$pvc_neg_rc"
+  cat "$HERE"/_selftest_pvc.log "$HERE"/_pvc_neg.log 2>&1
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
+fi
+rm -f "$HERE"/_selftest_pvc.log "$HERE"/_pvc_neg.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

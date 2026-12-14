@@ -1,0 +1,53 @@
+{
+  "actuator_ceiling": null,
+  "variances": [
+    {
+      "verdict": "VARIANCE_REDUCED",
+      "checks": [
+        {
+          "id": "base_enough_finite_seeds",
+          "pass": true,
+          "seeds": 3,
+          "min_seeds": 3
+        },
+        {
+          "id": "cand_enough_finite_seeds",
+          "pass": true,
+          "seeds": 3,
+          "min_seeds": 3
+        },
+        {
+          "id": "base_std_nonzero",
+          "pass": true,
+          "base_std": 0.04082482904638629
+        },
+        {
+          "id": "cand_std_lower",
+          "pass": true,
+          "base_std": 0.04082482904638629,
+          "cand_std": 0.008164965809277268,
+          "relative_reduction": 0.7999999999999998
+        }
+      ],
+      "failed": [],
+      "base_mean": 0.45,
+      "cand_mean": 0.48,
+      "base_std": 0.04082482904638629,
+      "cand_std": 0.008164965809277268,
+      "relative_reduction": 0.7999999999999998,
+      "seeds": 3,
+      "direction_only": true,
+      "caveat": "n=3 pstdev unstable; directional signal only, not a hard threshold. Paper variation was on return, not gain.",
+      "arm": "sym"
+    }
+  ],
+  "thresholds": {
+    "GAIN_MIN_DELTA": 0.15,
+    "NOISE_FLOOR": 0.05,
+    "NRMSE_MAX": 0.4,
+    "MIN_SEEDS": 3,
+    "GAIT_HZ": 1.89
+  },
+  "arms": [],
+  "ship_verdict": "NOT_SHIPPABLE"
+}

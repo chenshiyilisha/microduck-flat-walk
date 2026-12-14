@@ -1147,14 +1147,14 @@
       ],
       "access": "offline",
       "entry": "md_training_leverage_judge.py",
-      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_training_leverage_judge.py --freq-json $ROOT/microduck-software/out/plantFreq_kp5_v45.json --arm \"<name>:<base_gain>:<cand_gain>:<seeds>[:nrmse_b:nrmse_c][:no_ceiling]\"",
-      "selftest": "--selftest  (9/9, 含gain崩塌/nRMSE假绿/单seed/超天花板/跨plant天花板误用负对照)",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_training_leverage_judge.py [--freq-json $ROOT/microduck-software/out/plantFreq_kp5_v45.json] [--arm \"<name>:<base_gain>:<cand_gain>:<seeds>[:nrmse_b:nrmse_c][:no_ceiling]\"] [--seed-gains \"<name>:<base_gains_csv>:<cand_gains_csv>\"]",
+      "selftest": "--selftest  (14/14, 含gain崩塌/nRMSE假绿/单seed/超天花板/跨plant天花板误用负对照 + 5条seed方差正/负对照)",
       "common": {
         "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_training_leverage_judge.py --selftest",
         "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_training_leverage_judge.py --freq-json $ROOT/microduck-software/out/plantFreq_kp5_v45.json --arm HD1910_kp8_std_tight:0.506:0.257:1:1.240:0.663 --arm XL330_std_tight_history:0.623:0.773:1:::no_ceiling --out $ROOT/.workbuddy/evidence/training-leverage-verdict-20261212.json"
       },
       "evidence": ".workbuddy/evidence/training-leverage-verdict-20261212.json",
-      "note": "2026-12-12训练深度优化(多查资料)。一手依据:Hwangbo2019执行器模型是sim2real必要(理想模型一步都走不了);PACE2025先辨识再随机化;UAN2025命令7s采样+2-5s线性插值/观测H=10/lag0-6步;mjlab track_linear_velocity=exp(-err²/std²);本项目plantFreq_kp5_v45(kp5/v4.5 free-shaft关节幅频:1Hz gain0.69/1.89Hz 0.439/2.5Hz 0.333,duty_sat=0)与probe_kp5_bandwidth(slew+duty是reward改不动的硬上限)。关键翻案:①\"训练命令没见过时变\"假设被period=5s相位滞后0°部分证伪——慢周期跟得住相位,失败是静态欠增益gain0.5(period0也0.506);②XL330 std0.3162→0.2 ratio0.623→0.773有效,但HD1910 kp8同样收紧std反而gain0.49→0.25崩塌=符号相反⇒瓶颈在BAM执行器物理不在奖励;③plant_spec旧caveat\"~170ms纯延迟\"已被phase_gap_vs_load订正为训练电压域11-17.5ms,落delay带15-30ms内,延迟已覆盖。结论:软件侧(调std/换L1/改命令分布)在kp8 plant已到物理天花板,再训只会假绿;真正杠杆是执行器层(kp/带宽/硬件)=写板或换件门,须独立拍板。真判三臂均REJECTED。selftest9/9,门禁§4.86(+12=2172),零板写,ship_verdict=NOT_SHIPPABLE。"
+      "note": "2026-12-12训练深度优化(多查资料)。一手依据:Hwangbo2019执行器模型是sim2real必要(理想模型一步都走不了);PACE2025先辨识再随机化;UAN2025命令7s采样+2-5s线性插值/观测H=10/lag0-6步;mjlab track_linear_velocity=exp(-err²/std²);本项目plantFreq_kp5_v45(kp5/v4.5 free-shaft关节幅频:1Hz gain0.69/1.89Hz 0.439/2.5Hz 0.333,duty_sat=0)与probe_kp5_bandwidth(slew+duty是reward改不动的硬上限)。关键翻案:①\"训练命令没见过时变\"假设被period=5s相位滞后0°部分证伪——慢周期跟得住相位,失败是静态欠增益gain0.5(period0也0.506);②XL330 std0.3162→0.2 ratio0.623→0.773有效,但HD1910 kp8同样收紧std反而gain0.49→0.25崩塌=符号相反⇒瓶颈在BAM执行器物理不在奖励;③plant_spec旧caveat\"~170ms纯延迟\"已被phase_gap_vs_load订正为训练电压域11-17.5ms,落delay带15-30ms内,延迟已覆盖。结论:软件侧(调std/换L1/改命令分布)在kp8 plant已到物理天花板,再训只会假绿;真正杠杆是执行器层(kp/带宽/硬件)=写板或换件门,须独立拍板。真判三臂均REJECTED。selftest9/9,门禁§4.86(+12=2172),零板写,ship_verdict=NOT_SHIPPABLE。2026-12-14续20新增judge_seed_variance():对称性试点卖点「降seed波动」此前未进判决链(judge只收标量gain+seed个数),补方向性方差判决——论文ICRA2024 variation是return的seed间std非gain,降幅阈值无一手定值故只判方向不设硬门;防假绿:n<3/NaN/base_std=0全UNVERIFIED。selftest14/14,篡改reduced恒True必红。"
     },
     {
       "id": "proxy-download",
@@ -2503,12 +2503,39 @@
       },
       "evidence": ".workbuddy/evidence/training-resume-plan-judge-20261214.json",
       "note": "2026-12-14 一手查证固化：CLI --help 真跑确认 --agent.resume/--agent.load-run/--agent.load-checkpoint；checkpoint 存 actor/critic/optimizer/RND/iter(ppo.py:432-442)+common_step_counter(mjlab/rl/runner.py:67-81)；learn() 是 total_it=start_it+N(on_policy_runner.py:77-79)，续训必须传剩余迭代，传原总数会冲到5500。CLI 扫实验下所有 run 目录取最高 iter ckpt（防崩溃留空新目录掩盖真 ckpt），三态 verdict=START_FRESH_PLAN_READY / RESUME_PLAN_READY / ALREADY_COMPLETE_SKIP，输出可直接复制的 argv+shell_cmd。真跑：selftest13/13、audit18/18、真实 formal s11 从 model_500 算剩4500。负对照：把剩余迭代改回总数→SELFTEST FAIL 3/13 rc=1。边界：adaptive-KL lr 本体不入 ckpt，续训首次 KL 从1e-3起算；rollout缓冲不存；TensorBoard新run曲线不连续；续训腿非位级等价。纯离线零GPU调用零训练启动零板写，ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "pilot-verdict-chain",
+      "dir": ".workbuddy/scripts/microduck-training",
+      "name": "对称性试点判决链一致性审计+事后自动判决（eval→summary→judge，复用judge算法不复制）",
+      "triggers": [
+        "判决链",
+        "试点判决",
+        "training跑完怎么判",
+        "6组结果怎么判",
+        "gain_std",
+        "seed方差",
+        "降波动",
+        "summary和judge对不上",
+        "试点结算"
+      ],
+      "access": "offline",
+      "entry": "md_pilot_verdict_chain_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_verdict_chain_judge.py --audit --evidence-dir $ROOT/.workbuddy/evidence/symmetry-pilot-20261214 --suffix formal [--freq-json $ROOT/microduck-software/out/plantFreq_kp5_v45.json] [--out $ROOT/.workbuddy/evidence/<name>.json]",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_verdict_chain_judge.py --selftest  (10/10, 含formed语义/哨兵gain/键缺失/summary串臂篡改必红)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_verdict_chain_judge.py --selftest",
+        "未成型拒绝": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_verdict_chain_judge.py --audit --evidence-dir $ROOT/.workbuddy/evidence/symmetry-pilot-20261214 --suffix formal  (rc=3 SUMMARY_EMPTY_NOT_FORMED)",
+        "全部跑完判决": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_verdict_chain_judge.py --audit --evidence-dir $ROOT/.workbuddy/evidence/symmetry-pilot-20261214 --suffix formal --freq-json $ROOT/microduck-software/out/plantFreq_kp5_v45.json --out $ROOT/.workbuddy/evidence/pilot-verdict-formal-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/pilot-verdict-chain-selftest-20261214.json",
+      "note": "2026-12-14续20一手固化：发现判决链缺口——run_symmetry_pilot的summary.json算了gain_mean/gain_std但到PILOT_DONE就结束、没喂judge;judge只收标量gain+seed个数无方差判据,对称性核心卖点(ICRA2024降seed波动)没进判决链。独立事后判决器(不改在跑脚本,bash逐行读改文件会扰动循环),只读落盘证据。数据契约审计:result字段齐全/formed语义(gain>0且有ckpt)/formed时nrmse+period有限/gain=-1哨兵不混入/summary.gains等于各臂formed result的gain(不多不少不串臂)/各臂≥3seed/三态verdict拒绝也是有效信息。复用J.judge_arm+J.judge_seed_variance不复制算法:gain用gain_mean、variance用逐seed gains[]。真跑:selftest10/10、篡改formed语义或summary匹配必红、当前空summary诚实报SUMMARY_EMPTY_NOT_FORMED rc=3(不假造判决)。边界:variance方向性(paper variation是return非gain)、base s11续训腿NON_BIT_EXACT_ADAPTIVE_LR须披露、训练未跑完不能判决。零GPU零训练启动零板写,ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3335,
+    "tool_criteria_current": 3352,
     "last_pass": "2026-12-14"
   },
   "common": {}
