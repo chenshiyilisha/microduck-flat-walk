@@ -1,0 +1,39 @@
+{
+  "asof": "2026-12-14T13:32+08:00",
+  "action": "USER_CHOSE_SWITCH_TO_NEW_SCRIPT_RESUME",
+  "operator": {
+    "old_pid_tree_terminated": [20140, 33004, 25056, 5152, 33876],
+    "gpu_training_pid_released": 33876,
+    "new_background_task": "oq0DQb",
+    "logs_backed_up": [
+      ".workbuddy/evidence/symmetry-pilot-20261214/train_base_s11-pre-resume.log",
+      ".workbuddy/evidence/symmetry-pilot-20261214/pilot-pre-resume.log"
+    ]
+  },
+  "old_run": {
+    "experiment": "sympilot_base_s11_formal",
+    "run_dir": "2026-12-14_12-20-40_velocity",
+    "last_checkpoint": "model_1000.pt",
+    "iter": 1000,
+    "elapsed_before_stop": "01:08:10"
+  },
+  "new_run": {
+    "run_dir": "2026-12-14_13-32-15_velocity",
+    "resume_from": "logs/rsl_rl/sympilot_base_s11_formal/2026-12-14_12-20-40_velocity/model_1000.pt",
+    "remaining_iters": 4000,
+    "target_total_iters": 5000,
+    "pilot_log": "[13:32:01] TRAIN base s11: RESUME sympilot_base_s11_formal envs=4096 iters=4000 (from iter=1000 ckpt=model_1000.pt)",
+    "health_log": "Iteration time: 3.39s; Time elapsed: 00:00:07; ETA: 04:17:12",
+    "traceback_seen": false
+  },
+  "verdict": "RESUME_STARTED_HEALTHY",
+  "honesty": {
+    "base_s11_leg": "NON_BIT_EXACT_ADAPTIVE_LR",
+    "reason": "adaptive-KL self.learning_rate not persisted in ckpt; restarts from config 1e-3 on first KL step",
+    "judgement_requirement": "gainΔ A/B evidence must flag base s11 as resumed leg; do not treat as uninterrupted run",
+    "training_still_running": true,
+    "gain_delta_verdict": "NOT_AVAILABLE_YET",
+    "board_actions": "ZERO (no intent/torque/HOME/0x0B/register/flash)",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}
