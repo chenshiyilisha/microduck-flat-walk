@@ -1,0 +1,263 @@
+{
+  "abort_reason": "init 后 guard 未就绪/关节误差未收敛/未 homed —— 不 enable，姿态或零位不可信",
+  "boot_id": "35c4fc6c-ba54-4329-bec2-2274d8e44c98",
+  "collected_at_utc": "2026-12-14T13:06:44.107051+00:00",
+  "date": "2026-12-14",
+  "enabled_flag_cleared": true,
+  "guard_gate": {
+    "homed": false,
+    "max_joint_error_deg": 18.15625350301704,
+    "mje_le_5": false,
+    "ready": false,
+    "tilt_deg": 88.86769547153848,
+    "tilt_le_10": false
+  },
+  "init": {
+    "err": "",
+    "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\nstanding up — about two seconds to the home pose",
+    "rc": 0
+  },
+  "kind": "stand_exec_board",
+  "never": [
+    "C迈步",
+    "intent",
+    "寄存器写",
+    "0x0B",
+    "HOME直接置位",
+    "policy load"
+  ],
+  "pre_gate": {
+    "healthy": true,
+    "imu_ready": true,
+    "not_homed_yet": true,
+    "robotd_active": true,
+    "sock_ok": true,
+    "volt_ge_7_2": true
+  },
+  "runner_rc": 0,
+  "snapshots": [
+    {
+      "guard": {
+        "joint_tolerance_deg": 5.0,
+        "max_joint_error_deg": 38.89844100301704,
+        "ready": false,
+        "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+        "stable_samples": 0,
+        "tilt_deg": 88.10591173352637,
+        "tilt_tolerance_deg": 10.0
+      },
+      "healthy": true,
+      "homed": false,
+      "imu_ready": true,
+      "joints": [
+        {
+          "id": 20,
+          "rad": 0.0399,
+          "raw": 2022
+        },
+        {
+          "id": 21,
+          "rad": -0.0061,
+          "raw": 2052
+        },
+        {
+          "id": 22,
+          "rad": -0.0767,
+          "raw": 2098
+        },
+        {
+          "id": 23,
+          "rad": 0.1534,
+          "raw": 1948
+        },
+        {
+          "id": 24,
+          "rad": 0.2592,
+          "raw": 1879
+        },
+        {
+          "id": 10,
+          "rad": 0.1764,
+          "raw": 1933
+        },
+        {
+          "id": 11,
+          "rad": 0.1243,
+          "raw": 1967
+        },
+        {
+          "id": 12,
+          "rad": 0.0706,
+          "raw": 2002
+        },
+        {
+          "id": 13,
+          "rad": -0.1273,
+          "raw": 2131
+        },
+        {
+          "id": 14,
+          "rad": -0.2209,
+          "raw": 2192
+        }
+      ],
+      "mode": "motion",
+      "percent": 77.35640786912758,
+      "phase": "control",
+      "policy_enabled": false,
+      "tag": "S0_pre",
+      "volt": 7.837702525906041
+    },
+    {
+      "guard": {
+        "joint_tolerance_deg": 5.0,
+        "max_joint_error_deg": 38.89844100301704,
+        "ready": false,
+        "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+        "stable_samples": 0,
+        "tilt_deg": 88.10566130457521,
+        "tilt_tolerance_deg": 10.0
+      },
+      "healthy": true,
+      "homed": false,
+      "imu_ready": true,
+      "joints": [
+        {
+          "id": 20,
+          "rad": 0.0399,
+          "raw": 2022
+        },
+        {
+          "id": 21,
+          "rad": -0.0061,
+          "raw": 2052
+        },
+        {
+          "id": 22,
+          "rad": -0.0767,
+          "raw": 2098
+        },
+        {
+          "id": 23,
+          "rad": 0.1534,
+          "raw": 1948
+        },
+        {
+          "id": 24,
+          "rad": 0.2592,
+          "raw": 1879
+        },
+        {
+          "id": 10,
+          "rad": 0.1764,
+          "raw": 1933
+        },
+        {
+          "id": 11,
+          "rad": 0.1243,
+          "raw": 1967
+        },
+        {
+          "id": 12,
+          "rad": 0.0706,
+          "raw": 2002
+        },
+        {
+          "id": 13,
+          "rad": -0.1273,
+          "raw": 2131
+        },
+        {
+          "id": 14,
+          "rad": -0.2209,
+          "raw": 2192
+        }
+      ],
+      "mode": "motion",
+      "percent": 77.16243374888151,
+      "phase": "control",
+      "policy_enabled": false,
+      "tag": "S2_after_init",
+      "volt": 7.834598939982103
+    },
+    {
+      "guard": {
+        "joint_tolerance_deg": 5.0,
+        "max_joint_error_deg": 18.15625350301704,
+        "ready": false,
+        "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+        "stable_samples": 0,
+        "tilt_deg": 88.86769547153848,
+        "tilt_tolerance_deg": 10.0
+      },
+      "healthy": true,
+      "homed": false,
+      "imu_ready": true,
+      "joints": [
+        {
+          "id": 20,
+          "rad": 0.0015,
+          "raw": 2047
+        },
+        {
+          "id": 21,
+          "rad": -0.0598,
+          "raw": 2087
+        },
+        {
+          "id": 22,
+          "rad": -0.3559,
+          "raw": 2280
+        },
+        {
+          "id": 23,
+          "rad": -0.0015,
+          "raw": 2049
+        },
+        {
+          "id": 24,
+          "rad": 0.4418,
+          "raw": 1760
+        },
+        {
+          "id": 10,
+          "rad": 0.069,
+          "raw": 2003
+        },
+        {
+          "id": 11,
+          "rad": 0.1243,
+          "raw": 1967
+        },
+        {
+          "id": 12,
+          "rad": 0.359,
+          "raw": 1814
+        },
+        {
+          "id": 13,
+          "rad": 0.0015,
+          "raw": 2047
+        },
+        {
+          "id": 14,
+          "rad": -0.4372,
+          "raw": 2333
+        }
+      ],
+      "mode": "motion",
+      "percent": 76.26823800326068,
+      "phase": "control",
+      "policy_enabled": false,
+      "tag": "S2b_after_init_settle",
+      "volt": 7.82029180805217
+    }
+  ],
+  "step_requested": "ALL",
+  "svc": {
+    "configd": "active",
+    "padd": "active",
+    "robotd": "active"
+  },
+  "verdict": "ABORT_GUARD_NOT_READY_AFTER_INIT"
+}

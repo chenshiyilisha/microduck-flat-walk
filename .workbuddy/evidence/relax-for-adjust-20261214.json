@@ -1,0 +1,108 @@
+{
+  "after": {
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "20": 0,
+    "21": 0,
+    "22": 0,
+    "23": 0,
+    "24": 0,
+    "30": 0,
+    "31": 0,
+    "32": 0,
+    "33": 0,
+    "34": 0
+  },
+  "all_torque_off": true,
+  "any_unreadable": false,
+  "before": {
+    "10": 1,
+    "11": 1,
+    "12": 1,
+    "13": 1,
+    "14": 1,
+    "20": 1,
+    "21": 1,
+    "22": 1,
+    "23": 1,
+    "24": 1,
+    "30": 1,
+    "31": 1,
+    "32": 1,
+    "33": 1,
+    "34": 1
+  },
+  "boot_id": "35c4fc6c-ba54-4329-bec2-2274d8e44c98",
+  "collected_at_utc": "2026-12-14T13:10:20.042640+00:00",
+  "date": "2026-12-14",
+  "kind": "relax_for_adjust",
+  "never": [
+    "goal写",
+    "offset写",
+    "0x0B",
+    "HOME置位",
+    "intent",
+    "policy load",
+    "init",
+    "enable",
+    "寄存器写"
+  ],
+  "note": "torque off 后用户可手掰微调姿态；微调完回'摆好了'再重新走 guard 校验。全程未写 goal/offset/0x0B/HOME/intent。",
+  "reason": "用户现场请求'稍微松一点,让我微调一下'——松开 init 上力的关节供手掰微调",
+  "relax_cmd": {
+    "err": "",
+    "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\ntorque off",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "sock": true,
+  "svc_robotd": "active",
+  "torque_snapshots": [
+    {
+      "attempts": 1,
+      "tag": "before_relax",
+      "torque": {
+        "10": 1,
+        "11": 1,
+        "12": 1,
+        "13": 1,
+        "14": 1,
+        "20": 1,
+        "21": 1,
+        "22": 1,
+        "23": 1,
+        "24": 1,
+        "30": 1,
+        "31": 1,
+        "32": 1,
+        "33": 1,
+        "34": 1
+      }
+    },
+    {
+      "attempts": 1,
+      "tag": "after_relax",
+      "torque": {
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "20": 0,
+        "21": 0,
+        "22": 0,
+        "23": 0,
+        "24": 0,
+        "30": 0,
+        "31": 0,
+        "32": 0,
+        "33": 0,
+        "34": 0
+      }
+    }
+  ],
+  "verdict": "RELAX_ALL_OFF_OK"
+}
