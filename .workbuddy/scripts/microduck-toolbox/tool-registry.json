@@ -2476,12 +2476,39 @@
       },
       "evidence": ".workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json",
       "note": "2026-12-14 用户拍板B2走路②迁develop65D+≥3seed重训+按最优。SSH clone develop@5cb94acc到.upstream/mr65d-src(sym4e9633dc/layout2cc025c2),PYTHONPATH前置加载65D(OBS65/ACT15/mouth-v1),baseline venv+61D备份不动零改。★重大纠错:上一轮声称'65D smoke rc=0'实为venv61D包(matched14joints)假绿;真65D(15joints)暴露No bundled params for motor=xl330m288t-MG m6——develop uv.lock锁better-actuator-models=Rhoban/bam.git?branch=xl330m288t-mg-rl#7aa9bb8含MG参数,本地bam62bd8ce仅plastic;clone官方MG分支到.upstream/bam-mg-rl(HEAD7aa9bb8c一致)PYTHONPATH前置→MG m6 LOAD OK,mini3真65D base/sym都rc=0.论文一手ICRA2024 Mittal/Rudin(arXiv2403.04359)augmentation收敛最快/return最高/Table I variation大降,mirror loss代价高,naive aug off-policy不稳由Eq6(镜像样本复用原始log_prob分母)修正,rsl_rl ppo.py L241-249坐实Eq6+recurrent拒+symmetry_cfg挂.algorithm。判决链:eval_tracking.py(headline.gain/nrmse_vx_best)→md_training_leverage_judge.py(--arm门槛GAIN_MIN0.15/NOISE_FLOOR0.05/NRMSE0.40/MIN_SEEDS3),兼容65D+旧61D ckpt(Patch6);早checkpoint100%摔倒=正确拒绝非bug。编排run_symmetry_pilot_20261214.sh(A/B×3seed,4096×5000,save500,评3000-5000选最佳,断点续跑),正式s11 A/B后台RUNNING(ETA4.3h/组,GPU3818MiB/72%,3.07s/iter)。判据28/28+8负对照全红。诚实:本判据审计迁移/解锁环节,不声称重训完成/gainΔ达标/启用提增益;正式≥3seed与判决为后续独立产物;零板写零intent零torque零HOME/0x0B零寄存器,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "training-resume-plan",
+      "dir": "microduck-toolbox",
+      "name": "训练断点续训计划CLI+源码契约判据（最高iter ckpt/剩余迭代/非位级等价边界）",
+      "triggers": [
+        "续训",
+        "断点续训",
+        "训练中断",
+        "断了怎么办",
+        "resume",
+        "checkpoint恢复",
+        "剩余迭代",
+        "训练跑完了吗",
+        "train.exe参数"
+      ],
+      "access": "offline",
+      "entry": "md_training_resume_plan.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_resume_plan.py --experiment <exp> [--out $ROOT/.workbuddy/evidence/<name>.json]",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_resume_plan.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_resume_plan.py --selftest  (13/13)",
+        "契约判据": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_resume_plan.py --audit --out $ROOT/.workbuddy/evidence/training-resume-plan-judge-20261214.json  (18/18)",
+        "真实实验计划": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_resume_plan.py --experiment sympilot_base_s11_formal --out $ROOT/.workbuddy/evidence/training-resume-plan-formal-s11-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/training-resume-plan-judge-20261214.json",
+      "note": "2026-12-14 一手查证固化：CLI --help 真跑确认 --agent.resume/--agent.load-run/--agent.load-checkpoint；checkpoint 存 actor/critic/optimizer/RND/iter(ppo.py:432-442)+common_step_counter(mjlab/rl/runner.py:67-81)；learn() 是 total_it=start_it+N(on_policy_runner.py:77-79)，续训必须传剩余迭代，传原总数会冲到5500。CLI 扫实验下所有 run 目录取最高 iter ckpt（防崩溃留空新目录掩盖真 ckpt），三态 verdict=START_FRESH_PLAN_READY / RESUME_PLAN_READY / ALREADY_COMPLETE_SKIP，输出可直接复制的 argv+shell_cmd。真跑：selftest13/13、audit18/18、真实 formal s11 从 model_500 算剩4500。负对照：把剩余迭代改回总数→SELFTEST FAIL 3/13 rc=1。边界：adaptive-KL lr 本体不入 ckpt，续训首次 KL 从1e-3起算；rollout缓冲不存；TensorBoard新run曲线不连续；续训腿非位级等价。纯离线零GPU调用零训练启动零板写，ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3304,
+    "tool_criteria_current": 3335,
     "last_pass": "2026-12-14"
   },
   "common": {}

@@ -1,0 +1,43 @@
+{
+  "asof": "2026-12-14",
+  "experiment": "sympilot_base_s11_formal",
+  "logs_root": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\logs\\rsl_rl",
+  "best_checkpoint": {
+    "run": "2026-12-14_12-20-40_velocity",
+    "ckpt": "model_500.pt",
+    "iter": 500
+  },
+  "max_iters": 5000,
+  "remaining_iters": 4500,
+  "verdict": "RESUME_PLAN_READY",
+  "resume_argv": [
+    "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Scripts\\train.exe",
+    "Mjlab-Velocity-Flat-MicroDuck",
+    "--env.scene.num-envs",
+    "4096",
+    "--env.seed",
+    "11",
+    "--agent.max_iterations",
+    "4500",
+    "--agent.save-interval",
+    "500",
+    "--agent.logger",
+    "tensorboard",
+    "--agent.experiment-name",
+    "sympilot_base_s11_formal",
+    "--agent.resume",
+    "True",
+    "--agent.load-run",
+    "2026-12-14_12-20-40_velocity",
+    "--agent.load-checkpoint",
+    "model_500.pt"
+  ],
+  "shell_cmd": "export PYTHONPATH='E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\bam-mg-rl:E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\mr65d-src\\src'; 'E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Scripts\\train.exe' Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 4096 --env.seed 11 --agent.max_iterations 4500 --agent.save-interval 500 --agent.logger tensorboard --agent.experiment-name sympilot_base_s11_formal --agent.resume True --agent.load-run 2026-12-14_12-20-40_velocity --agent.load-checkpoint model_500.pt",
+  "caveats": [
+    "adaptive-KL self.learning_rate not stored in ckpt; first KL step restarts from config 1e-3",
+    "rollout buffer not persisted; resume is from checkpoint, not bit-exact crash site",
+    "each resume creates a new timestamp run dir; tensorboard curves are discontinuous",
+    "resumed A/B leg must be marked NON_BIT_EXACT in the judgement evidence"
+  ],
+  "zero_side_effects": true
+}

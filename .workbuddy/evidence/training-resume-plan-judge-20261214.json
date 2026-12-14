@@ -1,0 +1,105 @@
+{
+  "asof": "2026-12-14",
+  "verdict": "RESUME_CONTRACT_OK",
+  "passed": 18,
+  "total": 18,
+  "checks": [
+    {
+      "name": "S1_fresh_verdict",
+      "status": "PASS",
+      "detail": "START_FRESH_PLAN_READY"
+    },
+    {
+      "name": "S1_fresh_no_resume",
+      "status": "PASS",
+      "detail": "no flag"
+    },
+    {
+      "name": "S1_fresh_total_iters",
+      "status": "PASS",
+      "detail": "1000"
+    },
+    {
+      "name": "S2_resume_verdict",
+      "status": "PASS",
+      "detail": "RESUME_PLAN_READY"
+    },
+    {
+      "name": "S2_remaining_not_total",
+      "status": "PASS",
+      "detail": "remain=500"
+    },
+    {
+      "name": "S2_resume_flag",
+      "status": "PASS",
+      "detail": "True"
+    },
+    {
+      "name": "S2_load_run",
+      "status": "PASS",
+      "detail": "old_run"
+    },
+    {
+      "name": "S2_load_ckpt",
+      "status": "PASS",
+      "detail": "model_500.pt"
+    },
+    {
+      "name": "S3_complete_verdict",
+      "status": "PASS",
+      "detail": "ALREADY_COMPLETE_SKIP"
+    },
+    {
+      "name": "S3_complete_no_argv",
+      "status": "PASS",
+      "detail": "empty"
+    },
+    {
+      "name": "S4_ignores_empty_newest",
+      "status": "PASS",
+      "detail": "{'run': 'older', 'ckpt': 'model_500.pt', 'iter': 500}"
+    },
+    {
+      "name": "S4_still_remaining_500",
+      "status": "PASS",
+      "detail": "remain=500"
+    },
+    {
+      "name": "NEG_injected_total_iters_detected",
+      "status": "PASS",
+      "detail": "detector=False"
+    },
+    {
+      "name": "cli_resume_branch",
+      "status": "PASS",
+      "detail": "if cfg.agent.resume:"
+    },
+    {
+      "name": "cli_runner_load",
+      "status": "PASS",
+      "detail": "runner.load(str(resume_path))"
+    },
+    {
+      "name": "learn_total_is_start_plus_n",
+      "status": "PASS",
+      "detail": "total_it = start_it + num_learning_iterations"
+    },
+    {
+      "name": "ppo_saves_optimizer",
+      "status": "PASS",
+      "detail": "\"optimizer_state_dict\": self.optimizer.state_dict()"
+    },
+    {
+      "name": "mjlab_restores_env_counter",
+      "status": "PASS",
+      "detail": "common_step_counter"
+    }
+  ],
+  "caveats": [
+    "adaptive-KL self.learning_rate not stored in ckpt; first KL step restarts from config 1e-3",
+    "rollout buffer not persisted; resume is from checkpoint, not bit-exact crash site",
+    "each resume creates a new timestamp run dir; tensorboard curves are discontinuous",
+    "resumed A/B leg must be marked NON_BIT_EXACT in the judgement evidence"
+  ],
+  "zero_side_effects": true
+}
