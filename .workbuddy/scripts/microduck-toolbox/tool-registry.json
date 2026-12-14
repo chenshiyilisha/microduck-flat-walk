@@ -2450,12 +2450,38 @@
       },
       "evidence": ".workbuddy/evidence/local-retrain-feasibility-judge-20261214.json",
       "note": "2026-12-14 用户'继续往下走,唯一值得试的重训试点本地能做吗'。真跑回答,不推演。硬件一手:i7-13650HX 14c20t/31.7GB/RTX4070 Laptop 8GB(8188MiB),WSL2可见同卡,Python3.12.3符合上游requires-python>=3.12,<3.13。环境:microduck-software/.venv-mjlab已装warp1.12.0/torch2.9.1+cu128/CUDA可用,train.exe/list-envs.exe真跑可用,task=Mjlab-Velocity-Flat-MicroDuck。baseline smoke真跑64envs×5iters --agent.logger tensorboard rc=0,5迭代全跑完(2.86s/iter,16s,无OOM/异常,mean_reward0.22→0.16仅证能跑)。两个blocker(基层能跑≠试点能跑):B1 wandb漂移本地0.31.0 vs上游uv.lock pin0.23.1,新版删start_method字段致rsl_rl WandbSummaryWriter抛pydantic ValidationError(无绕过rc=1),官方flag --agent.logger tensorboard绕过(本smoke即用,未改venv);B2对称性维度不匹配,本地venv symmetry.py(sha_norm587b8ff3)的_OBS_PERM=63但actor obs=61,microduck_vel_symmetry()内置guard真跑抛ValueError,上游develop新表sha_norm4e9633dc(65D)与本地非同代⇒当前venv直接开ENABLE_SYMMETRY会崩,须先对齐表与环境布局。网络:pypi通/github https经代理502超时但ssh git+gh-proxy镜像+api.github.com contents三条绕行通。判据25/25(6负对照:篡改smoke rc/抹blocker/单边verdict/改维度数/ship假绿全红)+真判25/25 answer=LOCAL_BASELINE_RUNNABLE_BUT_SYMMETRY_PILOT_BLOCKED。诚实:baseline能跑≠对称试点能跑;试点需先解B1(用tensorboard,已绕过)+B2(表/环境对齐,需独立拍板改共享venv或迁新表);不声称已启用/提增益/重训;GPU1-2h@4096envs是README未标硬件不可照搬;板离线零intent零torque零HOME/0x0B零寄存器零板写零重训,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "symmetry-pilot-migration",
+      "dir": "microduck-toolbox",
+      "name": "65D对称性试点迁移判据（假绿纠错+MG bam blocker+论文Eq6+判决链+诚实边界）",
+      "triggers": [
+        "迁65D",
+        "对称性试点迁移",
+        "MG bam",
+        "xl330m288t-MG",
+        "假绿纠错",
+        "65D迁移",
+        "symmetry pilot",
+        "重训迁移",
+        "develop 65D"
+      ],
+      "access": "offline",
+      "entry": "md_symmetry_pilot_migration_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_symmetry_pilot_migration_judge.py --out $ROOT/.workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_symmetry_pilot_migration_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_symmetry_pilot_migration_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_symmetry_pilot_migration_judge.py --out $ROOT/.workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json",
+      "note": "2026-12-14 用户拍板B2走路②迁develop65D+≥3seed重训+按最优。SSH clone develop@5cb94acc到.upstream/mr65d-src(sym4e9633dc/layout2cc025c2),PYTHONPATH前置加载65D(OBS65/ACT15/mouth-v1),baseline venv+61D备份不动零改。★重大纠错:上一轮声称'65D smoke rc=0'实为venv61D包(matched14joints)假绿;真65D(15joints)暴露No bundled params for motor=xl330m288t-MG m6——develop uv.lock锁better-actuator-models=Rhoban/bam.git?branch=xl330m288t-mg-rl#7aa9bb8含MG参数,本地bam62bd8ce仅plastic;clone官方MG分支到.upstream/bam-mg-rl(HEAD7aa9bb8c一致)PYTHONPATH前置→MG m6 LOAD OK,mini3真65D base/sym都rc=0.论文一手ICRA2024 Mittal/Rudin(arXiv2403.04359)augmentation收敛最快/return最高/Table I variation大降,mirror loss代价高,naive aug off-policy不稳由Eq6(镜像样本复用原始log_prob分母)修正,rsl_rl ppo.py L241-249坐实Eq6+recurrent拒+symmetry_cfg挂.algorithm。判决链:eval_tracking.py(headline.gain/nrmse_vx_best)→md_training_leverage_judge.py(--arm门槛GAIN_MIN0.15/NOISE_FLOOR0.05/NRMSE0.40/MIN_SEEDS3),兼容65D+旧61D ckpt(Patch6);早checkpoint100%摔倒=正确拒绝非bug。编排run_symmetry_pilot_20261214.sh(A/B×3seed,4096×5000,save500,评3000-5000选最佳,断点续跑),正式s11 A/B后台RUNNING(ETA4.3h/组,GPU3818MiB/72%,3.07s/iter)。判据28/28+8负对照全红。诚实:本判据审计迁移/解锁环节,不声称重训完成/gainΔ达标/启用提增益;正式≥3seed与判决为后续独立产物;零板写零intent零torque零HOME/0x0B零寄存器,ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3248,
+    "tool_criteria_current": 3304,
     "last_pass": "2026-12-14"
   },
   "common": {}

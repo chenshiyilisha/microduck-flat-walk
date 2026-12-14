@@ -1415,14 +1415,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-14 续16：新增 training-symmetry-feasibility 工具（训练侧对称增强启用前可行性审计），台账 94→95。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 96 tools（2026-12-14 续17：新增 local-retrain-feasibility，95→96）；
+# 真查询：台账 --list 必须含 97 tools（2026-12-14 续18：新增 symmetry-pilot-migration，96→97）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 23/23 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '96 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '97 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2897,6 +2897,25 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 50))
 fi
 rm -f "$HERE"/_selftest_lrf.log "$HERE"/_selftest_lrf_judge.log
+
+echo "===== 4.138 65D对称性试点迁移判据（selftest 28 + 真判 28 = 56）====="
+SPM="$HERE/../microduck-toolbox/md_symmetry_pilot_migration_judge.py"
+"$PY" -u "$SPM" --selftest > "$HERE/_selftest_spm.log" 2>&1; spm_self_rc=$?
+"$PY" -u "$SPM" --out "$CLI_ROOT/.workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json" \
+  > "$HERE/_selftest_spm_judge.log" 2>&1; spm_judge_rc=$?
+if [ "$spm_self_rc" -ne 0 ] || ! grep -q 'SELFTEST PASS 28/28' "$HERE/_selftest_spm.log" || \
+   [ "$spm_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "SYM_PILOT_MIGRATION_AUDIT_OK"' "$CLI_ROOT/.workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json" || \
+   ! grep -q '"passed": 28' "$CLI_ROOT/.workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json" || \
+   ! grep -q '"total": 28' "$CLI_ROOT/.workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json" || \
+   ! grep -q '"answer": "MIGRATION_OK_FALSE_GREEN_CORRECTED_PILOT_RUNNING"' "$CLI_ROOT/.workbuddy/evidence/symmetry-pilot-migration-judge-20261214.json"; then
+  echo "SYMMETRY_PILOT_MIGRATION_GATE_FAIL self=$spm_self_rc judge=$spm_judge_rc"
+  cat "$HERE"/_selftest_spm.log "$HERE"/_selftest_spm_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 56))
+fi
+rm -f "$HERE"/_selftest_spm.log "$HERE"/_selftest_spm_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
