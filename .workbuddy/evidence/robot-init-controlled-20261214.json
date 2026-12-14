@@ -1,0 +1,113 @@
+{
+  "collected_at_utc": "2026-12-14T13:34:49.918210+00:00",
+  "controlled_recover": [
+    {
+      "reason": "init 后 guard 未就绪/姿态异常 —— 受控收回卸力",
+      "relax": {
+        "err": "",
+        "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\ntorque off",
+        "rc": 0
+      }
+    }
+  ],
+  "date": "2026-12-14",
+  "init": {
+    "err": "",
+    "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\nstanding up — about two seconds to the home pose",
+    "rc": 0
+  },
+  "judge": {
+    "homed": false,
+    "mje": 13.052143689040394,
+    "mje_le_5": false,
+    "policy_enabled": false,
+    "ready": false,
+    "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+    "stable": 0,
+    "tilt": 11.091407891613263,
+    "tilt_le_10": false
+  },
+  "kind": "robot_init_controlled",
+  "never": [
+    "robot enable",
+    "policy load",
+    "intent",
+    "寄存器写",
+    "0x0B",
+    "HOME写",
+    "goal写"
+  ],
+  "pre": {
+    "guard": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 27.554096814040392,
+      "ready": false,
+      "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+      "stable_samples": 0,
+      "tilt_deg": 6.9209209478962945,
+      "tilt_tolerance_deg": 10.0
+    },
+    "healthy": true,
+    "homed": false,
+    "imu_ready": true,
+    "mode": "motion",
+    "percent": 66.17465196577794,
+    "phase": "control",
+    "policy_enabled": false,
+    "tag": "S0_pre_init",
+    "volt": 7.6587944314524465
+  },
+  "pre_gate": {
+    "ALL": true,
+    "healthy": true,
+    "imu_ready": true,
+    "policy_off": true,
+    "svc_active": true,
+    "volt_ge_7_2": true
+  },
+  "pre_svc": "active",
+  "runner_rc": 0,
+  "snaps": [
+    {
+      "guard": {
+        "joint_tolerance_deg": 5.0,
+        "max_joint_error_deg": 21.929096814040392,
+        "ready": false,
+        "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+        "stable_samples": 0,
+        "tilt_deg": 7.619015262317353,
+        "tilt_tolerance_deg": 10.0
+      },
+      "healthy": true,
+      "homed": false,
+      "imu_ready": true,
+      "mode": "motion",
+      "percent": 65.6181347589468,
+      "phase": "control",
+      "policy_enabled": false,
+      "tag": "S1_after_init",
+      "volt": 7.649890156143148
+    },
+    {
+      "guard": {
+        "joint_tolerance_deg": 5.0,
+        "max_joint_error_deg": 13.052143689040394,
+        "ready": false,
+        "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+        "stable_samples": 0,
+        "tilt_deg": 11.091407891613263,
+        "tilt_tolerance_deg": 10.0
+      },
+      "healthy": true,
+      "homed": false,
+      "imu_ready": true,
+      "mode": "motion",
+      "percent": 65.6181347589468,
+      "phase": "control",
+      "policy_enabled": false,
+      "tag": "S2_settled",
+      "volt": 7.649890156143148
+    }
+  ],
+  "verdict": "INIT_GUARD_NOT_READY_RELAXED_BACK"
+}

@@ -1,0 +1,103 @@
+{
+  "collected_at_utc": "2026-12-14T13:35:34.643975+00:00",
+  "date": "2026-12-14",
+  "init": {
+    "err": "",
+    "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\nstanding up — about two seconds to the home pose",
+    "rc": 0
+  },
+  "judge": {
+    "homed": true,
+    "mje": 1.7070277469829593,
+    "mje_le_5": true,
+    "policy_enabled": false,
+    "ready": true,
+    "reason": "实际 HOME 且机身直立",
+    "stable": 3,
+    "tilt": 3.0422605929496047,
+    "tilt_le_10": true
+  },
+  "kind": "robot_init_controlled",
+  "never": [
+    "robot enable",
+    "policy load",
+    "intent",
+    "寄存器写",
+    "0x0B",
+    "HOME写",
+    "goal写"
+  ],
+  "pre": {
+    "guard": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 27.800691244426293,
+      "ready": false,
+      "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+      "stable_samples": 0,
+      "tilt_deg": 9.11729247585119,
+      "tilt_tolerance_deg": 10.0
+    },
+    "healthy": true,
+    "homed": false,
+    "imu_ready": true,
+    "mode": "motion",
+    "percent": 65.43681037775407,
+    "phase": "control",
+    "policy_enabled": false,
+    "tag": "S0_pre_init",
+    "volt": 7.646988966044065
+  },
+  "pre_gate": {
+    "ALL": true,
+    "healthy": true,
+    "imu_ready": true,
+    "policy_off": true,
+    "svc_active": true,
+    "volt_ge_7_2": true
+  },
+  "pre_svc": "active",
+  "runner_rc": 0,
+  "snaps": [
+    {
+      "guard": {
+        "joint_tolerance_deg": 5.0,
+        "max_joint_error_deg": 2.6537961946141033,
+        "ready": true,
+        "reason": "实际 HOME 且机身直立",
+        "stable_samples": 3,
+        "tilt_deg": 8.7626647486132,
+        "tilt_tolerance_deg": 10.0
+      },
+      "healthy": true,
+      "homed": true,
+      "imu_ready": true,
+      "mode": "motion",
+      "percent": 64.5201014320494,
+      "phase": "control",
+      "policy_enabled": false,
+      "tag": "S1_after_ramp",
+      "volt": 7.63232162291279
+    },
+    {
+      "guard": {
+        "joint_tolerance_deg": 5.0,
+        "max_joint_error_deg": 1.7070277469829593,
+        "ready": true,
+        "reason": "实际 HOME 且机身直立",
+        "stable_samples": 3,
+        "tilt_deg": 3.0422605929496047,
+        "tilt_tolerance_deg": 10.0
+      },
+      "healthy": true,
+      "homed": true,
+      "imu_ready": true,
+      "mode": "motion",
+      "percent": 64.5201014320494,
+      "phase": "control",
+      "policy_enabled": false,
+      "tag": "S2_settled",
+      "volt": 7.63232162291279
+    }
+  ],
+  "verdict": "INIT_GUARD_READY_NOT_ENABLED"
+}
