@@ -2291,12 +2291,39 @@
       },
       "evidence": ".workbuddy/evidence/kws-custom-kw-local-judge-20261214.json",
       "note": "2026-12-14 用户'板子离线先把能做的都做了'。定位验证盲区:历史kws-synthetic-positive-20261213.json合成TTS+自定义词表3例全0命中是修复前worker;修复后只测过官方词表stream-file 4/4命中。首次真跑'修复后worker(64ae2a36)+自定义词表(0e266f3a)+同批合成音频(sha逐字一致dd250489/c56a7d43/294e0b4f)'走stream-file(同板上live解码路径):小鸭小鸭->HIT/小智同学->HIT/neg->KWS_NONE零误报。单变量严格对照(音频/词表/模型全不变只换解码链)⇒历史0命中根因=解码链bug非词表错非OOV非声学,自定义词表本身可用。判据md_kws_custom_kw_local_judge.py自检6/6(5负对照)+真判37/37 CUSTOM_KW_LOCAL_POSITIVE_PASS。诚实:合成TTS≠真人(真人喊命中仍UNVERIFIED),本地x64≠板上aarch64/live麦克风,板离线无法连板,不证麦克风收到声压(能量探针待板恢复),误唤醒率/功耗UNVERIFIED;零intent/零torque/零物理门/零板写,ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "kws-threshold-sweep",
+      "dir": "microduck-stable-motion",
+      "name": "修复后KWS阈值扫描确定性与阈值链生效翻案判定",
+      "triggers": [
+        "阈值扫描",
+        "threshold",
+        "keywords_threshold",
+        "阈值边界",
+        "确定性",
+        "翻案",
+        "修复前全0",
+        "threshold sweep",
+        "误唤醒",
+        "现场标定"
+      ],
+      "access": "offline",
+      "entry": "md_kws_threshold_sweep_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_threshold_sweep_judge.py --out $ROOT/.workbuddy/evidence/kws-threshold-sweep-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_threshold_sweep_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_threshold_sweep_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_threshold_sweep_judge.py --out $ROOT/.workbuddy/evidence/kws-threshold-sweep-judge-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-threshold-sweep-judge-20261214.json",
+      "note": "2026-12-14 用户'继续做离线完善'。承接上一轮自定义词表翻案方法论,定位第二个修复前旧结论:历史kws-synthetic-threshold-sweep-20261213.json(修复前worker扫threshold 0.01/0.05/0.25 x score1.0/3.0共12例全0,自述sensitivity NOT pass)从未在修复后复核。一手源码main.rs:76 cfg.keywords_threshold=a.threshold+--threshold默认0.25。真跑修复后worker(sha 64ae2a36同上一轮)--stream-file(同板上live路径)score1.0,threshold 9档x3音频x3轮=81次:27组全确定性零不一致;小鸭小鸭last_hit=0.60/first_none=0.70,小智同学0.80/0.85,neg全9阈值零误报,默认0.25安全区中央。同批wav sha与修复前逐字一致⇒严格单变量对照:修复前阈值扫描全0是解码链bug连带表现,修复后--threshold真生效,解码非随机。判据自检6/6(5负对照:matrix/raw neg/wav sha/源码接线/hist全0篡改必红)+真判43/43 KWS_THRESHOLD_SWEEP_OK。诚实:合成TTS!=真人,边界0.60/0.85是合成音频工程初值非一手定值须真人现场重扫;本地x64!=板上aarch64/live麦克风不证声压;真人喊命中/误唤醒率24h/功耗UNVERIFIED;板离线;零intent/零torque/零HOME/0x0B/零寄存器/零板写,ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2999,
+    "tool_criteria_current": 3042,
     "last_pass": "2026-12-14"
   },
   "common": {}

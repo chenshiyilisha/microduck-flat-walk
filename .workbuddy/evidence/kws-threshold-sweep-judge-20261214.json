@@ -1,0 +1,7 @@
+{
+  "verdict": "KWS_THRESHOLD_SWEEP_OK",
+  "passed": 43,
+  "total": 43,
+  "all_pass": true,
+  "tool": "kws-threshold-sweep"
+}

@@ -1,0 +1,228 @@
+{
+  "kind": "KWS_THRESHOLD_SWEEP_POSTFIX",
+  "collected_at_local": "2026-12-14",
+  "board": "OFFLINE (no board involved, pure offline x64 re-run)",
+  "provenance": "一手真跑：修复后 worker --stream-file（与板上 live 同解码路径），本地 x64。全部 sha 由 Python read_bytes 真算。",
+  "method": {
+    "binary": ".workbuddy\\evidence\\kws-streamlogic-verify-20261213\\target\\release\\md-kws-worker",
+    "binary_sha": "64ae2a36f4ca590ec0fe5d9c7b1c90d9b73e1cc16bf0ce68af5a55a2359b8162",
+    "source": ".workbuddy\\evidence\\kws-streamlogic-verify-20261213\\src\\main.rs",
+    "source_sha": "683b2f1d8718fb2edf14389ab3afa12acf6ee291724017c91d263eb8d87fede5",
+    "keywords": ".workbuddy\\evidence\\kws-worker-src\\keywords.txt",
+    "keywords_sha": "0e266f3a0f2aa2e006cef0023478c70adae2cbc8b3c4aa9401e2138191c21fc4",
+    "mode": "--stream-file (persistent single stream, 100ms chunks)",
+    "score": 1.0,
+    "thresholds": [
+      "0.01",
+      "0.25",
+      "0.50",
+      "0.60",
+      "0.70",
+      "0.75",
+      "0.80",
+      "0.85",
+      "0.90"
+    ],
+    "rounds": 3,
+    "threshold_wiring": "main.rs:76 cfg.keywords_threshold = a.threshold; --threshold default 0.25 (line 42/53)"
+  },
+  "artifacts": {
+    "raw_log": ".workbuddy\\evidence\\kws-threshold-sweep-raw-20261214.txt",
+    "raw_log_sha": "4fb7123e13fa78432fa4a817fc5f2dd1fec4d8f8d55df17fe01ae4a649d807c9",
+    "raw_lines": 81,
+    "wav": {
+      "xiaoya": {
+        "path": ".workbuddy\\evidence\\kws-tts-xiaoya-16k.wav",
+        "sha": "dd250489bf051f3ea2ebb34cd3db4f9e69050acfc05cc12ce63a8491cb439f3e"
+      },
+      "xiaozhi": {
+        "path": ".workbuddy\\evidence\\kws-tts-xiaozhi-16k.wav",
+        "sha": "c56a7d4398674929bf284d574370f552de0b63567e1bb590f6436b435c0957ff"
+      },
+      "neg": {
+        "path": ".workbuddy\\evidence\\kws-tts-neg-16k.wav",
+        "sha": "294e0b4f12f776656e3e6a418e92846722a18d96ff77ddfa0b538cb63f875ba9"
+      }
+    }
+  },
+  "historical_prefix": {
+    "file": ".workbuddy\\evidence\\kws-synthetic-threshold-sweep-20261213.json",
+    "sha": "3e1e8328271c1af2f72b0ebaaf3ebf84b7eb2c6627e3bfec3446c68680b8159d",
+    "collected_at_utc": "2026-12-13T06:18:35.384640+00:00",
+    "note": "Synthetic SAPI TTS only; threshold sweep is sensitivity evidence, NOT a pass.",
+    "cases": 12,
+    "all_zero_hits": true,
+    "thresholds_tested": [
+      0.01,
+      0.05,
+      0.25
+    ],
+    "scores_tested": [
+      1.0,
+      3.0
+    ]
+  },
+  "matrix": {
+    "0.01": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "HIT",
+        "keyword": "小鸭小鸭"
+      },
+      "xiaozhi": {
+        "verdict": "HIT",
+        "keyword": "小智同学"
+      }
+    },
+    "0.25": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "HIT",
+        "keyword": "小鸭小鸭"
+      },
+      "xiaozhi": {
+        "verdict": "HIT",
+        "keyword": "小智同学"
+      }
+    },
+    "0.50": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "HIT",
+        "keyword": "小鸭小鸭"
+      },
+      "xiaozhi": {
+        "verdict": "HIT",
+        "keyword": "小智同学"
+      }
+    },
+    "0.60": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "HIT",
+        "keyword": "小鸭小鸭"
+      },
+      "xiaozhi": {
+        "verdict": "HIT",
+        "keyword": "小智同学"
+      }
+    },
+    "0.70": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaozhi": {
+        "verdict": "HIT",
+        "keyword": "小智同学"
+      }
+    },
+    "0.75": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaozhi": {
+        "verdict": "HIT",
+        "keyword": "小智同学"
+      }
+    },
+    "0.80": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaozhi": {
+        "verdict": "HIT",
+        "keyword": "小智同学"
+      }
+    },
+    "0.85": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaozhi": {
+        "verdict": "NONE",
+        "keyword": ""
+      }
+    },
+    "0.90": {
+      "neg": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaoya": {
+        "verdict": "NONE",
+        "keyword": ""
+      },
+      "xiaozhi": {
+        "verdict": "NONE",
+        "keyword": ""
+      }
+    }
+  },
+  "determinism": {
+    "groups": 27,
+    "rounds_per_group": 3,
+    "inconsistent": 0,
+    "bad_groups": []
+  },
+  "boundary": {
+    "xiaoya": {
+      "last_hit": "0.60",
+      "first_none": "0.70",
+      "hit_count": 4,
+      "none_count": 5
+    },
+    "xiaozhi": {
+      "last_hit": "0.80",
+      "first_none": "0.85",
+      "hit_count": 7,
+      "none_count": 2
+    },
+    "neg": {
+      "last_hit": null,
+      "first_none": "0.01",
+      "hit_count": 0,
+      "none_count": 9
+    }
+  },
+  "conclusion": "修复前阈值扫描证据(0.01/0.05/0.25 x score1.0/3.0 全0)是解码链bug连带表现；修复后 --threshold 真生效：th<=0.60 小鸭小鸭+小智同学双正例HIT且neg零误报，0.70-0.80 小鸭小鸭先漏/小智同学仍中，>=0.85 双正例全漏；27组x3轮全确定性零不一致；默认0.25落在安全区中央。音频/词表/模型/score全不变只换解码链的单变量对照。",
+  "honesty": [
+    "合成TTS != 真人：边界阈值(0.60/0.85)是合成音频观测，真人声学不同，现场标定时须重新扫，标为工程初值非一手定值。",
+    "本地x64 != 板上aarch64/live麦克风；不证麦克风收到声压(能量探针待板恢复)。",
+    "真人喊话命中/误唤醒率24h/功耗仍UNVERIFIED。",
+    "零intent/零torque/零HOME/0x0B/零寄存器写/零板写；不接线到任何动作；ship_verdict=NOT_SHIPPABLE不变。"
+  ],
+  "reproduce": "wsl -e sh: for round in 1 2 3; for th in 0.01 0.25 0.50 0.60 0.70 0.75 0.80 0.85 0.90; for f in xiaoya xiaozhi neg; BIN --model <model> --keywords <kw> --threshold $th --stream-file <wav>; capture {\"event\":...} to raw log.",
+  "verdict": "KWS_THRESHOLD_SWEEP_OK"
+}
