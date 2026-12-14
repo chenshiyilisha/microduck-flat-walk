@@ -1,0 +1,146 @@
+{
+  "all_goal_aligned": true,
+  "all_readable": true,
+  "all_torque_on": true,
+  "collected_at_utc": "2026-12-14T13:21:40.573905+00:00",
+  "date": "2026-12-14",
+  "distinct_limits": [
+    1000
+  ],
+  "fuser_ttyS2": "RC=1",
+  "joints": [
+    {
+      "goal": 2068,
+      "goal_minus_pos": 0,
+      "id": 20,
+      "limit": 1000,
+      "pos": 2068,
+      "torque": 1
+    },
+    {
+      "goal": 2027,
+      "goal_minus_pos": 0,
+      "id": 21,
+      "limit": 1000,
+      "pos": 2027,
+      "torque": 1
+    },
+    {
+      "goal": 2078,
+      "goal_minus_pos": 0,
+      "id": 22,
+      "limit": 1000,
+      "pos": 2078,
+      "torque": 1
+    },
+    {
+      "goal": 1939,
+      "goal_minus_pos": 0,
+      "id": 23,
+      "limit": 1000,
+      "pos": 1939,
+      "torque": 1
+    },
+    {
+      "goal": 1952,
+      "goal_minus_pos": 0,
+      "id": 24,
+      "limit": 1000,
+      "pos": 1952,
+      "torque": 1
+    },
+    {
+      "goal": 2230,
+      "goal_minus_pos": 0,
+      "id": 30,
+      "limit": 1000,
+      "pos": 2230,
+      "torque": 1
+    },
+    {
+      "goal": 2282,
+      "goal_minus_pos": 0,
+      "id": 31,
+      "limit": 1000,
+      "pos": 2282,
+      "torque": 1
+    },
+    {
+      "goal": 1986,
+      "goal_minus_pos": 0,
+      "id": 32,
+      "limit": 1000,
+      "pos": 1986,
+      "torque": 1
+    },
+    {
+      "goal": 2090,
+      "goal_minus_pos": 0,
+      "id": 33,
+      "limit": 1000,
+      "pos": 2090,
+      "torque": 1
+    },
+    {
+      "goal": 2050,
+      "goal_minus_pos": 0,
+      "id": 34,
+      "limit": 1000,
+      "pos": 2050,
+      "torque": 1
+    },
+    {
+      "goal": 1997,
+      "goal_minus_pos": 0,
+      "id": 10,
+      "limit": 1000,
+      "pos": 1997,
+      "torque": 1
+    },
+    {
+      "goal": 1956,
+      "goal_minus_pos": 0,
+      "id": 11,
+      "limit": 1000,
+      "pos": 1956,
+      "torque": 1
+    },
+    {
+      "goal": 2019,
+      "goal_minus_pos": 0,
+      "id": 12,
+      "limit": 1000,
+      "pos": 2019,
+      "torque": 1
+    },
+    {
+      "goal": 2246,
+      "goal_minus_pos": 0,
+      "id": 13,
+      "limit": 1000,
+      "pos": 2246,
+      "torque": 1
+    },
+    {
+      "goal": 2250,
+      "goal_minus_pos": 0,
+      "id": 14,
+      "limit": 1000,
+      "pos": 2250,
+      "torque": 1
+    }
+  ],
+  "kind": "lock_verify_probe",
+  "lock_tol": 2,
+  "never": [
+    "任何寄存器写",
+    "torque写",
+    "goal写",
+    "init",
+    "enable",
+    "relax"
+  ],
+  "runner_rc": 0,
+  "svc_robotd": "inactive",
+  "verdict": "LOCKED"
+}

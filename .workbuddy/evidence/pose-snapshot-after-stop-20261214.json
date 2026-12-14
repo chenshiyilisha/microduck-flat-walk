@@ -1,0 +1,126 @@
+{
+  "all_torque_off": true,
+  "any_torque_on": false,
+  "collected_at_utc": "2026-12-14T13:19:02.313192+00:00",
+  "date": "2026-12-14",
+  "distinct_limits": [
+    1000
+  ],
+  "health_short": "",
+  "joints": [
+    {
+      "id": 20,
+      "limit": 1000,
+      "pos": 2068,
+      "torque": 0
+    },
+    {
+      "id": 21,
+      "limit": 1000,
+      "pos": 2027,
+      "torque": 0
+    },
+    {
+      "id": 22,
+      "limit": 1000,
+      "pos": 2078,
+      "torque": 0
+    },
+    {
+      "id": 23,
+      "limit": 1000,
+      "pos": 1939,
+      "torque": 0
+    },
+    {
+      "id": 24,
+      "limit": 1000,
+      "pos": 1952,
+      "torque": 0
+    },
+    {
+      "id": 30,
+      "limit": 1000,
+      "pos": 2230,
+      "torque": 0
+    },
+    {
+      "id": 31,
+      "limit": 1000,
+      "pos": 2282,
+      "torque": 0
+    },
+    {
+      "id": 32,
+      "limit": 1000,
+      "pos": 1986,
+      "torque": 0
+    },
+    {
+      "id": 33,
+      "limit": 1000,
+      "pos": 2090,
+      "torque": 0
+    },
+    {
+      "id": 34,
+      "limit": 1000,
+      "pos": 2050,
+      "torque": 0
+    },
+    {
+      "id": 10,
+      "limit": 1000,
+      "pos": 1997,
+      "torque": 0
+    },
+    {
+      "id": 11,
+      "limit": 1000,
+      "pos": 1956,
+      "torque": 0
+    },
+    {
+      "id": 12,
+      "limit": 1000,
+      "pos": 2019,
+      "torque": 0
+    },
+    {
+      "id": 13,
+      "limit": 1000,
+      "pos": 2246,
+      "torque": 0
+    },
+    {
+      "id": 14,
+      "limit": 1000,
+      "pos": 2250,
+      "torque": 0
+    }
+  ],
+  "kind": "torque_feel_probe2",
+  "limit_readable": true,
+  "never": [
+    "任何寄存器写",
+    "torque写",
+    "goal写",
+    "offset写",
+    "init",
+    "enable",
+    "relax"
+  ],
+  "note": "纯只读。torque25? 若仍大量 None 则证实 robotd active 下 ttyS2 单条读不可靠,需停服。",
+  "read_progress": [
+    {
+      "limit_got": 15,
+      "pos_got": 15,
+      "round": 1,
+      "torque_got": 15
+    }
+  ],
+  "retries": 4,
+  "runner_rc": 0,
+  "svc_robotd": "inactive",
+  "torque_readable": true
+}

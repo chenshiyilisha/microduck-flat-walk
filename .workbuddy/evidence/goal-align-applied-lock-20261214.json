@@ -1,0 +1,198 @@
+{
+  "align_tol": 2,
+  "before": {
+    "10": {
+      "offset": -86,
+      "pos": 1997,
+      "torque": 0
+    },
+    "11": {
+      "offset": -1569,
+      "pos": 1956,
+      "torque": 0
+    },
+    "12": {
+      "offset": -1715,
+      "pos": 2019,
+      "torque": 0
+    },
+    "13": {
+      "offset": -1097,
+      "pos": 2246,
+      "torque": 0
+    },
+    "14": {
+      "offset": 481,
+      "pos": 2250,
+      "torque": 0
+    },
+    "20": {
+      "offset": -97,
+      "pos": 2068,
+      "torque": 0
+    },
+    "21": {
+      "offset": 1916,
+      "pos": 2027,
+      "torque": 0
+    },
+    "22": {
+      "offset": 1903,
+      "pos": 2078,
+      "torque": 0
+    },
+    "23": {
+      "offset": 2084,
+      "pos": 1939,
+      "torque": 0
+    },
+    "24": {
+      "offset": -1815,
+      "pos": 1952,
+      "torque": 0
+    },
+    "30": {
+      "offset": 829,
+      "pos": 2230,
+      "torque": 0
+    },
+    "31": {
+      "offset": 1425,
+      "pos": 2282,
+      "torque": 0
+    },
+    "32": {
+      "offset": -335,
+      "pos": 1986,
+      "torque": 0
+    },
+    "33": {
+      "offset": 1765,
+      "pos": 2090,
+      "torque": 0
+    },
+    "34": {
+      "offset": 1734,
+      "pos": 2050,
+      "torque": 0
+    }
+  },
+  "collected_at_utc": "2026-12-14T13:19:27.354107+00:00",
+  "mode": "APPLIED",
+  "negative_control": "PASS",
+  "negative_control_detail": {
+    "answered": false,
+    "probe": "PING_ID99",
+    "reply_hex": ""
+  },
+  "note": "goal 已对准当前位；torque 仍为 0，关节不会动。上力是独立物理动作，需现场单独拍板。上力后应复测 pos 未漂移才认可。",
+  "results": [
+    {
+      "goal_raw_written": 2068,
+      "goal_readback": 2068,
+      "id": 20,
+      "pos_before": 2068,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2027,
+      "goal_readback": 2027,
+      "id": 21,
+      "pos_before": 2027,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2078,
+      "goal_readback": 2078,
+      "id": 22,
+      "pos_before": 2078,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 1939,
+      "goal_readback": 1939,
+      "id": 23,
+      "pos_before": 1939,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 1952,
+      "goal_readback": 1952,
+      "id": 24,
+      "pos_before": 1952,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2230,
+      "goal_readback": 2230,
+      "id": 30,
+      "pos_before": 2230,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2282,
+      "goal_readback": 2282,
+      "id": 31,
+      "pos_before": 2282,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 1986,
+      "goal_readback": 1986,
+      "id": 32,
+      "pos_before": 1986,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2090,
+      "goal_readback": 2090,
+      "id": 33,
+      "pos_before": 2090,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2050,
+      "goal_readback": 2050,
+      "id": 34,
+      "pos_before": 2050,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 1997,
+      "goal_readback": 1997,
+      "id": 10,
+      "pos_before": 1997,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 1956,
+      "goal_readback": 1956,
+      "id": 11,
+      "pos_before": 1956,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2019,
+      "goal_readback": 2019,
+      "id": 12,
+      "pos_before": 2019,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2246,
+      "goal_readback": 2246,
+      "id": 13,
+      "pos_before": 2246,
+      "status": "PASS"
+    },
+    {
+      "goal_raw_written": 2250,
+      "goal_readback": 2250,
+      "id": 14,
+      "pos_before": 2250,
+      "status": "PASS"
+    }
+  ],
+  "runner_rc": 0,
+  "verdict": "GOAL_ALIGNED_OK"
+}

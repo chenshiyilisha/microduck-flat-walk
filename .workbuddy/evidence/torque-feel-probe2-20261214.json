@@ -1,0 +1,145 @@
+{
+  "all_torque_off": false,
+  "any_torque_on": true,
+  "collected_at_utc": "2026-12-14T13:15:34.025702+00:00",
+  "date": "2026-12-14",
+  "distinct_limits": [
+    1000,
+    2247
+  ],
+  "health_short": "loop      50.0 of 50.0 Hz · 99841 ticks · 53 missed · last 6 ms ago\n  bus       ok\n  imu       ready, 1 stale reads — 1 in 99841\n  battery   7.79 V (75%)",
+  "joints": [
+    {
+      "id": 20,
+      "limit": 1000,
+      "pos": 2062,
+      "torque": 0
+    },
+    {
+      "id": 21,
+      "limit": 1000,
+      "pos": 2038,
+      "torque": 0
+    },
+    {
+      "id": 22,
+      "limit": 1000,
+      "pos": 2079,
+      "torque": 0
+    },
+    {
+      "id": 23,
+      "limit": 1000,
+      "pos": 1944,
+      "torque": 0
+    },
+    {
+      "id": 24,
+      "limit": 1000,
+      "pos": 1951,
+      "torque": 159
+    },
+    {
+      "id": 30,
+      "limit": 1000,
+      "pos": 2229,
+      "torque": 0
+    },
+    {
+      "id": 31,
+      "limit": 1000,
+      "pos": 2281,
+      "torque": 0
+    },
+    {
+      "id": 32,
+      "limit": 1000,
+      "pos": 1987,
+      "torque": 195
+    },
+    {
+      "id": 33,
+      "limit": 1000,
+      "pos": 2091,
+      "torque": 0
+    },
+    {
+      "id": 34,
+      "limit": 1000,
+      "pos": 2050,
+      "torque": 0
+    },
+    {
+      "id": 10,
+      "limit": 1000,
+      "pos": 1970,
+      "torque": 0
+    },
+    {
+      "id": 11,
+      "limit": 1000,
+      "pos": 1962,
+      "torque": 0
+    },
+    {
+      "id": 12,
+      "limit": 1000,
+      "pos": 2011,
+      "torque": 0
+    },
+    {
+      "id": 13,
+      "limit": 1000,
+      "pos": 2249,
+      "torque": 0
+    },
+    {
+      "id": 14,
+      "limit": 2247,
+      "pos": 2247,
+      "torque": 0
+    }
+  ],
+  "kind": "torque_feel_probe2",
+  "limit_readable": true,
+  "never": [
+    "任何寄存器写",
+    "torque写",
+    "goal写",
+    "offset写",
+    "init",
+    "enable",
+    "relax"
+  ],
+  "note": "纯只读。torque25? 若仍大量 None 则证实 robotd active 下 ttyS2 单条读不可靠,需停服。",
+  "read_progress": [
+    {
+      "limit_got": 1,
+      "pos_got": 1,
+      "round": 1,
+      "torque_got": 3
+    },
+    {
+      "limit_got": 7,
+      "pos_got": 7,
+      "round": 2,
+      "torque_got": 8
+    },
+    {
+      "limit_got": 10,
+      "pos_got": 10,
+      "round": 3,
+      "torque_got": 10
+    },
+    {
+      "limit_got": 15,
+      "pos_got": 15,
+      "round": 4,
+      "torque_got": 15
+    }
+  ],
+  "retries": 4,
+  "runner_rc": 0,
+  "svc_robotd": "active",
+  "torque_readable": true
+}

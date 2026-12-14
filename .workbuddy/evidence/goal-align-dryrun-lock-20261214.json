@@ -1,0 +1,163 @@
+{
+  "before": {
+    "10": {
+      "offset": -86,
+      "pos": 1997,
+      "torque": 0
+    },
+    "11": {
+      "offset": -1569,
+      "pos": 1956,
+      "torque": 0
+    },
+    "12": {
+      "offset": -1715,
+      "pos": 2019,
+      "torque": 0
+    },
+    "13": {
+      "offset": -1097,
+      "pos": 2246,
+      "torque": 0
+    },
+    "14": {
+      "offset": 481,
+      "pos": 2250,
+      "torque": 0
+    },
+    "20": {
+      "offset": -97,
+      "pos": 2068,
+      "torque": 0
+    },
+    "21": {
+      "offset": 1916,
+      "pos": 2027,
+      "torque": 0
+    },
+    "22": {
+      "offset": 1903,
+      "pos": 2078,
+      "torque": 0
+    },
+    "23": {
+      "offset": 2084,
+      "pos": 1939,
+      "torque": 0
+    },
+    "24": {
+      "offset": -1815,
+      "pos": 1952,
+      "torque": 0
+    },
+    "30": {
+      "offset": 829,
+      "pos": 2230,
+      "torque": 0
+    },
+    "31": {
+      "offset": 1425,
+      "pos": 2282,
+      "torque": 0
+    },
+    "32": {
+      "offset": -335,
+      "pos": 1986,
+      "torque": 0
+    },
+    "33": {
+      "offset": 1765,
+      "pos": 2090,
+      "torque": 0
+    },
+    "34": {
+      "offset": 1734,
+      "pos": 2050,
+      "torque": 0
+    }
+  },
+  "collected_at_utc": "2026-12-14T13:19:13.298076+00:00",
+  "mode": "DRY_RUN",
+  "no_write": true,
+  "note": "零 intent / 零 torque 写 / 零 offset 写；本工具永不上力",
+  "plan": [
+    {
+      "goal_raw_will_be": 2068,
+      "id": 20,
+      "pos": 2068
+    },
+    {
+      "goal_raw_will_be": 2027,
+      "id": 21,
+      "pos": 2027
+    },
+    {
+      "goal_raw_will_be": 2078,
+      "id": 22,
+      "pos": 2078
+    },
+    {
+      "goal_raw_will_be": 1939,
+      "id": 23,
+      "pos": 1939
+    },
+    {
+      "goal_raw_will_be": 1952,
+      "id": 24,
+      "pos": 1952
+    },
+    {
+      "goal_raw_will_be": 2230,
+      "id": 30,
+      "pos": 2230
+    },
+    {
+      "goal_raw_will_be": 2282,
+      "id": 31,
+      "pos": 2282
+    },
+    {
+      "goal_raw_will_be": 1986,
+      "id": 32,
+      "pos": 1986
+    },
+    {
+      "goal_raw_will_be": 2090,
+      "id": 33,
+      "pos": 2090
+    },
+    {
+      "goal_raw_will_be": 2050,
+      "id": 34,
+      "pos": 2050
+    },
+    {
+      "goal_raw_will_be": 1997,
+      "id": 10,
+      "pos": 1997
+    },
+    {
+      "goal_raw_will_be": 1956,
+      "id": 11,
+      "pos": 1956
+    },
+    {
+      "goal_raw_will_be": 2019,
+      "id": 12,
+      "pos": 2019
+    },
+    {
+      "goal_raw_will_be": 2246,
+      "id": 13,
+      "pos": 2246
+    },
+    {
+      "goal_raw_will_be": 2250,
+      "id": 14,
+      "pos": 2250
+    }
+  ],
+  "reasons": [],
+  "runner_rc": 0,
+  "verdict": "READY"
+}

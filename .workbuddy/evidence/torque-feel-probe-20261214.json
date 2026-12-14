@@ -1,0 +1,199 @@
+{
+  "all_torque_off": null,
+  "any_torque_on": false,
+  "boot_id": "35c4fc6c-ba54-4329-bec2-2274d8e44c98",
+  "collected_at_utc": "2026-12-14T13:14:46.194282+00:00",
+  "date": "2026-12-14",
+  "health": {
+    "err": "",
+    "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\nrobot     healthy\n  loop      50.0 of 50.0 Hz · 97495 ticks · 39 missed · last 13 ms ago\n  bus       ok\n  imu       ready, 1 stale reads — 1 in 97495\n  battery   7.80 V (75%)\n  motors    25 °C max (mouth) · 20 °C mean\n  cpu       75 °C\ncentral   not signed in: reachable on its own network only · `robotctl account login`\n\nsoftware\n  updaterd  unavailable — cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\n  robotd    0.15.1 (rev unknown)\n  configd   0.15.1 (rev 1fa8438)\n\nunits\n  updaterd  stopped\n  robotd    active · 0.15.1 (not a release)\n  configd   active · 0.15.1-dev.local.1791003732.g1fa8438 (rev 1fa8438)\n  btd       active · 0.15.1-dev.local.1791003732.g1fa8438\n  padd      active · 0.15.1 (not a release)\n  mediad    active · 0.15.1 (not a release) (rev 1fa8438)\n  tofd      active · 0.15.1-dev.local.1791003732.g1fa8438 (rev 1fa8438)\n\n! updaterd could not be asked what it is running: cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd",
+    "rc": 0
+  },
+  "joints": [
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 20,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 21,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 22,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 23,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 24,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": 1820,
+      "goal_minus_pos": null,
+      "id": 30,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 31,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 32,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 33,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 34,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 10,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 11,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 12,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 13,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    },
+    {
+      "goal": null,
+      "goal_minus_pos": null,
+      "id": 14,
+      "kd": null,
+      "kp": null,
+      "limit_raw": null,
+      "pos": null,
+      "torque": null,
+      "torque_limit": null
+    }
+  ],
+  "kind": "torque_feel_probe",
+  "negative_control": "PASS",
+  "negative_control_ghost99_answered": false,
+  "never": [
+    "任何寄存器写",
+    "torque写",
+    "goal写",
+    "offset写",
+    "0x0B",
+    "HOME",
+    "intent",
+    "init",
+    "enable",
+    "relax"
+  ],
+  "note": "纯只读。力矩限制现值=reg48低字节|reg49高字节<<8；1000=V167满力矩默认。",
+  "reason": "用户现场请求'稍微紧一点,太松了不好调整'——只读探明当前状态与力矩寄存器现值",
+  "runner_rc": 0,
+  "sock": true,
+  "svc_robotd": "active"
+}

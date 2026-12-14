@@ -1,0 +1,48 @@
+{
+  "backup": {
+    "content": "# 本机标定：由 md_make_calib_toml.py 生成；0x0B 校零后按官方 HOME 反算 zero_raw\n# 出处：fanhao375/microduck-replica software/studio/studio/commit.py L25-52,223,290-318\nmotion_enabled = true\nimu_mount_verified = true\nimu_mount_quat = [0.617113308, -0.595202723, 0.331710076, -0.393539463]\ncurrent_ma_per_count = 0.0\nunits_verified = false\n\n[[joints]]\nname = \"left_hip_yaw\"\nid = 20\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -0.4363323129985824\nmax_rad = 0.5235987755982988\n\n[[joints]]\nname = \"left_hip_roll\"\nid = 21\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -0.3839724354387525\nmax_rad = 0.3839724354387525\n\n[[joints]]\nname = \"left_hip_pitch\"\nid = 22\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -1.5707963267948966\nmax_rad = 1.5707963267948966\n\n[[joints]]\nname = \"left_knee\"\nid = 23\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -1.5707963267948966\nmax_rad = 1.5707963267948966\n\n[[joints]]\nname = \"left_ankle\"\nid = 24\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -1.2217304763960306\nmax_rad = 1.2217304763960306\n\n[[joints]]\nname = \"neck_pitch\"\nid = 30\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -1.5707963267948966\nmax_rad = 1.2217304763960306\n\n[[joints]]\nname = \"head_pitch\"\nid = 31\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -1.5707963267948966\nmax_rad = 1.5707963267948966\n\n[[joints]]\nname = \"head_yaw\"\nid = 32\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -2.9670597283903604\nmax_rad = 2.9670597283903604\n\n[[joints]]\nname = \"head_roll\"\nid = 33\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -0.3490658503988659\nmax_rad = 0.3490658503988659\n\n[[joints]]\nname = \"mouth\"\nid = 34\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -0.08726646259971647\nmax_rad = 0.5235987755982988\n\n[[joints]]\nname = \"right_hip_yaw\"\nid = 10\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -0.5235987755982988\nmax_rad = 0.4363323129985824\n\n[[joints]]\nname = \"right_hip_roll\"\nid = 11\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -0.3839724354387525\nmax_rad = 0.3839724354387525\n\n[[joints]]\nname = \"right_hip_pitch\"\nid = 12\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -1.5707963267948966\nmax_rad = 1.5707963267948966\n\n[[joints]]\nname = \"right_knee\"\nid = 13\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -1.5707963267948966\nmax_rad = 1.5707963267948966\n\n[[joints]]\nname = \"right_ankle\"\nid = 14\nzero_raw = 2048\ndirection = -1\ncalibrated = true\nmin_rad = -1.2217304763960306\nmax_rad = 1.2217304763960306",
+    "content_len": 2551,
+    "content_rc": 0,
+    "cp_err": "",
+    "cp_rc": 0,
+    "sha_dst": "7cda3f7ec2546f1cc3703a8cb6c82887614e2177e36771cb320d34348c23a4de",
+    "sha_match": true,
+    "sha_src": "7cda3f7ec2546f1cc3703a8cb6c82887614e2177e36771cb320d34348c23a4de"
+  },
+  "collected_at_utc": "2026-12-14T13:18:49.094874+00:00",
+  "dst": "/etc/robot/feetech-ft5/hd1910-calibration.toml.pre-rezero-20261214-211847",
+  "post_stop": {
+    "fuser_ttyS2_err": "",
+    "fuser_ttyS2_out": "",
+    "fuser_ttyS2_rc": 1,
+    "robotd_is_active": "inactive"
+  },
+  "pre_stop": {
+    "active_model": null,
+    "healthy": true,
+    "held_joint_ids": [],
+    "motion_enabled": true,
+    "percent": 72.70433670916094,
+    "phase": "control",
+    "policy_enabled": false,
+    "rpc_error": null,
+    "torque_enabled": false,
+    "torque_state_confirmed": false,
+    "volts": 7.763269387346575
+  },
+  "rollback": {
+    "board_backup": "/etc/robot/feetech-ft5/hd1910-calibration.toml.pre-rezero-20261214-211847",
+    "local_copy": "extract backup.content -> E:/tmp/hd1910-calibration.prezero-20261214-211847.toml",
+    "service": "sudo systemctl start robotd"
+  },
+  "runner_rc": 0,
+  "src": "/etc/robot/feetech-ft5/hd1910-calibration.toml",
+  "step": "A1",
+  "stop": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "ts": "20261214-211847",
+  "verdict": "A1_READY"
+}
