@@ -1,0 +1,10 @@
+{
+  "asof": "2026-12-14",
+  "target_script": ".workbuddy/scripts/microduck-training/run_symmetry_pilot_20261214.sh",
+  "method": "isolated copy with train.exe stub; four resume scenarios; no GPU/board access",
+  "harness_rc": 0,
+  "calls": ["exp=sympilot_base_s11_A resume=False ck= maxit=1000 si=500|exp=sympilot_base_s11_B resume=True ck=model_500.pt maxit=500 si=500|exp=sympilot_base_s11_D resume=True ck=model_500.pt maxit=500 si=500"],
+  "failures": "",
+  "negative_control": "RED_AS_EXPECTED: injected --agent.max-iterations MAXIT (instead of remaining) -> resume leg B/calls show maxit=1000, would overshoot to iter 5500",
+  "verdict": "PASS"
+}

@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # 65D symmetry augmentation pilot: A(no-sym) vs B(sym) x 3 seeds, same instrument.
 # Offline, zero board write / intent / torque / HOME / 0x0B / register.
-# Resume-safe: skips any stage whose artifact already exists.
+# Resume-safe: unfinished training resumes from the highest-iteration checkpoint
+# (remaining iters only), completed runs are skipped, finished evals are skipped.
+# Caveat: adaptive-KL LR `self.learning_rate` is not stored in the ckpt; after a
+# resume the first KL step re-derives it from the config value (1e-3), so a
+# resumed A/B leg must be flagged as non-bit-exact vs an uninterrupted run.
 # 2026-12-14. All config toggles are on a THROWAWAY clone (.upstream/mr65d-src),
 # baseline venv and 61D backup untouched. Rollback: git -C clone checkout -- .
 set -uo pipefail
@@ -62,38 +66,71 @@ PY
   grep -q "ENABLE_SYMMETRY = True" "$CFG" && echo "arm=$arm cfg=sym" || echo "arm=$arm cfg=baseline"
 }
 
-latest_ckpt() {
-  local d="$1"
-  ls "$d"/model_*.pt 2>/dev/null \
-    | sed 's/.*model_\([0-9]*\)\.pt/\1 &/' | sort -n | tail -1 | cut -d' ' -f2-
+# Best checkpoint across ALL run dirs of an experiment, not just the newest dir:
+# a crashed resume can leave a fresh empty timestamp dir beside the real ckpt.
+# stdout: "<run_dir_basename>\t<ckpt_path>\t<iter>"
+best_ckpt() {
+  local exp="$1" rd ck n best_n="" best_ck="" best_rd=""
+  for rd in "$RUNROOT"/"$exp"/*/; do
+    [ -d "$rd" ] || continue
+    for ck in "$rd"/model_[0-9]*.pt; do
+      [ -f "$ck" ] || continue
+      n="${ck##*/model_}"; n="${n%.pt}"
+      case "$n" in ''|*[!0-9]*) continue;; esac
+      if [ -z "$best_n" ] || [ "$n" -gt "$best_n" ]; then
+        best_n="$n"; best_ck="$ck"; best_rd="${rd%/}"; best_rd="${best_rd##*/}"
+      fi
+    done
+  done
+  [ -n "$best_ck" ] || return 1
+  printf '%s\t%s\t%s\n' "$best_rd" "$best_ck" "$best_n"
 }
 
-run_dir() { ls -dt "$RUNROOT"/"$1"/* 2>/dev/null | head -1; }
-
 train_arm() {
-  local arm="$1" seed="$2" exp="sympilot_${arm}_s${seed}_${EXP_SUFFIX}"
-  if [ -n "$(run_dir "$exp")" ] && [ -n "$(latest_ckpt "$(run_dir "$exp")")" ]; then
-    log "TRAIN $arm s$seed: SKIP ($(latest_ckpt "$(run_dir "$exp")"))"
-    return
+  local arm="$1" seed="$2" exp
+  exp="sympilot_${arm}_s${seed}_${EXP_SUFFIX}"
+  local best="" lastrd="" lastck="" lastiter="" remain="$MAXIT" mode="START"
+  local -a resume_args=()
+  best=$(best_ckpt "$exp" || true)
+  if [ -n "$best" ]; then
+    IFS=$'\t' read -r lastrd lastck lastiter <<< "$best"
+    if [ "$lastiter" -ge "$MAXIT" ]; then
+      log "TRAIN $arm s$seed: SKIP complete (iter=$lastiter >= $MAXIT)"
+      return
+    fi
+    remain=$((MAXIT - lastiter))
+    mode="RESUME"
+    # rsl_rl learn(): total_it = start_it + num_learning_iterations, so pass
+    # REMAINING iterations, not the original total (else overshoot 5000 -> 5500).
+    resume_args=(--agent.resume True --agent.load-run "$lastrd" \
+                 --agent.load-checkpoint "$(basename "$lastck")")
   fi
+  # Re-apply the arm config before (re)starting: the throwaway clone is rewritten
+  # per arm, and a resumed sym leg must still see the sym config.
   set_arm "$arm"
-  log "TRAIN $arm s$seed: START $exp envs=$ENVS iters=$MAXIT"
+  log "TRAIN $arm s$seed: $mode $exp envs=$ENVS iters=$remain${lastiter:+ (from iter=$lastiter ckpt=$(basename "$lastck"))}"
   # diagnostic: capture the exact actuator/PLASTIC state that train will see
   { echo "PYTHONPATH=$PYTHONPATH"; env | grep -i MICRODUCK || echo "no MICRODUCK env";
+    echo "mode=$mode resume_from=$lastck remaining_iters=$remain";
     grep -nE "PLASTIC_GEARS =|METAL_GEAR_PER_JOINT_MOTORS|ENABLE_SYMMETRY =" "$SRC/mjlab_microduck/robot/microduck_constants.py" "$CFG" | head -8;
   } > "$EVID/diag_${arm}_s${seed}.log" 2>&1
   .venv-mjlab/Scripts/train.exe Mjlab-Velocity-Flat-MicroDuck \
     --env.scene.num-envs "$ENVS" --env.seed "$seed" \
-    --agent.max_iterations "$MAXIT" --agent.save-interval "$SAVEINT" \
+    --agent.max_iterations "$remain" --agent.save-interval "$SAVEINT" \
     --agent.logger tensorboard --agent.experiment-name "$exp" \
+    "${resume_args[@]}" \
     > "$EVID/train_${arm}_s${seed}.log" 2>&1
-  log "TRAIN $arm s$seed: rc=$? ckpt=$(latest_ckpt "$(run_dir "$exp")")"
+  log "TRAIN $arm s$seed: rc=$? ckpt=$(best_ckpt "$exp" | cut -f2)"
 }
 
 eval_arm() {
-  local arm="$1" seed="$2" exp="sympilot_${arm}_s${seed}_${EXP_SUFFIX}"
-  local rd; rd=$(run_dir "$exp")
-  [ -n "$rd" ] || { log "EVAL $arm s$seed: NO RUN DIR, skip"; return; }
+  local arm="$1" seed="$2" exp
+  exp="sympilot_${arm}_s${seed}_${EXP_SUFFIX}"
+  # Point eval at the dir holding the highest-iteration ckpt, not merely the
+  # newest dir (a crashed resume may have left a fresh empty timestamp dir).
+  local best; best=$(best_ckpt "$exp" || true)
+  [ -n "$best" ] || { log "EVAL $arm s$seed: NO CKPT, skip"; return; }
+  local rd; rd=$(cut -f2 <<< "$best"); rd="${rd%/*}"
   local result="$EVID/result_${EXP_SUFFIX}_${arm}_s${seed}.json"
   if [ -s "$result" ]; then log "EVAL $arm s$seed: SKIP (exists)"; return; fi
   log "EVAL $arm s$seed: scanning milestones $MILESTONES"
