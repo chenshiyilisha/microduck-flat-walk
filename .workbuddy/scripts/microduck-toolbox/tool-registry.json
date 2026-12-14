@@ -2318,12 +2318,39 @@
       },
       "evidence": ".workbuddy/evidence/kws-threshold-sweep-judge-20261214.json",
       "note": "2026-12-14 用户'继续做离线完善'。承接上一轮自定义词表翻案方法论,定位第二个修复前旧结论:历史kws-synthetic-threshold-sweep-20261213.json(修复前worker扫threshold 0.01/0.05/0.25 x score1.0/3.0共12例全0,自述sensitivity NOT pass)从未在修复后复核。一手源码main.rs:76 cfg.keywords_threshold=a.threshold+--threshold默认0.25。真跑修复后worker(sha 64ae2a36同上一轮)--stream-file(同板上live路径)score1.0,threshold 9档x3音频x3轮=81次:27组全确定性零不一致;小鸭小鸭last_hit=0.60/first_none=0.70,小智同学0.80/0.85,neg全9阈值零误报,默认0.25安全区中央。同批wav sha与修复前逐字一致⇒严格单变量对照:修复前阈值扫描全0是解码链bug连带表现,修复后--threshold真生效,解码非随机。判据自检6/6(5负对照:matrix/raw neg/wav sha/源码接线/hist全0篡改必红)+真判43/43 KWS_THRESHOLD_SWEEP_OK。诚实:合成TTS!=真人,边界0.60/0.85是合成音频工程初值非一手定值须真人现场重扫;本地x64!=板上aarch64/live麦克风不证声压;真人喊命中/误唤醒率24h/功耗UNVERIFIED;板离线;零intent/零torque/零HOME/0x0B/零寄存器/零板写,ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "kws-score-sweep",
+      "dir": "microduck-stable-motion",
+      "name": "修复后KWS score维度翻案+误唤醒压力测试判定",
+      "triggers": [
+        "score",
+        "keywords_score",
+        "boosting",
+        "误唤醒",
+        "误报",
+        "灵敏度",
+        "阈值标定",
+        "score边界",
+        "阈值扫不动",
+        "翻案"
+      ],
+      "access": "offline",
+      "entry": "md_kws_score_sweep_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_score_sweep_judge.py --out $ROOT/.workbuddy/evidence/kws-score-sweep-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_score_sweep_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_score_sweep_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_score_sweep_judge.py --out $ROOT/.workbuddy/evidence/kws-score-sweep-judge-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-score-sweep-judge-20261214.json",
+      "note": "2026-12-14 用户'看看还有什么能做的'。第三个修复前旧结论翻案:历史kws-synthetic-threshold-sweep扫score1.0/3.0(修复前)全0,score维度修复后从没验证。一手sherpa v2.0.4源码(sha锚)逐行核对:判定门ys_prob=mean(exp(logprob))只含声学后验,boosting score只加log_prob用于beam排序(decoder.cc:126-143),不进判定门⇒score不是灵敏度旋钮,'调高score会误报'是常识推演错误。修复后worker(sha64ae2a36)真跑120次: A段score0-5x3音频x3轮@th0.25边界xiaoya.last_hit4.5/first_none5.0,xiaozhi4.0/4.5,反直觉score>=5正例全漏(有上界);B段误唤醒压力neg x score0-10 x th0.01/0.25 x3轮全零误报;C段score救不回th0.85。40组x3轮全确定性。同批wav sha逐字一致单变量对照⇒历史score3.0全0是解码链bug。判据自检6/6(5负对照含boundary/误唤醒/判定门锚/wav sha/hist score3篡改)+真判52/52 KWS_SCORE_SWEEP_OK(负对照抓出首版没核对证据JSON boundary字段的缺口,补3条evidence_boundary_matches_raw)。工程指导(待现场标定工程初值非一手定值):真人标定优先调threshold(直接动判定门),score保持[0,4]中低区间。诚实:合成TTS!=真人/源码机理是核对sherpa源码非反汇编/本地x64!=板上aarch64不证声压/真人喊命中误唤醒率24h功耗UNVERIFIED/板离线/零intent零torque零HOME/0x0B零寄存器零板写,ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3042,
+    "tool_criteria_current": 3094,
     "last_pass": "2026-12-14"
   },
   "common": {}

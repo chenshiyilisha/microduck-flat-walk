@@ -1,0 +1,7 @@
+{
+  "verdict": "KWS_SCORE_SWEEP_OK",
+  "passed": 52,
+  "total": 52,
+  "all_pass": true,
+  "tool": "kws-score-sweep"
+}

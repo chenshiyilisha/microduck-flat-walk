@@ -1411,16 +1411,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续11：新增 kws-framing-fix 工具（切帧漏检根因+单stream滚动修复），台账 88→89。
 # 2026-12-14 续12：新增 kws-custom-kw-local 工具（自定义词表修复后本地翻案），台账 89→90。
 # 2026-12-14 续13：新增 kws-threshold-sweep 工具（阈值扫描修复后翻案+边界实测），台账 90→91。
+# 2026-12-14 续14：新增 kws-score-sweep 工具（score维度翻案+误唤醒压力测试），台账 91→92。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 91 tools（2026-12-14 续13：新增 kws-threshold-sweep，90→91）；
+# 真查询：台账 --list 必须含 92 tools（2026-12-14 续14：新增 kws-score-sweep，91→92）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '91 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '92 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2800,6 +2801,28 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 43))
 fi
 rm -f "$HERE"/_selftest_kts.log "$HERE"/_selftest_kts_judge.log
+
+# 2026-12-14 续14：新增 kws-score-sweep 工具（score维度翻案+误唤醒压力测试），台账 91→92。
+# 一手源码(sherpa v2.0.4 sha锚):判定门ys_prob=mean(exp(logprob))只含声学后验,score只加log_prob
+# 用于beam排序,不进判定门⇒score非灵敏度旋钮。修复后worker真跑120次(40组x3轮全确定性):
+# score边界xiaoya4.5/xiaozhi4.0,score>=5正例全漏(反直觉有上界),neg误唤醒压力全清零,
+# score救不回th0.85。真人标定优先调threshold,score保持[0,4];工程初值非一手定值,仍UNVERIFIED。
+KSS="$HERE/../microduck-stable-motion/md_kws_score_sweep_judge.py"
+"$PY" -u "$KSS" --selftest > "$HERE/_selftest_kss.log" 2>&1; kss_self_rc=$?
+"$PY" -u "$KSS" --out "$CLI_ROOT/.workbuddy/evidence/kws-score-sweep-judge-20261214.json" \
+  > "$HERE/_selftest_kss_judge.log" 2>&1; kss_judge_rc=$?
+if [ "$kss_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_NEGATIVE_CONTROLS_RED' "$HERE/_selftest_kss.log" || \
+   [ "$kss_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "KWS_SCORE_SWEEP_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-score-sweep-judge-20261214.json" || \
+   ! grep -q '"passed": 52' "$CLI_ROOT/.workbuddy/evidence/kws-score-sweep-judge-20261214.json" || \
+   ! grep -q '"total": 52' "$CLI_ROOT/.workbuddy/evidence/kws-score-sweep-judge-20261214.json"; then
+  echo "KWS_SCORE_SWEEP_GATE_FAIL self=$kss_self_rc judge=$kss_judge_rc"
+  cat "$HERE"/_selftest_kss.log "$HERE"/_selftest_kss_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 52))
+fi
+rm -f "$HERE"/_selftest_kss.log "$HERE"/_selftest_kss_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

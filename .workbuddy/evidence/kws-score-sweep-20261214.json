@@ -1,0 +1,111 @@
+{
+  "kind": "KWS_SCORE_SWEEP_POSTFIX",
+  "collected_at_local": "2026-12-14",
+  "board": "OFFLINE (pure offline x64 re-run, no board involved)",
+  "provenance": "一手真跑：修复后 worker --stream-file（同板上 live 解码路径），本地 x64。sha 由 Python read_bytes 真算。",
+  "method": {
+    "binary_sha": "64ae2a36f4ca590ec0fe5d9c7b1c90d9b73e1cc16bf0ce68af5a55a2359b8162",
+    "source_sha": "683b2f1d8718fb2edf14389ab3afa12acf6ee291724017c91d263eb8d87fede5",
+    "keywords_sha": "0e266f3a0f2aa2e006cef0023478c70adae2cbc8b3c4aa9401e2138191c21fc4",
+    "mode": "--stream-file (persistent single stream, 100ms chunks)",
+    "sections": {
+      "A": "score∈{0,1,2,3,3.5,4,4.5,5} x 3音频 x 3轮 @th=0.25（score边界）",
+      "B": "neg x score∈{0,1,3,5,10} x th∈{0.01,0.25} x 3轮（误唤醒压力）",
+      "C": "xiaoya/xiaozhi x score∈{1,3,5} x 3轮 @th=0.85（score救回高threshold）"
+    },
+    "threshold_wiring": "main.rs:75 cfg.keywords_score=a.score; :76 cfg.keywords_threshold=a.threshold"
+  },
+  "artifacts": {
+    "raw_log": ".workbuddy\\evidence\\kws-score-sweep-raw-20261214.txt",
+    "raw_log_sha": "b4004f738032d370e2abe15113460c73026470172e6e7e3308cb71e2225f437f",
+    "raw_lines": 120,
+    "wav": {
+      "xiaoya": {
+        "path": ".workbuddy\\evidence\\kws-tts-xiaoya-16k.wav",
+        "sha": "dd250489bf051f3ea2ebb34cd3db4f9e69050acfc05cc12ce63a8491cb439f3e"
+      },
+      "xiaozhi": {
+        "path": ".workbuddy\\evidence\\kws-tts-xiaozhi-16k.wav",
+        "sha": "c56a7d4398674929bf284d574370f552de0b63567e1bb590f6436b435c0957ff"
+      },
+      "neg": {
+        "path": ".workbuddy\\evidence\\kws-tts-neg-16k.wav",
+        "sha": "294e0b4f12f776656e3e6a418e92846722a18d96ff77ddfa0b538cb63f875ba9"
+      }
+    },
+    "source_anchor": {
+      "decoder": ".workbuddy\\evidence\\kws-decision-gate-20261212\\transducer-keyword-decoder.cc",
+      "decoder_sha": "61c2d6aaebe4395a88632f162247000918e77aef2fa032328b169b2b7b8a0b8d",
+      "impl": ".workbuddy\\evidence\\kws-decision-gate-20261212\\keyword-spotter-transducer-impl.h",
+      "impl_sha": "19b4256773ba36ab45c2ab64079508ff48454abdf044b0fe13c5346e73e376a0"
+    }
+  },
+  "mechanism_from_source": {
+    "claim": "score 不是灵敏度旋钮；判定门 ys_prob 只含声学后验 exp(logprob)，boosting score 只加在 log_prob 用于 beam 排序，不进入判定门。",
+    "evidence": [
+      "decoder.cc:126-127 ys_probs.push_back(exp(logprobs[token])) — 声学后验，无 score",
+      "decoder.cc:143 new_hyp.log_prob = p_logprob[k] + context_score — score(boosting)只加在 log_prob",
+      "decoder.cc:157-164 ys_prob = mean(last level ys_probs); if ys_prob >= ac_threshold — 判定门只看声学后验+threshold",
+      "impl.h:156/159/171/174 config_.keywords_score / keywords_threshold 分别传入 ContextGraph",
+      "keyword-spotter.h:61 keywords_score=1.0; :63 keywords_threshold=0.25"
+    ]
+  },
+  "results": {
+    "determinism": {
+      "groups": 40,
+      "rounds_per_group": 3,
+      "nondeterministic": 0
+    },
+    "boundary": {
+      "xiaoya": {
+        "last_hit": "4.5",
+        "first_none": "5.0",
+        "hit_scores": [
+          "0.0",
+          "1.0",
+          "2.0",
+          "3.0",
+          "3.5",
+          "4.0",
+          "4.5"
+        ]
+      },
+      "xiaozhi": {
+        "last_hit": "4.0",
+        "first_none": "4.5",
+        "hit_scores": [
+          "0.0",
+          "1.0",
+          "2.0",
+          "3.0",
+          "3.5",
+          "4.0"
+        ]
+      },
+      "neg": {
+        "last_hit": null,
+        "first_none": "0.0",
+        "hit_scores": []
+      }
+    },
+    "false_alarm_groups": 0,
+    "rescue_groups": 0
+  },
+  "historical_prefix": {
+    "file": ".workbuddy\\evidence\\kws-synthetic-threshold-sweep-20261213.json",
+    "sha": "3e1e8328271c1af2f72b0ebaaf3ebf84b7eb2c6627e3bfec3446c68680b8159d",
+    "collected_at_utc": "2026-12-13T06:18:35.384640+00:00",
+    "score_3_cases": 3,
+    "score_3_all_zero": true,
+    "note": "修复前 score=3.0 全 0（同解码链bug）；修复后 score=3.0 双正例全中，单变量对照（音频/词表/模型/threshold不变只换解码链）。"
+  },
+  "conclusion": "修复后 score 维度真生效但反直觉：score∈[0,4.5] 命中稳定，>=5 正例全漏（小智同学4.5先漏/小鸭小鸭5.0漏）——score 有上界不是越大越灵。误唤醒压力测试 score0-10 x th0.01/0.25 neg 零误报，结合源码机理（score不进判定门ys_prob）证明调 score 不会直接降判定门。score 救不回 th=0.85 漏检⇒score/threshold 不可互换。同批wav sha与修复前逐字一致，单变量对照⇒历史score=3.0全0是解码链bug连带表现。",
+  "honesty": [
+    "合成TTS!=真人：score边界(4.0/4.5/5.0)是合成音频观测，真人声学不同须现场重扫，标为待现场标定的工程初值非一手定值。",
+    "源码机理是逐行核对 sherpa v2.0.4 一手源码（sha锚），非我方二进制反汇编；worker 行为由真跑证据背书。",
+    "本地x64!=板上aarch64/live麦克风；不证麦克风收到声压；真人喊命中/误唤醒率24h/功耗仍UNVERIFIED。",
+    "零intent/零torque/零HOME/0x0B/零寄存器/零板写；不接线到动作；ship_verdict=NOT_SHIPPABLE不变。"
+  ],
+  "reproduce": "wsl -e sh: run BIN --model M --keywords K --score SC --threshold TH --stream-file WAV; sweep A/B/C sections; capture {\"event\":...} to raw log.",
+  "verdict": "KWS_SCORE_SWEEP_OK"
+}
