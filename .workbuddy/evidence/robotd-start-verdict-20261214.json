@@ -1,0 +1,20 @@
+{
+  "kind": "robotd_start_guardread_verdict",
+  "date": "2026-12-14",
+  "status": "STARTED_LIMP_GUARD_NOT_READY_HOME_PHASE_INCOMPLETE",
+  "one_source": {
+    "startup_limp": "main.rs:1601 io.confirm_startup_limp() —— 启动即卸力,现场人扶着",
+    "guard_reason": "home_start.rs observe(): !home_phase -> '尚未完成回 HOME,或正在卸力/关机'; 必须先 robot init ramp 走完 HOME 才评估 joint error/tilt",
+    "thresholds": "home_start.rs MAX_JOINT_ERROR_DEG=5.0 MAX_TILT_DEG=10.0 ready=reason.is_none()&&stable>=3"
+  },
+  "evidence": {
+    "start": "robotd-start-guardread-20261214.json: pre=inactive post=active start_rc=0 rpc_ready@0.8s; snap_settle: homed=false phase=control mode=motion policy_enabled=false healthy=true imu_ready=true volt=7.67V(67%) joints_n=15",
+    "guard": "max_joint_error_deg=46.105>5; tilt_deg=7.853<10(直立); ready=false; reason='尚未完成回 HOME,或正在卸力/关机'; stable_samples=0",
+    "torque_after": "lock-verify-after-robotd-start-20261214.json: torque全0(id10=184脏值系robotd active控制loop抢总线,历史已知); all_torque_on=false -> confirm_startup_limp生效,机器limp靠人扶"
+  },
+  "interpretation": "启动后 guard 未 ready 的真因是 home_phase 未完成(还没 robot init),不是姿态歪。tilt 7.85° 直立 OK。max_joint_error=46° 是当前 limp 姿态对官方 HOME 的偏差——但因未走 init ramp,这个数值不足以判定'用户手动摆的位≠HOME'(init 会把关节 ramp 到 HOME 再评估)。要验证必须走 robot init(高危上力物理动作)。",
+  "decision_gate": "下一步 robot init(ramp到HOME约2s,上力)→回读 guard.ready/mje/tilt→若ready且mje<=5°且tilt<=10°才 enable→30s±3°判据;任一不过 enable--off 受控收回。属高危物理动作,历史alpha_stand 12sPASS/30s跌倒,独立拍板。",
+  "current_state": "robotd active, torque off(limp), 人扶着, policy未交, homed=false。回滚=systemctl stop robotd(停服不上力,仍limp)。",
+  "NOT_done": ["robot init", "robot enable", "policy load", "intent", "寄存器写", "0x0B", "HOME写", "goal写"],
+  "ship_verdict": "NOT_SHIPPABLE"
+}

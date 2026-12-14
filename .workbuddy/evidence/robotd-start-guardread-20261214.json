@@ -1,0 +1,89 @@
+{
+  "collected_at_utc": "2026-12-14T13:33:20.134307+00:00",
+  "date": "2026-12-14",
+  "judge": {
+    "homed": false,
+    "max_joint_error_deg": 46.10547225301704,
+    "mje_le_5": false,
+    "policy_enabled": false,
+    "ready": false,
+    "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+    "tilt_deg": 7.853258290370055,
+    "tilt_le_10": true
+  },
+  "kind": "robotd_start_guardread",
+  "never": [
+    "robot init",
+    "robot enable",
+    "policy load",
+    "intent",
+    "寄存器写",
+    "0x0B",
+    "HOME写",
+    "goal写"
+  ],
+  "post_svc": {
+    "err": "",
+    "out": "active",
+    "rc": 0
+  },
+  "pre_sock": false,
+  "pre_svc": {
+    "err": "",
+    "out": "inactive",
+    "rc": 3
+  },
+  "rpc_ready": true,
+  "rpc_ready_after_s": 0.8,
+  "runner_rc": 0,
+  "snap_settle": {
+    "bus_healthy": null,
+    "guard": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 46.10547225301704,
+      "ready": false,
+      "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+      "stable_samples": 0,
+      "tilt_deg": 7.853258290370055,
+      "tilt_tolerance_deg": 10.0
+    },
+    "healthy": true,
+    "homed": false,
+    "imu_ready": true,
+    "joints_n": 15,
+    "mode": "motion",
+    "percent": 66.66666666666677,
+    "phase": "control",
+    "policy_enabled": false,
+    "tag": "S1_settled",
+    "volt": 7.666666666666668
+  },
+  "snap_startup": {
+    "bus_healthy": null,
+    "guard": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 45.84180037801705,
+      "ready": false,
+      "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+      "stable_samples": 0,
+      "tilt_deg": 7.946910594253723,
+      "tilt_tolerance_deg": 10.0
+    },
+    "healthy": true,
+    "homed": false,
+    "imu_ready": true,
+    "joints_n": 15,
+    "mode": "motion",
+    "percent": null,
+    "phase": "control",
+    "policy_enabled": false,
+    "tag": "S0_after_start",
+    "volt": null
+  },
+  "start": {
+    "err": "",
+    "out": "",
+    "rc": 0
+  },
+  "verdict": "GUARD_READ_OK"
+}
