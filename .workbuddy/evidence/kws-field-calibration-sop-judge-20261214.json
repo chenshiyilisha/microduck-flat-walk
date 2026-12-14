@@ -1,0 +1,276 @@
+{
+  "verdict": "KWS_FIELD_CALIBRATION_SOP_OK",
+  "tool": "kws-field-calibration-sop",
+  "passed": 53,
+  "total": 53,
+  "all_pass": true,
+  "sop_sha256": "57dd3c95b993741414b7b0a57cc7a1098d64d1605cb647a884a04952fa13c775",
+  "checks": [
+    {
+      "name": "evidence_kws-custom-kw-loca_verdict",
+      "status": "PASS",
+      "detail": "CUSTOM_KW_LOCAL_POSITIVE_PASS"
+    },
+    {
+      "name": "evidence_kws-threshold-swee_verdict",
+      "status": "PASS",
+      "detail": "KWS_THRESHOLD_SWEEP_OK"
+    },
+    {
+      "name": "evidence_kws-score-sweep-20_verdict",
+      "status": "PASS",
+      "detail": "KWS_SCORE_SWEEP_OK"
+    },
+    {
+      "name": "th_xiaoya_boundary",
+      "status": "PASS",
+      "detail": "{'last_hit': '0.60', 'first_none': '0.70', 'hit_count': 4, 'none_count': 5}"
+    },
+    {
+      "name": "th_xiaozhi_boundary",
+      "status": "PASS",
+      "detail": "{'last_hit': '0.80', 'first_none': '0.85', 'hit_count': 7, 'none_count': 2}"
+    },
+    {
+      "name": "th_neg_zero",
+      "status": "PASS",
+      "detail": "{'last_hit': None, 'first_none': '0.01', 'hit_count': 0, 'none_count': 9}"
+    },
+    {
+      "name": "th_determinism",
+      "status": "PASS",
+      "detail": "{'groups': 27, 'rounds_per_group': 3, 'inconsistent': 0, 'bad_groups': []}"
+    },
+    {
+      "name": "sc_xiaoya_boundary",
+      "status": "PASS",
+      "detail": "{'last_hit': '4.5', 'first_none': '5.0', 'hit_scores': ['0.0', '1.0', '2.0', '3.0', '3.5', '4.0', '4.5']}"
+    },
+    {
+      "name": "sc_xiaozhi_boundary",
+      "status": "PASS",
+      "detail": "{'last_hit': '4.0', 'first_none': '4.5', 'hit_scores': ['0.0', '1.0', '2.0', '3.0', '3.5', '4.0']}"
+    },
+    {
+      "name": "sc_neg_zero",
+      "status": "PASS",
+      "detail": "{'last_hit': None, 'first_none': '0.0', 'hit_scores': []}"
+    },
+    {
+      "name": "sc_falsealarm_rescue_zero",
+      "status": "PASS",
+      "detail": "{'determinism': {'groups': 40, 'rounds_per_group': 3, 'nondeterministic': 0}, 'boundary': {'xiaoya': {'last_hit': '4.5', 'first_none': '5.0', 'hit_scores': ['0.0', '1.0', '2.0', '3.0', '3.5', '4.0', '"
+    },
+    {
+      "name": "worker_sample_rate",
+      "status": "PASS",
+      "detail": "16000"
+    },
+    {
+      "name": "worker_defaults",
+      "status": "PASS",
+      "detail": "score/threshold default"
+    },
+    {
+      "name": "worker_chunk_100ms",
+      "status": "PASS",
+      "detail": "100ms"
+    },
+    {
+      "name": "probe_verdicts_real",
+      "status": "PASS",
+      "detail": "probe verdict constants"
+    },
+    {
+      "name": "probe_rms_gate",
+      "status": "PASS",
+      "detail": "RMS gate from source"
+    },
+    {
+      "name": "sop_anchor_00",
+      "status": "PASS",
+      "detail": "VOICE_DETECTED"
+    },
+    {
+      "name": "sop_anchor_01",
+      "status": "PASS",
+      "detail": "NO_VOICE_ENERGY"
+    },
+    {
+      "name": "sop_anchor_02",
+      "status": "PASS",
+      "detail": "md_mic_energy_probe_board.py"
+    },
+    {
+      "name": "sop_anchor_03",
+      "status": "PASS",
+      "detail": "md_board_runner.py"
+    },
+    {
+      "name": "sop_anchor_04",
+      "status": "PASS",
+      "detail": "SSH banner 真握手"
+    },
+    {
+      "name": "sop_anchor_05",
+      "status": "PASS",
+      "detail": "口令只从"
+    },
+    {
+      "name": "sop_anchor_06",
+      "status": "PASS",
+      "detail": "stdin"
+    },
+    {
+      "name": "sop_anchor_07",
+      "status": "PASS",
+      "detail": "小鸭小鸭"
+    },
+    {
+      "name": "sop_anchor_08",
+      "status": "PASS",
+      "detail": "小智同学"
+    },
+    {
+      "name": "sop_anchor_09",
+      "status": "PASS",
+      "detail": "threshold"
+    },
+    {
+      "name": "sop_anchor_10",
+      "status": "PASS",
+      "detail": "score"
+    },
+    {
+      "name": "sop_anchor_11",
+      "status": "PASS",
+      "detail": "0.60"
+    },
+    {
+      "name": "sop_anchor_12",
+      "status": "PASS",
+      "detail": "0.70"
+    },
+    {
+      "name": "sop_anchor_13",
+      "status": "PASS",
+      "detail": "0.80"
+    },
+    {
+      "name": "sop_anchor_14",
+      "status": "PASS",
+      "detail": "0.85"
+    },
+    {
+      "name": "sop_anchor_15",
+      "status": "PASS",
+      "detail": "4.5"
+    },
+    {
+      "name": "sop_anchor_16",
+      "status": "PASS",
+      "detail": "5.0"
+    },
+    {
+      "name": "sop_anchor_17",
+      "status": "PASS",
+      "detail": "4.0"
+    },
+    {
+      "name": "sop_anchor_18",
+      "status": "PASS",
+      "detail": "4.5"
+    },
+    {
+      "name": "sop_anchor_19",
+      "status": "PASS",
+      "detail": "0.25"
+    },
+    {
+      "name": "sop_anchor_20",
+      "status": "PASS",
+      "detail": "16000"
+    },
+    {
+      "name": "sop_anchor_21",
+      "status": "PASS",
+      "detail": "100ms"
+    },
+    {
+      "name": "sop_anchor_22",
+      "status": "PASS",
+      "detail": "24h"
+    },
+    {
+      "name": "sop_anchor_23",
+      "status": "PASS",
+      "detail": "误唤醒"
+    },
+    {
+      "name": "sop_anchor_24",
+      "status": "PASS",
+      "detail": "合成 TTS ≠ 真人"
+    },
+    {
+      "name": "sop_anchor_25",
+      "status": "PASS",
+      "detail": "工程初值"
+    },
+    {
+      "name": "sop_anchor_26",
+      "status": "PASS",
+      "detail": "非一手定值"
+    },
+    {
+      "name": "sop_anchor_27",
+      "status": "PASS",
+      "detail": "NOT_SHIPPABLE"
+    },
+    {
+      "name": "sop_ref_kws-custom-kw-local-",
+      "status": "PASS",
+      "detail": "kws-custom-kw-local-20261214.json"
+    },
+    {
+      "name": "sop_ref_kws-threshold-sweep-",
+      "status": "PASS",
+      "detail": "kws-threshold-sweep-20261214.json"
+    },
+    {
+      "name": "sop_ref_kws-score-sweep-2026",
+      "status": "PASS",
+      "detail": "kws-score-sweep-20261214.json"
+    },
+    {
+      "name": "sop_all_steps_present",
+      "status": "PASS",
+      "detail": "[1049, 1807, 2764]"
+    },
+    {
+      "name": "sop_step_order",
+      "status": "PASS",
+      "detail": "[1049, 1807, 2764]"
+    },
+    {
+      "name": "sop_gate_mapping",
+      "status": "PASS",
+      "detail": "verdict→next mapping"
+    },
+    {
+      "name": "sop_honesty_unverified",
+      "status": "PASS",
+      "detail": "UNVERIFIED present"
+    },
+    {
+      "name": "sop_honesty_local_vs_board",
+      "status": "PASS",
+      "detail": "local!=board"
+    },
+    {
+      "name": "sop_physical_separate_approval",
+      "status": "PASS",
+      "detail": "physical gate separate"
+    }
+  ],
+  "honesty": "合成TTS≠真人；阈值/score边界为工程初值非真人一手定值；本地x64≠板上aarch64；真人命中/声压/误唤醒24h/功耗UNVERIFIED；第3步物理门独立拍板；ship_verdict=NOT_SHIPPABLE"
+}

@@ -1411,17 +1411,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续11：新增 kws-framing-fix 工具（切帧漏检根因+单stream滚动修复），台账 88→89。
 # 2026-12-14 续12：新增 kws-custom-kw-local 工具（自定义词表修复后本地翻案），台账 89→90。
 # 2026-12-14 续13：新增 kws-threshold-sweep 工具（阈值扫描修复后翻案+边界实测），台账 90→91。
-# 2026-12-14 续14：新增 kws-score-sweep 工具（score维度翻案+误唤醒压力测试），台账 91→92。
+# 2026-12-14 续15：新增 kws-field-calibration-sop + registry-entry-contract 工具（真人标定SOP+台账entry契约元审计），台账 92→94。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 92 tools（2026-12-14 续14：新增 kws-score-sweep，91→92）；
+# 真查询：台账 --list 必须含 94 tools（2026-12-14 续15：新增 kws-field-calibration-sop + registry-entry-contract，92→94）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '92 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 23/23 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '94 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2823,6 +2823,42 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 52))
 fi
 rm -f "$HERE"/_selftest_kss.log "$HERE"/_selftest_kss_judge.log
+
+echo "===== 4.134 真人标定SOP自洽（selftest 7 + 真判 53 = 60）====="
+KSOP="$HERE/../microduck-stable-motion/md_kws_field_calibration_sop_judge.py"
+"$PY" -u "$KSOP" --selftest > "$HERE/_selftest_ksop.log" 2>&1; ksop_self_rc=$?
+"$PY" -u "$KSOP" --out "$CLI_ROOT/.workbuddy/evidence/kws-field-calibration-sop-judge-20261214.json" \
+  > "$HERE/_selftest_ksop_judge.log" 2>&1; ksop_judge_rc=$?
+if [ "$ksop_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 ALL_NEGATIVE_CONTROLS_RED' "$HERE/_selftest_ksop.log" || \
+   [ "$ksop_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "KWS_FIELD_CALIBRATION_SOP_OK"' "$CLI_ROOT/.workbuddy/evidence/kws-field-calibration-sop-judge-20261214.json" || \
+   ! grep -q '"passed": 53' "$CLI_ROOT/.workbuddy/evidence/kws-field-calibration-sop-judge-20261214.json" || \
+   ! grep -q '"total": 53' "$CLI_ROOT/.workbuddy/evidence/kws-field-calibration-sop-judge-20261214.json"; then
+  echo "KWS_FIELD_CALIBRATION_SOP_GATE_FAIL self=$ksop_self_rc judge=$ksop_judge_rc"
+  cat "$HERE"/_selftest_ksop.log "$HERE"/_selftest_ksop_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 60))
+fi
+rm -f "$HERE"/_selftest_ksop.log "$HERE"/_selftest_ksop_judge.log
+
+echo "===== 4.135 台账entry契约元审计（selftest 5 + 真判 6 = 11）====="
+REC="$HERE/../microduck-toolbox/md_registry_entry_contract_judge.py"
+"$PY" -u "$REC" --selftest > "$HERE/_selftest_rec.log" 2>&1; rec_self_rc=$?
+"$PY" -u "$REC" --out "$CLI_ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json" \
+  > "$HERE/_selftest_rec_judge.log" 2>&1; rec_judge_rc=$?
+if [ "$rec_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 5/5 ALL_NEGATIVE_CONTROLS_RED' "$HERE/_selftest_rec.log" || \
+   [ "$rec_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "REGISTRY_ENTRY_CONTRACT_OK"' "$CLI_ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json" || \
+   ! grep -q '"passed": 6' "$CLI_ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json" || \
+   ! grep -q '"total": 6' "$CLI_ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json"; then
+  echo "REGISTRY_ENTRY_CONTRACT_GATE_FAIL self=$rec_self_rc judge=$rec_judge_rc"
+  cat "$HERE"/_selftest_rec.log "$HERE"/_selftest_rec_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
+fi
+rm -f "$HERE"/_selftest_rec.log "$HERE"/_selftest_rec_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

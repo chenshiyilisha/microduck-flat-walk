@@ -2345,12 +2345,64 @@
       },
       "evidence": ".workbuddy/evidence/kws-score-sweep-judge-20261214.json",
       "note": "2026-12-14 用户'看看还有什么能做的'。第三个修复前旧结论翻案:历史kws-synthetic-threshold-sweep扫score1.0/3.0(修复前)全0,score维度修复后从没验证。一手sherpa v2.0.4源码(sha锚)逐行核对:判定门ys_prob=mean(exp(logprob))只含声学后验,boosting score只加log_prob用于beam排序(decoder.cc:126-143),不进判定门⇒score不是灵敏度旋钮,'调高score会误报'是常识推演错误。修复后worker(sha64ae2a36)真跑120次: A段score0-5x3音频x3轮@th0.25边界xiaoya.last_hit4.5/first_none5.0,xiaozhi4.0/4.5,反直觉score>=5正例全漏(有上界);B段误唤醒压力neg x score0-10 x th0.01/0.25 x3轮全零误报;C段score救不回th0.85。40组x3轮全确定性。同批wav sha逐字一致单变量对照⇒历史score3.0全0是解码链bug。判据自检6/6(5负对照含boundary/误唤醒/判定门锚/wav sha/hist score3篡改)+真判52/52 KWS_SCORE_SWEEP_OK(负对照抓出首版没核对证据JSON boundary字段的缺口,补3条evidence_boundary_matches_raw)。工程指导(待现场标定工程初值非一手定值):真人标定优先调threshold(直接动判定门),score保持[0,4]中低区间。诚实:合成TTS!=真人/源码机理是核对sherpa源码非反汇编/本地x64!=板上aarch64不证声压/真人喊命中误唤醒率24h功耗UNVERIFIED/板离线/零intent零torque零HOME/0x0B零寄存器零板写,ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "kws-field-calibration-sop",
+      "dir": "microduck-stable-motion",
+      "name": "KWS真人现场标定SOP自洽判定（板恢复后执行流程）",
+      "triggers": [
+        "标定SOP",
+        "现场标定",
+        "真人喊话流程",
+        "能量探针",
+        "threshold标定",
+        "score标定",
+        "现场执行单",
+        "板恢复后",
+        "正对照流程"
+      ],
+      "access": "offline",
+      "entry": "md_kws_field_calibration_sop_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_field_calibration_sop_judge.py --out $ROOT/.workbuddy/evidence/kws-field-calibration-sop-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_field_calibration_sop_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_field_calibration_sop_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_field_calibration_sop_judge.py --out $ROOT/.workbuddy/evidence/kws-field-calibration-sop-judge-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-field-calibration-sop-judge-20261214.json",
+      "note": "2026-12-14 用户'有没有其他方面可挖的空白'→选整真人标定SOP+元审计。板离线(ping100%丢包/TCP banner空)三轮翻案(词表/threshold/score)全在本地x64+合成TTS,真人命中/声压/真人阈值仍UNVERIFIED。新建SOP docs/active/microduck-KWS真人现场标定SOP-板恢复后执行-2026-12-14.md:SSH banner真握手前置→步1能量探针(md_mic_energy_probe_board.py,VOICE_DETECTED才进步2/NO_VOICE_ENERGY停)→步2真人正对照+阈值标定(优先调threshold直接进判定门,score保持[0,4]不进判定门救不回漏检,每候选带neg)→步3物理三项独立拍板。判据md_kws_field_calibration_sop_judge.py核三轮证据verdict+边界真值(0.60/0.70/0.80/0.85,4.5/5.0/4.0/4.5)+worker默认(0.25/1.0/16000/100ms)+探针判据+SOP锚文本+三步顺序+诚实边界,自检7/7(6负对照:threshold边界/score neg/诚实锚/步序/worker默认/探针常量篡改全红)+真判53/53 KWS_FIELD_CALIBRATION_SOP_OK。诚实:合成TTS≠真人,边界是工程初值非一手定值须真人重扫;本地x64≠板上aarch64;真人命中/声压/误唤醒24h/功耗UNVERIFIED;步1-2零intent/torque/HOME/0x0B/寄存器/板写,步3独立拍板,ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "registry-entry-contract",
+      "dir": "microduck-toolbox",
+      "name": "台账entry契约元审计（文件可达+selftest flag，格式多样性豁免）",
+      "triggers": [
+        "台账审计",
+        "entry契约",
+        "元审计",
+        "文件可达",
+        "selftest契约",
+        "格式多样性",
+        "dir格式",
+        "查漏",
+        "假绿"
+      ],
+      "access": "offline",
+      "entry": "md_registry_entry_contract_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_registry_entry_contract_judge.py --out $ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_registry_entry_contract_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_registry_entry_contract_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_registry_entry_contract_judge.py --out $ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/registry-entry-contract-judge-20261214.json",
+      "note": "2026-12-14 用户选'元审计查漏'。与evidence-integrity(证据JSON verdict/checks/counts自洽)、registry-gate-consistency(工具数/criteria/硬编码锚)维度错开:本判据查台账entry文件真实可达+selftest命令行flag契约。关键发现:台账dir字段两种历史格式(纯目录名76/完整.wworkbuddy/scripts路径14),消费方只支持一种会静默漏14工具;粗扫描会把完整路径误判文件缺失、把--selfcheck/外部脚本误判缺自检(Absent≠缺陷)。健壮resolve兼容两种后92工具entry全可达/84 flag契约一致/0不一致;格式多样性(14完整路径dir+3描述性entry+59外部自检入口+1 selfcheck)显式豁免不判红。判据自检5/5(4负对照:entry篡改/空tools/flag篡改/删entry字段全红)+真判6/6 REGISTRY_ENTRY_CONTRACT_OK。踩坑:删entry字段负对照触发descriptive_exempt用t['entry']直接索引抛KeyError→改.get()并让空entry明确判红(负对照应翻红非崩溃)。诚实:只查entry可达性/flag契约,不证判据逻辑/负对照充分/证据为真;只读零板写,ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3094,
+    "tool_criteria_current": 3165,
     "last_pass": "2026-12-14"
   },
   "common": {}

@@ -104,9 +104,16 @@ def call_tool(name: str, args: dict) -> dict:
         lines = ["%s | %s | %s" % (t["id"], t["access"], t["name"]) for t in reg["tools"]]
         return {"content": [{"type": "text", "text": "\n".join(lines)}]}
     if name == "toolbox_find":
-        kw = (args.get("kw") or "").strip().lower()
-        hits = [t for t in reg["tools"]
-                if kw in (" ".join([t["id"], t["name"], " ".join(t.get("triggers", []))])).lower()]
+        # 与 md_toolbox.find_tools 保持同一语义：空格/逗号分词 AND（2026-12-14 修）。
+        # 内联而非 import，保持 MCP 单文件只读、无外部依赖；selftest 有 CLI/MCP 一致性对照。
+        kw = (args.get("kw") or args.get("query") or "").strip().lower()
+        words = [w for w in kw.replace(",", " ").replace("，", " ").split() if w]
+        hits = []
+        if words:
+            for t in reg["tools"]:
+                blob = " ".join([t["id"], t["name"], " ".join(t.get("triggers", []))]).lower()
+                if kw in blob or all(w in blob for w in words):
+                    hits.append(t)
         text = "\n".join("%s | %s" % (t["id"], t["name"]) for t in hits) or "NO_MATCH"
         return {"content": [{"type": "text", "text": text}]}
     if name == "toolbox_describe":
@@ -203,6 +210,12 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "ToddlerBot"}}})["result"]["content"][0]["text"])
     add("find_fetch_via_mcp", "official-fetch" in dispatch({"method": "tools/call", "id": 13,
         "params": {"name": "toolbox_find", "arguments": {"kw": "查资料"}}})["result"]["content"][0]["text"])
+    # 多词 AND + CLI/MCP 一致性（2026-12-14）：防止 CLI 修了 MCP 没修的分裂
+    multi = dispatch({"method": "tools/call", "id": 16,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "标定 SOP 真人"}}})["result"]["content"][0]["text"]
+    add("find_multiword_via_mcp", "kws-field-calibration-sop" in multi and multi.count("\n") == 0)
+    add("find_query_alias", "kws-field-calibration-sop" in dispatch({"method": "tools/call", "id": 17,
+        "params": {"name": "toolbox_find", "arguments": {"query": "标定 SOP 真人"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and

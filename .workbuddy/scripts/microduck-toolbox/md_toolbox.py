@@ -33,8 +33,16 @@ def load_registry(path: Path = REGISTRY) -> dict:
 
 
 def find_tools(reg: dict, kw: str) -> list[dict]:
-    kw = kw.strip().lower()
-    if not kw:
+    """关键词定位：支持空格分词 AND（每个词都命中才算），兼容原整串子串语义。
+
+    2026-12-14 修正：原实现把整个 kw 当单一子串，AI 用自然语言多词查询
+    （如 '标定 SOP 真人'）必返回 0。改为分词 AND，空格/中文逗号皆可分。
+    """
+    raw = kw.strip().lower()
+    if not raw:
+        return []
+    words = [w for w in raw.replace(",", " ").replace("，", " ").split() if w]
+    if not words:
         return []
     hits = []
     for t in reg["tools"]:
@@ -42,12 +50,14 @@ def find_tools(reg: dict, kw: str) -> list[dict]:
             t["id"], t["dir"], t["name"], " ".join(t.get("triggers", [])),
             t.get("entry", ""), t.get("note", ""),
         ]).lower()
-        if kw in blob:
+        # 整串命中优先（保留原语义），否则要求每个分词都命中
+        if raw in blob or all(w in blob for w in words):
             hits.append(t)
     return hits
 
 
-def describe(t: dict) -> str:
+def describe(t: dict, brief: bool = False) -> str:
+    """brief=True 省掉 note 长文本（AI 只需 cmd/selftest/evidence），节省 token。"""
     lines = [
         "[%s] %s" % (t["id"], t["name"]),
         "  access : %s" % t["access"],
@@ -57,7 +67,8 @@ def describe(t: dict) -> str:
     for k, v in (t.get("common") or {}).items():
         lines.append("  %-9s: %s" % (k, v))
     lines.append("  evidence: %s" % t.get("evidence", "-"))
-    lines.append("  note    : %s" % t.get("note", "-"))
+    if not brief:
+        lines.append("  note    : %s" % t.get("note", "-"))
     return "\n".join(lines)
 
 
@@ -97,6 +108,13 @@ def selftest() -> int:
     add("find_by_trigger_fetch", any(t["id"] == "official-fetch" for t in find_tools(reg, "查资料")))
     add("find_by_trigger_codeload", any(t["id"] == "official-fetch" for t in find_tools(reg, "codeload")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
+    # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
+    add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))
+    add("find_multiword_comma", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定，SOP，真人")))
+    add("find_multiword_nomix_red", not any(t["id"] == "wifi-qr" for t in find_tools(reg, "标定 SOP 真人")))
+    # brief 描述省 note
+    add("describe_brief_omits_note", "note" not in describe(reg["tools"][0], brief=True))
+    add("describe_full_has_note", "note    :" in describe(reg["tools"][0], brief=False))
     add("find_empty_returns_none", find_tools(reg, "") == [])
     add("find_nomatch_returns_none", find_tools(reg, "__no_such_tool__") == [])
     add("board_apply_is_write", next(t for t in reg["tools"] if t["id"] == "board-apply")["access"] == "board-write")
@@ -128,6 +146,7 @@ def main(argv=None) -> int:
     ap.add_argument("--list", action="store_true", help="列出全部工具（精简）")
     ap.add_argument("--find", metavar="KW", help="按关键词/触发词定位工具")
     ap.add_argument("--describe", metavar="ID", help="返回某工具的完整调用命令")
+    ap.add_argument("--brief", action="store_true", help="describe 省掉 note 长文本（省 token）")
     ap.add_argument("--json", action="store_true", help="结构化输出")
     ap.add_argument("--selftest", action="store_true", help="负对照自检（脱板）")
     args = ap.parse_args(argv)
@@ -154,9 +173,12 @@ def main(argv=None) -> int:
             print("[describe] NOT_FOUND %s" % args.describe)
             return 2
         if args.json:
-            print(json.dumps(hit, ensure_ascii=False, indent=1))
+            obj = dict(hit)
+            if args.brief:
+                obj.pop("note", None)
+            print(json.dumps(obj, ensure_ascii=False, indent=1))
         else:
-            print(describe(hit))
+            print(describe(hit, brief=args.brief))
         return 0
 
     # default = --list
