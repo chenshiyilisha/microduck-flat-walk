@@ -1,0 +1,162 @@
+{
+  "verdict": "TRAINING_SYMMETRY_FEASIBLE",
+  "tool": "training-symmetry-feasibility",
+  "passed": 26,
+  "total": 26,
+  "all_pass": true,
+  "info": {
+    "verdict": "TRAINING_SYMMETRY_FEASIBLE",
+    "source_sha": {
+      "symmetry.py": "4e9633dc9e0d4a81d28dbf63b090c6eaa5574c535d06ed388db03c42d0891d90",
+      "layout.py": "2cc025c2a3e5640a4fdbe316b1310a01cd5f496042f1a0640ac447f935c35687"
+    },
+    "table_dim": "65D obs / 15 joints (left 0-4, neck/head 5-8, mouth 9, right 10-14)",
+    "selfchecks_pass": 10,
+    "default_state": "DISABLED (source: 'no env had symmetry enabled')",
+    "sym_cfg_placement": ".algorithm (not top level)",
+    "paper_tier": "B_PAPER_NOT_BOARD",
+    "recommendation": "建议试点 use_data_augmentation=True / use_mirror_loss=False（ICRA2024 一手）；启用与重训需独立拍板"
+  },
+  "checks": [
+    {
+      "name": "S1_sym_sha",
+      "status": "PASS",
+      "detail": "4e9633dc9e0d4a81d28dbf63b090c6eaa5574c535d06ed388db03c42d0891d90"
+    },
+    {
+      "name": "S1_lay_sha",
+      "status": "PASS",
+      "detail": "2cc025c2a3e5640a4fdbe316b1310a01cd5f496042f1a0640ac447f935c35687"
+    },
+    {
+      "name": "S2_sym_fact",
+      "status": "PASS",
+      "detail": "tables now built from layout.py"
+    },
+    {
+      "name": "S2_sym_fact",
+      "status": "PASS",
+      "detail": "no env had symmetry enabled"
+    },
+    {
+      "name": "S2_sym_fact",
+      "status": "PASS",
+      "detail": "sagittal: fixed, no sign change"
+    },
+    {
+      "name": "S2_sym_fact",
+      "status": "PASS",
+      "detail": "\"use_mirror_loss\": True"
+    },
+    {
+      "name": "S2_sym_fact",
+      "status": "PASS",
+      "detail": "\"mirror_loss_coeff\": 0.5"
+    },
+    {
+      "name": "S2_lay_fact",
+      "status": "PASS",
+      "detail": "OBS_LEN = OBS[\"_len\"][1]"
+    },
+    {
+      "name": "S2_lay_fact",
+      "status": "PASS",
+      "detail": "LAYOUT_NAME = \"mouth-v1\""
+    },
+    {
+      "name": "S2_lay_fact",
+      "status": "PASS",
+      "detail": "MOUTH = _IDX[MOUTH_NAME]"
+    },
+    {
+      "name": "S3_OBS_LEN_65",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_perm_full_permutation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_obs_perm_involution",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_obs_sign_involution",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_sign_len_65",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_mouth_obs_fixed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_mouth_joint_fixed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_left_right_swapped_jointpos",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_joint_perm_involution",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3_joint_sign_involution",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S4_symmetry_cfg_ctor",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S4_recurrent_guard",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S4_mirror_loss_gates_grad",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S4_augment_batch_exists",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S5_paper_tier_labeled",
+      "status": "PASS",
+      "detail": "all B tier"
+    },
+    {
+      "name": "S5_paper_maps_to_pain",
+      "status": "PASS",
+      "detail": "seed variance pain mapped"
+    }
+  ],
+  "paper_claims": [
+    {
+      "id": "ICRA2024_data_aug",
+      "claim": "PPO symmetry data augmentation converges faster, higher return, lower inter-seed variance than mirror loss",
+      "source": "Mittal et al. 2024 arXiv:2403.04359 (ICRA 2024)",
+      "tier": "B_PAPER_NOT_BOARD",
+      "maps_to": "本项目跨 seed gain 漂移 Δ~0.05 / 单 seed 阈值边界假象"
+    }
+  ],
+  "honesty": "启用前可行性审计：核一手源码sha/65D表自洽/rsl_rl接口契约/论文分层。不声称已启用/已提增益/已重训；论文结论B档(ICRA2024)非本板实测；启用与重训需独立拍板。表自洽≠策略有效，真实提增益需同仪器≥3seed重训验证。零板写零intent零torque。"
+}

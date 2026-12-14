@@ -2397,12 +2397,39 @@
       },
       "evidence": ".workbuddy/evidence/registry-entry-contract-judge-20261214.json",
       "note": "2026-12-14 用户选'元审计查漏'。与evidence-integrity(证据JSON verdict/checks/counts自洽)、registry-gate-consistency(工具数/criteria/硬编码锚)维度错开:本判据查台账entry文件真实可达+selftest命令行flag契约。关键发现:台账dir字段两种历史格式(纯目录名76/完整.wworkbuddy/scripts路径14),消费方只支持一种会静默漏14工具;粗扫描会把完整路径误判文件缺失、把--selfcheck/外部脚本误判缺自检(Absent≠缺陷)。健壮resolve兼容两种后92工具entry全可达/84 flag契约一致/0不一致;格式多样性(14完整路径dir+3描述性entry+59外部自检入口+1 selfcheck)显式豁免不判红。判据自检5/5(4负对照:entry篡改/空tools/flag篡改/删entry字段全红)+真判6/6 REGISTRY_ENTRY_CONTRACT_OK。踩坑:删entry字段负对照触发descriptive_exempt用t['entry']直接索引抛KeyError→改.get()并让空entry明确判红(负对照应翻红非崩溃)。诚实:只查entry可达性/flag契约,不证判据逻辑/负对照充分/证据为真;只读零板写,ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "training-symmetry-feasibility",
+      "dir": "microduck-toolbox",
+      "name": "训练侧对称性增强启用前可行性审计（一手源码锚+65D表自洽+rsl_rl接口+论文分层）",
+      "triggers": [
+        "训练优化",
+        "对称性增强",
+        "symmetry",
+        "镜像增强",
+        "数据增强",
+        "seed方差",
+        "跨seed",
+        "mirror loss",
+        "重训试点",
+        "具身智能训练"
+      ],
+      "access": "offline",
+      "entry": "md_training_symmetry_feasibility_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_symmetry_feasibility_judge.py --out $ROOT/.workbuddy/evidence/training-symmetry-feasibility-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_symmetry_feasibility_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_symmetry_feasibility_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_training_symmetry_feasibility_judge.py --out $ROOT/.workbuddy/evidence/training-symmetry-feasibility-judge-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/training-symmetry-feasibility-judge-20261214.json",
+      "note": "2026-12-14 用户「训练方面可优化完善+查具身智能资料」。训练软件调参已由md_training_leverage证伪到物理天花板;本判据锁定唯一未用且命中跨seed方差痛点的现成杠杆=上游bilateral symmetry augmentation。一手curl下载develop分支symmetry.py(sha 4e9633dc)/layout.py(sha 2cc025c2)留档;源码自承2026-12才迁65D且'no env had symmetry enabled'(死代码未启用)。判据7/7自检(6负对照:双sha/源码事实/mirror-loss门/recurrent guard/perm对合全红)+真判26/26 TRAINING_SYMMETRY_FEASIBLE:双sha+12源码事实+10项65D表自洽(perm全排列/obs+joint perm&sign对合/mouth idx9&64固定+1/左右腿互换)+4 rsl_rl接口契约+2论文分层。关键一手:rsl_rl ppo.py symmetry_cfg必须挂.algorithm(挂顶层静默无效旧坑)+use_mirror_loss才控梯度+augment_batch由Symmetry内部+augmentation不支持recurrent;ICRA2024(Mittal arXiv2403.04359)数据增强优于mirror loss/降seed波动=B档论文非本板实测。诚实:启用前审计不声称已启用/提增益/重训;表自洽≠策略有效,真提增益需同仪器≥3seed;试点建议use_data_augmentation=True/mirror_loss=False属需拍板重训。零板写零intent零torque,ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3165,
+    "tool_criteria_current": 3198,
     "last_pass": "2026-12-14"
   },
   "common": {}

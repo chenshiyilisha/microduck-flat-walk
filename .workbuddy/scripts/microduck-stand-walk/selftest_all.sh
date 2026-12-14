@@ -1412,16 +1412,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-14 续12：新增 kws-custom-kw-local 工具（自定义词表修复后本地翻案），台账 89→90。
 # 2026-12-14 续13：新增 kws-threshold-sweep 工具（阈值扫描修复后翻案+边界实测），台账 90→91。
 # 2026-12-14 续15：新增 kws-field-calibration-sop + registry-entry-contract 工具（真人标定SOP+台账entry契约元审计），台账 92→94。
+# 2026-12-14 续16：新增 training-symmetry-feasibility 工具（训练侧对称增强启用前可行性审计），台账 94→95。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 94 tools（2026-12-14 续15：新增 kws-field-calibration-sop + registry-entry-contract，92→94）；
+# 真查询：台账 --list 必须含 95 tools（2026-12-14 续16：新增 training-symmetry-feasibility，94→95）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 23/23 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '94 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '95 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2859,6 +2860,24 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
 fi
 rm -f "$HERE"/_selftest_rec.log "$HERE"/_selftest_rec_judge.log
+
+echo "===== 4.136 训练侧对称增强启用前可行性（selftest 7 + 真判 26 = 33）====="
+TSF="$HERE/../microduck-toolbox/md_training_symmetry_feasibility_judge.py"
+"$PY" -u "$TSF" --selftest > "$HERE/_selftest_tsf.log" 2>&1; tsf_self_rc=$?
+"$PY" -u "$TSF" --out "$CLI_ROOT/.workbuddy/evidence/training-symmetry-feasibility-judge-20261214.json" \
+  > "$HERE/_selftest_tsf_judge.log" 2>&1; tsf_judge_rc=$?
+if [ "$tsf_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 ALL_NEGATIVE_CONTROLS_RED' "$HERE/_selftest_tsf.log" || \
+   [ "$tsf_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "TRAINING_SYMMETRY_FEASIBLE"' "$CLI_ROOT/.workbuddy/evidence/training-symmetry-feasibility-judge-20261214.json" || \
+   ! grep -q '"passed": 26' "$CLI_ROOT/.workbuddy/evidence/training-symmetry-feasibility-judge-20261214.json" || \
+   ! grep -q '"total": 26' "$CLI_ROOT/.workbuddy/evidence/training-symmetry-feasibility-judge-20261214.json"; then
+  echo "TRAINING_SYMMETRY_FEASIBILITY_GATE_FAIL self=$tsf_self_rc judge=$tsf_judge_rc"
+  cat "$HERE"/_selftest_tsf.log "$HERE"/_selftest_tsf_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 33))
+fi
+rm -f "$HERE"/_selftest_tsf.log "$HERE"/_selftest_tsf_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
