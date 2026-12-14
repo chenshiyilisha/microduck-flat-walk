@@ -2535,7 +2535,7 @@
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3352,
+    "tool_criteria_current": 3351,
     "last_pass": "2026-12-14"
   },
   "common": {}
