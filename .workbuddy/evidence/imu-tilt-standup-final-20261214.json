@@ -1,0 +1,144 @@
+{
+  "collected_at_utc": "2026-12-14T13:30:55.605559+00:00",
+  "date": "2026-12-14",
+  "fresh": true,
+  "fuser_ttyS2": "RC=1",
+  "gravity_median": [
+    0.0672,
+    0.03892,
+    -0.99698
+  ],
+  "identity": [
+    1,
+    1,
+    0,
+    68,
+    77
+  ],
+  "imu_board": "imu_to_dxl",
+  "kind": "imu_tilt_5615",
+  "mount_quat": [
+    0.617113308,
+    -0.595202723,
+    0.331710076,
+    -0.393539463
+  ],
+  "negative_ghost201": {
+    "answered": false,
+    "pass": true
+  },
+  "never": [
+    "寄存器写",
+    "torque写",
+    "goal写",
+    "启停robotd",
+    "init",
+    "enable",
+    "relax",
+    "intent"
+  ],
+  "runner_rc": 0,
+  "samples": [
+    {
+      "gravity": [
+        0.0672,
+        0.03892,
+        -0.99698
+      ],
+      "i": 0,
+      "len": 15,
+      "norm_sq": 0.52912,
+      "packed": [
+        "0xb96f",
+        "0xb28b",
+        "0x3129"
+      ],
+      "ready": true,
+      "seq": 29,
+      "status": 8,
+      "tilt_deg": 4.454
+    },
+    {
+      "gravity": [
+        0.0672,
+        0.03892,
+        -0.99698
+      ],
+      "i": 1,
+      "len": 15,
+      "norm_sq": 0.52912,
+      "packed": [
+        "0xb96f",
+        "0xb28b",
+        "0x3129"
+      ],
+      "ready": true,
+      "seq": 41,
+      "status": 8,
+      "tilt_deg": 4.454
+    },
+    {
+      "gravity": [
+        0.0672,
+        0.03892,
+        -0.99698
+      ],
+      "i": 2,
+      "len": 15,
+      "norm_sq": 0.52912,
+      "packed": [
+        "0xb96f",
+        "0xb28b",
+        "0x3129"
+      ],
+      "ready": true,
+      "seq": 54,
+      "status": 8,
+      "tilt_deg": 4.454
+    },
+    {
+      "gravity": [
+        0.0672,
+        0.03892,
+        -0.99698
+      ],
+      "i": 3,
+      "len": 15,
+      "norm_sq": 0.52912,
+      "packed": [
+        "0xb96f",
+        "0xb28b",
+        "0x3129"
+      ],
+      "ready": true,
+      "seq": 67,
+      "status": 8,
+      "tilt_deg": 4.454
+    },
+    {
+      "gravity": [
+        0.0672,
+        0.03892,
+        -0.99698
+      ],
+      "i": 4,
+      "len": 15,
+      "norm_sq": 0.52912,
+      "packed": [
+        "0xb96f",
+        "0xb28b",
+        "0x3129"
+      ],
+      "ready": true,
+      "seq": 80,
+      "status": 8,
+      "tilt_deg": 4.454
+    }
+  ],
+  "seq_advancing": true,
+  "svc_robotd": "inactive",
+  "tilt_deg_median": 4.454,
+  "tilt_limit_deg": 10.0,
+  "upright": true,
+  "verdict": "UPRIGHT"
+}

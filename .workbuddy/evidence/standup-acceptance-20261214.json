@@ -1,0 +1,28 @@
+{
+  "kind": "standup_physical_acceptance",
+  "date": "2026-12-14",
+  "question": "用户扶起后,当前物理态是否达到站立前置(姿态直立+关节锁定)?",
+  "status": "PHYSICAL_PREREQUISITE_MET_NOT_POLICY_STANDING",
+  "one_source": {
+    "tilt_algorithm": "home_start.rs:16 tilt_deg(g)=acos(-z/norm); 直立=[0,0,-1]->0deg, 横躺->90deg; MAX_TILT_DEG=10 (home_start.rs:10)",
+    "imu_decode": "feetech.rs:25-33 IMU_ID=200/SYNC_ADDR=56/SYNC_LEN=15; decode:1036 block=raw[..12],seq=raw[12],ready=(raw[13]&7)==0; imu.rs:250 sflp_quaternion(fp16 xyz,w=sqrt(1-x2-y2-z2)); imu.rs:137 TrunkFrame.push mount逆变换+rotate_inverse([0,0,-1]); imu.rs:260 median3",
+    "startup_limp": "main.rs:1601 io.confirm_startup_limp() —— robotd 启动即确认 limp 卸力,故全程不重启 robotd 以保锁定",
+    "identity": "feetech.rs:52 from_identity: [1,1,0,0x44,0x4d] => imu_to_dxl (Feetech), 有效四元数在 56/15 而非 124/20"
+  },
+  "evidence": {
+    "joints_lock": "lock-verify-after-standup-20261214.json: torque 15/15 on, goal 保持锁定值, pos 因扶机外力微偏±6(在手扶容差内), limit=1000, robotd inactive/ttyS2 free",
+    "imu_upright": "imu-tilt-standup-final-20261214.json: verdict=UPRIGHT, tilt_median=4.454deg <10, 5帧一致, seq递增(29->41->54->67->80)=数据新鲜, ready=true, 幽灵负对照PASS, identity=[1,1,0,68,77]=imu_to_dxl",
+    "gravity_median": [0.0672, 0.03892, -0.99698]
+  },
+  "correction": "先前 imu-tilt-after-standup-20261214.json 用 124/20 diagnostic 读法得 tilt=86deg 系读错寄存器(该板为 imu_to_dxl,124/20 返回全0垃圾);一手 identity 确认后改用 56/15 同步读,真实 tilt=4.454deg(直立)。86deg 结论作废。",
+  "verdict": "物理前置达标:机身直立(tilt 4.45<10)+关节锁定(torque on/goal对准),用户摆的站姿被固定住。",
+  "NOT_done": [
+    "robotd 未启动(刻意,避免 confirm_startup_limp 卸力毁锁定)",
+    "home_start_guard 未读(robotd 停机时内部逻辑不跑,homed 仍 false)",
+    "robot init / enable / policy load 未执行",
+    "0x0B / HOME / 寄存器写 / intent 未做"
+  ],
+  "critical_distinction": "当前是'关节锁定+人扶摆直'的被动站姿,不等于 policy 接管后主动平衡的自稳站立。要真站立(行走前提)必须走:启动robotd(会卸力,需人一直扶)→读home_start_guard.max_joint_error是否<=5°(验证用户摆的位是否就是官方HOME目标位)→init ramp→enable→30s±3°判据。这是高危物理动作,历史alpha_stand 12s PASS/30s跌倒,需现场独立拍板。",
+  "rollback": "sudo systemctl start robotd (启动即 confirm_startup_limp 自动卸力回limp)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
