@@ -1,0 +1,69 @@
+{
+  "event": "scheduled_stop",
+  "verdict": "TRAIN_STOPPED_BY_USER_SCHEDULE",
+  "stop_time": "2026-12-14 17:32:31 +0800",
+  "stop_time_source": "date '+%F %T' after kill+verify (shell cwd /e/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15)",
+  "pre_stop_evidence_capture_time": "2026-12-14 17:31:05..17:31:21 +0800",
+  "trigger": "one-shot scheduled automation, user instruction; stop local training only",
+  "stopped_state": {
+    "current_leg": "base s11 FORMAL",
+    "seed": 11,
+    "phase": "RESUME from iter=1000 (pilot.log 13:32:01)",
+    "experiment_name": "sympilot_base_s11_formal",
+    "cli_args_observed": "Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 4096 --env.seed 11 --agent.max_iterations 4000 --agent.save-interval 500 --agent.logger tensorboard --agent.experiment-name sympilot_base_s11_formal --agent.resume True --agent.load-run 2026-12-14_12-20-40_velocity --agent.load-checkpoint model_1000.pt",
+    "pilot_log_last_line": "[13:32:01] TRAIN base s11: RESUME sympilot_base_s11_formal envs=4096 iters=4000 (from iter=1000 ckpt=model_1000.pt)",
+    "pilot_log_note": "no later completion/next-stage line; pilot.log mtime 13:32; base-s11 formal was the only active leg at stop time",
+    "train_log_last_iteration": "Learning iteration 3869/5000",
+    "train_log_total_target": "5000 (pilot script phrased RESUME iters=4000 from iter=1000 -> 1000+4000=5000, consistent)",
+    "train_log_last_update": "2026-12-14 16:49:32 +0800 (7,570,329 bytes, unchanged after kill)",
+    "train_log_staleness": "log had already frozen ~42 min before the scheduled stop; last tail showed Iteration time 4.48s / Time elapsed 03:12:32 / ETA 01:15:48",
+    "pre_stop_eta_as_logged": "01:15:48 (as of log timestamp 16:49:32; NOT a live ETA at kill time)",
+    "iteration_time_as_logged": "4.48s",
+    "time_elapsed_as_logged": "03:12:32",
+    "honesty_note": "ETA/metrics are last-logged values, not re-measured at stop; training may already have been hung when GPU was lost"
+  },
+  "latest_checkpoint": {
+    "path": "microduck-software/logs/rsl_rl/sympilot_base_s11_formal/2026-12-14_13-32-15_velocity/model_3500.pt",
+    "iter": 3500,
+    "mtime": "2026-12-14 16:25 +0800",
+    "size_bytes": 4843445,
+    "all_checkpoints_on_disk": ["model_1000.pt", "model_1500.pt", "model_2000.pt", "model_2500.pt", "model_3000.pt", "model_3500.pt"],
+    "note": "log reached iteration 3869, but save-interval=500 means next save is at 4000; highest on-disk ckpt is 3500. No ckpt deleted or modified.",
+    "preserved": true
+  },
+  "gpu_state": {
+    "pre_stop_compute_apps": "nvidia-smi --query-compute-apps=pid,used_gpu_memory --format=csv,noheader -> 'Unable to determine the device handle for GPU0: 0000:01:00.0: GPU is lost. Reboot the system to recover this GPU' / 'No devices were found' (rc=6)",
+    "pre_stop_util": "nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader -> same GPU-is-lost error (rc=6)",
+    "post_stop_compute_apps": "same GPU-is-lost error (rc=6); no training PID observable in compute apps",
+    "post_stop_util": "same GPU-is-lost error (rc=6)",
+    "verdict": "GPU_UNAVAILABLE_BOTH_BEFORE_AND_AFTER_STOP",
+    "honesty_note": "GPU was ALREADY in 'lost' state before the kill. Cannot claim VRAM fell back or that compute apps cleared as a result of the kill; nvidia-smi could not enumerate devices at any point. Reboot likely needed to recover GPU (not performed)."
+  },
+  "process_tree": {
+    "match_command": "Get-CimInstance Win32_Process | Where-Object { CommandLine -match 'run_symmetry_pilot_20261214|Mjlab-Velocity-Flat-MicroDuck|train\\.exe' }",
+    "false_positive_excluded": "PID 39844 pwsh.exe = WorkBuddy safe-delete wrapper executing this very query (its own CommandLine contains the regex); not part of training tree; NOT killed",
+    "tree_root_pid": 36748,
+    "tree_root_note": "outermost bash.exe running .workbuddy/scripts/microduck-training/run_symmetry_pilot_20261214.sh; its parent 36392 had already exited",
+    "kill_command": "taskkill /PID 36748 /T /F (executed in PowerShell; Git Bash mangled /PID into a path)",
+    "terminated_pids": [
+      {"pid": 37540, "parent": 16468, "name": "python.exe", "role": "uv cpython launcher"},
+      {"pid": 16468, "parent": 19264, "name": "python.exe", "role": "venv python"},
+      {"pid": 19264, "parent": 32144, "name": "train.exe", "role": "train entrypoint"},
+      {"pid": 32144, "parent": 36748, "name": "bash.exe", "role": "inner script bash"},
+      {"pid": 36748, "parent": 36392, "name": "bash.exe", "role": "outer orchestration bash (tree root)"}
+    ],
+    "taskkill_result": "all 5 processes reported '成功: 已终止' (rc=0)",
+    "post_kill_verification": "re-enumeration with same filter (excluding pwsh.exe self-match) -> NO_TRAINING_PROCESSES_REMAIN"
+  },
+  "boundaries_kept": {
+    "checkpoints_deleted_or_modified": false,
+    "training_source_or_scripts_changed": false,
+    "ledger_or_gate_changed": false,
+    "new_training_started": false,
+    "board_writes": 0,
+    "intent_torque_home_0x0B_register_ops": 0,
+    "ship_verdict": "NOT_SHIPPABLE (unchanged)"
+  },
+  "resume_guidance": "If resuming later: .workbuddy/scripts/microduck-toolbox/md_training_resume_plan.py --experiment sympilot_base_s11_formal from highest ckpt model_3500.pt; note adaptive-LR resume is NOT bit-level equivalent to a clean run.",
+  "adjudication_status": "gainΔ / seed-variance verdict NOT produced; symmetry effectiveness NOT claimed"
+}
