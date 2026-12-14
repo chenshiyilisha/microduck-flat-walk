@@ -2530,12 +2530,38 @@
       },
       "evidence": ".workbuddy/evidence/pilot-verdict-chain-selftest-20261214.json",
       "note": "2026-12-14续20一手固化：发现判决链缺口——run_symmetry_pilot的summary.json算了gain_mean/gain_std但到PILOT_DONE就结束、没喂judge;judge只收标量gain+seed个数无方差判据,对称性核心卖点(ICRA2024降seed波动)没进判决链。独立事后判决器(不改在跑脚本,bash逐行读改文件会扰动循环),只读落盘证据。数据契约审计:result字段齐全/formed语义(gain>0且有ckpt)/formed时nrmse+period有限/gain=-1哨兵不混入/summary.gains等于各臂formed result的gain(不多不少不串臂)/各臂≥3seed/三态verdict拒绝也是有效信息。复用J.judge_arm+J.judge_seed_variance不复制算法:gain用gain_mean、variance用逐seed gains[]。真跑:selftest10/10、篡改formed语义或summary匹配必红、当前空summary诚实报SUMMARY_EMPTY_NOT_FORMED rc=3(不假造判决)。边界:variance方向性(paper variation是return非gain)、base s11续训腿NON_BIT_EXACT_ADAPTIVE_LR须披露、训练未跑完不能判决。零GPU零训练启动零板写,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "xbotics-borrow",
+      "dir": ".workbuddy/scripts/microduck-toolbox",
+      "name": "Xbotics开源借鉴审计（一手盘点组织27仓，审计借鉴认知完整与诚实边界，仅思路/判据不搬代码）",
+      "triggers": [
+        "Xbotics",
+        "借鉴",
+        "取长补短",
+        "MiniDuck课程",
+        "RL_duck",
+        "开源有什么可用",
+        "镜像门控",
+        "随机化清单",
+        "按轮次选ckpt"
+      ],
+      "access": "offline",
+      "entry": "md_xbotics_borrow_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_xbotics_borrow_judge.py --out $ROOT/.workbuddy/evidence/xbotics-borrow-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_xbotics_borrow_judge.py --selftest  (33/33 + 9负对照必红)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_xbotics_borrow_judge.py --selftest",
+        "审计": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_xbotics_borrow_judge.py --out <json>"
+      },
+      "evidence": ".workbuddy/evidence/xbotics-borrow-judge-20261214.json",
+      "note": "2026-12-14续21一手查证固化：用户给github.com/Xbotics-Embodied-AI-club要求能借鉴的都借鉴。API一手盘点27仓(页显27/API返26口径差异不判缺仓)，强相关=Xbotics-MiniDuck-Course(同类飞特HD-1910鸭子,Apache-2.0)+RL_duck(归档52星,与本项目同源pollen-robotics/microduck_rl,自写Lightning PPO不走rsl_rl)。五点可借鉴(仅思路/判据不搬代码)：①竖直门控镜像损失(ppo.py upright_min_cos=-obs[:,5]>=阈值,35°门限,目标侧detach,避开倒地起身BC冲突;与当前aug路线互补成A/B备选)②12/15项硬件随机化清单(零点±5°/陀螺仪角±6°/电压5.8-6.1V/力气0.9-1.35×/转速0.75-1.3×/旷量±1°/摩擦惯量±10%/延迟0-40ms丢包0-8%/陀螺延迟0-20ms/鞋底摩擦/重心±2cm;两口径并存不混)③按轮次选ckpt(走路750/起身1500/坐站3500非取最后,印证milestone扫描)④续训体系(save250/5字段/防覆盖新run名/warm-start/ONNX-init/transplant/critic-warmup100)⑤RL_duck产物约定(目录按task派生不覆盖+run_label文件名+字体缺失硬报错不静默回落)。交叉印证其desired_kl=0.01(README0.02/0.005是2×/½阈值)与本项目velocity cfg一致。不适用边界诚实标注:ESP32固件/烧写/pyduck/web_sim/6动作整机线(当前台架复刻线SSOT订正⑬)+Lightning代码本身(当前rsl_rl原生只借思想)。真跑selftest33/33+9负对照全红、audit XBOTICS_BORROW_AUDIT_OK33/33。零clone零改训练零板写,gainΔ仍未判决,ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3351,
+    "tool_criteria_current": 3385,
     "last_pass": "2026-12-14"
   },
   "common": {}

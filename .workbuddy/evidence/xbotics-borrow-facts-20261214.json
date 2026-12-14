@@ -1,0 +1,148 @@
+{
+  "schema": "xbotics-borrow-facts-v1",
+  "asof": "2026-12-14",
+  "purpose": "一手记录 Xbotics 组织可借鉴事实；判据脚本消费本文件，不硬编码二手数值",
+  "verdict": "BORROW_FACTS_COLLECTED",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "org": {
+    "name": "Xbotics-Embodied-AI-club",
+    "api_url": "https://api.github.com/orgs/Xbotics-Embodied-AI-club/repos?per_page=100&sort=updated",
+    "repo_count_api": 26,
+    "repo_count_page_label": 27,
+    "count_note": "API 返回 26；组织页显示 showing 10 of 27，计数口径差异，不据此判定缺仓",
+    "queried_at": "2026-12-14"
+  },
+  "repos": [
+    {"name": "Xbotics-MiniDuck-Course", "stars": 14, "forks": 1, "license": "Apache-2.0", "updated": "2026-12-12", "relevance": "HIGH", "url": "https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course"},
+    {"name": "RL_duck", "stars": 52, "forks": 15, "archived": true, "updated": "2026-10-24", "relevance": "HIGH", "url": "https://github.com/Xbotics-Embodied-AI-club/RL_duck"},
+    {"name": "MotrixLab-MicroDuck", "stars": 6, "forks": 0, "default_branch": "microduck", "updated": "2026-10-06", "relevance": "MEDIUM", "url": "https://github.com/Xbotics-Embodied-AI-club/MotrixLab-MicroDuck"},
+    {"name": "Xbotics-Embodied-Guide", "stars": 1667, "forks": 125, "license": "CC-BY-4.0", "updated": "2026-12-14", "relevance": "LOW", "url": "https://github.com/Xbotics-Embodied-AI-club/Xbotics-Embodied-Guide"},
+    {"name": "Motphys-Xbotics-Robot-Rl-Sim-Training-Camp", "stars": 48, "forks": 6, "updated": "2026-12-08", "relevance": "LOW", "url": "https://github.com/Xbotics-Embodied-AI-club/Motphys-Xbotics-Robot-Rl-Sim-Training-Camp"}
+  ],
+  "miniduck_course": {
+    "sources": [
+      "https://raw.githubusercontent.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/main/README.md",
+      "https://raw.githubusercontent.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/main/versions.toml",
+      "https://raw.githubusercontent.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/main/training/train_ppo.py",
+      "https://raw.githubusercontent.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/main/training/ppo/ppo.py",
+      "https://raw.githubusercontent.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/main/CHANGELOG.md"
+    ],
+    "verified_at": "2026-12-14",
+    "hardware": {"servo": "feetech HD-1910", "hw_id": "2026-11-26-hd1910", "mass_kg": 0.7927, "board": "V0.2 head + body"},
+    "controller": "ESP32 (espressif flash_download_tool 3.9.11, partitions 0x8000, firmware 0x10000, srmodels 0x450000, assets 0x770000)",
+    "training_stack": "custom PPO + PyTorch Lightning, aligned to upstream microduck_rl rsl_rl 5.0.1 config; uses mjlab env + mjlab_microduck symmetry func",
+    "borrow_1_mirror_loss_upright_gate": {
+      "verified": true,
+      "source": "training/ppo/ppo.py mirror_loss()",
+      "func": "microduck_vel_symmetry",
+      "gate_field": "upright_min_cos",
+      "gate_expr": "-obs[:,5] >= upright_min_cos",
+      "gate_deg": 35.0,
+      "coeff": 1.0,
+      "target_no_grad": true,
+      "reason": "avoid conflict with fall-recovery behavior cloning on non-upright samples",
+      "contrast_with_current": "current pilot uses data augmentation (ICRA2024) with use_mirror_loss=False; this is the mirror-loss branch, an A/B alternative",
+      "applies_to": ["walk", "velstand-flat", "velstand-slope-dirg"]
+    },
+    "borrow_2_domain_randomization": {
+      "verified": true,
+      "source": "README.md 12/13-item table",
+      "items": {
+        "servo_zero_offset_deg": [-5, 5],
+        "gyro_mount_angle_deg": [-6, 6],
+        "battery_v_no_load": [5.8, 6.1],
+        "battery_v_under_load_min": 5.4,
+        "servo_strength_mult": [0.9, 1.35],
+        "servo_speed_mult": [0.75, 1.3],
+        "gear_slack_deg": [-1, 1],
+        "friction_inertia_pct": [-10, 10],
+        "cmd_delay_ms": [0, 40],
+        "packet_loss_pct": [0, 8],
+        "gyro_delay_ms": [0, 20],
+        "shoe_friction_mult": [0.7, 1.3],
+        "head_body_ground_friction": [0.05, 1.3],
+        "body_com_offset_cm": [-2, 2],
+        "head_neck_com_offset_cm": [-1, 1]
+      },
+      "note": "count in CHANGELOG says 12 unified items; README table lists 15 rows incl per-skill extras; do not claim 12 == 15, report both"
+    },
+    "borrow_3_checkpoint_selection": {
+      "verified": true,
+      "source": "README.md training-source-and-selected-iteration row",
+      "selected_iterations": {"standup": "0.12.0 retrain 10000+1500 -> iter1500", "velstand-flat": "0.11.0 iter750", "sitstand": "0.12.0 retrain 3000+500 -> iter3500", "ground-pick": "0.11.0 iter3500", "ball-kick": "0.11.0 iter2250", "roulade": "0.11.0 iter3500"},
+      "lesson": "factory policies do NOT use last iteration; scan milestones and pick by eval"
+    },
+    "borrow_4_resume_system": {
+      "verified": true,
+      "source": "training/train_ppo.py",
+      "features": {
+        "save_interval": 250,
+        "checkpoint_fields": ["iteration", "common_step_counter", "actor_critic", "optimizer", "training_settings"],
+        "anti_overwrite": "raise RuntimeError if model_*.pt exists in ckpt_dir; use new MINIDUCK_RUN_NAME",
+        "warm_start": "MINIDUCK_WARM_START cross-task, curriculum step reset to 0",
+        "continue_from": "MINIDUCK_CONTINUE_FROM same-task, keeps curriculum step",
+        "onnx_init": "MINIDUCK_INIT_POLICY + MINIDUCK_INIT_ITERATION, FINETUNE_INIT_STD=0.2, critic warmup 100 iters",
+        "transplant": "MINIDUCK_TRANSPLANT_FROM joint-count裁剪, records dropped_joints",
+        "critic_warmup_iters": 100
+      },
+      "contrast_with_current": "our resume CLI covers same-task resume + adaptive-LR caveat; anti-overwrite and critic-warmup are borrowable ideas, not code"
+    },
+    "cross_check": {
+      "desired_kl_code": 0.01,
+      "readme_thresholds": [0.02, 0.005],
+      "explanation": "code desired_kl=0.01; README 0.02/0.005 are 2x and 1/2 trigger thresholds; self-consistent",
+      "matches_current_velocity_cfg": true,
+      "current_cfg_source": "microduck_velocity_env_cfg.py velocity adaptive desired_kl=0.01"
+    },
+    "not_applicable": [
+      "firmware .bin + espressif flash tool (ESP32 main controller)",
+      "pyduck SDK / web_sim MuJoCo WASM (ESP32-oriented product line)",
+      "6 factory skills full-machine deployment (current project is bench reproduction line, SSOT 订正⑬)",
+      "custom PPO + Lightning code itself (current uses develop 65D rsl_rl native) - borrow ideas only"
+    ]
+  },
+  "rl_duck": {
+    "verified_at": "2026-12-14",
+    "sources": ["https://raw.githubusercontent.com/Xbotics-Embodied-AI-club/RL_duck/main/README.md"],
+    "archived": true,
+    "same_upstream": true,
+    "upstream": "pollen-robotics/microduck_rl (Apache-2.0), pinned commit in pyproject.toml",
+    "trainer": "self-written Lightning PPO (does NOT use upstream rsl_rl), specifically so REINFORCE->A2C->PPO diffs are the lesson",
+    "tasks": {"registered_upstream": 33, "flat_main": 13, "default_task": "Mjlab-Velocity-Flat-MicroDuck", "default_envs": 4096, "sweet_spot_envs": 8192},
+    "env": {"venv": "~/.venv/rl_duck", "mjlab": "1.3.0", "torch": "2.9.1", "note": "deliberately separate from other project's mjlab 1.4 + torch 2.8.0"},
+    "borrow_5_artifact_convention": {
+      "verified": true,
+      "result_dir": "derived from TASK so different tasks never overwrite",
+      "same_task_runs": "distinguished by filename with run_label() (train name + sample density)",
+      "eval": "deterministic actions, 16 envs x 400 steps",
+      "wandb": "offline mode, sync after",
+      "font_guard": "XBOTICS_FIG_FONT missing -> hard error, NOT silent system-font fallback (avoids wrong-looking plots that don't error)",
+      "lesson": "complements our resume CLI: anti-overwrite by directory + run label"
+    }
+  },
+  "motrixlab_microduck": {
+    "verified_at": "2026-12-14",
+    "sources": ["https://raw.githubusercontent.com/Xbotics-Embodied-AI-club/MotrixLab-MicroDuck/microduck/README.md"],
+    "engine": "MotrixSim (Motphys)",
+    "frameworks": ["SKRL (JAX/PyTorch)", "RSLRL (PyTorch)"],
+    "default_branch": "microduck",
+    "relevance": "alternative stack; ideas only, no code borrow",
+    "license_note": "README shows Motphys/MotrixLab license badge; exact license not re-verified here"
+  },
+  "guide": {
+    "verified_at": "2026-12-14",
+    "name": "Xbotics-Embodied-Guide",
+    "license": "CC-BY-4.0",
+    "stars": 1667,
+    "content": "10 routes incl RL/IL/Sim2Real 4-8 week plans; docs/6-simulation and docs/7-real-robots",
+    "relevance": "navigation reference only, not training code"
+  },
+  "honesty": {
+    "no_code_borrowed": true,
+    "no_training_modified": true,
+    "no_board_write": true,
+    "no_repo_cloned": true,
+    "gain_delta_still_unjudged": true,
+    "borrow_is_idea_and_criteria_not_claim": true
+  }
+}

@@ -1416,14 +1416,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 99 tools（2026-12-14 续20：新增 pilot-verdict-chain，98→99）；
+# 真查询：台账 --list 必须含 100 tools（2026-12-14 续21：新增 xbotics-borrow，99→100）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 23/23 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '99 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '100 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2960,6 +2960,24 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
 fi
 rm -f "$HERE"/_selftest_pvc.log "$HERE"/_pvc_neg.log
+
+echo "===== 4.141 Xbotics开源借鉴审计（selftest 33 + 审计真判 1 = 34）====="
+XBOR="$HERE/../microduck-toolbox/md_xbotics_borrow_judge.py"
+# 2026-12-14 续21：一手盘点 Xbotics 组织，审计借鉴认知完整/诚实边界。
+# 只做纯离线 selftest + facts 审计；不 clone 对仓、不改在跑训练、零板写。
+"$PY" -u "$XBOR" --selftest > "$HERE/_selftest_xbor.log" 2>&1; xbor_self_rc=$?
+"$PY" -u "$XBOR" --out "$HERE/_xbor_audit.json" > "$HERE/_xbor_audit_console.log" 2>&1; xbor_audit_rc=$?
+if [ "$xbor_self_rc" -ne 0 ] || ! grep -q 'selftest 33/33' "$HERE/_selftest_xbor.log" || \
+   [ "$xbor_audit_rc" -ne 0 ] || \
+   ! grep -q 'XBOTICS_BORROW_AUDIT_OK' "$HERE/_xbor_audit_console.log" || \
+   ! grep -q '"verdict": "XBOTICS_BORROW_AUDIT_OK"' "$HERE/_xbor_audit.json"; then
+  echo "XBOTICS_BORROW_GATE_FAIL self=$xbor_self_rc audit=$xbor_audit_rc"
+  cat "$HERE"/_selftest_xbor.log "$HERE"/_xbor_audit_console.log 2>&1
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 34))
+fi
+rm -f "$HERE"/_selftest_xbor.log "$HERE"/_xbor_audit.json "$HERE"/_xbor_audit_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

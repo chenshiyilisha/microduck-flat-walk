@@ -1,0 +1,175 @@
+{
+  "verdict": "XBOTICS_BORROW_AUDIT_OK",
+  "passed": 33,
+  "total": 33,
+  "answer": "BORROW_AUDITED_IDEAS_AND_CRITERIA_ONLY",
+  "checks": [
+    {
+      "name": "O_api_endpoint",
+      "status": "PASS",
+      "detail": "url=https://api.github.com/orgs/Xbotics-Embodied-AI-club/repos?per_page=100&sort=updated"
+    },
+    {
+      "name": "O_count_discrepancy_honest",
+      "status": "PASS",
+      "detail": "api=26 page=27"
+    },
+    {
+      "name": "O_high_relevance_repos",
+      "status": "PASS",
+      "detail": "repos=['Xbotics-MiniDuck-Course', 'RL_duck', 'MotrixLab-MicroDuck', 'Xbotics-Embodied-Guide', 'Motphys-Xbotics-Robot-Rl-Sim-Training-Camp']"
+    },
+    {
+      "name": "B1_verified_source",
+      "status": "PASS",
+      "detail": "src=training/ppo/ppo.py mirror_loss()"
+    },
+    {
+      "name": "B1_upright_gate",
+      "status": "PASS",
+      "detail": "gate=-obs[:,5] >= upright_min_cos deg=35.0"
+    },
+    {
+      "name": "B1_target_no_grad",
+      "status": "PASS",
+      "detail": "nograd=True"
+    },
+    {
+      "name": "B1_ab_alternative",
+      "status": "PASS",
+      "detail": "note=current pilot uses data augmentation (ICRA2024) with use_mirror_loss=False; this"
+    },
+    {
+      "name": "B2_verified_source",
+      "status": "PASS",
+      "detail": "src=README.md 12/13-item table"
+    },
+    {
+      "name": "B2_servo_zero",
+      "status": "PASS",
+      "detail": "v=[-5, 5]"
+    },
+    {
+      "name": "B2_gyro_mount",
+      "status": "PASS",
+      "detail": "v=[-6, 6]"
+    },
+    {
+      "name": "B2_delay_loss",
+      "status": "PASS",
+      "detail": "delay=[0, 40] loss=[0, 8]"
+    },
+    {
+      "name": "B2_two_counts_honest",
+      "status": "PASS",
+      "detail": "note=count in CHANGELOG says 12 unified items; README table lists 15 rows incl per-skill extras; do not claim 12 == 15, report both"
+    },
+    {
+      "name": "B3_verified_source",
+      "status": "PASS",
+      "detail": "verified=True"
+    },
+    {
+      "name": "B3_not_last_iter",
+      "status": "PASS",
+      "detail": "sel={'standup': '0.12.0 retrain 10000+1500 -> iter1500', 'velstand-flat': '0.11.0 iter750', 'sitstand': '0.12.0 retrain 3000+500 -> iter3500', 'ground-pick': '0.11.0 iter3500', 'ball-kick': '0.11.0 iter2250', 'roulade': '0.11.0 iter3500'}"
+    },
+    {
+      "name": "B3_milestone_lesson",
+      "status": "PASS",
+      "detail": "lesson=factory policies do NOT use last iteration; scan milestones and pick by eval"
+    },
+    {
+      "name": "B4_verified_source",
+      "status": "PASS",
+      "detail": "src=training/train_ppo.py"
+    },
+    {
+      "name": "B4_save_interval",
+      "status": "PASS",
+      "detail": "save=250"
+    },
+    {
+      "name": "B4_ckpt_fields",
+      "status": "PASS",
+      "detail": "fields=['iteration', 'common_step_counter', 'actor_critic', 'optimizer', 'training_settings']"
+    },
+    {
+      "name": "B4_anti_overwrite",
+      "status": "PASS",
+      "detail": "anti=raise RuntimeError if model_*.pt exists in ckpt_dir; use new MINIDUCK_RUN_NAME"
+    },
+    {
+      "name": "B4_critic_warmup",
+      "status": "PASS",
+      "detail": "warmup=100"
+    },
+    {
+      "name": "B4_compare_our_cli",
+      "status": "PASS",
+      "detail": "note=our resume CLI covers same-task resume + adaptive-LR caveat; anti-overwrite and "
+    },
+    {
+      "name": "B5_upstream_same",
+      "status": "PASS",
+      "detail": "archived=True relevance=HIGH stars=52"
+    },
+    {
+      "name": "B5_same_upstream",
+      "status": "PASS",
+      "detail": "upstream=pollen-robotics/microduck_rl (Apache-2.0), pinned commit in pyproject.toml"
+    },
+    {
+      "name": "B5_dir_by_task",
+      "status": "PASS",
+      "detail": "dir=derived from TASK so different tasks never overwrite"
+    },
+    {
+      "name": "B5_run_label",
+      "status": "PASS",
+      "detail": "runs=distinguished by filename with run_label() (train name + sample density)"
+    },
+    {
+      "name": "B5_font_hard_fail",
+      "status": "PASS",
+      "detail": "font=XBOTICS_FIG_FONT missing -> hard error, NOT silent system-font fallback (avoids "
+    },
+    {
+      "name": "X_cross_kl",
+      "status": "PASS",
+      "detail": "cross={'desired_kl_code': 0.01, 'readme_thresholds': [0.02, 0.005], 'explanation': 'code desired_kl=0.01; README 0.02/0.005 are 2x and 1/2 trigger thresholds; self-consistent', 'matches_current_velocity_cfg': True, 'current_cfg_source': 'microduck_velocity_env_cfg.py velocity adaptive desired_kl=0.01'}"
+    },
+    {
+      "name": "X_esp32_boundary",
+      "status": "PASS",
+      "detail": "na=firmware .bin + espressif flash tool (ESP32 main controller) pyduck SDK / web_sim MuJoCo WASM (ESP32"
+    },
+    {
+      "name": "X_honest_no_landing",
+      "status": "PASS",
+      "detail": "hon={'no_code_borrowed': True, 'no_training_modified': True, 'no_board_write': True, 'no_repo_cloned': True, 'gain_delta_still_unjudged': True, 'borrow_is_idea_and_criteria_not_claim': True}"
+    },
+    {
+      "name": "H_verdict_collected",
+      "status": "PASS",
+      "detail": "v=BORROW_FACTS_COLLECTED"
+    },
+    {
+      "name": "H_ship_not_shippable",
+      "status": "PASS",
+      "detail": "ship=NOT_SHIPPABLE"
+    },
+    {
+      "name": "H_no_code_copy",
+      "status": "PASS",
+      "detail": "hon={'no_code_borrowed': True, 'no_repo_cloned': True}"
+    },
+    {
+      "name": "H_gain_unjudged",
+      "status": "PASS",
+      "detail": "gain=True"
+    }
+  ],
+  "facts_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\xbotics-borrow-facts-20261214.json",
+  "note": "审计借鉴认知完整性/诚实边界；不声称已把对仓代码落地，不改在跑训练，零板写。"
+}
