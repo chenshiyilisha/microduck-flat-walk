@@ -1,0 +1,122 @@
+{
+  "collected_at_utc": "2026-12-14T13:38:06.152248+00:00",
+  "date": "2026-12-14",
+  "enable": {
+    "err": "",
+    "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\nenabled — driving",
+    "rc": 0
+  },
+  "enabled_flag_cleared": true,
+  "kind": "enable_stand_monitored",
+  "never": [
+    "intent",
+    "寄存器写",
+    "0x0B",
+    "HOME写",
+    "goal写",
+    "步行/摇杆输入"
+  ],
+  "post_state": {
+    "guard": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 2.6875035030170418,
+      "ready": true,
+      "reason": "实际 HOME 且机身直立",
+      "stable_samples": 3,
+      "tilt_deg": 5.363041410940978,
+      "tilt_tolerance_deg": 10.0
+    },
+    "healthy": true,
+    "homed": true,
+    "policy_enabled": false,
+    "volt": 7.543316143194241
+  },
+  "pre": {
+    "guard": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 2.6537961946141033,
+      "ready": true,
+      "reason": "实际 HOME 且机身直立",
+      "stable_samples": 3,
+      "tilt_deg": 7.226992015027103,
+      "tilt_tolerance_deg": 10.0
+    },
+    "healthy": true,
+    "homed": true,
+    "policy_enabled": false,
+    "volt": 7.597862797207327
+  },
+  "pre_gate": {
+    "ALL": true,
+    "healthy": true,
+    "homed": true,
+    "policy_off": true,
+    "ready": true,
+    "volt_ge_7_2": true
+  },
+  "reason": "无倾角或 fallen/picked 缺失 -> UNVERIFIED 不假判 PASS",
+  "recover": [
+    {
+      "reason": "post_stand_STAND_UNVERIFIED",
+      "result": {
+        "err": "",
+        "out": "warning: robotd speaks API v40 and this robotctl speaks v37, so they were not built together. Carrying on — a call that cannot be served will name itself. `/usr/local/bin/robotctl` follows the installed release: older than the daemon means this is a copy from somewhere else, newer means the few seconds after an update.\ndisabled — returning to the home pose",
+        "rc": 0
+      }
+    }
+  ],
+  "runner_rc": 0,
+  "stand_samples_n": 0,
+  "tilt_judge": {
+    "fallen_n": 0,
+    "max_tilt_deg": null,
+    "miss_fallen": 0,
+    "miss_picked": 0,
+    "n": 0,
+    "picked_n": 0,
+    "within_3deg": false
+  },
+  "trace": [
+    {
+      "empty": true,
+      "n": 0,
+      "rc": 124
+    },
+    {
+      "empty": true,
+      "n": 0,
+      "rc": 124
+    },
+    {
+      "empty": true,
+      "n": 0,
+      "rc": 124
+    },
+    {
+      "empty": true,
+      "n": 0,
+      "rc": 124
+    },
+    {
+      "empty": true,
+      "n": 0,
+      "rc": 124
+    },
+    {
+      "empty": true,
+      "n": 0,
+      "rc": 124
+    },
+    {
+      "empty": true,
+      "n": 0,
+      "rc": 124
+    },
+    {
+      "empty": true,
+      "n": 0,
+      "rc": 124
+    }
+  ],
+  "verdict": "STAND_UNVERIFIED"
+}

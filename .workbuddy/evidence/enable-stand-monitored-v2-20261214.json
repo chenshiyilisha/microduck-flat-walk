@@ -1,0 +1,54 @@
+{
+  "collected_at_utc": "2026-12-14T13:39:11.398938+00:00",
+  "date": "2026-12-14",
+  "enabled_flag_cleared": true,
+  "kind": "enable_stand_monitored",
+  "never": [
+    "intent",
+    "寄存器写",
+    "0x0B",
+    "HOME写",
+    "goal写",
+    "步行/摇杆输入"
+  ],
+  "post_state": {
+    "guard": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 2.511722253017039,
+      "ready": false,
+      "reason": "机身未直立（倾斜超过 10° 或 IMU 无效）",
+      "stable_samples": 0,
+      "tilt_deg": 40.8494062668277,
+      "tilt_tolerance_deg": 10.0
+    },
+    "healthy": true,
+    "homed": true,
+    "policy_enabled": false,
+    "volt": 7.570491148611249
+  },
+  "pre": {
+    "guard": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 2.511722253017039,
+      "ready": false,
+      "reason": "机身未直立（倾斜超过 10° 或 IMU 无效）",
+      "stable_samples": 0,
+      "tilt_deg": 40.925326315697895,
+      "tilt_tolerance_deg": 10.0
+    },
+    "healthy": true,
+    "homed": true,
+    "policy_enabled": false,
+    "volt": 7.570491148611249
+  },
+  "pre_gate": {
+    "ALL": false,
+    "healthy": true,
+    "homed": true,
+    "policy_off": true,
+    "ready": false,
+    "volt_ge_7_2": true
+  },
+  "runner_rc": 0,
+  "verdict": "ABORT_PRE_GATE"
+}

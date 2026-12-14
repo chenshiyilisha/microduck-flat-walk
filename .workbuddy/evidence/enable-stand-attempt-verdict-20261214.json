@@ -1,0 +1,23 @@
+{
+  "kind": "enable_stand_attempt_verdict",
+  "date": "2026-12-14",
+  "status": "NO_VALID_30S_STAND_VERDICT_NEEDS_RESITE",
+  "one_source": {
+    "enable_semantics": "robot enable --help: gives robot to policy which holds it up; --off=policy stops driving, robot holds pose",
+    "monitor_schema": "本build robotctl monitor --json 输出 {jsonrpc:2.0,method:robot.state,params:{safety:{fallen,gain,gravity,limp},policy,...}}; 无 picked_up 字段",
+    "tilt_parse": "pitch=asin(gravity[0]),roll=asin(gravity[1]) (md_state_parse 口径)"
+  },
+  "attempts": {
+    "v1": "enable-stand-monitored-20261214.json: enable rc=0 交策略成功; 但采样解析器按旧schema(state/result)解析, 30s 0帧 -> STAND_UNVERIFIED(不假判PASS); enable--off rc=0收回 'disabled-returning to home pose'; this UNVERIFIED is sampling-channel bug not stand result",
+    "v2": "enable-stand-monitored-v2-20261214.json: 采样schema修正后, 前置门 ABORT_PRE_GATE 拦截未enable —— post_state guard.tilt=40.85°>10 ready=false reason='机身未直立'; 未交策略"
+  },
+  "root_causes": {
+    "sampling": "v1 monitor输出params结构,旧parser期望state/result -> 0帧; 已修正为params路径+picked_up可选(本build safety无该字段),用真实monitor行验证pitch/roll/fallen解析OK",
+    "pose_change": "v1 enable期间(约30s交策略)后姿态从HOME tilt5°变为guard瞬时40.85°(v2前置门);连续只读复查policy=held/fallen=false/limp=false但倾角-7~-14°漂移。原因(现场手扶扰动/策略站立中微跌/地面)UNVERIFIED,不猜"
+  },
+  "current_state": "policy=held(enable--off已收回,策略停驱); limp=false(仍上力保持姿态); fallen=false; 倾角读数在-7~-14°漂移未稳; 电压~7.57V; homed=true",
+  "no_valid_stand_verdict": "两次均未拿到合法30s站立判据:v1采样通道bug(UNVERIFIED),v2前置门拦截(姿态不稳)。不能声称 STAND_PASS,也不声称跌倒(无fallen)。",
+  "next_options": "①现场把机器扶正摆稳(倾角回<?)后重跑30s判据;②若策略站立中会自行微跌属真问题,则需查SAFETY/policy站立能力(alpha_stand历史12sPASS/30s跌倒)。须现场人确认姿态与意图后拍板。",
+  "NOT_done": ["intent", "寄存器写", "0x0B", "HOME写", "goal写", "步行输入", "未取得合法30s STAND_PASS"],
+  "ship_verdict": "NOT_SHIPPABLE"
+}
