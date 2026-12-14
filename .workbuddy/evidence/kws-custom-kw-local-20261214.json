@@ -1,0 +1,111 @@
+{
+  "kind": "KWS_CUSTOM_KEYWORDS_LOCAL_POSITIVE_20261214",
+  "collected_at_local": "2026-12-14T08:20:00+08:00",
+  "board": "OFFLINE — 192.168.50.216 network-unreachable (ICMP host unreachable); this run is LOCAL x64 only, zero board I/O",
+  "provenance": "First local true-run of the FIXED decode chain with the CUSTOM wake-word list (小鸭小鸭/小智同学). Historical synthetic-TTS 0-hit evidence used the PRE-FIX worker; official-word-list stream-file verify used the OFFICIAL list. This run closes the untested combination: fixed worker + custom list + same synthetic audio.",
+  "method": "--stream-file: read WAV, feed ONE persistent stream in 100ms chunks, decode in is_ready loop, reset same stream on hit — IDENTICAL decode path to run_live on the board (no tail padding in stream-file, same as live)",
+  "artifacts": {
+    "worker_bin": {
+      "path": ".workbuddy/evidence/kws-streamlogic-verify-20261213/target/release/md-kws-worker",
+      "bytes": 32536432,
+      "sha256": "64ae2a36f4ca590ec0fe5d9c7b1c90d9b73e1cc16bf0ce68af5a55a2359b8162"
+    },
+    "worker_src": {
+      "path": ".workbuddy/evidence/kws-streamlogic-verify-20261213/src/main.rs",
+      "bytes": 11186,
+      "sha256": "683b2f1d8718fb2edf14389ab3afa12acf6ee291724017c91d263eb8d87fede5"
+    },
+    "keywords": {
+      "path": ".workbuddy/evidence/kws-worker-src/keywords.txt",
+      "bytes": 80,
+      "sha256": "0e266f3a0f2aa2e006cef0023478c70adae2cbc8b3c4aa9401e2138191c21fc4",
+      "content": [
+        "x iǎo y ā x iǎo y ā @小鸭小鸭",
+        "x iǎo zh ì t óng x ué @小智同学"
+      ]
+    },
+    "model": {
+      "encoder_int8": {
+        "bytes": 4599656,
+        "sha256": "408bbd740838c42d5bf6d1c5b80b3c88b616c7860b92d980328b5b068c76ae48"
+      },
+      "decoder": {
+        "bytes": 759829,
+        "sha256": "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21"
+      },
+      "joiner_int8": {
+        "bytes": 86629,
+        "sha256": "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1"
+      },
+      "tokens": {
+        "bytes": 2191,
+        "sha256": "59d74854c61119e6500de65e1ffbce4f5523d88fd2587cfe77ac8caa6df21898"
+      }
+    },
+    "wav": {
+      "xiaoya": {
+        "bytes": 58570,
+        "sha256": "dd250489bf051f3ea2ebb34cd3db4f9e69050acfc05cc12ce63a8491cb439f3e",
+        "source": "Windows SAPI COM Microsoft Huihui Desktop synthetic TTS — 小鸭小鸭"
+      },
+      "xiaozhi": {
+        "bytes": 60970,
+        "sha256": "c56a7d4398674929bf284d574370f552de0b63567e1bb590f6436b435c0957ff",
+        "source": "Windows SAPI COM Microsoft Huihui Desktop synthetic TTS — 小智同学"
+      },
+      "neg": {
+        "bytes": 74248,
+        "sha256": "294e0b4f12f776656e3e6a418e92846722a18d96ff77ddfa0b538cb63f875ba9",
+        "source": "synthetic TTS negative control — unrelated speech"
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "xiaoya_hit",
+      "wav": "xiaoya",
+      "expect": "HIT:小鸭小鸭",
+      "rc": 0,
+      "stdout": "{\"event\":\"KWS_HIT\",\"keyword\":\"小鸭小鸭\",\"tokens\":\"x\",\"tag\":\"stream-file\"}",
+      "ok": true
+    },
+    {
+      "name": "xiaozhi_hit",
+      "wav": "xiaozhi",
+      "expect": "HIT:小智同学",
+      "rc": 0,
+      "stdout": "{\"event\":\"KWS_HIT\",\"keyword\":\"小智同学\",\"tokens\":\"x\",\"tag\":\"stream-file\"}",
+      "ok": true
+    },
+    {
+      "name": "neg_no_false_alarm",
+      "wav": "neg",
+      "expect": "KWS_NONE",
+      "rc": 0,
+      "stdout": "{\"event\":\"KWS_NONE\",\"tag\":\"stream-file\"}",
+      "ok": true
+    }
+  ],
+  "historical_positive": {
+    "evidence": ".workbuddy/evidence/kws-synthetic-positive-20261213.json",
+    "collected_at_utc": "2026-12-13T06:13:41.582135+00:00",
+    "worker": "PRE-FIX worker (before tail-padding + get_result-in-loop + single-stream framing fix)",
+    "same_audio_sha256": [
+      "dd250489bf051f3ea2ebb34cd3db4f9e69050acfc05cc12ce63a8491cb439f3e",
+      "c56a7d4398674929bf284d574370f552de0b63567e1bb590f6436b435c0957ff",
+      "294e0b4f12f776656e3e6a418e92846722a18d96ff77ddfa0b538cb63f875ba9"
+    ],
+    "result": "all 3 cases 0 hits (KWS_NONE), threshold sweep down to 0.01 also 0 hits",
+    "comparator": "SAME audio bytes (sha identical), SAME custom keyword list, SAME model — ONLY the decode chain changed. Fixed chain hits both keywords; pre-fix chain hit neither."
+  },
+  "verdict": "CUSTOM_KW_LOCAL_POSITIVE_PASS",
+  "conclusion": "The fixed decode chain can recognise BOTH custom wake words from synthetic audio with zero false alarm; the historical 0-hit was a decode-chain bug, NOT a bad keyword list, NOT OOV, NOT audio acoustics. This eliminates the keyword-list/decode-chain class of causes for the real-voice 0-hit.",
+  "honesty": [
+    "Synthetic TTS (machine voice) is NOT human voice — this does NOT prove a real person saying the words will hit; that depends on human pronunciation/acoustics and remains UNVERIFIED.",
+    "This is LOCAL x64, not the board aarch64 binary and not the live microphone path with real sound pressure; board is offline and cannot be reached.",
+    "Does NOT prove microphone receives sound pressure; the energy probe (md_mic_energy_probe_board.py) is still pending board recovery.",
+    "Zero mis-wake rate, power consumption, and end-to-end wake-to-action are UNVERIFIED.",
+    "Zero intent / zero torque / zero HOME/0x0B / zero register write / zero board write. ship_verdict=NOT_SHIPPABLE unchanged."
+  ],
+  "reproduce": "wsl -e sh -c: BIN=<worker_bin>; run BIN --model <model_dir> --keywords <keywords> --stream-file <wav> (paths under /mnt/e/WorkBuddyData/WorkBuddy/...)"
+}

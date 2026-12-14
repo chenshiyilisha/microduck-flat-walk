@@ -1,0 +1,193 @@
+{
+  "verdict": "CUSTOM_KW_LOCAL_POSITIVE_PASS",
+  "checks": [
+    {
+      "name": "evidence_exists",
+      "ok": true,
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\kws-custom-kw-local-20261214.json"
+    },
+    {
+      "name": "hist_exists",
+      "ok": true,
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\kws-synthetic-positive-20261213.json"
+    },
+    {
+      "name": "verdict_pass",
+      "ok": true,
+      "detail": "CUSTOM_KW_LOCAL_POSITIVE_PASS"
+    },
+    {
+      "name": "three_cases",
+      "ok": true,
+      "detail": "['neg_no_false_alarm', 'xiaoya_hit', 'xiaozhi_hit']"
+    },
+    {
+      "name": "xiaoya_hit_ok",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "xiaoya_hit_rc0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "xiaozhi_hit_ok",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "xiaozhi_hit_rc0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "neg_no_false_alarm_ok",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "neg_no_false_alarm_rc0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "xiaoya_kw",
+      "ok": true,
+      "detail": "小鸭小鸭"
+    },
+    {
+      "name": "xiaozhi_kw",
+      "ok": true,
+      "detail": "小智同学"
+    },
+    {
+      "name": "neg_event_none",
+      "ok": true,
+      "detail": "KWS_NONE"
+    },
+    {
+      "name": "xiaoya_wav_sha_known",
+      "ok": true,
+      "detail": "dd250489bf051f3ea2ebb34cd3db4f9e69050acfc05cc12ce63a8491cb439f3e"
+    },
+    {
+      "name": "xiaoya_same_as_prefix",
+      "ok": true,
+      "detail": "hist=dd250489bf051f3ea2ebb34cd3db4f9e69050acfc05cc12ce63a8491cb439f3e cur=dd250489bf051f3ea2ebb34cd3db4f9e69050acfc05cc12ce63a8491cb439f3e"
+    },
+    {
+      "name": "xiaozhi_wav_sha_known",
+      "ok": true,
+      "detail": "c56a7d4398674929bf284d574370f552de0b63567e1bb590f6436b435c0957ff"
+    },
+    {
+      "name": "xiaozhi_same_as_prefix",
+      "ok": true,
+      "detail": "hist=c56a7d4398674929bf284d574370f552de0b63567e1bb590f6436b435c0957ff cur=c56a7d4398674929bf284d574370f552de0b63567e1bb590f6436b435c0957ff"
+    },
+    {
+      "name": "neg_wav_sha_known",
+      "ok": true,
+      "detail": "294e0b4f12f776656e3e6a418e92846722a18d96ff77ddfa0b538cb63f875ba9"
+    },
+    {
+      "name": "neg_same_as_prefix",
+      "ok": true,
+      "detail": "hist=294e0b4f12f776656e3e6a418e92846722a18d96ff77ddfa0b538cb63f875ba9 cur=294e0b4f12f776656e3e6a418e92846722a18d96ff77ddfa0b538cb63f875ba9"
+    },
+    {
+      "name": "prefix_all_zero",
+      "ok": true,
+      "detail": "prefix 0-hit from historical evidence"
+    },
+    {
+      "name": "worker_bin_sha",
+      "ok": true,
+      "detail": "64ae2a36f4ca590ec0fe5d9c7b1c90d9b73e1cc16bf0ce68af5a55a2359b8162"
+    },
+    {
+      "name": "worker_src_sha",
+      "ok": true,
+      "detail": "683b2f1d8718fb2edf14389ab3afa12acf6ee291724017c91d263eb8d87fede5"
+    },
+    {
+      "name": "kw_sha",
+      "ok": true,
+      "detail": "0e266f3a0f2aa2e006cef0023478c70adae2cbc8b3c4aa9401e2138191c21fc4"
+    },
+    {
+      "name": "model_files",
+      "ok": true,
+      "detail": "['decoder', 'encoder_int8', 'joiner_int8', 'tokens']"
+    },
+    {
+      "name": "method_stream_file",
+      "ok": true,
+      "detail": "--stream-file: read WAV, feed ONE persistent stream in 100ms chunks, decode in i"
+    },
+    {
+      "name": "src_exists",
+      "ok": true,
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\kws-streamlogic-verify-20261213\\src\\main.rs"
+    },
+    {
+      "name": "src_sha_anchor",
+      "ok": true,
+      "detail": "683b2f1d8718fb2edf14389ab3afa12acf6ee291724017c91d263eb8d87fede5"
+    },
+    {
+      "name": "tail_padding",
+      "ok": true,
+      "detail": "tail padding present"
+    },
+    {
+      "name": "get_result_in_loop",
+      "ok": true,
+      "detail": "get_result in wav+live/stream paths"
+    },
+    {
+      "name": "persistent_stream",
+      "ok": true,
+      "detail": "one persistent stream"
+    },
+    {
+      "name": "chunk_100ms",
+      "ok": true,
+      "detail": "100ms chunks"
+    },
+    {
+      "name": "pre_snapshot_exists",
+      "ok": true,
+      "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\kws-worker-src\\src\\main.rs.pre-framing-20261213"
+    },
+    {
+      "name": "pre_snapshot_sha",
+      "ok": true,
+      "detail": "a8cf4fb4d42992572461fa0c83dc8457f550d8deb14c87d229907e3ae0a1df80"
+    },
+    {
+      "name": "pre_documented_limit",
+      "ok": true,
+      "detail": "pre-fix self-documented limit retained"
+    },
+    {
+      "name": "honesty_synthetic_not_human",
+      "ok": true,
+      "detail": "synthetic != human stated"
+    },
+    {
+      "name": "honesty_board_offline",
+      "ok": true,
+      "detail": "board offline stated"
+    },
+    {
+      "name": "ship_not_shippable",
+      "ok": true,
+      "detail": "ship verdict stated"
+    }
+  ],
+  "passed": 37,
+  "total": 37,
+  "honesty": "evidence-only judge: verifies落盘证据自洽 + 源码锚; NOT a re-run of the binary, NOT proof of human-voice/board/mic. ship_verdict=NOT_SHIPPABLE."
+}

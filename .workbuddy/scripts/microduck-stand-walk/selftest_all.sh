@@ -1409,16 +1409,17 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-13 续9：新增 audio-capture-contention 工具（音频capture独占争用根因判定），台账 86→87。
 # 2026-12-13 续10：新增 audio-capture-share-fix 工具（共享capture修复闭环判定），台账 87→88。
 # 2026-12-13 续11：新增 kws-framing-fix 工具（切帧漏检根因+单stream滚动修复），台账 88→89。
+# 2026-12-14 续12：新增 kws-custom-kw-local 工具（自定义词表修复后本地翻案），台账 89→90。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 真查询：台账 --list 必须含 89 tools（2026-12-13 续11：新增 kws-framing-fix，88→89）；
+# 真查询：台账 --list 必须含 90 tools（2026-12-14 续12：新增 kws-custom-kw-local，89→90）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '89 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '90 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -2755,6 +2756,27 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 25))
 fi
 rm -f "$HERE"/_selftest_kff.log "$HERE"/_selftest_kff_judge.log
+
+# 2026-12-14 续12：新增 kws-custom-kw-local 工具（修复后解码链+自定义词表本地翻案），台账 89→90。
+# 一手：修复前合成TTS+自定义词表3例0命中(kws-synthetic-positive)；修复后只测官方词表4/4。
+# 本轮首次真跑修复后worker+自定义词表+同批音频(sha逐字一致):小鸭小鸭HIT/小智同学HIT/neg零误报。
+# 严格单变量对照⇒历史0命中是解码链bug非词表错。真人喊命中/麦克风声压仍UNVERIFIED(板离线)。
+KCL="$HERE/../microduck-stable-motion/md_kws_custom_kw_local_judge.py"
+"$PY" -u "$KCL" --selftest > "$HERE/_selftest_kcl.log" 2>&1; kcl_self_rc=$?
+"$PY" -u "$KCL" --out "$CLI_ROOT/.workbuddy/evidence/kws-custom-kw-local-judge-20261214.json" \
+  > "$HERE/_selftest_kcl_judge.log" 2>&1; kcl_judge_rc=$?
+if [ "$kcl_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 6/6 ALL_PASS' "$HERE/_selftest_kcl.log" || \
+   [ "$kcl_judge_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "CUSTOM_KW_LOCAL_POSITIVE_PASS"' "$CLI_ROOT/.workbuddy/evidence/kws-custom-kw-local-judge-20261214.json" || \
+   ! grep -q '"passed": 37' "$CLI_ROOT/.workbuddy/evidence/kws-custom-kw-local-judge-20261214.json" || \
+   ! grep -q '"total": 37' "$CLI_ROOT/.workbuddy/evidence/kws-custom-kw-local-judge-20261214.json"; then
+  echo "KWS_CUSTOM_KW_LOCAL_GATE_FAIL self=$kcl_self_rc judge=$kcl_judge_rc"
+  cat "$HERE"/_selftest_kcl.log "$HERE"/_selftest_kcl_judge.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 37))
+fi
+rm -f "$HERE"/_selftest_kcl.log "$HERE"/_selftest_kcl_judge.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

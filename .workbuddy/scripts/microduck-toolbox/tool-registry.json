@@ -1,6 +1,6 @@
 {
   "schema": "microduck-tool-registry/v1",
-  "asof": "2026-12-12",
+  "asof": "2026-12-14",
   "purpose": "AI 单一入口台账：一条命令定位任意 MicroDuck 工具的调用方式、证据路径、只读/写板边界。避免翻 209 份文档。",
   "conventions": {
     "PY": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
@@ -2265,13 +2265,39 @@
       },
       "evidence": ".workbuddy/evidence/kws-framing-fix-judge-20261213.json",
       "note": "2026-12-13 用户问\"真人喊话可以试了吗\"+反复\"有问题查资料\"。开45s窗口真人喊话184帧0命中(旧worker kws-realvoice-positivecontrol-20261213.json)。一手深挖：官方正对照命中10词用官方词表(周望军/LIGHT_UP等)，真人用自定义词表(小鸭小鸭/小智同学)，后者历史合成TTS也0命中；g2p.dict逐字核对读音+tokens.txt核对音素单元均在,词表写法无误;官方python-api-examples/keyword-spotter-from-microphone.py一手证据:循环外create_stream一次+100ms滚动喂同一stream+命中reset同stream。根因=旧worker live每秒create_stream新建帧间无状态,多字词被1s边界切碎。本地切帧对照(kws-framing-loss-local-20261213.json):整段zh_3命中文森特卡索/法国、zh_5命中周望军/落实;切1s逐段新建各只剩1词→坐实。修复:worker live改单stream+100ms滚动+reset同stream,源码sha a8cf4fb4→4c2a160b;本地stream-file复现同解码路径4/4官方wav全命中多字词(result.json STREAM_LOGIC_OK);aarch64产物sha e1f1d0bf,前置sha校验+备份md-kws-worker.pre-framing-1953245a+替换+wav正对照10/9命中(kws-framing-fix-apply-20261213.json)。判据25/25 KWS_FRAMING_FIX_OK+负对照篡改必红。诚实:修复后真人窗口仍0命中(kws-realvoice-positivecontrol-framing-fix-20261213.json,新版只命中时打印故0事件行),真人正对照仍UNVERIFIED,需麦克风能量诊断确认声压;误唤醒率/功耗UNVERIFIED;零intent/零torque/零物理门,ship_verdict=NOT_SHIPPABLE不变。"
+    },
+    {
+      "id": "kws-custom-kw-local",
+      "dir": "microduck-stable-motion",
+      "name": "自定义唤醒词表修复后本地翻案判定",
+      "triggers": [
+        "自定义唤醒词",
+        "小鸭小鸭",
+        "小智同学",
+        "合成TTS",
+        "修复前0命中",
+        "解码链bug",
+        "词表OOV",
+        "本地真跑",
+        "离线翻案"
+      ],
+      "access": "offline",
+      "entry": "md_kws_custom_kw_local_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_custom_kw_local_judge.py --out $ROOT/.workbuddy/evidence/kws-custom-kw-local-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_custom_kw_local_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_custom_kw_local_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_kws_custom_kw_local_judge.py --out $ROOT/.workbuddy/evidence/kws-custom-kw-local-judge-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/kws-custom-kw-local-judge-20261214.json",
+      "note": "2026-12-14 用户'板子离线先把能做的都做了'。定位验证盲区:历史kws-synthetic-positive-20261213.json合成TTS+自定义词表3例全0命中是修复前worker;修复后只测过官方词表stream-file 4/4命中。首次真跑'修复后worker(64ae2a36)+自定义词表(0e266f3a)+同批合成音频(sha逐字一致dd250489/c56a7d43/294e0b4f)'走stream-file(同板上live解码路径):小鸭小鸭->HIT/小智同学->HIT/neg->KWS_NONE零误报。单变量严格对照(音频/词表/模型全不变只换解码链)⇒历史0命中根因=解码链bug非词表错非OOV非声学,自定义词表本身可用。判据md_kws_custom_kw_local_judge.py自检6/6(5负对照)+真判37/37 CUSTOM_KW_LOCAL_POSITIVE_PASS。诚实:合成TTS≠真人(真人喊命中仍UNVERIFIED),本地x64≠板上aarch64/live麦克风,板离线无法连板,不证麦克风收到声压(能量探针待板恢复),误唤醒率/功耗UNVERIFIED;零intent/零torque/零物理门/零板写,ship_verdict=NOT_SHIPPABLE不变。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 2962,
-    "last_pass": "2026-12-12"
+    "tool_criteria_current": 2999,
+    "last_pass": "2026-12-14"
   },
   "common": {}
 }
