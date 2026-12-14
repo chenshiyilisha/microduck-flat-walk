@@ -17,8 +17,11 @@ def judge_health(text, min_volt=7.2):
     """robotctl health 文本 -> dict。修正三个假绿：degraded 不算 healthy、IMU 必须明确 ready、电压必须显式抓到。"""
     low = (text or "").lower()
     healthy = ("healthy" in low and "unhealthy" not in low and "degraded" not in low)
-    # 只有明确 imu ready 才算；orientation frozen / imu fault / 缺失都算不就绪
-    imu_ready = ("imu ready" in low and "orientation frozen" not in low
+    # 只有明确 imu ready 才算；orientation frozen / imu fault / 缺失都算不就绪。
+    # 2026-12-14 修正假红：robotctl health 文本把字段对齐成 "imu       ready"（多空格），
+    # 连续子串 "imu ready" 匹配不到 -> 板上真 ready 却被判 FAIL（见 cmdcompat-probe-20261214-2052.json）。
+    # 改用 \s+ 兼容 1..N 个空格/换行，仍严格排除 frozen/fault。
+    imu_ready = (bool(re.search(r"\bimu\s+ready\b", low)) and "orientation frozen" not in low
                  and "imu fault" not in low)
     mv = re.findall(r"(\d+\.\d+)\s*V", text or "")
     volt = float(mv[0]) if mv else None
@@ -136,6 +139,11 @@ if __name__ == "__main__":
     h = judge_health("robot healthy\nbattery 7.80 V (62%)\nbus ok\nimu ready", 7.2)
     chk("health_pos", h["healthy"] and h["imu_ready"] and h["volt_ok"],
         "healthy=%s imu=%s volt=%s" % (h["healthy"], h["imu_ready"], h["volt"]))
+    # 2026-12-14 正对照：板上真实 health 文本是多空格对齐 "imu       ready"，
+    # 旧连续子串匹配会假红；正则 \s+ 必须兼容。证据 cmdcompat-probe-20261214-2052.json。
+    h = judge_health("robot healthy\n  loop 50.0 Hz\n  bus ok\n  imu       ready\n  battery 7.89 V (80%)", 7.2)
+    chk("health_multispace_imu", h["healthy"] and h["imu_ready"] and h["volt_ok"],
+        "多空格对齐 imu       ready 必须判 ready (板上真文本)")
     # ---- health：负对照（原代码会误判的三种）----
     h = judge_health("robot degraded\nbattery 7.80 V\nimu ready", 7.2)
     chk("neg_degraded", not h["healthy"], "degraded 必须不算 healthy")

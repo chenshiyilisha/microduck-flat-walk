@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-14",
+  "kind": "stand_gate_status_after_battery_swap",
+  "verdict": "SOFT_GATES_ALL_GREEN_PHYSICAL_POSE_ONLY_BLOCKER",
+  "one_source": {
+    "boot_id": "35c4fc6c-ba54-4329-bec2-2274d8e44c98",
+    "uptime_s": 564.58,
+    "build": "4734cbb-feetech-imu-auto-control.44",
+    "svc": {"robotd": "active", "configd": "active", "mediad": "active", "padd": "active"},
+    "sock_robotd": true,
+    "health": true,
+    "imu_ready_rpc": true,
+    "control_hz": 50.1,
+    "bus_errors": 0,
+    "startup_failures": 0,
+    "volt": 7.90564881954485,
+    "percent": 81.6,
+    "home_start_guard": {
+      "ready": false,
+      "max_joint_error_deg": 121.95,
+      "joint_tolerance_deg": 5.0,
+      "tilt_deg": 5.85,
+      "tilt_tolerance_deg": 10.0,
+      "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+      "homed": false
+    },
+    "joints_raw": {"10": 2097, "11": 2045, "12": 3129, "13": 3119, "14": 2086,
+                   "20": 2076, "21": 2067, "22": 959, "23": 1021, "24": 2037},
+    "pose_read": "fold 趴平姿未回 HOME：右 12/13≈3129/3119（fold 折叠位）、左 22/23≈959/1021"
+  },
+  "gate_truth": {
+    "G_voltage_ge_7_2": {"pass": true, "value": 7.906, "note": "换电池后充足，压线风险解除"},
+    "G_healthy": {"pass": true},
+    "G_imu_ready": {"pass": true, "note": "RPC robot.health.result.imu.ready=true 一手；阶段A曾因判据连续子串匹配多空格文本假红，已修"},
+    "G_bus_clean": {"pass": true},
+    "G_service_sock": {"pass": true},
+    "G_cmd_chain": {"pass": true, "note": "robot --help 实含 init/enable/relax；policy list 短超时 rc=0；v37/v40 仅兼容提示非故障"},
+    "G_home_start_guard_ready": {"pass": false, "note": "fold 趴平 pose，需 robot init ramp 到站姿+扶正才 ready"},
+    "G_physical_fall_gate": {"pass": false, "note": "站立=init上力+enable，历史 alpha_stand 12s PASS/30s跌倒，需现场扶机独立拍板，远程不擅动"}
+  },
+  "bugfix_this_round": {
+    "file": "microduck-stand-walk/md_stand_judge.py",
+    "issue": "judge_health 用连续子串 'imu ready' 匹配，板上 health 文本为多空格对齐 'imu       ready'（cmdcompat-probe 一手 repr 证实）→ 真 ready 被判 FAIL（阶段A A_imu_ready 假红）",
+    "fix": "改 re.search(r'\\bimu\\s+ready\\b', low)，兼容 1..N 空格，仍排除 orientation frozen / imu fault",
+    "verify": "判据自检 30/30（新增 health_multispace_imu 正对照）；改坏必红 29/30（换回旧写法 multi 用例 FAIL）；恢复 30/30；接线集成 15/15；静态守卫 GUARD_PASS",
+    "evidence": ["cmdcompat-probe-20261214-2052.json", "stand-stageA-20261214-2051.log"]
+  },
+  "never_done": ["robot init", "robot enable", "policy load", "intent", "寄存器写", "0x0B", "HOME"],
+  "physical_next": {
+    "precondition": "人在板旁、手扶鸭子、已换电池充足电（当前7.9V/81%）",
+    "seq": [
+      "现场扶机（人托住，防 ramp 时倾倒）",
+      "sudo robotctl robot init（fold ramp 到 HOME 站姿约2s）→ 回读 guard.ready",
+      "guard.ready=true 且 imu/电压仍绿 → sudo robotctl robot enable（上力交策略）",
+      "30s 采 monitor --json 判 ±3°+fallen（阶段B judge_tilt 严格判据）",
+      "超阈值/跌倒 → robot enable --off 受控收回（不卸力不摔机）",
+      "站稳后再谈阶段C迈步（速度靠手柄摇杆，脚本只采odom跨度）"
+    ],
+    "gate": "每一步物理动作需现场独立拍板；本证据不含任何 init/enable/上力执行"
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "evidence_files": [
+    "stand-current-recheck-20261214-2049.json",
+    "cmdcompat-probe-20261214-2052.json",
+    "stand-stageA-20261214-2051.log"
+  ]
+}
