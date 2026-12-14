@@ -2424,12 +2424,38 @@
       },
       "evidence": ".workbuddy/evidence/training-symmetry-feasibility-judge-20261214.json",
       "note": "2026-12-14 用户「训练方面可优化完善+查具身智能资料」。训练软件调参已由md_training_leverage证伪到物理天花板;本判据锁定唯一未用且命中跨seed方差痛点的现成杠杆=上游bilateral symmetry augmentation。一手curl下载develop分支symmetry.py(sha 4e9633dc)/layout.py(sha 2cc025c2)留档;源码自承2026-12才迁65D且'no env had symmetry enabled'(死代码未启用)。判据7/7自检(6负对照:双sha/源码事实/mirror-loss门/recurrent guard/perm对合全红)+真判26/26 TRAINING_SYMMETRY_FEASIBLE:双sha+12源码事实+10项65D表自洽(perm全排列/obs+joint perm&sign对合/mouth idx9&64固定+1/左右腿互换)+4 rsl_rl接口契约+2论文分层。关键一手:rsl_rl ppo.py symmetry_cfg必须挂.algorithm(挂顶层静默无效旧坑)+use_mirror_loss才控梯度+augment_batch由Symmetry内部+augmentation不支持recurrent;ICRA2024(Mittal arXiv2403.04359)数据增强优于mirror loss/降seed波动=B档论文非本板实测。诚实:启用前审计不声称已启用/提增益/重训;表自洽≠策略有效,真提增益需同仪器≥3seed;试点建议use_data_augmentation=True/mirror_loss=False属需拍板重训。零板写零intent零torque,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "local-retrain-feasibility",
+      "dir": "microduck-toolbox",
+      "name": "本地重训试点可行性判据（真跑smoke+wandb漂移/对称维度blocker+诚实边界）",
+      "triggers": [
+        "本地能训练吗",
+        "重训试点",
+        "本地重训",
+        "能本地跑吗",
+        "smoke test",
+        "训练环境",
+        "对称性试点本地",
+        "wandb报错",
+        "本地GPU训练"
+      ],
+      "access": "offline",
+      "entry": "md_local_retrain_feasibility_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_local_retrain_feasibility_judge.py --out $ROOT/.workbuddy/evidence/local-retrain-feasibility-judge-20261214.json",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_local_retrain_feasibility_judge.py --selftest",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_local_retrain_feasibility_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_local_retrain_feasibility_judge.py --out $ROOT/.workbuddy/evidence/local-retrain-feasibility-judge-20261214.json"
+      },
+      "evidence": ".workbuddy/evidence/local-retrain-feasibility-judge-20261214.json",
+      "note": "2026-12-14 用户'继续往下走,唯一值得试的重训试点本地能做吗'。真跑回答,不推演。硬件一手:i7-13650HX 14c20t/31.7GB/RTX4070 Laptop 8GB(8188MiB),WSL2可见同卡,Python3.12.3符合上游requires-python>=3.12,<3.13。环境:microduck-software/.venv-mjlab已装warp1.12.0/torch2.9.1+cu128/CUDA可用,train.exe/list-envs.exe真跑可用,task=Mjlab-Velocity-Flat-MicroDuck。baseline smoke真跑64envs×5iters --agent.logger tensorboard rc=0,5迭代全跑完(2.86s/iter,16s,无OOM/异常,mean_reward0.22→0.16仅证能跑)。两个blocker(基层能跑≠试点能跑):B1 wandb漂移本地0.31.0 vs上游uv.lock pin0.23.1,新版删start_method字段致rsl_rl WandbSummaryWriter抛pydantic ValidationError(无绕过rc=1),官方flag --agent.logger tensorboard绕过(本smoke即用,未改venv);B2对称性维度不匹配,本地venv symmetry.py(sha_norm587b8ff3)的_OBS_PERM=63但actor obs=61,microduck_vel_symmetry()内置guard真跑抛ValueError,上游develop新表sha_norm4e9633dc(65D)与本地非同代⇒当前venv直接开ENABLE_SYMMETRY会崩,须先对齐表与环境布局。网络:pypi通/github https经代理502超时但ssh git+gh-proxy镜像+api.github.com contents三条绕行通。判据25/25(6负对照:篡改smoke rc/抹blocker/单边verdict/改维度数/ship假绿全红)+真判25/25 answer=LOCAL_BASELINE_RUNNABLE_BUT_SYMMETRY_PILOT_BLOCKED。诚实:baseline能跑≠对称试点能跑;试点需先解B1(用tensorboard,已绕过)+B2(表/环境对齐,需独立拍板改共享venv或迁新表);不声称已启用/提增益/重训;GPU1-2h@4096envs是README未标硬件不可照搬;板离线零intent零torque零HOME/0x0B零寄存器零板写零重训,ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3198,
+    "tool_criteria_current": 3248,
     "last_pass": "2026-12-14"
   },
   "common": {}

@@ -1,0 +1,134 @@
+{
+  "verdict": "LOCAL_FEASIBILITY_AUDIT_OK",
+  "passed": 25,
+  "total": 25,
+  "answer": "LOCAL_BASELINE_RUNNABLE_BUT_SYMMETRY_PILOT_BLOCKED",
+  "checks": [
+    {
+      "name": "L1_gpu_present",
+      "status": "PASS",
+      "detail": "gpu=NVIDIA GeForce RTX 4070 Laptop GPU vram=8188"
+    },
+    {
+      "name": "L1_cuda_available",
+      "status": "PASS",
+      "detail": "torch_cuda=12.8 avail=True"
+    },
+    {
+      "name": "L1_python_in_upstream_range",
+      "status": "PASS",
+      "detail": "python=3.12 (upstream requires >=3.12,<3.13)"
+    },
+    {
+      "name": "L1_warp_version",
+      "status": "PASS",
+      "detail": "warp=1.12.0"
+    },
+    {
+      "name": "L2_smoke_rc0",
+      "status": "PASS",
+      "detail": "rc=0"
+    },
+    {
+      "name": "L2_smoke_5_iters",
+      "status": "PASS",
+      "detail": "iters=5"
+    },
+    {
+      "name": "L2_smoke_no_oom",
+      "status": "PASS",
+      "detail": "oom=False"
+    },
+    {
+      "name": "L2_smoke_no_exceptions",
+      "status": "PASS",
+      "detail": "exc=0"
+    },
+    {
+      "name": "L2_tensorboard_bypass_used",
+      "status": "PASS",
+      "detail": "cmd=train.exe Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 64 --agent.max_iterations 5 --agent.logger tensorboard"
+    },
+    {
+      "name": "L3_wandb_version_drift",
+      "status": "PASS",
+      "detail": "local=0.31.0 lock=0.23.1"
+    },
+    {
+      "name": "L3_wandb_error_anchor",
+      "status": "PASS",
+      "detail": "err=pydantic ValidationError: Settings start_method extra_forbidden"
+    },
+    {
+      "name": "L3_official_bypass_flag",
+      "status": "PASS",
+      "detail": "bypass=--agent.logger tensorboard (official flag, no venv mutation)"
+    },
+    {
+      "name": "L3_without_bypass_fails",
+      "status": "PASS",
+      "detail": "rc_without_bypass=1"
+    },
+    {
+      "name": "L4_actor_obs_61",
+      "status": "PASS",
+      "detail": "actor=61"
+    },
+    {
+      "name": "L4_perm_len_63",
+      "status": "PASS",
+      "detail": "perm=63"
+    },
+    {
+      "name": "L4_dim_mismatch",
+      "status": "PASS",
+      "detail": "61 vs 63"
+    },
+    {
+      "name": "L4_guard_error",
+      "status": "PASS",
+      "detail": "err=ValueError: actor obs is 61-D but _OBS_PERM has 63 entries"
+    },
+    {
+      "name": "L4_enabling_crashes",
+      "status": "PASS",
+      "detail": "enabling=CRASHES"
+    },
+    {
+      "name": "L4_sha_differs_upstream",
+      "status": "PASS",
+      "detail": "local=587b8ff3e0f3 upstream=4e9633dc9e0d"
+    },
+    {
+      "name": "L5_pypi_ok",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "L5_github_ssh_ok",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "L5_mirror_ok",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "L6_baseline_ok_claimed",
+      "status": "PASS",
+      "detail": "verdict=LOCAL_BASELINE_TRAIN_OK_SYMMETRY_PILOT_BLOCKED"
+    },
+    {
+      "name": "L6_pilot_blocked_claimed",
+      "status": "PASS",
+      "detail": "verdict=LOCAL_BASELINE_TRAIN_OK_SYMMETRY_PILOT_BLOCKED"
+    },
+    {
+      "name": "L6_ship_not_shippable",
+      "status": "PASS",
+      "detail": "ship=NOT_SHIPPABLE"
+    }
+  ],
+  "facts_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\local-retrain-feasibility-facts-20261214.json"
+}
