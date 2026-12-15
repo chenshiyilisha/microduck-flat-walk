@@ -135,6 +135,9 @@ def selftest() -> int:
     # 2026-12-15 续30：对称性试点排期/节奏（还要跑多久/跨天/停训窗口）
     add("find_pilot_schedule", any(t["id"] == "pilot-schedule" for t in find_tools(reg, "试点排期")))
     add("find_pilot_schedule_multi", any(t["id"] == "pilot-schedule" for t in find_tools(reg, "还要跑多久 跨天")))
+    # 2026-12-15 续31：XGO-Duck 量产唤醒词方案对照（许可证分层/双后端/共享麦克风）
+    add("find_xgoduck_kws_contrast", any(t["id"] == "xgoduck-kws-contrast" for t in find_tools(reg, "量产KWS对照")))
+    add("find_wake_license_layer", any(t["id"] == "xgoduck-kws-contrast" for t in find_tools(reg, "唤醒模型许可证 能借鉴吗 权重")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
     add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))

@@ -2828,12 +2828,37 @@
       },
       "evidence": ".workbuddy/evidence/pilot-schedule-20261215.json",
       "note": "对称性试点排期/节奏判据, 补 pilot-progress(就绪度)之外的空档: 回答'六腿串行预计多久/当前腿能否在当日停训窗口跑完/被打断是否断点可续/跨天完成是不是预期'. 一手事实: run脚本默认 ARMS(base,sym)×SEEDS(11,22,33)=6腿/MAXIT=5000; iter time 从 train_base_s11.log 末条抓(3.30~4.04s); 停训时刻来自 automation 工作日17:30(MO-FR)/周末22:00(SA-SU)两条ACTIVE; 断点可续=脚本含--agent.resume/best_ckpt/remain=MAXIT-lastiter. 判据: 六腿配置自洽/iter time正有限/max_iter正/单腿秒数=max_iter×iter_time/串行总时长=腿数×单腿/停训时刻合法/resume锚存在/诚实边界不升格. 一手真判 iter_time=4.04s(长跑中变慢), 单腿5.61h, 六腿串行33.67h, 15:59距17:30窗口91min, 当前腿剩3500iter ETA235.7min>cross_day_expected=True; 自检15/15含腿数/重复seed/nan/零iter/零maxiter/非法时刻/无resume/边界升格/ship升格负对照+当日可跑完正对照. 预计≠完成承诺, 跨天是断点续跑下预期非异常, 不产出gain/可上线结论, ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "xgoduck-kws-contrast",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "XGO-Duck量产唤醒词方案对照判据(权重sha/许可证分层/双后端/共享麦克风, 纯离线只读clone)",
+      "triggers": [
+        "xgoduck 唤醒词",
+        "量产KWS对照",
+        "唤醒模型许可证",
+        "纯C NEON",
+        "wake_neon",
+        "esp-voice-1",
+        "共享麦克风 feed_pcm",
+        "能借鉴吗 权重"
+      ],
+      "access": "offline",
+      "entry": "md_xgoduck_kws_contrast_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_kws_contrast_judge.py",
+      "selftest": "--selfcheck  (8/8, 含6负对照+语义漂移对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_kws_contrast_judge.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_kws_contrast_judge.py"
+      },
+      "evidence": ".workbuddy/evidence/xgoduck-kws-contrast-20261215.json",
+      "note": "XGO-Duck量产唤醒词(KWS)方案对照, 从完整clone的xgoduck_runtime_arduino@6186a14一手取证, 回答'量产级能不能借鉴'. 三条硬结论:①权重完整性:hey_ducky.onnx=3da1728a…/xiaoya.onnx=87478467…本地sha逐字节匹配provenance声明✓;②许可证分层(可借vs不可借):microduck_voice声音合成库upstream=pollen-robotics/microduck@d7560ef license=Apache-2.0可借, 但唤醒权重来自私有仓esp-voice-1/wake_*_ours+wake_neon引擎全仓6个LICENSE文件均无声明=>UNVERIFIED不可借(权重许可证先于代码许可证铁律);③架构对照:xgoduck=纯C NEON(W8A8/W8A32,mel→embedding→classifier)+ONNX回退+应用层PCM旁路(feed_pcm/on_idle_audio/on_chat_wake_audio), 本项目=wake-greet纯软件问候(非真听懂)+sherpa-onnx编译链可行(听懂未验证)+ALSA dsnoop;架构可参考实现不互通. 诚实边界:量产参数(16k/2s/thr0.5/stride0.08/cooldown2)是另一硬件线(UNO Q+ESP32-S31)实测值仅工程参考非本项目定值;本地有权重≠可移植. 自检8/8(权重sha不符/voice许可丢失/唤醒权重误判可借/NEON锚丢失/共享PCM锚丢失/空许可证必判不可借负对照), 真判XGODUCK_KWS_CONTRAST_OK. 发现并修一个假绿fixture与真判语义漂移(wake_weights_reusable空命中曾判True), 与judge_battery_json同型教训. 全程只读本地clone零板写零intent, ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3504,
+    "tool_criteria_current": 3512,
     "last_pass": "2026-12-15"
   },
   "common": {}

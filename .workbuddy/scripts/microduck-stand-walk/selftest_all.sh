@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 110 tools（2026-12-15 续30：新增 pilot-schedule，109→110）；
+# 真查询：台账 --list 必须含 111 tools（2026-12-15 续31：新增 xgoduck-kws-contrast，110→111）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 51/51 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '110 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 53/53 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 32/32 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '111 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3110,6 +3110,26 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 22))
 fi
 rm -f "$HERE"/_selftest_psch.log "$HERE"/_psch_console.log
+
+echo "===== 4.147 XGO-Duck量产KWS方案对照判据（selftest 8 + 真判 9）====="
+XKW="$HERE/../microduck-stable-motion/md_xgoduck_kws_contrast_judge.py"
+XKW_EV="$CLI_ROOT/.workbuddy/evidence/xgoduck-kws-contrast-20261215.json"
+# 2026-12-15 续31：只读本地clone, 权重sha/许可证分层/双后端/共享麦克风对照。
+# 依赖 .upstream/xgoduck_runtime_arduino_ssh(gitignored本地clone); 缺失则真判 FAIL 属预期(证据不足不升格)。
+"$PY" -u "$XKW" --selfcheck > "$HERE/_selftest_xkw.log" 2>&1; xkw_self_rc=$?
+"$PY" -u "$XKW" --out "$XKW_EV" > "$HERE/_xkw_console.log" 2>&1; xkw_audit_rc=$?
+if [ "$xkw_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 PASS' "$HERE/_selftest_xkw.log" || \
+   [ "$xkw_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=XGODUCK_KWS_CONTRAST_OK' "$HERE/_xkw_console.log" || \
+   ! grep -q '"verdict": "XGODUCK_KWS_CONTRAST_OK"' "$XKW_EV" || \
+   ! grep -q 'UNVERIFIED_NO_LICENSE' "$XKW_EV"; then
+  echo "XGODUCK_KWS_CONTRAST_GATE_FAIL self=$xkw_self_rc audit=$xkw_audit_rc"
+  cat "$HERE"/_selftest_xkw.log "$HERE"/_xkw_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 9))
+fi
+rm -f "$HERE"/_selftest_xkw.log "$HERE"/_xkw_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

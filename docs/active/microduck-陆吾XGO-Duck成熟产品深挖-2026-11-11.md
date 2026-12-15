@@ -232,4 +232,34 @@ _边界：**离线/源码/商品页 ≠ 实机验收**；陆吾硬件/几何/ID/
 
 ### 8.5 本轮边界
 
-完整源码仅本地只读审计；三仓均 gitignored 不入代码库；未改任何训练/硬件/采购判决；门禁与台账零改动；`ship_verdict=NOT_SHIPPABLE` 不变。
+完整源码仅本地只读审计；三仓均 gitignored 不入代码库；未改任何训练/硬件/采购判决；门禁与台账零改动（§9 另记）；`ship_verdict=NOT_SHIPPABLE` 不变。
+
+---
+
+## 9. 追加：XGO-Duck 量产唤醒词(KWS)方案对照（2026-12-15「继续查资料」）
+
+> 触发：用户"继续查资料"。深入 `xgoduck_runtime_arduino@6186a14`（429 文件）里与本项目 wake-greet / KWS 空白直接对位的量产级实现。只读、零板写、零 intent。
+
+### 9.1 可借 vs 不可借——许可证分层（核心结论）
+
+| 资产 | 一手来源 | 许可证 | 对本项目 |
+|---|---|---|---|
+| 声音合成库 `microduck_voice` | `provenance/microduck_voice.json`：upstream=`pollen-robotics/microduck`@`d7560ef`，逐文件 sha256 | **Apache-2.0** | ✅ 可借（本项目 wake-greet 同源） |
+| 唤醒权重 `hey_ducky.onnx`/`xiaoya.onnx` | `provenance/*-wakeword.json`：source=`esp-voice-1/wake_*_ours/models/*`（私有仓路径） | **无声明** | 🔴 UNVERIFIED 不可借 |
+| 唤醒引擎 `wake_neon`（纯C NEON） | `python/vendor/luwu_os/libs/wake_neon/` | **无声明**（仓内 6 个 LICENSE 文件：luwu_os/microduck_voice/Arduino_RPClite/Arduino_RouterBridge/vl53l5cx/NOTICE，均不含唤醒资产） | 🔴 UNVERIFIED 不可借 |
+
+一手核对：本地两个 ONNX 的 sha256 与 provenance 声明**逐字节一致**（`3da1728a…`/`87478467…`）——完整性 PASS，但**完整性 ≠ 可移植**。按本项目"权重许可证先于代码许可证"铁律，量产级 ≠ 可拿权重。
+
+### 9.2 架构对照（可参考，实现不互通）
+
+- **xgoduck**：三级管线 `melspectrogram.onnx → embedding_model.onnx → classifier`（输入 `float32[batch,16,96]` embeddings，输出 `[batch,1]` score）；双后端 = **纯 C NEON**（incremental FFT Mel + INT8 Conv2d，W8A8/W8A32，`wake_mel_step80`/`wake_embed_window`/`wake_classify`）+ ONNX Runtime 回退（`auto` 优先 NEON）；量产实测参数 16 kHz / 2 s 窗 / threshold 0.5（小鸭另有 playback_threshold 0.3）/ stride 0.08 s / cooldown 2 s；输入 `input_scale` 1（归一化）vs 32768（原 PCM16）**阈值 profile 不通用**（一手 note）。
+- **共享麦克风**：xgoduck 走**应用层 PCM 旁路分发**（`WakeWordManager.feed_pcm` ← `audio.on_idle_audio`/`on_chat_wake_audio`，按 sequence/overflow 检测不连续、60 ms AEC 帧重组 stride、SPEAKING 态用 playback_threshold 降低打断门槛），**不是** ALSA dsnoop。本项目此前做的工作是 dsnoop 争用修复 + pet capture 共享——**不同技术路线**，架构可参考但不互通。
+- **本项目现状**：wake-greet = 客户端静默 60 s 返回后播 `SoundTag::Greet`（**纯软件问候，非真听懂**）；KWS = sherpa-onnx v2.0.4 编译链可行（预编译 aarch64 静态库）、模型完整性 22/22、权重 Apache-2.0 已确认，但**部署到板 + 现场人声"听懂"验证仍未做**。
+
+### 9.3 诚实边界
+
+量产参数来自**另一硬件线**（Arduino UNO Q + ESP32-S31 + HLS1910），只作工程参考、非本项目定值；本地有权重 ≠ 可移植；"可编译"≠"听懂唤醒词"。本轮只读本地 clone，未部署、未上板、未做声学验证；`ship_verdict=NOT_SHIPPABLE` 不变。
+
+### 9.4 固化
+
+判据 `md_xgoduck_kws_contrast_judge.py`（8/8 自检含 6 负对照、真判 `XGODUCK_KWS_CONTRAST_OK`）+ 证据 `xgoduck-kws-contrast-20261215.json`，接门禁 §4.147。过程中抓到并修一个**假绿**：`wake_weights_reusable` 在空许可证命中时曾判 `True`（与 selfcheck fixture 语义相反），导致自检绿而真判红——已订正并加"空许可证必判不可借"负对照，与 `judge_battery_json` 那次同型教训（fixture 与真判语义必须一致）。
