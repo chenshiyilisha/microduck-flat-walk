@@ -123,6 +123,9 @@ def selftest() -> int:
     add("find_torque_who", any(t["id"] == "torque-source-audit" for t in find_tools(reg, "torque谁打开的")))
     add("find_sop_replay", any(t["id"] == "sop-replay-real" for t in find_tools(reg, "真数据必拦截")))
     add("find_four_evidence_consistency", any(t["id"] == "four-evidence-consistency" for t in find_tools(reg, "四份证据 口径一致性")))
+    # 2026-12-15 续26：全标量趋势审计（课程冻结/同配方）
+    add("find_fullscale_trend", any(t["id"] == "fullscale-trend-audit" for t in find_tools(reg, "全标量趋势")))
+    add("find_curriculum_frozen", any(t["id"] == "fullscale-trend-audit" for t in find_tools(reg, "课程冻结 同配方续训")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
     add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))

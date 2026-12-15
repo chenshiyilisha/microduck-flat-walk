@@ -2726,12 +2726,38 @@
       },
       "evidence": ".workbuddy/evidence/four-evidence-consistency-20261215.json",
       "note": "2026-12-15 收口：把 SSOT §五四份证据（tilt88语义/init开环/卡关节定位/fanhao交叉验证）的口径漂移做成离线判据。C1四文件存在+kind/date/ZERO/NOT_SHIPPABLE；C2 tilt公式与mje先短路；C3 CLI init=20ms开环interpolate_to不读反馈；C4 native.joints路径+mouth排除+髋pitch候选+精确关节UNVERIFIED；C5 fanhao四条一手命中与平地放手不加P；C6 SSOT索引完整；C7禁把UNVERIFIED升格PASS。真判10/10、自检8/8含6组改坏必红。只查口径一致性，不重做采集、不证明真机结论，零板写，ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "fullscale-trend-audit",
+      "dir": ".workbuddy/scripts/microduck-training",
+      "name": "base s11 续训全标量趋势审计(课程冻结=同配方铁律#2机器证据+训练内信号诚实标注)",
+      "triggers": [
+        "全标量趋势",
+        "课程冻结",
+        "同配方续训",
+        "训练内信号",
+        "error_vel_yaw",
+        "熵下降",
+        "reward分量趋势",
+        "46个标量",
+        "训练审计"
+      ],
+      "access": "offline",
+      "entry": "md_fullscale_trend_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_fullscale_trend_judge.py --run-dir $RUN --out $ROOT/.workbuddy/evidence/fullscale-trend-20261215.json",
+      "selftest": "--selfcheck  (7/7, 含6负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_fullscale_trend_judge.py --selfcheck",
+        "审计": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_fullscale_trend_judge.py --run-dir $RUN --out $ROOT/.workbuddy/evidence/fullscale-trend-20261215.json"
+      },
+      "evidence": ".workbuddy/evidence/fullscale-trend-20261215.json",
+      "note": "2026-12-15 base s11续训(model_3500→4999)全46标量一手审计: 7项Curriculum(standing_envs0.25/head_pose_range1.4等)在1500 iters全程min==max ⇒ 同配方续训(铁律#2)机器证据; reward三分量(mean_reward 67.1→75.0/track_linear_velocity0.919→1.029/upright1.296→1.413)尾段不塌与结算器交叉验证. 训练内信号(error_vel_yaw+0.158/action_rate_l2惩罚增大/entropy-0.265)只记录为UNVERIFIED_TRAINING_INTERNAL不参与verdict不推实机(项目口径:训练内twist有delay lag,部署侧为准). 真判FULLSCALE_TREND_PROFILED 9/9,自检7/7含课程漂移/标签缺失/reward塌缩/观察项升格PASS/tb不可读负对照. 全程离线零板零训练,ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3422,
+    "tool_criteria_current": 3438,
     "last_pass": "2026-12-15"
   },
   "common": {}

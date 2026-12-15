@@ -1,0 +1,604 @@
+{
+  "kind": "fullscale_trend",
+  "date": "2026-12-15",
+  "run_dir": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_formal/2026-12-15_08-31-06_velocity",
+  "tensorboard_fullscale": {
+    "ok": true,
+    "n_scalars": 46,
+    "tags": [
+      "Curriculum/action_rate_weight",
+      "Curriculum/body_pose_range",
+      "Curriculum/com_range",
+      "Curriculum/head_com_range",
+      "Curriculum/head_pose_bias_weight",
+      "Curriculum/head_pose_range",
+      "Curriculum/standing_envs",
+      "Episode_Metrics/mean_action_acc",
+      "Episode_Reward/action_rate_l2",
+      "Episode_Reward/air_time",
+      "Episode_Reward/angular_momentum",
+      "Episode_Reward/body_ang_vel",
+      "Episode_Reward/body_pose_tracking",
+      "Episode_Reward/dof_pos_limits",
+      "Episode_Reward/foot_clearance",
+      "Episode_Reward/foot_slip",
+      "Episode_Reward/foot_swing_height",
+      "Episode_Reward/head_pose_bias",
+      "Episode_Reward/head_pose_tracking",
+      "Episode_Reward/pose",
+      "Episode_Reward/self_collisions",
+      "Episode_Reward/track_angular_velocity",
+      "Episode_Reward/track_linear_velocity",
+      "Episode_Reward/upright",
+      "Episode_Termination/fell_over",
+      "Episode_Termination/nan_state",
+      "Episode_Termination/out_of_terrain_bounds",
+      "Episode_Termination/time_out",
+      "Loss/entropy",
+      "Loss/learning_rate",
+      "Loss/surrogate",
+      "Loss/value",
+      "Metrics/air_time_mean",
+      "Metrics/angular_momentum_mean",
+      "Metrics/peak_height_mean",
+      "Metrics/slip_velocity_mean",
+      "Metrics/twist/error_vel_xy",
+      "Metrics/twist/error_vel_yaw",
+      "Perf/collection_time",
+      "Perf/learning_time",
+      "Perf/total_fps",
+      "Policy/mean_std",
+      "Train/mean_episode_length",
+      "Train/mean_episode_length/time",
+      "Train/mean_reward",
+      "Train/mean_reward/time"
+    ],
+    "curriculum": {
+      "Curriculum/action_rate_weight": {
+        "first": -1.0,
+        "head_mean": -1.0,
+        "tail_mean": -1.0,
+        "last": -1.0,
+        "min": -1.0,
+        "max": -1.0,
+        "n": 1500
+      },
+      "Curriculum/body_pose_range": {
+        "first": 0.05,
+        "head_mean": 0.05,
+        "tail_mean": 0.05,
+        "last": 0.05,
+        "min": 0.05,
+        "max": 0.05,
+        "n": 1500
+      },
+      "Curriculum/com_range": {
+        "first": 0.015,
+        "head_mean": 0.015,
+        "tail_mean": 0.015,
+        "last": 0.015,
+        "min": 0.015,
+        "max": 0.015,
+        "n": 1500
+      },
+      "Curriculum/head_com_range": {
+        "first": 0.01,
+        "head_mean": 0.01,
+        "tail_mean": 0.01,
+        "last": 0.01,
+        "min": 0.01,
+        "max": 0.01,
+        "n": 1500
+      },
+      "Curriculum/head_pose_bias_weight": {
+        "first": 3.0,
+        "head_mean": 3.0,
+        "tail_mean": 3.0,
+        "last": 3.0,
+        "min": 3.0,
+        "max": 3.0,
+        "n": 1500
+      },
+      "Curriculum/head_pose_range": {
+        "first": 1.4,
+        "head_mean": 1.4,
+        "tail_mean": 1.4,
+        "last": 1.4,
+        "min": 1.4,
+        "max": 1.4,
+        "n": 1500
+      },
+      "Curriculum/standing_envs": {
+        "first": 0.25,
+        "head_mean": 0.25,
+        "tail_mean": 0.25,
+        "last": 0.25,
+        "min": 0.25,
+        "max": 0.25,
+        "n": 1500
+      }
+    },
+    "series": {
+      "Curriculum/action_rate_weight": {
+        "first": -1.0,
+        "head_mean": -1.0,
+        "tail_mean": -1.0,
+        "last": -1.0,
+        "min": -1.0,
+        "max": -1.0,
+        "n": 1500
+      },
+      "Curriculum/body_pose_range": {
+        "first": 0.05,
+        "head_mean": 0.05,
+        "tail_mean": 0.05,
+        "last": 0.05,
+        "min": 0.05,
+        "max": 0.05,
+        "n": 1500
+      },
+      "Curriculum/com_range": {
+        "first": 0.015,
+        "head_mean": 0.015,
+        "tail_mean": 0.015,
+        "last": 0.015,
+        "min": 0.015,
+        "max": 0.015,
+        "n": 1500
+      },
+      "Curriculum/head_com_range": {
+        "first": 0.01,
+        "head_mean": 0.01,
+        "tail_mean": 0.01,
+        "last": 0.01,
+        "min": 0.01,
+        "max": 0.01,
+        "n": 1500
+      },
+      "Curriculum/head_pose_bias_weight": {
+        "first": 3.0,
+        "head_mean": 3.0,
+        "tail_mean": 3.0,
+        "last": 3.0,
+        "min": 3.0,
+        "max": 3.0,
+        "n": 1500
+      },
+      "Curriculum/head_pose_range": {
+        "first": 1.4,
+        "head_mean": 1.4,
+        "tail_mean": 1.4,
+        "last": 1.4,
+        "min": 1.4,
+        "max": 1.4,
+        "n": 1500
+      },
+      "Curriculum/standing_envs": {
+        "first": 0.25,
+        "head_mean": 0.25,
+        "tail_mean": 0.25,
+        "last": 0.25,
+        "min": 0.25,
+        "max": 0.25,
+        "n": 1500
+      },
+      "Episode_Metrics/mean_action_acc": {
+        "first": 0.383485,
+        "head_mean": 0.410708,
+        "tail_mean": 0.408304,
+        "last": 0.411649,
+        "min": 0.383485,
+        "max": 0.424832,
+        "n": 1500
+      },
+      "Episode_Reward/action_rate_l2": {
+        "first": -0.017634,
+        "head_mean": -1.104017,
+        "tail_mean": -1.17391,
+        "last": -1.260188,
+        "min": -1.35811,
+        "max": -0.017634,
+        "n": 1500
+      },
+      "Episode_Reward/air_time": {
+        "first": 0.002126,
+        "head_mean": 0.782191,
+        "tail_mean": 0.865624,
+        "last": 0.875448,
+        "min": 0.002126,
+        "max": 0.991928,
+        "n": 1500
+      },
+      "Episode_Reward/angular_momentum": {
+        "first": -0.0,
+        "head_mean": -0.0,
+        "tail_mean": -1e-06,
+        "last": -1e-06,
+        "min": -1e-06,
+        "max": -0.0,
+        "n": 1500
+      },
+      "Episode_Reward/body_ang_vel": {
+        "first": -0.000677,
+        "head_mean": -0.05715,
+        "tail_mean": -0.059405,
+        "last": -0.059362,
+        "min": -0.066685,
+        "max": -0.000677,
+        "n": 1500
+      },
+      "Episode_Reward/body_pose_tracking": {
+        "first": 0.0,
+        "head_mean": 0.0,
+        "tail_mean": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1500
+      },
+      "Episode_Reward/dof_pos_limits": {
+        "first": -0.0,
+        "head_mean": -0.006974,
+        "tail_mean": -0.008171,
+        "last": -0.009124,
+        "min": -0.012401,
+        "max": -0.0,
+        "n": 1500
+      },
+      "Episode_Reward/foot_clearance": {
+        "first": -6.5e-05,
+        "head_mean": -0.004007,
+        "tail_mean": -0.004288,
+        "last": -0.004151,
+        "min": -0.004893,
+        "max": -6.5e-05,
+        "n": 1500
+      },
+      "Episode_Reward/foot_slip": {
+        "first": -4e-06,
+        "head_mean": -0.000291,
+        "tail_mean": -0.00031,
+        "last": -0.000309,
+        "min": -0.00038,
+        "max": -4e-06,
+        "n": 1500
+      },
+      "Episode_Reward/foot_swing_height": {
+        "first": -0.000347,
+        "head_mean": -0.004165,
+        "tail_mean": -0.004731,
+        "last": -0.004646,
+        "min": -0.006367,
+        "max": -0.000347,
+        "n": 1500
+      },
+      "Episode_Reward/head_pose_bias": {
+        "first": -0.000448,
+        "head_mean": -0.276375,
+        "tail_mean": -0.309821,
+        "last": -0.343383,
+        "min": -0.372272,
+        "max": -0.000448,
+        "n": 1500
+      },
+      "Episode_Reward/head_pose_tracking": {
+        "first": 0.023404,
+        "head_mean": 1.258105,
+        "tail_mean": 1.372917,
+        "last": 1.445807,
+        "min": 0.023404,
+        "max": 1.539863,
+        "n": 1500
+      },
+      "Episode_Reward/pose": {
+        "first": 0.008243,
+        "head_mean": 0.349602,
+        "tail_mean": 0.400482,
+        "last": 0.422267,
+        "min": 0.008243,
+        "max": 0.446985,
+        "n": 1500
+      },
+      "Episode_Reward/self_collisions": {
+        "first": 0.0,
+        "head_mean": -0.003967,
+        "tail_mean": -0.003616,
+        "last": -0.003282,
+        "min": -0.006662,
+        "max": 0.0,
+        "n": 1500
+      },
+      "Episode_Reward/track_angular_velocity": {
+        "first": 0.003254,
+        "head_mean": 0.207865,
+        "tail_mean": 0.23831,
+        "last": 0.257815,
+        "min": 0.003254,
+        "max": 0.26908,
+        "n": 1500
+      },
+      "Episode_Reward/track_linear_velocity": {
+        "first": 0.013186,
+        "head_mean": 0.918869,
+        "tail_mean": 1.02881,
+        "last": 1.099568,
+        "min": 0.013186,
+        "max": 1.178428,
+        "n": 1500
+      },
+      "Episode_Reward/upright": {
+        "first": 0.02321,
+        "head_mean": 1.295806,
+        "tail_mean": 1.413248,
+        "last": 1.498556,
+        "min": 0.02321,
+        "max": 1.595892,
+        "n": 1500
+      },
+      "Episode_Termination/fell_over": {
+        "first": 0.0,
+        "head_mean": 1.457639,
+        "tail_mean": 1.384028,
+        "last": 1.375,
+        "min": 0.0,
+        "max": 2.458333,
+        "n": 1500
+      },
+      "Episode_Termination/nan_state": {
+        "first": 0.0,
+        "head_mean": 0.0,
+        "tail_mean": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1500
+      },
+      "Episode_Termination/out_of_terrain_bounds": {
+        "first": 0.0,
+        "head_mean": 0.0,
+        "tail_mean": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1500
+      },
+      "Episode_Termination/time_out": {
+        "first": 4.083333,
+        "head_mean": 3.558195,
+        "tail_mean": 3.562083,
+        "last": 4.041667,
+        "min": 2.458333,
+        "max": 4.916667,
+        "n": 1500
+      },
+      "Loss/entropy": {
+        "first": -1.018059,
+        "head_mean": -1.160318,
+        "tail_mean": -1.424969,
+        "last": -1.367479,
+        "min": -1.880417,
+        "max": -0.728388,
+        "n": 1500
+      },
+      "Loss/learning_rate": {
+        "first": 8.8e-05,
+        "head_mean": 0.000288,
+        "tail_mean": 0.000283,
+        "last": 0.000256,
+        "min": 1e-05,
+        "max": 0.000444,
+        "n": 1500
+      },
+      "Loss/surrogate": {
+        "first": 0.004399,
+        "head_mean": -0.009035,
+        "tail_mean": -0.008916,
+        "last": -0.008336,
+        "min": -0.011434,
+        "max": 0.004399,
+        "n": 1500
+      },
+      "Loss/value": {
+        "first": 0.04456,
+        "head_mean": 0.197251,
+        "tail_mean": 0.19852,
+        "last": 0.148721,
+        "min": 0.026127,
+        "max": 0.285846,
+        "n": 1500
+      },
+      "Metrics/air_time_mean": {
+        "first": 0.068038,
+        "head_mean": 0.117002,
+        "tail_mean": 0.117555,
+        "last": 0.117773,
+        "min": 0.068038,
+        "max": 0.120339,
+        "n": 1500
+      },
+      "Metrics/angular_momentum_mean": {
+        "first": 0.004639,
+        "head_mean": 0.0049,
+        "tail_mean": 0.004807,
+        "last": 0.004746,
+        "min": 0.004515,
+        "max": 0.005051,
+        "n": 1500
+      },
+      "Metrics/peak_height_mean": {
+        "first": 0.006645,
+        "head_mean": 0.015229,
+        "tail_mean": 0.013849,
+        "last": 0.013685,
+        "min": 0.006645,
+        "max": 0.016469,
+        "n": 1500
+      },
+      "Metrics/slip_velocity_mean": {
+        "first": 0.038827,
+        "head_mean": 0.039776,
+        "tail_mean": 0.03825,
+        "last": 0.037791,
+        "min": 0.034904,
+        "max": 0.041468,
+        "n": 1500
+      },
+      "Metrics/twist/error_vel_xy": {
+        "first": 0.007407,
+        "head_mean": 0.410588,
+        "tail_mean": 0.43046,
+        "last": 0.44955,
+        "min": 0.007407,
+        "max": 0.493185,
+        "n": 1500
+      },
+      "Metrics/twist/error_vel_yaw": {
+        "first": 0.02544,
+        "head_mean": 1.748968,
+        "tail_mean": 1.906535,
+        "last": 2.016551,
+        "min": 0.02544,
+        "max": 2.13756,
+        "n": 1500
+      },
+      "Perf/collection_time": {
+        "first": 6.664255,
+        "head_mean": 5.737115,
+        "tail_mean": 3.519021,
+        "last": 2.677685,
+        "min": 2.638685,
+        "max": 7.421668,
+        "n": 1500
+      },
+      "Perf/learning_time": {
+        "first": 0.539801,
+        "head_mean": 0.42329,
+        "tail_mean": 0.283388,
+        "last": 0.236749,
+        "min": 0.227062,
+        "max": 0.850752,
+        "n": 1500
+      },
+      "Perf/total_fps": {
+        "first": 13645.0,
+        "head_mean": 16079.31,
+        "tail_mean": 26397.96,
+        "last": 33730.0,
+        "min": 12402.0,
+        "max": 34208.0,
+        "n": 1500
+      },
+      "Policy/mean_std": {
+        "first": 0.227067,
+        "head_mean": 0.225486,
+        "tail_mean": 0.221526,
+        "last": 0.222261,
+        "min": 0.213577,
+        "max": 0.232229,
+        "n": 1500
+      },
+      "Train/mean_episode_length": {
+        "first": 12.346939,
+        "head_mean": 766.820757,
+        "tail_mean": 833.7597,
+        "last": 846.440002,
+        "min": 12.346939,
+        "max": 933.450012,
+        "n": 1500
+      },
+      "Train/mean_episode_length/time": {
+        "first": 12.346939,
+        "head_mean": 766.820757,
+        "tail_mean": 833.7597,
+        "last": 846.440002,
+        "min": 12.346939,
+        "max": 933.450012,
+        "n": 1500
+      },
+      "Train/mean_reward": {
+        "first": 1.060862,
+        "head_mean": 67.140938,
+        "tail_mean": 75.049571,
+        "last": 74.393097,
+        "min": 1.060862,
+        "max": 83.685432,
+        "n": 1500
+      },
+      "Train/mean_reward/time": {
+        "first": 1.060862,
+        "head_mean": 67.140938,
+        "tail_mean": 75.049571,
+        "last": 74.393097,
+        "min": 1.060862,
+        "max": 83.685432,
+        "n": 1500
+      }
+    },
+    "observations": [
+      {
+        "tag": "Metrics/twist/error_vel_yaw",
+        "head_mean": 1.748968,
+        "tail_mean": 1.906535,
+        "delta_tail_head": 0.157567,
+        "label": "UNVERIFIED_TRAINING_INTERNAL"
+      },
+      {
+        "tag": "Episode_Reward/action_rate_l2",
+        "head_mean": -1.104017,
+        "tail_mean": -1.17391,
+        "delta_tail_head": -0.069893,
+        "label": "UNVERIFIED_TRAINING_INTERNAL"
+      },
+      {
+        "tag": "Loss/entropy",
+        "head_mean": -1.160318,
+        "tail_mean": -1.424969,
+        "delta_tail_head": -0.264651,
+        "label": "UNVERIFIED_TRAINING_INTERNAL"
+      }
+    ]
+  },
+  "verdict_obj": {
+    "verdict": "FULLSCALE_TREND_PROFILED",
+    "checks": {
+      "tb_readable": true,
+      "curriculum_tags_present": true,
+      "curriculum_frozen": true,
+      "reward_not_collapsed_mean_reward": true,
+      "reward_not_collapsed_track_linear_velocity": true,
+      "reward_not_collapsed_upright": true,
+      "observations_recorded": true,
+      "observations_unverified_labeled": true,
+      "ship_not_shipped": true
+    },
+    "passed": 9,
+    "total": 9,
+    "observations": [
+      {
+        "tag": "Metrics/twist/error_vel_yaw",
+        "head_mean": 1.748968,
+        "tail_mean": 1.906535,
+        "delta_tail_head": 0.157567,
+        "label": "UNVERIFIED_TRAINING_INTERNAL"
+      },
+      {
+        "tag": "Episode_Reward/action_rate_l2",
+        "head_mean": -1.104017,
+        "tail_mean": -1.17391,
+        "delta_tail_head": -0.069893,
+        "label": "UNVERIFIED_TRAINING_INTERNAL"
+      },
+      {
+        "tag": "Loss/entropy",
+        "head_mean": -1.160318,
+        "tail_mean": -1.424969,
+        "delta_tail_head": -0.264651,
+        "label": "UNVERIFIED_TRAINING_INTERNAL"
+      }
+    ],
+    "boundary": "训练内 twist/惩罚/熵信号只记录为UNVERIFIED, 不推实机; 部署侧为准",
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "board_actions": "ZERO",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
