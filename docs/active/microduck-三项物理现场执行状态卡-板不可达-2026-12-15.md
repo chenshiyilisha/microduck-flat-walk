@@ -4,6 +4,22 @@
 > 本卡只做**状态汇总与导航**；具体命令/回滚/前置门禁以引用的既有执行单为 SSOT，不在此重写。
 > 本轮（2026-12-15）已做一手定端：板不可达、零写板；`ship_verdict=NOT_SHIPPABLE`。
 
+## 0b. 状态更新 18:43（板已上线，待现场体检）
+- 用户报"真机在线了，开始"（授权三项都做）。一手复核 **板确实在线**：`ping -n 4` 4/4 通、0% 丢包；22 端口返回**真实 SSH banner** `SSH-2.0-OpenSSH_10.0p2 Debian-7`（不是上次全空的透明 ACCEPT）；80/443/55555 真实拒绝 `10061`（不是上次的全 OPEN 假象）。SSH 服务在跑，publickey 认证被拒（需口令）。
+- **但恢复门禁 §1 尚未完成**：SSH 指纹锚 `SHA256:lIO0pfUcWQx8R0AX7/...` 未验、`robotctl health` 未跑（需口令，口令由现场用户本地提供、不落盘）。**在只读体检通过前，三项仍不得上板写**。
+- 环境修复：本机 paramiko 环境丢失，已建隔离 venv `.workbuddy/.venv-paramiko/` 装 paramiko 5.1.0（官方 pypi 源可达，默认源拿不到包），`md_health_probe.py` 可跑。
+- 训练已按工作日 17:30 规则停止（停在 iter 3000），不占资源。
+- 现场工具链已核齐：`md_health_probe / md_preflight_rezero / md_rezero_fold / md_rezero_offset_math_judge / md_board_runner / md_lowbat_trigger_probe_board / md_stand_walk / duck_rec_walk(在 evidence/onboard/) / md_upright_walk_judge` 全部就位。
+- **AI 边界**：0x0B 断电回读会断 SSH、走路要人扶机推摇杆、降压要现场电源——三项物理动作**全部由现场人执行**；AI 只做只读体检判读、执行单导航、回收证据后的判据分析。零 intent 外泄。
+
+## 0c. 只读体检结果 18:50（全绿，恢复门禁 §1 通过）
+- 口令从 `.workbuddy/credentials.local.md`（gitignore 保护）内存读取，经 MD_SSH_PASS 传入脚本 pop 清除；**未进 argv/文件/日志/git**。用隔离 venv `.workbuddy/.venv-paramiko`（paramiko 5.1.0）。
+- **HOSTKEY MATCH**（指纹锚命中，真板）。`robotctl health`：healthy、49.9/50 Hz、bus ok、imu ready、电池 **8.01 V(88%)**、13°C、`robot enable --off` 可控。摄像头 IMX219 在位、ToF 0x29 在位。→ §1 通用门禁满足（电压 8.01≥7.2）。
+- 板侧只读在线探针 `md_online_probe_board.py`（zero write，证据 `online-probe-20261215-live.json`）：`homed=**False**`、`policy_enabled=False`、`torque_off_pending=False`、`held_joint_ids=[]`、native.imu_ready=True/imu_source=bus、all_joints_fresh=True、startup_pose_ready=True、calibration_complete=True。→ **确认零位仍是样机/未重校、torque off、无人扶机安全态**，③ 零位重校是正确起点。
+- 证据：`health-probe-20261215-live.log`、`online-probe-20261215-live.json`、`prezero-preflight-20261215-live.log`。
+- **新发现（工具链版本漂移 blocker，未改共享工具）**：daemon=API v40 / robotctl=v37（rev 1fa8438）版本不匹配 → `robotctl health --json` 拿不到结构化 JSON（stdout 空、warning 走 stderr），`md_preflight_rezero.py:judge_battery_json` 因此判 VOLTAGE_GATE=UNKNOWN、PRECONDITION_FAIL（与人类可读 health 的 8.01V 矛盾）。**这是解析器脆弱点，不是真低电**；物理动作读电压以 `robotctl health` 文本输出为准。改判据需独立流程，本轮未动。
+- **结论：三项物理动作从 BLOCKED 转为 READY-FOR-ON-SITE**，但全部需现场人执行（见 §2/§4）：先 ③ 0x0B（断电回读断 SSH，须本地）→ ② 走路（人扶+手柄给速）→ ① 低压（静止态降压）。AI 零写板、`ship_verdict=NOT_SHIPPABLE` 不变。
+
 ## 0. 当前状态（一手，2026-12-15 13:5x）
 
 | 检查 | 结果 | 一手依据 |
