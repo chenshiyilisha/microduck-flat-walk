@@ -142,6 +142,8 @@ def selftest() -> int:
     add("find_xgoduck_control_stack", any(t["id"] == "xgoduck-control-stack" for t in find_tools(reg, "量产控制架构 100Hz舵机总线")))
     # 2026-12-15 续33：XGO-Duck 量产安全恢复/避障对照（跌倒/堵转/桥接/AEC/ToF）
     add("find_xgoduck_safety_recovery", any(t["id"] == "xgoduck-safety-recovery" for t in find_tools(reg, "跌倒恢复 堵转过流 AEC自唤醒 对照")))
+    # 2026-12-15 续34：XGO-Duck 站立IMU/反馈就绪/增益只读对照（IMU标定/重力融合/按关节就绪/增益只读）
+    add("find_xgoduck_stance_imu", any(t["id"] == "xgoduck-stance-imu" for t in find_tools(reg, "站立IMU 增益只读 写寄存器 拍板")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
     add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))

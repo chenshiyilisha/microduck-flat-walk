@@ -2907,12 +2907,39 @@
       },
       "evidence": ".workbuddy/evidence/xgoduck-safety-recovery-20261215.json",
       "note": "2026-12-15续查资料第二击: xgoduck_runtime_arduino@6186a14一手源码, 对位本项目物理安全待拍板项. 五层判定: L1跌倒恢复(recovery.py pitch>55°或roll>35°持续0.15s→getup,angle<15°持续1.0s→walk,无效/非有限重力invalidate)=ARCH_REFERENCE_NOT_PORTABLE(本项目训练摔倒口径70°/部署55°另一硬件线,12sPASS/30s跌倒NOT_SHIPPABLE); L2堵转过流(stall_recovery.py三通道A锁转60s/B热漏桶65s/C硬故障0.8s+按活动分档dynamic不触发/roller仅热阈值+漏桶dt/2冷却+嘴索引豁免防夹物卸腿力)=SAFETY_DIRECTION_NOT_THRESHOLD(对位F02/F03过温带载未实测+PATH_3执行器瓶颈); L3桥接恢复(bridge_recovery.py command echo vs state feedback双lane+先探STM32+只在state stall重连+2s去重+daemon线程控制环外)=DIAGNOSTIC_LADDER_REFERENCE(对位历史218条reg40超时根因UNVERIFIED); L4 AEC自唤醒(capture_channels单近端不叠加未校准麦+audio_devices全双工才预留headroom12dB+aec_ref_delay_ms600/prebuffer360+DTLN2.2s ring跨barge-in+端侧AEC后timestamp=0服务端不重复+库不可用退回播放期关麦+共享PCM feed_pcm)=DEPTH_NOT_AVAILABLE(对位本项目wake-greet纯软件问候非真听懂+ALSA dsnoop+sherpa-onnx编译可行听懂未验证); L5 ToF避障(forward_avoidance.py缓存只读/控制环零硬件IO/enabled=False默认关/stop100/slow150/age600/至少3区+文档accepted≠物理动作/ToF5Hz双缓存不冒充同步/语音MCP独立低上限0.1最高0.15m/s)=SAME_GUARD_DIFFERENT_SENSOR(对位本项目i2c-3 0x29 ToF在位+accepted≠物理动作铁律+部署下限0.15). ★抗假绿加固: 所有锚=真源码逐字子串, selfcheck直接读真文件逐条断言在位(措辞漂移立红), 不再用简化fixture喂verdict——第三次同型教训后加固. 自检39/39真判XGODUCK_SAFETY_RECOVERY_CONTRAST_OK. 全程只读本地clone零板写零intent零torque, ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "xgoduck-stance-imu",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "XGO-Duck量产站立IMU/反馈就绪/增益只读对照判据(固定偏置标定/重力融合/按关节就绪/增益只读, 纯离线只读clone)",
+      "triggers": [
+        "xgoduck 站立IMU",
+        "IMU 标定 对照",
+        "固定偏置 零偏",
+        "重力融合 对照",
+        "反馈就绪 按关节",
+        "舵机超时 根因",
+        "增益只读 对照",
+        "自动增益覆盖 撤销",
+        "写寄存器 拍板",
+        "站立不稳 对照"
+      ],
+      "access": "offline",
+      "entry": "md_xgoduck_stance_imu_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_stance_imu_judge.py",
+      "selftest": "--selfcheck  (29/29, 含21负对照+真源逐字锚在位+阈值解析)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_stance_imu_judge.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_stance_imu_judge.py"
+      },
+      "evidence": ".workbuddy/evidence/xgoduck-stance-imu-20261215.json",
+      "note": "2026-12-15续查资料第三击: xgoduck_runtime_arduino@6186a14一手源码, 对位本项目站立不稳/IMU冻结/15舵机超时根因/写寄存器需拍板四痛点. 四层判定: L1站立IMU标定(standing_imu.py固定加性偏置[0,0,-9.8]-mean(raw_acc)+陀螺减静止均值+version2/frame qmi-policy-body-offset-v2+90样本/1.5s+运动门控acc_std.30/gyro_std3.0+原子写+previous备份+重载生效)=DIRECTION_REFERENCE_NOT_THRESHOLD(对位本项目IMU冻结25读/500读冷却+零位未本机校准+reg55不保存; -9.8/90/1.5禁照搬); L2重力融合(rl_core.py gyro预测+acc幅度加权校正/No bias estimate/GRAVITY_TAU=0.3+proc.py correction.apply先于融合)=ARCH_REFERENCE_NOT_PORTABLE(方向=标定后融合非运行时重估偏置); L3反馈就绪(motion_feedback.py按所需关节判就绪+无关缺席关节不拖垮健康关节+反馈龄>=150ms拒绝+Describe observed faults without inventing a physical root cause/舵机具体原因尚未确认)=SAME_DISCPLINE_DIFFERENT_BUS(对位历史218条reg40 SyncRead超时rx_bytes=0根因UNVERIFIED,不臆造根因); L4增益只读(runtime_gains.py RECOMMENDED_GAINS=(5,10)仅供对照+state=manual/auto_apply=False+ai-validation.md 2026-11-02撤销5/10自动覆盖/旧操作11拒绝执行/不重置EEPROM/不同用户参数不当故障+OVERCURRENT_WARN_BELOW_A=1.6A只读检查)=PRINCIPLE_CONFIRMED_VALUES_NOT_PORTABLE(对位本项目kp8物理天花板/PATH_3+写寄存器需独立拍板; 量产撤销自动覆盖印证拍板原则但不等于本项目取5/10). ★抗假绿: 所有锚=真源码逐字子串,selfcheck直接读真文件逐条断言在位,第三次同型教训后加固. 自检29/29真判XGODUCK_STANCE_IMU_CONTRAST_OK. 全程只读本地clone零板写零intent零torque, ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3612,
+    "tool_criteria_current": 3661,
     "last_pass": "2026-12-15"
   },
   "common": {}

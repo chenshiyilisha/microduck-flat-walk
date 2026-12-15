@@ -328,3 +328,33 @@ xgoduck 真机表现是它那套硬件的证据，不是本项目可走/可站�
 xgoduck 真机表现是它那套硬件的证据，不是本项目可走/可站/可听懂的证据；55/35°/0.15s、60/65/0.8s、12dB、100/150/600mm 均为另一硬件线一手值，禁照搬；wake-greet 是纯软件问候非真听懂，可编译≠听懂。本轮只读本地 clone，零板写零 intent 零 torque，`ship_verdict=NOT_SHIPPABLE` 不变。
 
 固化：判据 `md_xgoduck_safety_recovery_judge.py`（39/39 自检含 31 负对照 + 真源逐字锚在位 + 阈值解析、真判 `XGODUCK_SAFETY_RECOVERY_CONTRAST_OK`）+ 证据 `xgoduck-safety-recovery-20261215.json`，接门禁 §4.149。★抗假绿加固：所有锚 = 真源码逐字子串，selfcheck 直接读真文件逐条断言在位（措辞漂移立红），不再用简化 fixture 喂 verdict——这是继 `judge_battery_json`/§9 wake_weights/§10 control_stack 后第三次同型教训后的结构性加固。
+
+## 12. 追加：XGO-Duck 量产站立IMU/反馈就绪/增益只读对照（2026-12-15「继续查资料」第三击）
+
+用户再令"继续查资料"。承接 §10 控制栈、§11 安全恢复，本轮深挖 `xgoduck_runtime_arduino@6186a14` 的**站立平衡/IMU 标定/反馈就绪/增益只读一手源码**，对位本项目站立不稳、IMU 冻结、15 舵机超时根因、写寄存器需拍板四个痛点。核心纪律不变：**方向可参考、数值禁照搬、不声称本项目可走/可站**。
+
+### 12.1 L1 站立IMU标定 = DIRECTION_REFERENCE_NOT_THRESHOLD
+
+一手 `standing_imu.py` + `docs/imu-calibration.md`：加速度用**固定加性偏置** `[0,0,-9.8]-mean(raw_acc)`（m/s²）、陀螺减同一段静止均值；数据带 `version=2` + `frame='qmi-policy-body-offset-v2'`，旧版旋转记录须重标；每次静置 0.5s + 采集 1.5s + 至少 90 个不同样本，运动门控 `MOTION_LIMITS`(acc_std .30 / gyro_std 3.0 / acc_peak 1.0 / gyro_peak 10.0)，超限丢弃整段最多自动重试 10 次；**原子写 + previous 备份 + 保存后立即生效/重启自动加载**。
+**对本项目**：IMU 冻结 25 读/500 读冷却、零位未本机校准、reg55 不保存。"标定持久化 + 版本化 + 运动门控"是可借鉴方向；-9.8/90/1.5 是另一硬件线（QMI8658）一手值，**禁照搬**。
+
+### 12.2 L2 重力融合 = ARCH_REFERENCE_NOT_PORTABLE
+
+一手 `rl_core.py:100` "Body-frame gravity: gyro prediction plus accel-magnitude-weighted correction. **No bias estimate**"、`GRAVITY_TAU=0.3`；`proc.py` 标定修正 `correction.apply(acc, gyro)` **先于** ImuFilter 融合；`controller.py` 用 `SignalFilter(ImuCorrection(record))` 构造。
+**对本项目**：方向=标定修正前置、融合阶段不重估偏置（不是运行时反复估 bias）；tau=0.3 属另一线值禁照搬。
+
+### 12.3 L3 反馈就绪 = SAME_DISCPLINE_DIFFERENT_BUS
+
+一手 `motion_feedback.py`：按**动作所需关节**判就绪（无关缺席舵机不拖垮健康关节）；反馈龄 `>=150ms` 拒绝；`feedback_problem()` 明写"Describe observed faults without inventing a physical root cause"、中文提示"号舵机无有效位置反馈，**具体原因尚未确认**"。
+**对本项目**：历史 218 条 reg40 SyncRead 超时（rx_bytes=0）物理根因 UNVERIFIED。这条一手证据印证"读数缺失 ≠ 臆造根因"的纪律，**不推断本项目超时根因**。
+
+### 12.4 L4 增益只读 = PRINCIPLE_CONFIRMED_VALUES_NOT_PORTABLE
+
+一手 `runtime_gains.py` + `docs/ai-validation.md:77-82`：模块注释"Read servo parameters on request without overriding user-selected values"、`status()` 返回 `state='manual', auto_apply=False`；`RECOMMENDED_GAINS=(5,10)` **仅供对照**；2026-11-02 **主动撤销** 5/10 自动配置（语音首启/子进程重启/STM32 开机/使能/校准/Servo setup/独占超时均不再自动改增益），旧操作 11 保留编号但拒绝执行、操作 12 只读诊断保留、"不再把不同用户的参数当作故障"、"本次修改不重置任何舵机的 EEPROM 或现有参数"；`OVERCURRENT_WARN_BELOW_A=1.6` 只读检查过流阈值。
+**对本项目**：kp8 软件调参已到物理天花板、PATH_3 瓶颈在执行器层，写寄存器/0x0B/上力需独立拍板。量产产品主动撤销自动增益覆盖，是本项目"写寄存器需拍板"铁律的**量产级印证**；但 5/10 是另一线参数，**不等于本项目应取 5/10**。
+
+### 12.5 诚实边界与固化
+
+xgoduck 是另一硬件线与另一软件栈的一手证据，不是本项目可走/可站/可听懂的证据；-9.8/90/1.5/150ms/0.3/5-10/1.6A 禁照搬；固定偏置标定、标定后融合、按关节就绪、不臆造根因、增益只读是架构/纪律参考，本项目 robotd 单进程 + Safety clamp 非缺功能。本轮只读本地 clone，零板写零 intent 零 torque，`ship_verdict=NOT_SHIPPABLE` 不变。
+
+固化：判据 `md_xgoduck_stance_imu_judge.py`（29/29 自检含 21 负对照 + 真源逐字锚在位 + 阈值解析、真判 `XGODUCK_STANCE_IMU_CONTRAST_OK`）+ 证据 `xgoduck-stance-imu-20261215.json`，接门禁 §4.150。★本轮新坑：CLI/MCP 的 find 用例用连写词"写寄存器拍板"/"IMU标定"导致 0 命中（台账触发词是分词形式"写寄存器 拍板"/"IMU 标定 对照"），改为分词后 56/56、35/35 全绿——多词 AND 检索须与台账触发词分词一致。
