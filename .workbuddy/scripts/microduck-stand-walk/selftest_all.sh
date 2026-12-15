@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 111 tools（2026-12-15 续31：新增 xgoduck-kws-contrast，110→111）；
+# 真查询：台账 --list 必须含 112 tools（2026-12-15 续32：新增 xgoduck-control-stack，111→112）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 53/53 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 32/32 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '111 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 54/54 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 33/33 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '112 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3130,6 +3130,29 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 9))
 fi
 rm -f "$HERE"/_selftest_xkw.log "$HERE"/_xkw_console.log
+
+echo "===== 4.148 XGO-Duck量产控制栈对照判据（selftest 13 + 真判 19 = 32）====="
+XCS="$HERE/../microduck-stable-motion/md_xgoduck_control_stack_judge.py"
+XCS_EV="$CLI_ROOT/.workbuddy/evidence/xgoduck-control-stack-20261215.json"
+# 2026-12-15 续2：只读本地clone(xgoduck_rl@a4c78aa + runtime@6186a14), 四层分层对照。
+# 依赖 .upstream/xgoduck_*_ssh(gitignored本地clone); 缺失则真判 FAIL 属预期(证据不足不升格)。
+"$PY" -u "$XCS" --selfcheck > "$HERE/_selftest_xcs.log" 2>&1; xcs_self_rc=$?
+"$PY" -u "$XCS" --out "$XCS_EV" > "$HERE/_xcs_console.log" 2>&1; xcs_audit_rc=$?
+if [ "$xcs_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 13/13 PASS' "$HERE/_selftest_xcs.log" || \
+   [ "$xcs_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=XGODUCK_CONTROL_STACK_CONTRAST_OK' "$HERE/_xcs_console.log" || \
+   ! grep -q '"verdict": "XGODUCK_CONTROL_STACK_CONTRAST_OK"' "$XCS_EV" || \
+   ! grep -q 'DIFFERENT_NOT_MISSING' "$XCS_EV" || \
+   ! grep -q 'ENHANCEMENT_DIRECTION_ONLY' "$XCS_EV" || \
+   ! grep -q 'ARCH_REFERENCE_NOT_PORTABLE' "$XCS_EV" || \
+   ! grep -q 'SAME_IDEA_DIFFERENT_THRESHOLD' "$XCS_EV"; then
+  echo "XGODUCK_CONTROL_STACK_GATE_FAIL self=$xcs_self_rc audit=$xcs_audit_rc"
+  cat "$HERE"/_selftest_xcs.log "$HERE"/_xcs_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 32))
+fi
+rm -f "$HERE"/_selftest_xcs.log "$HERE"/_xcs_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

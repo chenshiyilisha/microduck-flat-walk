@@ -263,3 +263,33 @@ _边界：**离线/源码/商品页 ≠ 实机验收**；陆吾硬件/几何/ID/
 ### 9.4 固化
 
 判据 `md_xgoduck_kws_contrast_judge.py`（8/8 自检含 6 负对照、真判 `XGODUCK_KWS_CONTRAST_OK`）+ 证据 `xgoduck-kws-contrast-20261215.json`，接门禁 §4.147。过程中抓到并修一个**假绿**：`wake_weights_reusable` 在空许可证命中时曾判 `True`（与 selfcheck fixture 语义相反），导致自检绿而真判红——已订正并加"空许可证必判不可借"负对照，与 `judge_battery_json` 那次同型教训（fixture 与真判语义必须一致）。
+
+## 10. 追加：XGO-Duck 量产控制栈对照（2026-12-15「继续查资料」）
+
+用户再令"继续查资料"。承接 §8/§9，本轮深挖 `xgoduck_rl@a4c78aa` + `xgoduck_runtime_arduino@6186a14` 的**控制栈一手源码**，对位本项目 PATH_3 执行器瓶颈与零位掉电痛点。核心纪律：**方向可参考、数值禁照搬、不声称本项目可走/可站**。四层分层判定如下（全部从本地 clone 文件文本真实提取，非硬编码结论）：
+
+### 10.1 L1 分层控制 = DIFFERENT_NOT_MISSING
+
+一手 `technical_reference.md` + `controller.py` + `rl_core.py`：Uno Q 是双机——**Host（Qualcomm Linux）50 Hz ONNX 策略 + MCU（STM32U585/Zephyr）100 Hz 舵机总线**，Bridge 2 Mbps。MCU 不等 Linux：以 100 Hz 发 240 字节 `duck_state` 快照，host 到达即滤波、50 Hz 线程读最新一帧，**late cycle skipped、no queued backlog**。分层常量 `CONTROL_PERIOD=1/50`、`FEEDBACK_PERIOD=0.01`。
+**对本项目**：robotd 单进程 50 Hz + Safety clamp（`docs/design/architecture.md` 一手）是**不同的架构选择，不是缺功能**——不判 xgoduck 更优，也不判本项目缺 100 Hz 层。
+
+### 10.2 L2 零位策略 = ENHANCEMENT_DIRECTION_ONLY
+
+一手 `technical_reference.md` + `motion_calibration.py` + `wire.py` + `duck_config.h`：**硬件中心存在舵机**（`encoder_center=2047`），legacy `data/zero_pos.json` 不再应用（仅备份保留）；非默认旧软件零位在 `before arming` 前须 15 个硬件中心 acknowledged 才放行，只记录成功 MCU 应答到 `hardware-centers.json`。
+**对本项目**：本项目零位是样机指纹 2281/2176/1372/1599、`reg55` 不保存、掉电丢风险（B23），重校需现场摆姿 + 0x0B。"零位存非易失/硬件"是**可借鉴的方向**；但 **2047 是另一舵机线定值，禁照搬**——本项目舵机型号不同（HD1910/XL330 线）。
+
+### 10.3 L3 执行器模型 = ARCH_REFERENCE_NOT_PORTABLE
+
+一手 `xgoduck_constants.py` + `README.md`：HLS1910 **BAM 模型**（速度来自电压 + 反电动势），`max_velocity=100` 关固件 goal-slew，`kp_fw=5` 匹配真实 Feetech P，`delay_min_lag=0`/`delay_max_lag=6` 步（5 ms 步 = 0–30 ms），±1.5° 齿轮游隙，README 明写 `not the MicroDuck XL330`。
+**对本项目**：PATH_3 已证 kp8 软件调参到物理天花板、瓶颈在执行器层。"把执行器物理（电压/反电动势/齿轮游隙/延迟）纳入建模"是架构参考；**执行器型号 different，阈值与 delay 数值不可移植**。
+
+### 10.4 L4 分级低电 + 超时降级 = SAME_IDEA_DIFFERENT_THRESHOLD
+
+一手 `controller.py` 精确常量：`CHARGE_REMINDER_MV=6900`/确认 10 s、`LOW_BATTERY_MV=6600`/确认 5 s、`BATTERY_REARM_MV=7600`/确认 2 s；`FEEDBACK_HOLD_S=0.15`（反馈超时 **保扭矩、保持最后目标**，非断力）、`BRIDGE_STALL_S=1`；IMU 六轴连续 10 样本全零则释放扭矩并重初始化。
+**对本项目**：低电 7.00/7.16 V + 60 s 冷却 + IMU 冻结 25 读/500 读冷却、deadman 500 ms 只零 twist（非 E-Stop）。分级滞回 + 超时保扭矩的**思路相同**，阈值属另一硬件线（UNO Q）一手值仅工程参考。
+
+### 10.5 诚实边界与固化
+
+xgoduck 真机表现是它那套硬件的证据，不是本项目可走/可站的证据；2047/低电阈值/delay 数值禁照搬；本项目 robotd 单进程 + Safety clamp 非缺功能。本轮只读本地 clone，零板写零 intent，`ship_verdict=NOT_SHIPPABLE` 不变。
+
+固化：判据 `md_xgoduck_control_stack_judge.py`（13/13 自检含 10 负对照、真判 `XGODUCK_CONTROL_STACK_CONTRAST_OK`）+ 证据 `xgoduck-control-stack-20261215.json`，接门禁 §4.148。★踩坑：selfcheck fixture 简化措辞（`Microduck` 大小写、`before arming` 措辞）曾致自检绿真判红，改为逐字照抄真源后才全绿——与 `judge_battery_json`/§9 同型教训（fixture 必须与真判逐字语义一致）。
