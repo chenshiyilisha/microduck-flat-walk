@@ -34,7 +34,7 @@
   },
   "can_claim_motion_stable": false,
   "ship_verdict_unchanged": "NOT_SHIPPABLE",
-  "captured_at": "2026-12-15 17:19:08",
+  "captured_at": "2026-12-15 19:03:16",
   "checks": [
     {
       "name": "telemetry_deadline_ms",

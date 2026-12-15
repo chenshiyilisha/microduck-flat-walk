@@ -37,14 +37,56 @@ LOCAL_DIR = os.environ.get("MD_CAPTURE_DIR", r"E:\tmp")
 MIN_VOLT = 7.2
 
 
+def _extract_json_obj(text):
+    """从带噪声的输出里取第一个完整的顶层 {...} 对象（花括号配平，忽略字符串内的括号）。
+    失败返回 None。替代旧版 text[find('{'):rfind('}')+1]——后者遇到尾部噪声里的 '}' 会切断 JSON。
+    """
+    start = text.find("{")
+    if start < 0:
+        return None
+    depth = 0
+    in_str = False
+    esc = False
+    for i in range(start, len(text)):
+        ch = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                try:
+                    return json.loads(text[start:i + 1])
+                except Exception:
+                    return None
+    return None
+
+
 def judge_battery_json(text):
-    """吃 robotctl health --json 的输出，返回 OK / LOW / UNKNOWN。"""
-    try:
-        s = text[text.find("{"):text.rfind("}") + 1]
-        data = json.loads(s)
-    except Exception:
+    """吃 robotctl health --json 的输出，返回 OK / LOW / UNKNOWN。
+    一手 2026-12-15：真实结构是 {"robot":{"battery":{"volts":..}}}（嵌套），
+    旧实现只读顶层 data['battery']，且 main 用 '| head -60' 截断 JSON ⇒ 真板恒 UNKNOWN、
+    selfcheck 因顶层理想 fixture 假绿。本版兼容顶层与 robot 嵌套两种，缺数一律 UNKNOWN 不当 0。
+    """
+    data = _extract_json_obj(text)
+    if data is None:
         return {"status": "UNKNOWN", "volts": None, "reason": "health JSON unparseable"}
     battery = data.get("battery")
+    src = "top"
+    if not isinstance(battery, dict):
+        robot = data.get("robot")
+        if isinstance(robot, dict):
+            battery = robot.get("battery")
+            src = "robot"
     if not isinstance(battery, dict):
         return {"status": "UNKNOWN", "volts": None,
                 "reason": "battery absent (Option=None) -> unknown, not zero volts"}
@@ -53,8 +95,9 @@ def judge_battery_json(text):
         return {"status": "UNKNOWN", "volts": None, "reason": "volts absent/non-numeric"}
     if volts < MIN_VOLT:
         return {"status": "LOW", "volts": float(volts),
-                "reason": "volts < %.1f; standover-refusal loop risk" % MIN_VOLT}
-    return {"status": "OK", "volts": float(volts), "reason": "volts >= %.1f" % MIN_VOLT}
+                "reason": "volts < %.1f; standover-refusal loop risk (src=%s)" % (MIN_VOLT, src)}
+    return {"status": "OK", "volts": float(volts),
+            "reason": "volts >= %.1f (src=%s)" % (MIN_VOLT, src)}
 
 
 def selfcheck():
@@ -76,6 +119,33 @@ def selfcheck():
     checks.append(("percent_not_trusted", judge_battery_json(
         '{"battery":{"volts":7.8,"percent":0}}')["status"] == "OK"))
     checks.append(("neg_bad_json", judge_battery_json("not json")["status"] == "UNKNOWN"))
+    # 2026-12-15 新增：真板 robotctl health --json 是嵌套结构，旧 fixture 假绿。
+    nested_ok = '{"robot":{"battery":{"volts":8.01,"percent":88}},"software":{}}'
+    checks.append(("nested_battery_ok", judge_battery_json(nested_ok)["status"] == "OK"))
+    checks.append(("nested_volts_value", judge_battery_json(nested_ok)["volts"] == 8.01))
+    checks.append(("nested_warning_prefix", judge_battery_json(
+        "warning: api v40 vs v37\n" + nested_ok)["status"] == "OK"))
+    checks.append(("nested_low", judge_battery_json(
+        '{"robot":{"battery":{"volts":6.85}}}')["status"] == "LOW"))
+    checks.append(("nested_boundary_at", judge_battery_json(
+        '{"robot":{"battery":{"volts":7.2}}}')["status"] == "OK"))
+    checks.append(("nested_boundary_below", judge_battery_json(
+        '{"robot":{"battery":{"volts":7.19}}}')["status"] == "LOW"))
+    checks.append(("nested_null", judge_battery_json(
+        '{"robot":{"battery":null}}')["status"] == "UNKNOWN"))
+    checks.append(("nested_non_numeric", judge_battery_json(
+        '{"robot":{"battery":{"volts":"8.01"}}}')["status"] == "UNKNOWN"))
+    checks.append(("nested_missing", judge_battery_json(
+        '{"robot":{"healthy":true}}')["status"] == "UNKNOWN"))
+    # 负对照：截断 JSON（旧 head -60 的实际后果）必须 UNKNOWN，不得误绿
+    checks.append(("neg_truncated_json", judge_battery_json(
+        '{"robot":{"battery":{"volts":8.01')["status"] == "UNKNOWN"))
+    # 负对照：尾部噪声带 '}' 不得干扰花括号配平（旧 rfind 会切断）
+    checks.append(("trailing_brace_noise", judge_battery_json(
+        nested_ok + '\ntrailer } garbage')["status"] == "OK"))
+    # 嵌套优先于顶层时两者冲突：真实结构为准（顶层缺则取嵌套）
+    checks.append(("nested_precedence", judge_battery_json(
+        '{"robot":{"battery":{"volts":8.01}}}')["volts"] == 8.01))
     good = all(p for _, p in checks)
     for name, p in checks:
         print("%-28s %s" % (name, "PASS" if p else "FAIL"))
@@ -136,7 +206,9 @@ def main(argv=None):
         run(c, "hostname; date '+%F %T'; uname -m", tag="IDENTITY")
         run(c, "systemctl is-active robotd; systemctl show -p MainPID --value robotd",
             tag="ROBOTD")
-        _, health_text = run(c, "robotctl health --json 2>&1 | head -60", tag="HEALTH")
+        # 一手 2026-12-15：旧版 '| head -60' 把 JSON 截断成 unparseable（真板恒 UNKNOWN）。
+        # 不截断；robotctl v37 与 daemon v40 的版本 warning 混在 stdout 里，由 _extract_json_obj 跳过。
+        _, health_text = run(c, "robotctl health --json", tag="HEALTH")
         bat = judge_battery_json(health_text)
         print("VOLTAGE_GATE", json.dumps(bat, ensure_ascii=False), flush=True)
         if bat["status"] != "OK":
