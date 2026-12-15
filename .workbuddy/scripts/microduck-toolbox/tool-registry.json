@@ -2778,12 +2778,37 @@
       },
       "evidence": ".workbuddy/evidence/ckpt-onnx-integrity-20261215.json",
       "note": "2026-12-15 base s11续训产物健康+导出闭环纯离线判据: 4个ckpt actor参数量197971一致/nan=inf=0/iter3500→4999单调/相邻L2Δ≈12确在更新; onnx[1,61]→[1,14]Legacy家族(14关节无mouth,cmd=twist/head_pose/body_pose), ORT零obs推理finite abs_max1.53, 末层Gemm无Tanh输出数学无界只记UNVERIFIED_NO_TANH_BOUND; 关键闭环=onnx initializer逐张量精确匹配model_4999(9/9 maxdiff=0)且与3500/4000/4500明显不同(best_other 4500=0.279) ⇒最终导出对应最终权重非中间ckpt. 真判CKPT_ONNX_INTEGRITY_OK 14/14,自检12/12含nan/inf/iter不单调/权不更新/推理nan/onnx非最终/onnx匹配中间/家族形状错/mouth/有界误标负对照. 产物健康≠可上线, ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "pilot-progress",
+      "dir": ".workbuddy/scripts/microduck-training",
+      "name": "对称性试点长跑进行中进度与判决就绪度(按suffix精确隔离A/B×3seed六腿)",
+      "triggers": [
+        "试点跑到哪了",
+        "判决就绪了吗",
+        "六腿齐了吗",
+        "试点进度",
+        "A B seed状态",
+        "训练跑完了吗",
+        "pilot progress",
+        "判决就绪度"
+      ],
+      "access": "offline",
+      "entry": "md_pilot_progress_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_progress_judge.py --evidence-dir $EVID --run-root $RUNROOT --suffix ab3s1215 --out $ROOT/.workbuddy/evidence/pilot-progress-ab3s1215-20261215.json",
+      "selftest": "--selfcheck  (11/11, 含10负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_progress_judge.py --selfcheck",
+        "进度": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_progress_judge.py --evidence-dir $EVID --run-root $RUNROOT --suffix ab3s1215"
+      },
+      "evidence": ".workbuddy/evidence/pilot-progress-ab3s1215-20261215.json",
+      "note": "对称性试点长跑进行中的进度+判决就绪度判据, 补verdict_chain(仅训练结束后)与leverage(仅给定gain)之间的空档: 按experiment suffix精确隔离A/B×3seed六腿(sympilot_{arm}_s{seed}_{suffix}), 只读ckpt/result/summary不读pilot.log. 抓两真实坑: ①pilot.log混smoke/formal/正式多轮grep末条rc误抓(base-s11-settle踩过) ②summary.json脚本写死同名不带suffix=训练早期历史遗留, 只有result齐全才算有效就绪信号. 判据: 六腿齐/exp后缀匹配/已开训/result全落盘/字段齐/formed语义/摘要有效. 真判PILOT_IN_PROGRESS_NOT_READY 2/7(长跑早期,6腿仅1腿有ckpt0result), 自检11/11含10负对照(串suffix/多腿/缺腿/缺result/缺字段/formed坏/摘要缺/陈旧摘要/未开训). 就绪≠提升, gainΔ/seed方差交leverage+verdict_chain判, 本工具rc恒0(IN_PROGRESS非错误), ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3464,
+    "tool_criteria_current": 3482,
     "last_pass": "2026-12-15"
   },
   "common": {}

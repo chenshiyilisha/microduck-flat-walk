@@ -1,0 +1,23 @@
+{
+  "kind": "symmetry_pilot_launch",
+  "date": "2026-12-15",
+  "decision": "STARTED_BACKGROUND",
+  "suffix": "ab3s1215",
+  "scope": "A(base,no-sym) vs B(sym,augmentation) x seeds 11/22/33, 4096env x 5000iter, save500, eval milestones 3000-5000",
+  "authorization": "用户本轮'都做'并按选项明确选'开对称性重训', 推翻12-15'只续base s11不跑sym/seed'口径",
+  "cost": "本地 RTX4070 Laptop 8GB, 零云成本; 12-14用户拍板'不计时间成本'",
+  "preconditions_checked": {
+    "gpu": "RTX4070 220MiB/0% 无训练进程, 12-14 lost已恢复",
+    "src_65d": ".upstream/mr65d-src + *.orig65d 备份齐",
+    "mg_bam": ".upstream/bam-mg-rl 在(PYTHONPATH前置)",
+    "train_exe": "OK"
+  },
+  "smoke": "PILOT_SUFFIX=smoke1215 env128 maxit5: A/B两腿rc=0, 65D金属齿轮xl330m288t-MG生效, sym腿ENABLE_SYMMETRY=True, 无61D冒充65D假绿; eval gain=-1因5iter未形成ckpt(正常)",
+  "launch_verified": "pilot.log 13:58:35 START base s11 ab3s1215; GPU 220→3343MiB; obs65D初始化(foot_contact/head_command/body_command)",
+  "resume_safe": "断点续跑: 从各exp最高ckpt续剩余iter; adaptive-KL LR resume后重derive非位级等价(脚本头已标注)",
+  "gate_criteria": "gainΔ=B−A≥0.15 且>噪声底; seed间gain标准差B<A; nRMSE≤0.40 同看 (md_training_leverage_judge)",
+  "honest_boundary": "已启动≠判决产出; 当前无任何gainΔ/seed方差结论; 训练内指标不推实机; 物理项仍现场",
+  "board_actions": "ZERO",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "background_task_id": "j76Myu"
+}

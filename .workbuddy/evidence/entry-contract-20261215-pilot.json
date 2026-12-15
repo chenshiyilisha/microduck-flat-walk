@@ -1,0 +1,83 @@
+{
+  "verdict": "REGISTRY_ENTRY_CONTRACT_OK",
+  "tool": "registry-entry-contract",
+  "passed": 6,
+  "total": 6,
+  "all_pass": true,
+  "info": {
+    "tools": 109,
+    "full_path_dir_format": 24,
+    "full_path_dir_ids": [
+      "official-fetch",
+      "onnx-loadgate",
+      "community-repos-contrast",
+      "dr-effective",
+      "arm-takeover",
+      "startup-envelope",
+      "thermal-guard",
+      "nn-mixer-switch-gate",
+      "nn-mixer-port-decision",
+      "uart-snapshot-write-gate",
+      "cross-phase-diff",
+      "training-opt",
+      "cmd-channel-diag",
+      "training-leverage",
+      "pilot-verdict-chain",
+      "xbotics-borrow",
+      "goal-align",
+      "base-s11-settle",
+      "torque-source-audit",
+      "sop-replay-real",
+      "four-evidence-consistency",
+      "fullscale-trend-audit",
+      "ckpt-onnx-integrity",
+      "pilot-progress"
+    ],
+    "descriptive_entry": 3,
+    "descriptive_ids": [
+      "stand-walk",
+      "sim-truth",
+      "official-fetch"
+    ],
+    "selftest_form": {
+      "selftest_flag": 37,
+      "selfcheck_flag": 9,
+      "external": 60,
+      "none": 0
+    },
+    "flags_checked": 101
+  },
+  "checks": [
+    {
+      "name": "tools_nonempty",
+      "status": "PASS",
+      "detail": "109"
+    },
+    {
+      "name": "all_have_entry",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "entry_all_reachable",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "name": "selftest_flag_contract",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "name": "descriptive_exempt",
+      "status": "PASS",
+      "detail": "3"
+    },
+    {
+      "name": "flag_checked_positive",
+      "status": "PASS",
+      "detail": "101"
+    }
+  ],
+  "honesty": "只查台账entry文件可达性与selftest flag契约；不证判据逻辑正确/负对照充分/证据为真；格式多样性(full-path dir/描述性entry/外部自检)显式豁免不判红；与evidence-integrity(证据JSON自洽)和registry-gate-consistency(工具数/硬编码锚)维度错开。"
+}

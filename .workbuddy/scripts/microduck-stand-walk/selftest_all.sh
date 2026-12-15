@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 108 tools（2026-12-15 续28：新增 ckpt-onnx-integrity，107→108）；
+# 真查询：台账 --list 必须含 109 tools（2026-12-15 续29：新增 pilot-progress，108→109）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 47/47 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 29/29 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '108 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 49/49 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 30/30 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '109 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3065,6 +3065,29 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 26))
 fi
 rm -f "$HERE"/_selftest_cki.log "$HERE"/_cki_audit_console.log
+
+echo "===== 4.145 对称性试点进度/判决就绪度（selftest 11 + 真判 7 = 18）====="
+PPR="$HERE/../microduck-training/md_pilot_progress_judge.py"
+PPR_EVID="$CLI_ROOT/.workbuddy/evidence/symmetry-pilot-20261214"
+PPR_RUN="E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl"
+# 2026-12-15 续29：按suffix精确隔离六腿; 抓pilot.log混抓+summary遗留两坑。
+"$PY" -u "$PPR" --selfcheck > "$HERE/_selftest_ppr.log" 2>&1; ppr_self_rc=$?
+"$PY" -u "$PPR" --evidence-dir "$PPR_EVID" --run-root "$PPR_RUN" --suffix ab3s1215 \
+  --out "$CLI_ROOT/.workbuddy/evidence/pilot-progress-ab3s1215-20261215.json" \
+  > "$HERE/_ppr_console.log" 2>&1; ppr_audit_rc=$?
+# 真判 verdict 随训练推进变化(IN_PROGRESS→READY)，只锚"合法二选一+rc=0+落盘"，不硬锚当前态。
+if [ "$ppr_self_rc" -ne 0 ] || ! grep -q 'SELFCHECK 11/11 ALL_PASS' "$HERE/_selftest_ppr.log" || \
+   [ "$ppr_audit_rc" -ne 0 ] || \
+   ! grep -Eq 'VERDICT (PILOT_IN_PROGRESS_NOT_READY|PILOT_READY_FOR_VERDICT)' "$HERE/_ppr_console.log" || \
+   ! grep -Eq '"verdict": "(PILOT_IN_PROGRESS_NOT_READY|PILOT_READY_FOR_VERDICT)"' "$CLI_ROOT/.workbuddy/evidence/pilot-progress-ab3s1215-20261215.json" || \
+   ! grep -q 'exp_suffix_match' "$CLI_ROOT/.workbuddy/evidence/pilot-progress-ab3s1215-20261215.json"; then
+  echo "PILOT_PROGRESS_GATE_FAIL self=$ppr_self_rc audit=$ppr_audit_rc"
+  cat "$HERE"/_selftest_ppr.log "$HERE"/_ppr_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 18))
+fi
+rm -f "$HERE"/_selftest_ppr.log "$HERE"/_ppr_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

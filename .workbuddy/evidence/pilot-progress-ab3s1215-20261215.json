@@ -1,0 +1,96 @@
+{
+  "kind": "pilot_progress",
+  "date": "2026-12-15",
+  "facts": {
+    "kind": "pilot_progress",
+    "suffix": "ab3s1215",
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "arms": [
+      "base",
+      "sym"
+    ],
+    "legs": {
+      "base_s11": {
+        "exp": "sympilot_base_s11_ab3s1215",
+        "result_file": "result_ab3s1215_base_s11.json",
+        "result_exists": false,
+        "run_dirs": 1,
+        "n_ckpt": 2,
+        "best_iter": 500,
+        "best_ckpt_bytes": 4843363
+      },
+      "base_s22": {
+        "exp": "sympilot_base_s22_ab3s1215",
+        "result_file": "result_ab3s1215_base_s22.json",
+        "result_exists": false,
+        "run_dirs": 0,
+        "n_ckpt": 0,
+        "best_iter": null,
+        "best_ckpt_bytes": null
+      },
+      "base_s33": {
+        "exp": "sympilot_base_s33_ab3s1215",
+        "result_file": "result_ab3s1215_base_s33.json",
+        "result_exists": false,
+        "run_dirs": 0,
+        "n_ckpt": 0,
+        "best_iter": null,
+        "best_ckpt_bytes": null
+      },
+      "sym_s11": {
+        "exp": "sympilot_sym_s11_ab3s1215",
+        "result_file": "result_ab3s1215_sym_s11.json",
+        "result_exists": false,
+        "run_dirs": 0,
+        "n_ckpt": 0,
+        "best_iter": null,
+        "best_ckpt_bytes": null
+      },
+      "sym_s22": {
+        "exp": "sympilot_sym_s22_ab3s1215",
+        "result_file": "result_ab3s1215_sym_s22.json",
+        "result_exists": false,
+        "run_dirs": 0,
+        "n_ckpt": 0,
+        "best_iter": null,
+        "best_ckpt_bytes": null
+      },
+      "sym_s33": {
+        "exp": "sympilot_sym_s33_ab3s1215",
+        "result_file": "result_ab3s1215_sym_s33.json",
+        "result_exists": false,
+        "run_dirs": 0,
+        "n_ckpt": 0,
+        "best_iter": null,
+        "best_ckpt_bytes": null
+      }
+    },
+    "summary_exists": true,
+    "note": "只读 ckpt/result/summary; 不读 pilot.log（多轮混写会误抓）"
+  },
+  "verdict_obj": {
+    "verdict": "PILOT_IN_PROGRESS_NOT_READY",
+    "checks": {
+      "six_legs_present": true,
+      "exp_suffix_match": true,
+      "training_started": false,
+      "all_results_landed": false,
+      "result_keys_complete": false,
+      "formed_semantics": false,
+      "summary_landed": false
+    },
+    "passed": 2,
+    "total": 7,
+    "n_legs": 6,
+    "n_results": 0,
+    "n_ckpt_legs": 1,
+    "boundary": "就绪≠提升; gainΔ/seed方差结论交 leverage+verdict_chain 判; 本工具不产出可上线结论",
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "board_actions": "ZERO",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
