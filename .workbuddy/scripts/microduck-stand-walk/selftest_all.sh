@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 109 tools（2026-12-15 续29：新增 pilot-progress，108→109）；
+# 真查询：台账 --list 必须含 110 tools（2026-12-15 续30：新增 pilot-schedule，109→110）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 49/49 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 30/30 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '109 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 51/51 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '110 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3088,6 +3088,28 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 18))
 fi
 rm -f "$HERE"/_selftest_ppr.log "$HERE"/_ppr_console.log
+
+echo "===== 4.146 对称性试点排期/节奏判据（selftest 15 + 真判 7 = 22）====="
+PSCH="$HERE/../microduck-training/md_pilot_schedule_judge.py"
+PSCH_LOG="$CLI_ROOT/.workbuddy/evidence/symmetry-pilot-20261214/train_base_s11.log"
+# 2026-12-15 续30：六腿串行预计时长/当日停训窗口/断点可续, 补 pilot-progress 之外的排期空档。
+"$PY" -u "$PSCH" --selfcheck > "$HERE/_selftest_psch.log" 2>&1; psch_self_rc=$?
+"$PY" -u "$PSCH" --train-log "$PSCH_LOG" --now-hhmm 15:59 --stop-hhmm 17:30 --best-iter 1500 \
+  --out "$CLI_ROOT/.workbuddy/evidence/pilot-schedule-20261215.json" \
+  > "$HERE/_psch_console.log" 2>&1; psch_audit_rc=$?
+# iter time 随训练推进略变(3.30~4.04s)会动 facts 数值, 只锚 verdict/rc/落盘不硬锚具体小时数。
+if [ "$psch_self_rc" -ne 0 ] || ! grep -q 'SELFCHECK 15/15 ALL_PASS' "$HERE/_selftest_psch.log" || \
+   [ "$psch_audit_rc" -ne 0 ] || \
+   ! grep -q 'VERDICT SCHEDULE_PROFILED_VERIFIED' "$HERE/_psch_console.log" || \
+   ! grep -q '"verdict": "SCHEDULE_PROFILED_VERIFIED"' "$CLI_ROOT/.workbuddy/evidence/pilot-schedule-20261215.json" || \
+   ! grep -q 'cross_day_expected' "$CLI_ROOT/.workbuddy/evidence/pilot-schedule-20261215.json"; then
+  echo "PILOT_SCHEDULE_GATE_FAIL self=$psch_self_rc audit=$psch_audit_rc"
+  cat "$HERE"/_selftest_psch.log "$HERE"/_psch_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 22))
+fi
+rm -f "$HERE"/_selftest_psch.log "$HERE"/_psch_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

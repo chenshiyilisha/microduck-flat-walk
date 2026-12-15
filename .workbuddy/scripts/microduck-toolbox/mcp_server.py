@@ -231,6 +231,8 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "续训产物 onnx闭环"}}})["result"]["content"][0]["text"])
     add("find_pilot_progress_via_mcp", "pilot-progress" in dispatch({"method": "tools/call", "id": 24,
         "params": {"name": "toolbox_find", "arguments": {"kw": "试点进度 判决就绪度"}}})["result"]["content"][0]["text"])
+    add("find_pilot_schedule_via_mcp", "pilot-schedule" in dispatch({"method": "tools/call", "id": 25,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "试点排期 停训窗口"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and

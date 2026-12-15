@@ -2803,12 +2803,37 @@
       },
       "evidence": ".workbuddy/evidence/pilot-progress-ab3s1215-20261215.json",
       "note": "对称性试点长跑进行中的进度+判决就绪度判据, 补verdict_chain(仅训练结束后)与leverage(仅给定gain)之间的空档: 按experiment suffix精确隔离A/B×3seed六腿(sympilot_{arm}_s{seed}_{suffix}), 只读ckpt/result/summary不读pilot.log. 抓两真实坑: ①pilot.log混smoke/formal/正式多轮grep末条rc误抓(base-s11-settle踩过) ②summary.json脚本写死同名不带suffix=训练早期历史遗留, 只有result齐全才算有效就绪信号. 判据: 六腿齐/exp后缀匹配/已开训/result全落盘/字段齐/formed语义/摘要有效. 真判PILOT_IN_PROGRESS_NOT_READY 2/7(长跑早期,6腿仅1腿有ckpt0result), 自检11/11含10负对照(串suffix/多腿/缺腿/缺result/缺字段/formed坏/摘要缺/陈旧摘要/未开训). 就绪≠提升, gainΔ/seed方差交leverage+verdict_chain判, 本工具rc恒0(IN_PROGRESS非错误), ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "pilot-schedule",
+      "dir": ".workbuddy/scripts/microduck-training",
+      "name": "对称性试点排期/节奏判据(六腿串行预计时长+当日停训窗口+断点可续, 纯离线)",
+      "triggers": [
+        "试点排期",
+        "还要跑多久",
+        "跨天完成",
+        "停训窗口",
+        "训练到几点",
+        "六腿要跑多久",
+        "pilot schedule",
+        "会不会被打断"
+      ],
+      "access": "offline",
+      "entry": "md_pilot_schedule_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_schedule_judge.py --train-log $EVID/symmetry-pilot-20261214/train_base_s11.log --now-hhmm 15:59 --stop-hhmm 17:30 --best-iter 1500 --out $ROOT/.workbuddy/evidence/pilot-schedule-20261215.json",
+      "selftest": "--selfcheck  (15/15, 含13负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_schedule_judge.py --selfcheck",
+        "排期": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_pilot_schedule_judge.py --train-log $EVID/symmetry-pilot-20261214/train_base_s11.log --now-hhmm 15:59 --stop-hhmm 17:30 --best-iter 1500"
+      },
+      "evidence": ".workbuddy/evidence/pilot-schedule-20261215.json",
+      "note": "对称性试点排期/节奏判据, 补 pilot-progress(就绪度)之外的空档: 回答'六腿串行预计多久/当前腿能否在当日停训窗口跑完/被打断是否断点可续/跨天完成是不是预期'. 一手事实: run脚本默认 ARMS(base,sym)×SEEDS(11,22,33)=6腿/MAXIT=5000; iter time 从 train_base_s11.log 末条抓(3.30~4.04s); 停训时刻来自 automation 工作日17:30(MO-FR)/周末22:00(SA-SU)两条ACTIVE; 断点可续=脚本含--agent.resume/best_ckpt/remain=MAXIT-lastiter. 判据: 六腿配置自洽/iter time正有限/max_iter正/单腿秒数=max_iter×iter_time/串行总时长=腿数×单腿/停训时刻合法/resume锚存在/诚实边界不升格. 一手真判 iter_time=4.04s(长跑中变慢), 单腿5.61h, 六腿串行33.67h, 15:59距17:30窗口91min, 当前腿剩3500iter ETA235.7min>cross_day_expected=True; 自检15/15含腿数/重复seed/nan/零iter/零maxiter/非法时刻/无resume/边界升格/ship升格负对照+当日可跑完正对照. 预计≠完成承诺, 跨天是断点续跑下预期非异常, 不产出gain/可上线结论, ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3482,
+    "tool_criteria_current": 3504,
     "last_pass": "2026-12-15"
   },
   "common": {}

@@ -132,6 +132,9 @@ def selftest() -> int:
     # 2026-12-15 续29：对称性试点长跑进度/判决就绪度
     add("find_pilot_progress", any(t["id"] == "pilot-progress" for t in find_tools(reg, "试点进度")))
     add("find_pilot_verdict_ready", any(t["id"] == "pilot-progress" for t in find_tools(reg, "判决就绪度")))
+    # 2026-12-15 续30：对称性试点排期/节奏（还要跑多久/跨天/停训窗口）
+    add("find_pilot_schedule", any(t["id"] == "pilot-schedule" for t in find_tools(reg, "试点排期")))
+    add("find_pilot_schedule_multi", any(t["id"] == "pilot-schedule" for t in find_tools(reg, "还要跑多久 跨天")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
     add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))

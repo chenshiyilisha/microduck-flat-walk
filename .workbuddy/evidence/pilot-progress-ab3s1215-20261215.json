@@ -19,9 +19,9 @@
         "result_file": "result_ab3s1215_base_s11.json",
         "result_exists": false,
         "run_dirs": 1,
-        "n_ckpt": 2,
-        "best_iter": 500,
-        "best_ckpt_bytes": 4843363
+        "n_ckpt": 6,
+        "best_iter": 2500,
+        "best_ckpt_bytes": 4843445
       },
       "base_s22": {
         "exp": "sympilot_base_s22_ab3s1215",
