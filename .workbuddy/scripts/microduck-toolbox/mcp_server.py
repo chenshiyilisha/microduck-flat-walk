@@ -241,6 +241,8 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "跌倒恢复 堵转过流 AEC自唤醒 ToF避障 对照"}}})["result"]["content"][0]["text"])
     add("find_xgoduck_stance_imu_via_mcp", "xgoduck-stance-imu" in dispatch({"method": "tools/call", "id": 29,
         "params": {"name": "toolbox_find", "arguments": {"kw": "站立IMU 重力融合 增益只读 对照"}}})["result"]["content"][0]["text"])
+    add("find_xgoduck_symmetry_via_mcp", "xgoduck-symmetry" in dispatch({"method": "tools/call", "id": 30,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "mirror_loss 数据增广 镜像损失 路线相反"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and

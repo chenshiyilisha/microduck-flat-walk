@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 114 tools（2026-12-15 续34：新增 xgoduck-stance-imu，113→114）；
+# 真查询：台账 --list 必须含 115 tools（2026-12-15 续35：新增 xgoduck-symmetry，114→115）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 56/56 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 35/35 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '114 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 57/57 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 36/36 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '115 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3200,6 +3200,30 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 49))
 fi
 rm -f "$HERE"/_selftest_xsi.log "$HERE"/_xsi_console.log
+
+echo "===== 4.151 XGO-Duck量产对称落地路线一手对照判据（selftest 31 + 真判 21 = 52）====="
+XSY="$HERE/../microduck-stable-motion/md_xgoduck_symmetry_judge.py"
+XSY_EV="$CLI_ROOT/.workbuddy/evidence/xgoduck-symmetry-20261215.json"
+# 2026-12-15 续35：只读本地clone(rl@a4c78aa)+本地65D文档, 五层对称路线对照。
+# 依赖 .upstream/xgoduck_rl_src(gitignored本地clone)+docs/active 65D文档; 缺失则真判 FAIL 属预期(证据不足不升格)。
+"$PY" -u "$XSY" --selfcheck > "$HERE/_selftest_xsy.log" 2>&1; xsy_self_rc=$?
+"$PY" -u "$XSY" --out "$XSY_EV" > "$HERE/_xsy_console.log" 2>&1; xsy_audit_rc=$?
+if [ "$xsy_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_xsy.log" || \
+   [ "$xsy_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=XGODUCK_SYMMETRY_CONTRAST_OK' "$HERE/_xsy_console.log" || \
+   ! grep -q '"verdict": "XGODUCK_SYMMETRY_CONTRAST_OK"' "$XSY_EV" || \
+   ! grep -q 'OPPOSITE_ROUTE_SINGLE_VARIABLE' "$XSY_EV" || \
+   ! grep -q 'PRODUCTION_GATE_IS_NARROW' "$XSY_EV" || \
+   ! grep -q 'INTERFACE_SILENT_FAILURE_TRAP' "$XSY_EV" || \
+   ! grep -q 'OBS_LAYOUT_MIRROR_TABLE_TRAP' "$XSY_EV" || \
+   ! grep -q 'THIRD_ROUTE_REWARD_LEVEL_L1' "$XSY_EV"; then
+  echo "XGODUCK_SYMMETRY_GATE_FAIL self=$xsy_self_rc audit=$xsy_audit_rc"
+  cat "$HERE"/_selftest_xsy.log "$HERE"/_xsy_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 52))
+fi
+rm -f "$HERE"/_selftest_xsy.log "$HERE"/_xsy_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
