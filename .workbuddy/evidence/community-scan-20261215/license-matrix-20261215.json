@@ -1,0 +1,46 @@
+{
+  "g1_official_split": {
+    "code_apache": true,
+    "stl_nc_sa": true,
+    "rest_apache": true,
+    "layer": "SAME_REPO_TWO_LICENSES",
+    "note": "官方 microduck 代码 Apache-2.0；microduck_rl 的 *.stl 是 CC BY-NC-SA 4.0 非商业、其余 Apache-2.0"
+  },
+  "g2_derived_nc": {
+    "replica_split": true,
+    "rdk_split": true,
+    "no_sale": true,
+    "layer": "DERIVATIVE_INHERITS_NC",
+    "note": "replica/rdk-x5 新增代码 Apache 但 3D/实拍/机械继承 CC BY-NC-SA，禁商用"
+  },
+  "g3_nc_boundary": {
+    "fanduck_no_commercial": true,
+    "hd_no_relicense": true,
+    "layer": "LICENSE_DOES_NOT_COVER_MODEL",
+    "note": "fanduck/hd1910m 明写软件许可不覆盖机械模型、不统一改授第三方许可"
+  },
+  "g4_duckbuddy_layers": {
+    "main_apache": true,
+    "yunet_mit": true,
+    "docs_ccby": true,
+    "unused_own_license": true,
+    "layer": "MULTI_COMPONENT_LICENSE",
+    "note": "DuckBuddy 主 Apache/YuNet MIT/文档 CC-BY-4.0/SenseVoice+GTCRN 安装时各自许可"
+  },
+  "g5_permissive": {
+    "build_tutorial_mit": true,
+    "diy_mit": true,
+    "layer": "PERMISSIVE_CODE_REPOS",
+    "note": "build-tutorial 与 diy imu_to_dxl 是 MIT 宽松代码仓（硬件线不同仅记录）"
+  },
+  "g6_unverified": {
+    "apirrone_no_license": true,
+    "layer": "NO_LICENSE_UNVERIFIED",
+    "note": "apirrone/microduck_pet_detect license=null——无声明判 UNVERIFIED，不可当作可借"
+  },
+  "id": "license-matrix-20261215",
+  "checked_date": "2026-12-15",
+  "scope": "用户11仓继续挖=许可证维度；本项目许可证先行铁律(权重/媒体常NC)的现成一手矩阵",
+  "honest_boundary": "★许可证先行矩阵：官方代码 Apache-2.0、microduck_rl 的 *.stl 是 CC BY-NC-SA 4.0 非商业（同仓两套许可）；replica/rdk-x5/fanduck 新增代码宽松但 3D 模型/实拍/机械继承 NC，fanduck 明写软件许可不覆盖机械模型、不等于商业生产授权，rdk-x5 明写不意味着可销售上游产品；CC BY-NC-SA 属 NC 非商业许可、此类模型/机械/媒体禁商用且衍生须同许可；hd1910m 不将第三方文件统一改授；DuckBuddy 主 Apache/YuNet MIT/文档 CC-BY-4.0/SenseVoice+GTCRN 安装时各自许可；build-tutorial 与 diy imu_to_dxl 是 MIT；apirrone pet-detect license=null 判 UNVERIFIED。仓库有 LICENSE 不等于其内容全部可商用（模型/媒体常 NC），Apache/MIT 仓内 STL/照片可能仍 NC，无声明不可臆测授权；本判据只读许可证文本不做法务结论、不改变任何权重可用性、零板写零 intent 零 torque 零训练启动，ship_verdict=NOT_SHIPPABLE 不变。",
+  "verdict": "LICENSE_MATRIX_OK"
+}

@@ -2961,12 +2961,146 @@
       },
       "evidence": ".workbuddy/evidence/xgoduck-symmetry-20261215.json",
       "note": "2026-12-15续查资料第四击(训练侧独立主题): xgoduck_rl@a4c78aa一手源码, 对位本项目正在跑的对称性试点ab3s1215/develop 65D. 核心发现=两条线对称落地路线正好相反. 五层: L1路线相反(xgoduck symmetry.py SYMMETRY_CFG={use_data_augmentation:False,use_mirror_loss:True,mirror_loss_coeff:0.5} vs 本项目 patch_joy_symmetry.py {aug:True,mirror:False,coeff:0.5})=OPPOSITE_ROUTE_SINGLE_VARIABLE(同接口相反分支,非谁对谁错); L2门控(ENABLE_SYMMETRY仅roulade=True其余False, velocity_rollers/ground_pick/roller_standup因SYMMETRY_CFG硬编码旧51D在61D崩显式关, symmetry.py注释dead code until now since no env had symmetry enabled)=PRODUCTION_GATE_IS_NARROW(量产默认全关仅roulade开, 本项目试点显式开); L3接口静默失效(xgoduck augmented-obs key policy→actor, mjlab1.3.0 group naming旧key在rsl_rl5.0.1 mirror-loss path KeyError; 本项目symmetry_cfg挂.algorithm PpoWithSymmetryCfg非顶层, 顶层静默无效)=INTERFACE_SILENT_FAILURE_TRAP; L4 obs布局镜像表陷阱(xgoduck 61D硬编码_JOINT_PERM; 本项目joy加gait_clock到63D旧61项perm静默截断→width guard+gait_clock取反=相位+π; 65D develop表由layout.py动态构建assert len(_OBS_PERM)==OBS_LEN(65); 假绿纠错=venv61D包match14冒充65D真15)=OBS_LAYOUT_MIRROR_TABLE_TRAP; L5 reward第三路线(mdp.py bilateral_symmetry_penalty/leg_symmetry_reward对q_left+q_right≈0施加L1常梯度,唯一零点=完全对称)=THIRD_ROUTE_REWARD_LEVEL_L1(与aug/loss并存第三条,非本项目缺失). ★抗假绿: 写判据前先跑一次性逐字探针,所有锚=真源码逐字子串,selfcheck直接读真文件逐条断言在位,措辞漂移立红. 自检31/31真判XGODUCK_SYMMETRY_CONTRAST_OK. 诚实边界: 布局61D/63D/65D不同任务不同路线相反是单变量对照禁照搬系数, gainΔ/降seed方差判决尚未产出不得声称对称性已有效; 全程只读本地clone与文档零板写零intent零torque零训练启动, ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "community11-fresh-audit",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "11仓最新快照一手深挖对照判据(9社区仓+2官方仓, codeload拉最新commit, 上游印证铁律+limp-fall跌倒预测+部署契约, 纯离线只读)",
+      "triggers": [
+        "11仓 最新 深挖",
+        "社区项目 对照",
+        "limp-fall 跌倒预测",
+        "上游印证 铁律",
+        "fall predictor 对照",
+        "官方microduck 最新版",
+        "获取最新 仓库快照",
+        "部署契约 61D 14D",
+        "上游版本 追踪",
+        "多个项目 完善本项目",
+        "逐项 查一遍",
+        "训练 运维 方法论",
+        "编译期 纪律",
+        "DuckBuddy 独立软件",
+        "训练bundle provenance",
+        "手柄配对 reboot"
+      ],
+      "access": "offline",
+      "entry": "md_community11_fresh_audit.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_community11_fresh_audit.py",
+      "selftest": "--selfcheck  (61/61, 含49负对照+真源逐字锚在位, 十层逐项深挖)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_community11_fresh_audit.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_community11_fresh_audit.py"
+      },
+      "evidence": ".workbuddy/evidence/community-scan-20261215/community11-fresh-audit-20261215.json",
+      "note": "2026-12-15用户列9社区仓+追加2官方仓并指出几小时前还在更新需获取最新. 先GitHub API commits?per_page=1核对11仓最新sha/date,再codeload.github.com tar.gz(gzip校验+解压)到.workbuddy/evidence/community-scan-20261215/(不动旧快照可回滚),共11仓10860文件. 三仓12-14/15更新: pollen microduck 258add0(PR#698 console-video-free)/replica 3306242(七款12.9驱动映射)/kissqy b0aaaa5(关节标定ToF). 核心=官方microduck最新版safety/fail一手印证本项目铁律. 五层: L1上游印证(safety.rs The fall verdict is a report not a rule/Stop is not limp/写句柄no exemption and no back door/deadman500ms)=UPSTREAM_CONFIRMS_OUR_PRINCIPLES(对位本项目safety独占写句柄+deadman只零twist非EStop); L2 limp-fall跌倒预测(fall.rs ġz=−(ωx·gy−ωy·gx)+tilt_z−0.90/26°+predicted−0.5+lookahead300ms+debounce60ms+arm200ms+main.rs LimpFall状态机+gain_limp50)=ARCH_DIRECTION_VALUES_NOT_PORTABLE(对位本项目30s跌倒NOT_SHIPPABLE,方向可借鉴阈值禁照搬); L3部署契约(hd1910m ONNX不能直接当PPO ckpt续训+61D/14D逐项核对+舵机ID/零位/IMU变换是实机配置非BAM q_offset+17.6%双脚接触只能称动态落地非静态站稳+后侧起身仍失败)=DEPLOY_CONTRACT_CONFIRMED(对位本项目部署链与手扶不算自主站立诚实边界); L4上游版本追踪(replica 12-15 upstream-status.json scope明写does not certify integration+官方head 258add0/daemon-v0.24.2)=TRACK_IS_NOT_INTEGRATE(对位永远跟上游最新铁律); L5 freshness(11仓sha/date+3仓12-14/15+全gzip解压)=FRESHNESS_VERIFIED. ★★三轮仔细查查纠正重大误判: 第1轮凭记忆写本项目缺limp-fall(错,本项目control48-full同源固件早有),第2轮写陀螺融合可借鉴(错,本项目gyro_fusion/bno08x注释明写Added by fanhao375 microduck-replica,是已继承血缘). 结论: 11仓不是并列借鉴对象而是已融入本项目固件的血缘上游. 六层: L1血缘溯源(replica→本项目gyro_fusion/bno08x/padd注释+10-15实测根因BNO085姿态乱跳20ms跳20-60°+判跳变尺子跟延迟对齐)、L2同源同构(官方safety↔本项目逐条同构fall report not rule/stop not limp/owns only write handle/deadman500ms)、L3真实差量arm门控(官方12-14新增arm=200ms站立武装防跌倒后limp反复触发seen on robot 2026-10-27,本项目无)、L4真实差量pickup.rs(官方被抱起检测temporal CNN+配套ONNX暂停策略防手中挣扎,本项目无,非搬代码可得)、L5部署契约(hd1910m ONNX不能当PPO ckpt续训+61D/14D逐项核对+ID零位IMU变换是实机配置非BAM q_offset+17.6%只能称动态落地;本项目板上61D/14D/50Hz已验,65D mouth-v1是训练侧试点未上板)、L6 freshness+追踪不等于集成(11仓sha/date+3仓12-14/15+replica upstream-status scope does not certify integration)。★抗假绿: 所有锚=真源码逐字子串,selfcheck直接读最新快照+本地同源固件逐条断言,sha从清单JSON读不硬编码;真判曾因简化措辞陀螺积分修好(实际文档是陀螺融合上机后能稳定走)致红,改逐字原文后全绿,同前几轮教训. ★用户四轮追问「还有可挖掘的吗」后扩到十层并做穷尽性扫描(never/必须/禁止/invariant/immutable/fail to compile): L7逐项(repos5-9=fanduck复刻资料/rdkx5替代主控+D相对目标+请求角≠实际角/hd1910m同硬件改名不重训+HOME≠零位/diy治理/PCB,均无新增可照搬软件; DuckBuddy独立软件DOA GCC-PHAT+pet-detect train/infer同二进制parity,许可证分层main Apache-2.0/YuNet MIT/SenseVoice+GTCRN安装时拉取,16态autonomous.rs不存在仅设计稿,音频opt-in不进health; rdk-x5 PITFALLS独立印证本项目有动作≠行走/actual≠target/软件停止≠断电急停/遥测不能独判被手接)、L8训练运维(官方rl sitstand两阶段resume用model_2250非1250+坐姿头突变后仰30°颈舵过载;roller_standup轮子关节索引交错_LEG_JOINTS=[0-4,11-15]无轮[0-4,9-13]靠测试锁死; DuckBuddy pad配对Privacy=device后必须reboot非systemctl restart否则hci0 No default controller;updater原子apply+自动回滚+签名+minimum-version floor;update-over-ble shipped未上板+记录静默不执行bug)、L9 provenance(训练bundle ONNX只能run不能续训无critic/optimizer/curriculum state+common_step_counter续课程+loaded_from+sha256+immutable拒同id异字节;BLE身份用SoC serial非BT地址因地址轮换orphans bond;transport适配器不拥有行为决策;replica BOM选型明写非逆向+DE浮空和15舵机撞车硬件线禁照搬)、L10编译期纪律(官方rl索引从layout.py导入never写裸obs/joint index+legacy ckpt自动载65D Patch6+BAM摩擦表never原地改;DuckBuddy权限穷尽match禁_=>false通配新增方法编译期拦截+transport逐字转发never重写id/序列化params/发明结果=避免第二套实现). 穷尽性:全11仓扫never/必须/禁止/invariant命中集中官方/DuckBuddy/rl三仓已进L1/L2/L10,kissqy/replica采样为烧录装配操作说明噪音;再往下只剩硬件选型(BOM/PCB明写非逆向)+纯设计稿(autonomous未实现)不改本项目软件决策. 自检61/61真判49bool COMMUNITY11_FRESH_AUDIT_OK. 诚实边界:印证的是原则不是数值,-0.90/-0.5/300/60/200ms/500ms/gain_limp50/61D/14D/2250/30°/5秒禁照搬,limp-fall是架构方向非本项目已实现,replica追踪不认证集成,17.6%是仿真动态落地非静态站稳,DuckBuddy autonomy仅设计稿,BLE更新shipped未上板; 全程只读最新快照零板写零intent零torque零训练启动, ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "pet-detect-feasibility",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "pet-detect二级感知worker落地可行性判据(用户自找方向/待拍板项②, apirrone上游许可证UNVERIFIED+DuckBuddy ported血缘+算法契约+板上aic3104, 纯离线只读)",
+      "triggers": [
+        "pet-detect 可行性",
+        "听摸 worker",
+        "摸头检测",
+        "apirrone 许可证",
+        "二级感知 worker",
+        " PettingDetector",
+        "train-infer parity",
+        "待拍板②"
+      ],
+      "access": "offline",
+      "entry": "md_pet_detect_feasibility_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_pet_detect_feasibility_judge.py",
+      "selftest": "--selfcheck  (26/26, 含17负对照+落盘一手证据逐字锚, 上游许可证UNVERIFIED)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_pet_detect_feasibility_judge.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_pet_detect_feasibility_judge.py"
+      },
+      "evidence": ".workbuddy/evidence/pet-detect-20261215/pet-detect-feasibility-20261215.json",
+      "note": "2026-12-15用户\"自己找一个方向\"选本项目待拍板项② pet-detect二级感知worker. 深挖DuckBuddy pet-detect(~20KB CNN/40-band log-mel/PettingDetector streaming+hysteresis/pet-features同二进制train-infer parity, README+Cargo明写ported from apirrone/microduck_pet_detect). 按KWS许可证范式许可证先行一手查: apirrone GitHub API license=null+README/Cargo.toml无LICENSE声明=>上游许可证UNVERIFIED_NO_LICENSE不可声称可借鉴; DuckBuddy自身Apache-2.0但ported from无许可证上游+ONNX权重来源未在pet-detect README声明. 五层: L1上游许可证UNVERIFIED(repo meta license=null+README/Cargo逐字无license+public active head beae4544); L2 ported血缘(DuckBuddy Cargo/README逐字Ported from apirrone+自身Apache-2.0+权重来源未声明); L3算法契约可迁移(40-band log-mel/1s@16k/20KB CNN Conv-BN-ReLU-MaxPool-GAP-Linear/PettingEvent Start/End hysteresis/pet-features train-infer parity)方法论可迁移非代码照搬; L4板上硬件同构但能力未上板(AEC判据board_facts plughw:aic3104+mic read when[audio]on+KWS未上板前瞻设计约束); L5结论(许可证UNVERIFIED+权重来源未声明+worker未上板=>需澄清许可/来源再现场拍板, 听摸是触觉事件非紧急安全). ★抗假绿: 上游API证据落盘pet-detect-20261215/(脱板可重放), 所有锚=真源码/真API逐字子串, license=null与README/Cargo无LICENSE双重判定, 弱bool(no_claim_portable/zero_board_write)绑HONEST逐字防假绿. 自检26/26真判18bool PET_DETECT_FEASIBILITY_OK. 诚实: 许可证UNVERIFIED不可声称可移植/ported不等于上游许可可用/硬件同构不等于听摸已验证/不声称本项目已具备听摸能力; 零板写零intent零torque零训练启动, ship_verdict=NOT_SHIPPABLE."
+    },
+    {
+      "id": "repos-contract-audit",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "11仓技术契约交叉审计(每仓一个未打开方向/schema2 65-15/imu_to_dxl ID200/feetech帧/action_scale/源码补齐未验证/离线诚实, 与community11维度错开, 纯离线只读)",
+      "triggers": [
+        "11仓 契约",
+        "技术契约 交叉审计",
+        "schema2 mouth family",
+        "imu_to_dxl ID200",
+        "feetech 帧格式",
+        "action_scale 倍率",
+        "源码补齐 未验证",
+        "65 15 mouth"
+      ],
+      "access": "offline",
+      "entry": "md_11repos_contract_audit.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_11repos_contract_audit.py",
+      "selftest": "--selfcheck  (26/26, 含17负对照+8组真源码逐字锚, 16真判bool)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_11repos_contract_audit.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_11repos_contract_audit.py"
+      },
+      "evidence": ".workbuddy/evidence/community-scan-20261215/repos-contract-audit-20261215.json",
+      "note": "2026-12-15用户\"11个仓库都找方向挖掘\"。每仓找一个之前没打开过的具体技术方向做一手查证,与community11 fresh audit(L1-L10血缘/差量/方法论/纪律)维度错开——本判据查技术契约。八组:G1官方policy-manifest schema2(65/15 mouth family契约化/mixed pair 65-14,61-15 fetch+load双拒,印证本项目训练侧65D mouth-v1有官方依据但板上仍61/14);G2 diy imu_to_dxl v0.3(Dynamixel2.0/ID200/1Mbps/读地址124/12B gyro i16+quat IEEE half w主机重建,血缘规格禁照搬);G3 community-kit feetech.rs(纯framing无依赖可drop-in duck-control/HD-1910帧格式FF FF ID LEN INST+校验和SUM=ID+LEN+INST+ADDR,来源SCS.cpp/INST.h/HLSCL.h);G4 kissqy joint-scale-design148(policy.action_scale默认0.70范围0.10-1.00/联合倍率独立deployment-execution.json.action_scale默认1.00/相同ONNX配旧倍率不能报告成功=权重与运行配置一致性);G5 replica官方更新跟踪12-15(补齐七程序公开源码但逐字节复现/A7Z/实机表现仍待验证/本次只核对源码和发布元数据未重跑测试=追踪不等于集成);G6 rdk-x5分段颈根离线测试(只验证11号分段时序/不是实机步态动力学稳定性验证/许可Apache-2.0);G7 build-tutorial velocity cfg(reward_based_staged_curriculum/stepping_curriculum/删base_lin_vel观测,XL330硬件线只记差异);G8 hd1910m source_manifest(全文件sha256清单完整性范式,清单存在不等于逐项已验)。★抗假绿:所有锚=真源码逐字子串,selfcheck直接读最新快照逐条断言,负对照17组篡改必红+诚实边界抹掉必红。自检26/26真判16bool REPOS_CONTRACT_AUDIT_OK。诚实:契约事实归契约,65/15是官方契约但板上61/14,ID200/地址124是血缘规格非现网配置,0.70是kissqy教学值,源码补齐不等于逐字节复现不等于实机验证,offline cfg非实机步态;零板写零intent零torque零训练启动,ship_verdict=NOT_SHIPPABLE."
+    },
+    {
+      "id": "license-matrix",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "11仓许可证矩阵(许可证先行铁律/官方同仓两套许可/NC衍生继承/无声明UNVERIFIED, 纯离线只读LICENSE-NOTICE)",
+      "triggers": [
+        "许可证 矩阵",
+        "11仓 许可",
+        "CC BY-NC-SA",
+        "非商业 禁商用",
+        "模型许可",
+        "LICENSE NOTICE",
+        "apirrone 无声明",
+        "同仓两套许可"
+      ],
+      "access": "offline",
+      "entry": "md_11repos_license_matrix.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_11repos_license_matrix.py",
+      "selftest": "--selfcheck  (23/23, 含16负对照+6组一手许可证逐字锚, 15真判bool)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_11repos_license_matrix.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_11repos_license_matrix.py"
+      },
+      "evidence": ".workbuddy/evidence/community-scan-20261215/license-matrix-20261215.json",
+      "note": "2026-12-15用户11仓继续找方向挖掘=许可证维度(本项目许可证先行铁律,KWS权重/xgoduck KWS都栽在这)。只读各仓LICENSE/NOTICE/LICENSE-MODELS/THIRD_PARTY原文不臆测授权。六组:G1官方microduck代码Apache-2.0+microduck_rl的*.stl=CC BY-NC-SA 4.0非商业其余Apache(同仓两套许可);G2 replica NOTICE代码Apache/3D模型CC BY-NC-SA/衍生同许可+rdk-x5新增代码Apache但机械实拍CC BY-NC-SA不意味着可销售上游产品;G3 fanduck软件Apache不覆盖机械模型+不等于商业生产授权+hd1910m不将第三方统一改授;G4 DuckBuddy主Apache/YuNet MIT/文档CC-BY-4.0/SenseVoice+GTCRN安装时各自许可;G5 build-tutorial与diy imu_to_dxl是MIT;G6 apirrone pet-detect license=null判UNVERIFIED。★抗假绿:所有锚=真许可证文件逐字子串,selfcheck直接读LICENSE/NOTICE逐条断言+负对照16组必红;真判曾因HONEST缺禁商用字样致FAIL(正向判据红),补NC非商业禁商用后全绿——关键词断言真生效。自检23/23真判15bool LICENSE_MATRIX_OK。诚实:有LICENSE不等于全部可商用(模型媒体常NC),Apache/MIT仓内STL照片可能仍NC,无声明不可臆测授权,只做许可证事实归纳不做法务结论;零板写零intent零torque零训练启动,ship_verdict=NOT_SHIPPABLE."
+    },
+    {
+      "id": "pitfall-docs-coverage",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "11仓踩坑文档覆盖矩阵(逐份通读踩坑/失败/FAQ/调试文档,22坑逐字锚+覆盖映射,结论不重复造轮子,纯离线零板写)",
+      "triggers": [
+        "踩坑 文档",
+        "失败 案例",
+        "踩坑记录",
+        "PITFALLS",
+        "FAQ 排障",
+        "坑 覆盖 映射",
+        "各仓 踩坑",
+        "debug 调试记录",
+        "重复调研 边界"
+      ],
+      "access": "offline",
+      "entry": "md_pitfall_docs_coverage.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_pitfall_docs_coverage.py",
+      "selftest": "--selfcheck  (51/51, 含27负对照+22坑一手逐字锚在位+台账id映射真实, 零板写)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_pitfall_docs_coverage.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_pitfall_docs_coverage.py"
+      },
+      "evidence": ".workbuddy/evidence/community-scan-20261215/pitfall-docs-coverage-20261215.json",
+      "note": "2026-12-15用户'各仓踩坑文档也看一遍'：逐份通读replica踩坑记录/调试记录、rdk-x5 PITFALLS/BUILD_LOG、kissqy FAQ/装配说明、官方faq.md、摄像头与联网调试记录、diy day1日志。核心结论=坑几乎全部已被现有判据/铁律覆盖，不重复造轮子。22条坑逐字锚定真文件并映射到现有判据台账id或HW_LINE_NO_COPY硬件线标记：写128只认0x0B/关扭矩掉80步/别把站姿校成2048→rezero-offset-math；样机零位指纹/HOME髋横滚外劈每次≠零位/增益过流/不照搬作者标定→four-evidence-consistency；BNO085姿态乱跳用陀螺积分→gyro-fusion-portability；判跳变尺子晚一帧→imu-gyro-consistency；手扶测不出步态→flat-stand-sop；rdk-x5 PITFALLS五条+仿真≠实机→community11-fresh-audit；1000µF电容/5GHz WiFi/重模型offboard/摄像头排线/wlan DHCP/只读总线检查=另一套硬件禁照搬。★抗假绿:所有锚=真踩坑文档逐字子串,selfcheck直接读9份真文档逐条断言22锚在位+台账id真实存在+27负对照必红(曾因'调整排线正反面后成功出图'措辞非原文致1锚FAIL,订正为'排线调整后成功出图'后51/51)。自检51/51真判PITFALL_DOCS_COVERAGE_OK。诚实:踩坑是血缘上游其硬件线一手经历禁照搬;已覆盖不等于本项目已具备物理能力;零位未本机校准/0x0B-HOME-上力未做/真实听感冻结走与非limp均UNVERIFIED;零板写零intent零torque零训练启动,ship_verdict=NOT_SHIPPABLE."
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3713,
+    "tool_criteria_current": 3947,
     "last_pass": "2026-12-15"
   },
   "common": {}

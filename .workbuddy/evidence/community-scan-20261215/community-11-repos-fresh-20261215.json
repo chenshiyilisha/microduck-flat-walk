@@ -1,0 +1,107 @@
+{
+  "id": "community-11-repos-fresh-20261215",
+  "checked_date": "2026-12-15",
+  "method": "GitHub API commits?per_page=1 for sha/date + codeload.github.com tar.gz (gzip verified + extracted)",
+  "note": "用户指出部分仓几小时前更新,拉取全部11仓最新commit到证据目录,不动旧快照可回滚. pollen microduck 12-14 (PR#698 console-video-free), replica 12-15, kissqy 12-14.",
+  "repos": [
+    {
+      "repo": "pollen-robotics/microduck",
+      "sha": "258add0bb8",
+      "commit_date": "2026-12-14",
+      "dir": "microduck-258add0bb8",
+      "files": 594,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "pollen-robotics/microduck_rl",
+      "sha": "5cb94acc14",
+      "commit_date": "2026-12-08",
+      "dir": "microduck_rl-5cb94acc14",
+      "files": 267,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "fanhao375/microduck-replica",
+      "sha": "330624270e",
+      "commit_date": "2026-12-15",
+      "dir": "microduck-replica-330624270e",
+      "files": 2146,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "kissqy/Microduck-kissqy",
+      "sha": "b0aaaa5d25",
+      "commit_date": "2026-12-14",
+      "dir": "Microduck-kissqy-b0aaaa5d25",
+      "files": 5683,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "AI-FanGe/Microduck-build-tutorial",
+      "sha": "49678215d0",
+      "commit_date": "2026-09-11",
+      "dir": "Microduck-build-tutorial-49678215d0",
+      "files": 122,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "Animan-AI/DuckBuddy",
+      "sha": "2348b507c8",
+      "commit_date": "2026-12-07",
+      "dir": "DuckBuddy-2348b507c8",
+      "files": 637,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "7757/fanduck",
+      "sha": "eb883790b6",
+      "commit_date": "2026-10-30",
+      "dir": "fanduck-eb883790b6",
+      "files": 66,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "CanNyCat17/rdk-x5-microduck",
+      "sha": "1b7698dae7",
+      "commit_date": "2026-11-19",
+      "dir": "rdk-x5-microduck-1b7698dae7",
+      "files": 242,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "zhuoligetu123/microduck-hd1910m",
+      "sha": "59d5117d2a",
+      "commit_date": "2026-10-06",
+      "dir": "microduck-hd1910m-59d5117d2a",
+      "files": 709,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "ScrapMeta/microduck-diy",
+      "sha": "db04d323ca",
+      "commit_date": "2026-09-22",
+      "dir": "microduck-diy-db04d323ca",
+      "files": 231,
+      "tarball": "codeload",
+      "extract_ok": true
+    },
+    {
+      "repo": "jyg9/microduck-community-kit",
+      "sha": "07f12f01f8",
+      "commit_date": "2026-12-07",
+      "dir": "microduck-community-kit-07f12f01f8",
+      "files": 163,
+      "tarball": "codeload",
+      "extract_ok": true
+    }
+  ]
+}

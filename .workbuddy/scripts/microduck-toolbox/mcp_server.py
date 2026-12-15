@@ -243,6 +243,16 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "站立IMU 重力融合 增益只读 对照"}}})["result"]["content"][0]["text"])
     add("find_xgoduck_symmetry_via_mcp", "xgoduck-symmetry" in dispatch({"method": "tools/call", "id": 30,
         "params": {"name": "toolbox_find", "arguments": {"kw": "mirror_loss 数据增广 镜像损失 路线相反"}}})["result"]["content"][0]["text"])
+    add("find_community11_via_mcp", "community11-fresh-audit" in dispatch({"method": "tools/call", "id": 31,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "11仓 最新 深挖"}}})["result"]["content"][0]["text"])
+    add("find_pet_detect_via_mcp", "pet-detect-feasibility" in dispatch({"method": "tools/call", "id": 32,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "pet-detect 可行性 听摸 worker"}}})["result"]["content"][0]["text"])
+    add("find_repos_contract_via_mcp", "repos-contract-audit" in dispatch({"method": "tools/call", "id": 33,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "11仓 契约 交叉审计"}}})["result"]["content"][0]["text"])
+    add("find_license_matrix_via_mcp", "license-matrix" in dispatch({"method": "tools/call", "id": 34,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "许可证 矩阵 非商业"}}})["result"]["content"][0]["text"])
+    add("find_pitfall_docs_via_mcp", "pitfall-docs-coverage" in dispatch({"method": "tools/call", "id": 35,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "踩坑 文档 覆盖 映射"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and

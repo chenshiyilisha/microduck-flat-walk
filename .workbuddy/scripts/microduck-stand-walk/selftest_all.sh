@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 115 tools（2026-12-15 续35：新增 xgoduck-symmetry，114→115）；
+# 真查询：台账 --list 必须含 120 tools（2026-12-15 续40：新增 pitfall-docs-coverage，119→120）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 57/57 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 36/36 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '115 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 62/62 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 41/41 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '120 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3224,6 +3224,126 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 52))
 fi
 rm -f "$HERE"/_selftest_xsy.log "$HERE"/_xsy_console.log
+
+echo "===== 4.152 11仓最新快照一手深挖对照判据（selftest 61 + 真判 49 = 110）====="
+C11="$HERE/../microduck-stable-motion/md_community11_fresh_audit.py"
+C11_EV="$CLI_ROOT/.workbuddy/evidence/community-scan-20261215/community11-fresh-audit-20261215.json"
+# 2026-12-15 续36：GitHub API 核对11仓最新sha/date+codeload拉最新快照, 三轮仔细核查(血缘/同构/差量)。
+# 依赖 .workbuddy/evidence/community-scan-20261215(11仓tarball解压)+.upstream/control48-full(本地同源固件); 缺失则真判 FAIL 属预期。
+"$PY" -u "$C11" --selfcheck > "$HERE/_selftest_c11.log" 2>&1; c11_self_rc=$?
+"$PY" -u "$C11" --out "$C11_EV" > "$HERE/_c11_console.log" 2>&1; c11_audit_rc=$?
+if [ "$c11_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 61/61 PASS' "$HERE/_selftest_c11.log" || \
+   [ "$c11_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=COMMUNITY11_FRESH_AUDIT_OK' "$HERE/_c11_console.log" || \
+   ! grep -q '"verdict": "COMMUNITY11_FRESH_AUDIT_OK"' "$C11_EV" || \
+   ! grep -q 'LINEAGE_REPLICA_TO_LOCAL' "$C11_EV" || \
+   ! grep -q 'SAME_SOURCE_ISOMORPHIC' "$C11_EV" || \
+   ! grep -q 'REAL_DIFF_ARM_GATE' "$C11_EV" || \
+   ! grep -q 'REAL_DIFF_PICKUP_MODULE' "$C11_EV" || \
+   ! grep -q 'DEPLOY_CONTRACT_CONFIRMED' "$C11_EV" || \
+   ! grep -q 'FRESHNESS_AND_TRACK_BOUNDARY' "$C11_EV" || \
+   ! grep -q 'PER_REPO_TAKEAWAY_BOUNDARY' "$C11_EV" || \
+   ! grep -q 'TRAIN_OPS_METHOD_BOUNDARY' "$C11_EV" || \
+   ! grep -q 'PROVENANCE_AND_SELECTION_BOUNDARY' "$C11_EV" || \
+   ! grep -q 'COMPILE_TIME_DISCIPLINE_BOUNDARY' "$C11_EV"; then
+  echo "COMMUNITY11_FRESH_GATE_FAIL self=$c11_self_rc audit=$c11_audit_rc"
+  cat "$HERE"/_selftest_c11.log "$HERE"/_c11_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 110))
+fi
+rm -f "$HERE"/_selftest_c11.log "$HERE"/_c11_console.log
+
+echo "===== 4.153 pet-detect二级感知worker可行性判据（selftest 26 + 真判 18 = 44）====="
+PD="$HERE/../microduck-stable-motion/md_pet_detect_feasibility_judge.py"
+PD_EV="$CLI_ROOT/.workbuddy/evidence/pet-detect-20261215/pet-detect-feasibility-20261215.json"
+# 2026-12-15 续37：用户"自己找一个方向"选待拍板项②pet-detect。上游apirrone许可证UNVERIFIED。
+"$PY" -u "$PD" --selfcheck > "$HERE/_selftest_pd.log" 2>&1; pd_self_rc=$?
+"$PY" -u "$PD" --out "$PD_EV" > "$HERE/_pd_console.log" 2>&1; pd_audit_rc=$?
+if [ "$pd_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_pd.log" || \
+   [ "$pd_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=PET_DETECT_FEASIBILITY_OK' "$HERE/_pd_console.log" || \
+   ! grep -q '"verdict": "PET_DETECT_FEASIBILITY_OK"' "$PD_EV" || \
+   ! grep -q 'UPSTREAM_LICENSE_UNVERIFIED' "$PD_EV" || \
+   ! grep -q 'PORTED_LINEAGE_NOT_LICENSE' "$PD_EV" || \
+   ! grep -q 'ALGORITHM_METHOD_TRANSFERABLE' "$PD_EV" || \
+   ! grep -q 'BOARD_HARDWARE_ISOMORPHIC_CAPABILITY_NOT' "$PD_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$PD_EV"; then
+  echo "PET_DETECT_FEASIBILITY_GATE_FAIL self=$pd_self_rc audit=$pd_audit_rc"
+  cat "$HERE"/_selftest_pd.log "$HERE"/_pd_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 44))
+fi
+rm -f "$HERE"/_selftest_pd.log "$HERE"/_pd_console.log
+
+echo "===== 4.154 11仓技术契约交叉审计判据（selftest 26 + 真判 16 = 42）====="
+RC11="$HERE/../microduck-stable-motion/md_11repos_contract_audit.py"
+RC11_EV="$CLI_ROOT/.workbuddy/evidence/community-scan-20261215/repos-contract-audit-20261215.json"
+# 2026-12-15 续38：用户11仓都找方向挖掘,每仓一个未打开技术方向查契约(与community11错开维度)。
+"$PY" -u "$RC11" --selfcheck > "$HERE/_selftest_rc11.log" 2>&1; rc11_self_rc=$?
+"$PY" -u "$RC11" --out "$RC11_EV" > "$HERE/_rc11_console.log" 2>&1; rc11_audit_rc=$?
+if [ "$rc11_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 26/26 PASS' "$HERE/_selftest_rc11.log" || \
+   [ "$rc11_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=REPOS_CONTRACT_AUDIT_OK' "$HERE/_rc11_console.log" || \
+   ! grep -q '"verdict": "REPOS_CONTRACT_AUDIT_OK"' "$RC11_EV" || \
+   ! grep -q 'OFFICIAL_CONTRACT_SCHEMA2' "$RC11_EV" || \
+   ! grep -q 'IMU_BUS_CONTRACT' "$RC11_EV" || \
+   ! grep -q 'ACTUATOR_FRAME_PROTOCOL' "$RC11_EV" || \
+   ! grep -q 'TRACK_NOT_INTEGRATE' "$RC11_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$RC11_EV"; then
+  echo "REPOS_CONTRACT_AUDIT_GATE_FAIL self=$rc11_self_rc audit=$rc11_audit_rc"
+  cat "$HERE"/_selftest_rc11.log "$HERE"/_rc11_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 42))
+fi
+rm -f "$HERE"/_selftest_rc11.log "$HERE"/_rc11_console.log
+
+echo "===== 4.155 11仓许可证矩阵判据（selftest 23 + 真判 15 = 38）====="
+LM="$HERE/../microduck-stable-motion/md_11repos_license_matrix.py"
+LM_EV="$CLI_ROOT/.workbuddy/evidence/community-scan-20261215/license-matrix-20261215.json"
+# 2026-12-15 续39：用户11仓继续挖=许可证先行维度(官方同仓两套许可/NC继承/无声明UNVERIFIED)。
+"$PY" -u "$LM" --selfcheck > "$HERE/_selftest_lm.log" 2>&1; lm_self_rc=$?
+"$PY" -u "$LM" --out "$LM_EV" > "$HERE/_lm_console.log" 2>&1; lm_audit_rc=$?
+if [ "$lm_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 23/23 PASS' "$HERE/_selftest_lm.log" || \
+   [ "$lm_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=LICENSE_MATRIX_OK' "$HERE/_lm_console.log" || \
+   ! grep -q '"verdict": "LICENSE_MATRIX_OK"' "$LM_EV" || \
+   ! grep -q 'SAME_REPO_TWO_LICENSES' "$LM_EV" || \
+   ! grep -q 'DERIVATIVE_INHERITS_NC' "$LM_EV" || \
+   ! grep -q 'NO_LICENSE_UNVERIFIED' "$LM_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$LM_EV"; then
+  echo "LICENSE_MATRIX_GATE_FAIL self=$lm_self_rc audit=$lm_audit_rc"
+  cat "$HERE"/_selftest_lm.log "$HERE"/_lm_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 38))
+fi
+rm -f "$HERE"/_selftest_lm.log "$HERE"/_lm_console.log
+
+echo "===== 4.156 11仓踩坑文档覆盖矩阵判据（selftest 51 + 真判 22 = 73）====="
+PDOC="$HERE/../microduck-stable-motion/md_pitfall_docs_coverage.py"
+PDOC_EV="$CLI_ROOT/.workbuddy/evidence/community-scan-20261215/pitfall-docs-coverage-20261215.json"
+# 2026-12-15 续40：用户"各仓踩坑文档也看一遍"——22坑逐字锚+覆盖映射，结论不重复造轮子(零板写)。
+"$PY" -u "$PDOC" --selfcheck > "$HERE/_selftest_pdoc.log" 2>&1; pdoc_self_rc=$?
+"$PY" -u "$PDOC" --out "$PDOC_EV" > "$HERE/_pdoc_console.log" 2>&1; pdoc_audit_rc=$?
+if [ "$pdoc_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 51/51 PASS' "$HERE/_selftest_pdoc.log" || \
+   [ "$pdoc_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=PITFALL_DOCS_COVERAGE_OK' "$HERE/_pdoc_console.log" || \
+   ! grep -q '"verdict": "PITFALL_DOCS_COVERAGE_OK"' "$PDOC_EV" || \
+   ! grep -q '"anchor_count": 22' "$PDOC_EV" || \
+   ! grep -q '"mapping_count": 22' "$PDOC_EV" || \
+   ! grep -q 'rezero-offset-math' "$PDOC_EV" || \
+   ! grep -q 'HW_LINE_NO_COPY' "$PDOC_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$PDOC_EV"; then
+  echo "PITFALL_DOCS_COVERAGE_GATE_FAIL self=$pdoc_self_rc audit=$pdoc_audit_rc"
+  cat "$HERE"/_selftest_pdoc.log "$HERE"/_pdoc_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 73))
+fi
+rm -f "$HERE"/_selftest_pdoc.log "$HERE"/_pdoc_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

@@ -145,6 +145,11 @@ def selftest() -> int:
     # 2026-12-15 续34：XGO-Duck 站立IMU/反馈就绪/增益只读对照（IMU标定/重力融合/按关节就绪/增益只读）
     add("find_xgoduck_stance_imu", any(t["id"] == "xgoduck-stance-imu" for t in find_tools(reg, "站立IMU 增益只读 写寄存器 拍板")))
     add("find_xgoduck_symmetry", any(t["id"] == "xgoduck-symmetry" for t in find_tools(reg, "mirror_loss 数据增广 镜像损失 路线相反")))
+    add("find_community11", any(t["id"] == "community11-fresh-audit" for t in find_tools(reg, "11仓 最新 深挖")))
+    add("find_pet_detect", any(t["id"] == "pet-detect-feasibility" for t in find_tools(reg, "pet-detect 可行性 听摸 worker")))
+    add("find_repos_contract", any(t["id"] == "repos-contract-audit" for t in find_tools(reg, "11仓 契约 交叉审计")))
+    add("find_license_matrix", any(t["id"] == "license-matrix" for t in find_tools(reg, "许可证 矩阵 非商业")))
+    add("find_pitfall_docs", any(t["id"] == "pitfall-docs-coverage" for t in find_tools(reg, "踩坑 文档 覆盖 映射")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
     add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))

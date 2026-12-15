@@ -1,0 +1,18 @@
+{
+  "name": "Cargo.toml",
+  "path": "Cargo.toml",
+  "sha": "2542f9b099e342437c1957c5687627a89c9c2775",
+  "size": 497,
+  "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/contents/Cargo.toml?ref=main",
+  "html_url": "https://github.com/apirrone/microduck_pet_detect/blob/main/Cargo.toml",
+  "git_url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/2542f9b099e342437c1957c5687627a89c9c2775",
+  "download_url": "https://raw.githubusercontent.com/apirrone/microduck_pet_detect/main/Cargo.toml",
+  "type": "file",
+  "content": "W3BhY2thZ2VdCm5hbWUgPSAibWljcm9kdWNrX3BldF9kZXRlY3QiCnZlcnNp\nb24gPSAiMC4xLjAiCmVkaXRpb24gPSAiMjAyMSIKCltsaWJdCm5hbWUgPSAi\nbWljcm9kdWNrX3BldF9kZXRlY3QiCnBhdGggPSAic3JjL2xpYi5ycyIKCltb\nYmluXV0KbmFtZSA9ICJwZXRfZGV0ZWN0IgpwYXRoID0gInNyYy9iaW4vZGV0\nZWN0LnJzIgoKW1tiaW5dXQpuYW1lID0gInBldF9mZWF0dXJlcyIKcGF0aCA9\nICJzcmMvYmluL2ZlYXR1cmVzLnJzIgoKW2RlcGVuZGVuY2llc10KYW55aG93\nID0gIjEuMCIKY2xhcCA9IHsgdmVyc2lvbiA9ICI0LjUiLCBmZWF0dXJlcyA9\nIFsiZGVyaXZlIl0gfQpob3VuZCA9ICIzLjUiCnJ1c3RmZnQgPSAiNi4yIgpv\ncnQgPSB7IHZlcnNpb24gPSAiPTIuMC4wLXJjLjExIiwgZmVhdHVyZXMgPSBb\nImxvYWQtZHluYW1pYyJdLCBkZWZhdWx0LWZlYXR1cmVzID0gZmFsc2UgfQoK\nW3Byb2ZpbGUucmVsZWFzZV0KbHRvID0gdHJ1ZQpjb2RlZ2VuLXVuaXRzID0g\nMQo=\n",
+  "encoding": "base64",
+  "_links": {
+    "self": "https://api.github.com/repos/apirrone/microduck_pet_detect/contents/Cargo.toml?ref=main",
+    "git": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/2542f9b099e342437c1957c5687627a89c9c2775",
+    "html": "https://github.com/apirrone/microduck_pet_detect/blob/main/Cargo.toml"
+  }
+}

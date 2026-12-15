@@ -1,0 +1,84 @@
+[
+  {
+    "sha": "beae45441cb3d06eb756011c97017866f13bd6ab",
+    "node_id": "C_kwDOSbgtS9oAKGJlYWU0NTQ0MWNiM2QwNmViNzU2MDExYzk3MDE3ODY2ZjEzYmQ2YWI",
+    "commit": {
+      "author": {
+        "name": "apirrone",
+        "email": "awanegenebayo@gmail.com",
+        "date": "2026-08-13T15:13:38Z"
+      },
+      "committer": {
+        "name": "apirrone",
+        "email": "awanegenebayo@gmail.com",
+        "date": "2026-08-13T15:13:38Z"
+      },
+      "message": "new pet detect model for alpha robot",
+      "tree": {
+        "sha": "aa16ddefa8be576ebf4e674e0b89b389f1a69727",
+        "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/trees/aa16ddefa8be576ebf4e674e0b89b389f1a69727"
+      },
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/commits/beae45441cb3d06eb756011c97017866f13bd6ab",
+      "comment_count": 0,
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/commits/beae45441cb3d06eb756011c97017866f13bd6ab",
+    "html_url": "https://github.com/apirrone/microduck_pet_detect/commit/beae45441cb3d06eb756011c97017866f13bd6ab",
+    "comments_url": "https://api.github.com/repos/apirrone/microduck_pet_detect/commits/beae45441cb3d06eb756011c97017866f13bd6ab/comments",
+    "author": {
+      "login": "apirrone",
+      "id": 6552564,
+      "node_id": "MDQ6VXNlcjY1NTI1NjQ=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/6552564?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/apirrone",
+      "html_url": "https://github.com/apirrone",
+      "followers_url": "https://api.github.com/users/apirrone/followers",
+      "following_url": "https://api.github.com/users/apirrone/following{/other_user}",
+      "gists_url": "https://api.github.com/users/apirrone/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/apirrone/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/apirrone/subscriptions",
+      "organizations_url": "https://api.github.com/users/apirrone/orgs",
+      "repos_url": "https://api.github.com/users/apirrone/repos",
+      "events_url": "https://api.github.com/users/apirrone/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/apirrone/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "apirrone",
+      "id": 6552564,
+      "node_id": "MDQ6VXNlcjY1NTI1NjQ=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/6552564?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/apirrone",
+      "html_url": "https://github.com/apirrone",
+      "followers_url": "https://api.github.com/users/apirrone/followers",
+      "following_url": "https://api.github.com/users/apirrone/following{/other_user}",
+      "gists_url": "https://api.github.com/users/apirrone/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/apirrone/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/apirrone/subscriptions",
+      "organizations_url": "https://api.github.com/users/apirrone/orgs",
+      "repos_url": "https://api.github.com/users/apirrone/repos",
+      "events_url": "https://api.github.com/users/apirrone/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/apirrone/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "c9912efe530ab2cb2930f80f336298669548c59e",
+        "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/commits/c9912efe530ab2cb2930f80f336298669548c59e",
+        "html_url": "https://github.com/apirrone/microduck_pet_detect/commit/c9912efe530ab2cb2930f80f336298669548c59e"
+      }
+    ]
+  }
+]

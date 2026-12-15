@@ -1,0 +1,153 @@
+{
+  "sha": "beae45441cb3d06eb756011c97017866f13bd6ab",
+  "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/trees/beae45441cb3d06eb756011c97017866f13bd6ab",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c1fbcae7ff8f825ca33092bd1a18fa94bda15816",
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/trees/c1fbcae7ff8f825ca33092bd1a18fa94bda15816"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b63077f11bcc929f5edb2812d37896c579497a0d",
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/trees/b63077f11bcc929f5edb2812d37896c579497a0d"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f7dd69cc9da6985d6718144f6698a16e5a5064f",
+      "size": 4092,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/1f7dd69cc9da6985d6718144f6698a16e5a5064f"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a82c5c9ab3f737872cb19492e26729d54b49404",
+      "size": 84,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/9a82c5c9ab3f737872cb19492e26729d54b49404"
+    },
+    {
+      "path": "Cargo.lock",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2e7a10a2250d703ddca10da780853d21333fe56",
+      "size": 10387,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/a2e7a10a2250d703ddca10da780853d21333fe56"
+    },
+    {
+      "path": "Cargo.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2542f9b099e342437c1957c5687627a89c9c2775",
+      "size": 497,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/2542f9b099e342437c1957c5687627a89c9c2775"
+    },
+    {
+      "path": "Cross.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fcd1667822f60297f129d53e0492c7334176397",
+      "size": 267,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/0fcd1667822f60297f129d53e0492c7334176397"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "640ae922f321a24b0c59af0b4e5eba478d00ad9e",
+      "size": 2892,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/640ae922f321a24b0c59af0b4e5eba478d00ad9e"
+    },
+    {
+      "path": "install.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "36cb571678df5154c54413927721bff2ed936568",
+      "size": 3068,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/36cb571678df5154c54413927721bff2ed936568"
+    },
+    {
+      "path": "models",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f60140fac7501e7ab6979bd42f7f72c2c8363ee1",
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/trees/f60140fac7501e7ab6979bd42f7f72c2c8363ee1"
+    },
+    {
+      "path": "models/pet_detect.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e37441d55f2dedd170dc9e9913e610744e31d5e",
+      "size": 20201,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/3e37441d55f2dedd170dc9e9913e610744e31d5e"
+    },
+    {
+      "path": "models/pet_detect_v0.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fd25da0cedbdac06160fd964e587062f3679735",
+      "size": 20201,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/1fd25da0cedbdac06160fd964e587062f3679735"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "63e0f670832c124bf104d5dabefa3df59cdf0399",
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/trees/63e0f670832c124bf104d5dabefa3df59cdf0399"
+    },
+    {
+      "path": "src/bin",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c08ad43b4cd93b3c2901a2f5c34f3920621e3168",
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/trees/c08ad43b4cd93b3c2901a2f5c34f3920621e3168"
+    },
+    {
+      "path": "src/bin/detect.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fbf55bdd057c411d0b9e14cafc513c42061cd360",
+      "size": 2220,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/fbf55bdd057c411d0b9e14cafc513c42061cd360"
+    },
+    {
+      "path": "src/bin/features.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3fd78cbcceb8c504417ff04d68dcea72c03162cd",
+      "size": 1821,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/3fd78cbcceb8c504417ff04d68dcea72c03162cd"
+    },
+    {
+      "path": "src/lib.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65ff47ef5a1cdb16fe6b536d0ef7a30f22cb93df",
+      "size": 10582,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/65ff47ef5a1cdb16fe6b536d0ef7a30f22cb93df"
+    },
+    {
+      "path": "training",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "26868617b8cd40445a4e981e7ab6e0035f9f3eda",
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/trees/26868617b8cd40445a4e981e7ab6e0035f9f3eda"
+    },
+    {
+      "path": "training/train.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8923b5a0e14a737bfb7a95e524f808431c60bc25",
+      "size": 5635,
+      "url": "https://api.github.com/repos/apirrone/microduck_pet_detect/git/blobs/8923b5a0e14a737bfb7a95e524f808431c60bc25"
+    }
+  ],
+  "truncated": false
+}

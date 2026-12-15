@@ -1,0 +1,96 @@
+{
+  "id": "community11-fresh-audit-20261215",
+  "checked_date": "2026-12-15",
+  "scope": "11 repos latest commit via GitHub API + codeload tarball; 3-round careful re-check corrected lineage misjudgements",
+  "l1_lineage": {
+    "replica_rebased_gyro": true,
+    "replica_rebased_bno": true,
+    "replica_rebased_padd": true,
+    "rootcause_bno_jump": true,
+    "delay_aligned_ruler": true,
+    "layer": "LINEAGE_REPLICA_TO_LOCAL",
+    "local_counterpart": "本项目 gyro_fusion/bno08x/padd 的社区血缘一手钉死；不是可借鉴新发现，是已继承来源"
+  },
+  "l2_isomorphic": {
+    "fall_report_not_rule": true,
+    "stop_not_limp": true,
+    "single_write_handle": true,
+    "deadman_500ms": true,
+    "local_safety_isomorphic": true,
+    "layer": "SAME_SOURCE_ISOMORPHIC",
+    "local_counterpart": "本项目 control48-full 固件 safety.rs 与官方逐条同构——同源非跨仓借鉴"
+  },
+  "l3_arm_diff": {
+    "arm_field_new": true,
+    "arm_rationale": true,
+    "local_no_arm": true,
+    "layer": "REAL_DIFF_ARM_GATE",
+    "local_counterpart": "官方 12-14 新增 arm=200ms 站立武装门控、本项目版本无——真实差量，阈值禁照搬"
+  },
+  "l4_pickup": {
+    "pickup_detector": true,
+    "pickup_sim_trained": true,
+    "local_no_pickup": true,
+    "layer": "REAL_DIFF_PICKUP_MODULE",
+    "local_counterpart": "官方被抱起检测(temporal CNN+配套ONNX)本项目无；对位手扶不算自主站立，非搬代码可得"
+  },
+  "l5_contract": {
+    "onnx_not_ckpt": true,
+    "contract_parity_61_14": true,
+    "id_zero_imu_config": true,
+    "honest_stand_claim": true,
+    "layer": "DEPLOY_CONTRACT_CONFIRMED",
+    "local_counterpart": "板上已部署 61D/14D/50Hz(已验)；65D mouth-v1 是训练侧试点未上板，两阶段维度不同"
+  },
+  "l6_freshness": {
+    "eleven_repos": true,
+    "three_fresh_1214_1215": true,
+    "all_gzip_extracted": true,
+    "track_not_integrate": true,
+    "layer": "FRESHNESS_AND_TRACK_BOUNDARY",
+    "local_counterpart": "用户指出几小时前更新；11 仓全核对最新 sha/date 并拉最新版；追踪版本锚≠已集成"
+  },
+  "l7_perrepo": {
+    "fanduck_materials": true,
+    "rdkx5_alt_controller": true,
+    "hd1910m_same_hardware": true,
+    "diy_governance": true,
+    "kit_pcb": true,
+    "no_new_copyable_sw": true,
+    "duckbuddy_license_layers": true,
+    "duckbuddy_doa_real_chain": true,
+    "duckbuddy_pet_parity": true,
+    "duckbuddy_autonomy_design_only": true,
+    "rdkx5_pitfalls_mirror_our_theorems": true,
+    "layer": "PER_REPO_TAKEAWAY_BOUNDARY",
+    "local_counterpart": "逐项查一遍结论：repos 5-9 无新增可照搬软件(硬件/治理/替代主控)；DuckBuddy 有真软件但许可证分层+自主行为仅设计稿+音频opt-in不入health；rdk-x5 失败案例独立印证本项目诚实边界"
+  },
+  "l8_methods": {
+    "sitstand_two_stage_resume": true,
+    "roller_joint_index_trap": true,
+    "pad_reboot_not_restart": true,
+    "updater_atomic_rollback_sign": true,
+    "updater_ble_shipped_not_run": true,
+    "layer": "TRAIN_OPS_METHOD_BOUNDARY",
+    "local_counterpart": "方法论可借鉴、数值/硬件线禁照搬：resume 用 model_2250 非1250+坐姿头突变后仰30°；轮子关节索引交错；手柄配对 reboot 非 restart(本项目 DualSense 硬件线不同)；OTA 原子回滚签名+minimum-version floor；BLE 更新 shipped 未上板且有静默不执行 bug"
+  },
+  "l9_provenance": {
+    "train_bundle_provenance": true,
+    "ble_identity_not_addr": true,
+    "transport_no_behavior": true,
+    "replica_hw_selection_honesty": true,
+    "layer": "PROVENANCE_AND_SELECTION_BOUNDARY",
+    "local_counterpart": "方法论可借：训练 bundle 记录 sha256/loaded_from/onnx bit-exact+immutable 拒同id异字节、curriculum 靠 common_step_counter 续；BLE 身份用 SoC serial 非地址(地址轮换孤立 bond)；传输适配器不拥有行为决策；replica BOM 明写选型非逆向、DE 浮空会和 15 舵机撞车(硬件线禁照搬)"
+  },
+  "l10_discipline": {
+    "layout_no_raw_index": true,
+    "legacy_65d_auto": true,
+    "actuator_immutable": true,
+    "exhaustive_permission_match": true,
+    "verbatim_forward_no_second_impl": true,
+    "layer": "COMPILE_TIME_DISCIPLINE_BOUNDARY",
+    "local_counterpart": "可直接采纳为本项目纪律：obs/joint 索引只从 layout 导入不硬写(对应61D/65D陷阱)；legacy ckpt 自动载入65D(Patch6)解释训练侧65D试点；BAM摩擦表不可原地改(执行器层不变)；BLE权限穷尽match+禁通配=新增方法编译期拦截(抗假绿);transport逐字转发不重写不发明结果=避免第二套实现。均是纪律非数值，零板写"
+  },
+  "honest_boundary": "★血缘先行：11 仓不是并列可借鉴对象，而是已融入本项目固件的血缘上游（gyro_fusion/bno08x/padd ← fanhao375 replica，safety/fall ← 官方同构），禁止把血缘上游误写为新发现；真实差量仅官方 12-14 arm=200ms 门控与 pickup.rs 被抱起检测，前者阈值禁照搬、后者需配套仿真训练+ONNX 非搬代码可得，是否有价值需现场评估不推演；gain_limp50/61D/14D/-0.90/-0.5/300/60ms均为上游其硬件线一手值禁照搬；replica 追踪不认证集成；17.6% 是仿真动态落地非静态站稳；repos 5-9(fanduck/rdkx5/hd1910m/diy/community-kit)逐项查过=硬件复刻/替代主控/近同硬件/治理/PCB，无新增可照搬软件，禁止未来再当新发现重复调研；DuckBuddy 的 DOA(GCC-PHAT)与 pet-detect是真实独立软件、许可证分层(main Apache-2.0/YuNet MIT/ SenseVoice+GTCRN 安装时拉取各自许可)，其 16 态自主行为 autonomous.rs 不存在于 daemon——仅设计稿非成品，pet-detect 音频 opt-in 且明写不进 health 判定，不可当作本项目已具备；rdk-x5 PITFALLS 独立印证本项目'有动作≠行走/actual≠target/软件停止≠断电急停/遥测不能独判是否被手接'诚实边界；L8 方法论只借形状不借数值：2250/30°/手柄配对 reboot/OTA 5秒均上游其硬件线一手值禁照搬，BLE 更新 shipped 未上板不作为已验证能力；L9 训练 bundle/SoC serial 身份/传输不做行为/replica 选型诚实都是方法论，replica 硬件选型明写非逆向且 DE 浮空撞总线属其硬件线禁照搬；L10 编译期纪律(索引从 layout 导入/legacy ckpt 自动65D/BAM 摩擦表不可原地改/权限穷尽 match 禁通配/transport 逐字转发)可直接采纳为本项目纪律非数值；不声称本项目可走/可站/已防抱起；本判据只读最新快照与本地同源固件，零板写零 intent 零 torque零训练启动，ship_verdict=NOT_SHIPPABLE 不变。",
+  "verdict": "COMMUNITY11_FRESH_AUDIT_OK"
+}

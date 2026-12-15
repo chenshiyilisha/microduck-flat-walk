@@ -1,0 +1,55 @@
+{
+  "g1_manifest": {
+    "schema2_mouth_family": true,
+    "mixed_pair_refused": true,
+    "layer": "OFFICIAL_CONTRACT_SCHEMA2",
+    "note": "官方 schema2 把 65/15 mouth family 契约化、mixed pair 双拒；对位本项目训练侧65D mouth-v1有官方依据但板上仍61/14"
+  },
+  "g2_imu": {
+    "imu_dxl_contract": true,
+    "quat_half_w_rebuild": true,
+    "layer": "IMU_BUS_CONTRACT",
+    "note": "血缘上游 imu_to_dxl v0.3 规格 ID200/地址124/12B；是血缘规格非本项目现网配置，禁照搬"
+  },
+  "g3_feetech": {
+    "feetech_dropin_framing": true,
+    "frame_checksum_source": true,
+    "layer": "ACTUATOR_FRAME_PROTOCOL",
+    "note": "HD-1910 帧格式与校验和来源一手；纯framing范式可迁移，帧值属上游硬件线"
+  },
+  "g4_scale": {
+    "action_scale_default": true,
+    "joint_scale_separate": true,
+    "weight_scale_consistency": true,
+    "layer": "WEIGHT_CONFIG_CONSISTENCY",
+    "note": "权重与运行倍率分离+加载一致性校验范式；0.70/1.00 是kissqy教学值禁照搬"
+  },
+  "g5_replica": {
+    "seven_programs_sources": true,
+    "not_byte_repro_verified": true,
+    "layer": "TRACK_NOT_INTEGRATE",
+    "note": "12-15 补齐七程序源码但逐字节复现/A7Z/实机未验证；追踪≠集成新一手证据"
+  },
+  "g6_rdk": {
+    "offline_timing_only": true,
+    "apache_upstream": true,
+    "layer": "OFFLINE_VERIFY_HONESTY",
+    "note": "离线测试只验证时序非实机步态；与本项目彩排≠评估诚实边界同构"
+  },
+  "g7_build_tutorial": {
+    "curriculum_reward_cfg": true,
+    "obs_pruned": true,
+    "layer": "TRAIN_CFG_XL330_LINE",
+    "note": "XL330线 velocity 课程/观测裁剪配置；硬件线不同只记差异不照搬"
+  },
+  "g8_hd_manifest": {
+    "full_file_sha_manifest": true,
+    "layer": "ARTIFACT_INTEGRITY_PARADIGM",
+    "note": "全文件 sha256 清单范式；对位本项目 KWS 模型完整性判据，清单存在≠逐项已验"
+  },
+  "id": "repos-contract-audit-20261215",
+  "checked_date": "2026-12-15",
+  "scope": "用户11仓都找方向挖掘：每仓一个未打开过的具体技术方向，查技术契约(与community11血缘/差量/方法论/纪律维度错开)",
+  "honest_boundary": "★11仓每仓找方向挖掘=技术契约交叉审计，与community11(血缘/差量/方法论/纪律)维度错开：官方schema2把65/15 mouth family契约化(mixed pair fetch/load双拒)——本项目训练侧65D mouth-v1有官方依据但板上仍61/14；imu_to_dxl ID200/地址124/IEEE half是血缘规格非本项目现网配置禁照搬；HD-1910帧格式与校验和来源一手、纯framing范式可迁移但帧值属上游硬件线；kissqy action_scale0.70/联合倍率1.00是教学值禁照搬，权重与运行倍率分离+加载一致性校验范式可借鉴；replica 12-15补齐七程序源码但逐字节复现/A7Z/实机表现仍待验证——追踪不等于集成；rdk-x5离线测试只验证时序非实机；build-tutorial是XL330硬件线配置仅记差异；hd1910m全文件sha清单存在不等于逐项已验；本判据只读最新快照零板写零intent零torque零训练启动，不声称本项目已具备上述任一能力，ship_verdict=NOT_SHIPPABLE 不变。",
+  "verdict": "REPOS_CONTRACT_AUDIT_OK"
+}

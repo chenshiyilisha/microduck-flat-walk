@@ -1,0 +1,51 @@
+{
+  "id": "pet-detect-feasibility-20261215",
+  "checked_date": "2026-12-15",
+  "scope": "用户自己找方向=本项目待拍板项② pet-detect 二级感知 worker; 一手查 apirrone 上游许可证+DuckBuddy ported 血缘+算法契约+板上 aic3104 事实",
+  "sources": {
+    "apirrone_repo": "https://api.github.com/repos/apirrone/microduck_pet_detect",
+    "apirrone_head": "beae45441cb3d06eb756011c97017866f13bd6ab",
+    "duckbuddy_snapshot": "community-scan-20261215/DuckBuddy-2348b507c8 (sha 2348b507c8)",
+    "verified": "2026-12-15"
+  },
+  "l1_license": {
+    "repo_license_null": true,
+    "readme_no_license": true,
+    "cargo_no_license": true,
+    "upstream_public_active": true,
+    "layer": "UPSTREAM_LICENSE_UNVERIFIED",
+    "local_counterpart": "apirrone/microduck_pet_detect 一手 API license=null + README/Cargo 无 LICENSE => 上游许可证 UNVERIFIED_NO_LICENSE，不可声称可借鉴"
+  },
+  "l2_lineage": {
+    "ported_from_apirrone": true,
+    "duckbuddy_apache_self": true,
+    "weight_source_undeclared": true,
+    "layer": "PORTED_LINEAGE_NOT_LICENSE",
+    "local_counterpart": "DuckBuddy 自身 Apache-2.0 但其 pet-detect ported from 无许可证上游、ONNX 权重来源未在 pet-detect README 声明；ported 不等于上游许可可用"
+  },
+  "l3_algorithm": {
+    "logmel_40band": true,
+    "tiny_cnn": true,
+    "hysteresis_events": true,
+    "train_infer_parity": true,
+    "layer": "ALGORITHM_METHOD_TRANSFERABLE",
+    "local_counterpart": "40-band log-mel/1s@16k/~20KB CNN/Start-End hysteresis/pet-features 同二进制 parity = 方法论可迁移，非代码可照搬"
+  },
+  "l4_board": {
+    "board_mic_aic3104": true,
+    "mic_read_when_audio": true,
+    "kws_not_on_board": true,
+    "layer": "BOARD_HARDWARE_ISOMORPHIC_CAPABILITY_NOT",
+    "local_counterpart": "板上 plughw:aic3104 麦克风已存在且 [audio] 开启即读，与 DuckBuddy 同款 codec；但 AEC 判据明写 KWS 未上板，二级听摸 worker 未部署未验证"
+  },
+  "l5_boundary": {
+    "license_unverified_gate": true,
+    "no_claim_portable": true,
+    "zero_board_write": true,
+    "ship_not_shippable": true,
+    "layer": "DECISION_BOUNDARY",
+    "local_counterpart": "许可证 UNVERIFIED + 权重来源未声明 + worker 未上板 => 需先澄清许可/来源再现场拍板；零板写零 intent 零 torque 零训练"
+  },
+  "honest_boundary": "★许可证先行：apirrone/microduck_pet_detect 一手 API license=null、README/Cargo.toml 无 LICENSE 声明 => 上游许可证 UNVERIFIED_NO_LICENSE，不可声称可借鉴/可移植；DuckBuddy 自身 Apache-2.0 但其 pet-detect 是 ported from 无许可证上游，ONNX 权重来源未在 pet-detect README 声明，ported 不等于上游许可可用；40-band log-mel/20KB CNN/Start-End hysteresis/pet-features parity 是方法论可迁移，非代码可照搬；板上 plughw:aic3104 麦克风已存在([audio] 开即读)与 DuckBuddy 同款 codec，但 AEC 判据明写 KWS 未上板，二级听摸 worker 未部署未验证；听摸是触觉事件非紧急安全，是否做需现场拍板，不声称本项目已具备听摸能力/可照搬上游；本判据只读落盘一手证据零板写零 intent 零 torque 零训练启动，ship_verdict=NOT_SHIPPABLE 不变。",
+  "verdict": "PET_DETECT_FEASIBILITY_OK"
+}
