@@ -1,0 +1,590 @@
+[
+  {
+    "task": "Mjlab-Velocity-Flat-MicroDuck",
+    "checkpoint": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_mini3/2026-12-14_11-46-12_velocity/model_300.pt",
+    "num_envs": 24,
+    "seconds": 12.0,
+    "warmup_s": 2.0,
+    "step_dt": 0.02,
+    "device": "cuda:0",
+    "plant": "hd1910_kp8",
+    "plant_info": {
+      "plant": "hd1910_kp8",
+      "spec_fn": "get_walk_spec",
+      "actuators": [
+        "FrictionDRBamActuatorCfg"
+      ],
+      "kp_fw": 8.0,
+      "json": "official_m6_stslaw.json",
+      "json_path": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/tools/bam_params/hd1910/official_m6_stslaw.json",
+      "action_term": "JointPositionActionCfg",
+      "conditioner": {}
+    },
+    "plant_fingerprint": {
+      "name": "hd1910_kp8",
+      "source_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Lib\\site-packages\\mjlab_microduck\\robot\\microduck_constants.py",
+      "source_sha256_12": "30768e18ffeb",
+      "kwargs": {
+        "json_path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\bam_params\\hd1910\\official_m6_stslaw.json",
+        "target_names_expr": [
+          "^(?!passive_).*"
+        ],
+        "kp_fw": 8.0,
+        "vin_range": [
+          6.5,
+          8.2
+        ],
+        "vin_drop_gain_range": [
+          0.0,
+          0.2
+        ],
+        "vin_min": 6.0,
+        "delay_min_lag": 3,
+        "delay_max_lag": 6
+      },
+      "json_path_exists": true,
+      "json_sha256_12": "799800a2ea0d",
+      "kp_fw": 8.0,
+      "actuator_class": "FrictionDRBamActuatorCfg",
+      "kp_fw_matches_spec": true
+    },
+    "solver": {
+      "before": {
+        "iterations": 10,
+        "ls_iterations": 20
+      },
+      "after": {
+        "iterations": 100,
+        "ls_iterations": 50
+      }
+    },
+    "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "seed": 11,
+    "swept_command_knobs": {
+      "init_velocity_prob": 0.0,
+      "rel_forward_envs": 0.2,
+      "rel_heading_envs": 0.0,
+      "rel_standing_envs": 0.02,
+      "rel_turn_in_place_envs": 0.15,
+      "rel_world_envs": 0.0
+    },
+    "dropped_events": [
+      "push_robot"
+    ],
+    "curriculum_counter_before_pin": 7224,
+    "episode_length_s": {
+      "before": 20.0,
+      "after": 14.0
+    },
+    "waveform": "sine",
+    "period_s": 0.0,
+    "amp": {
+      "vx": 0.1,
+      "vy": 0.0,
+      "wz": 0.6
+    },
+    "base": {
+      "vx": 0.3,
+      "vy": 0.0,
+      "wz": 0.0
+    },
+    "max_lag_steps": 20,
+    "command_check": {
+      "uniq_cmd_vx": [
+        0.3
+      ],
+      "n_uniq_cmd_vx": 1,
+      "last_cmd_env0": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "expected_last": [
+        0.3,
+        0.0,
+        0.0
+      ]
+    },
+    "survivors": 0,
+    "terminated_frac": 1.0,
+    "upright_mean": null,
+    "vx_tracking": {
+      "nrmse_best": {
+        "n": 0
+      },
+      "nrmse_lag0": {
+        "n": 0
+      },
+      "lag_s_best": {
+        "n": 0
+      },
+      "phase_lag_deg": {
+        "n": 0
+      },
+      "gain_best": {
+        "n": 0
+      },
+      "gain_lag0": {
+        "n": 0
+      },
+      "bias_best": {
+        "n": 0
+      },
+      "lag_explains": {
+        "n": 0
+      },
+      "meas_mean": {
+        "n": 0
+      }
+    },
+    "wz_tracking": {
+      "nrmse_best": {
+        "n": 0
+      },
+      "nrmse_lag0": {
+        "n": 0
+      },
+      "lag_s_best": {
+        "n": 0
+      },
+      "gain_best": {
+        "n": 0
+      },
+      "lag_explains": {
+        "n": 0
+      }
+    },
+    "contact_duty_median": null,
+    "metrics_env0": {
+      "mean_action_acc": 0.18354423605216047
+    },
+    "headline": {
+      "nrmse_vx_best": null,
+      "nrmse_vx_lag0": null,
+      "nrmse_normaliser": "uncentred_rms_cmd (static baseline)",
+      "lag_s": null,
+      "phase_lag_deg": null,
+      "gain": null
+    },
+    "gates": {
+      "waveform_injected_ok": true,
+      "cmd_vx_above_deadzone": null,
+      "survivors_enough": false,
+      "no_fall": false,
+      "stays_upright": null,
+      "tracks_period": null,
+      "lag_is_transport_delay": null
+    },
+    "verdict": null,
+    "passed": [
+      "waveform_injected_ok"
+    ],
+    "failed": [
+      "survivors_enough",
+      "no_fall"
+    ],
+    "cost_vs_baseline": {
+      "is_baseline": true
+    }
+  },
+  {
+    "task": "Mjlab-Velocity-Flat-MicroDuck",
+    "checkpoint": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_mini3/2026-12-14_11-46-12_velocity/model_300.pt",
+    "num_envs": 24,
+    "seconds": 12.0,
+    "warmup_s": 2.0,
+    "step_dt": 0.02,
+    "device": "cuda:0",
+    "plant": "hd1910_kp8",
+    "plant_info": {
+      "plant": "hd1910_kp8",
+      "spec_fn": "get_walk_spec",
+      "actuators": [
+        "FrictionDRBamActuatorCfg"
+      ],
+      "kp_fw": 8.0,
+      "json": "official_m6_stslaw.json",
+      "json_path": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/tools/bam_params/hd1910/official_m6_stslaw.json",
+      "action_term": "JointPositionActionCfg",
+      "conditioner": {}
+    },
+    "plant_fingerprint": {
+      "name": "hd1910_kp8",
+      "source_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Lib\\site-packages\\mjlab_microduck\\robot\\microduck_constants.py",
+      "source_sha256_12": "30768e18ffeb",
+      "kwargs": {
+        "json_path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\bam_params\\hd1910\\official_m6_stslaw.json",
+        "target_names_expr": [
+          "^(?!passive_).*"
+        ],
+        "kp_fw": 8.0,
+        "vin_range": [
+          6.5,
+          8.2
+        ],
+        "vin_drop_gain_range": [
+          0.0,
+          0.2
+        ],
+        "vin_min": 6.0,
+        "delay_min_lag": 3,
+        "delay_max_lag": 6
+      },
+      "json_path_exists": true,
+      "json_sha256_12": "799800a2ea0d",
+      "kp_fw": 8.0,
+      "actuator_class": "FrictionDRBamActuatorCfg",
+      "kp_fw_matches_spec": true
+    },
+    "solver": {
+      "before": {
+        "iterations": 10,
+        "ls_iterations": 20
+      },
+      "after": {
+        "iterations": 100,
+        "ls_iterations": 50
+      }
+    },
+    "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "seed": 11,
+    "swept_command_knobs": {
+      "init_velocity_prob": 0.0,
+      "rel_forward_envs": 0.2,
+      "rel_heading_envs": 0.0,
+      "rel_standing_envs": 0.02,
+      "rel_turn_in_place_envs": 0.15,
+      "rel_world_envs": 0.0
+    },
+    "dropped_events": [
+      "push_robot"
+    ],
+    "curriculum_counter_before_pin": 7224,
+    "episode_length_s": {
+      "before": 20.0,
+      "after": 14.0
+    },
+    "waveform": "sine",
+    "period_s": 1.0,
+    "amp": {
+      "vx": 0.1,
+      "vy": 0.0,
+      "wz": 0.6
+    },
+    "base": {
+      "vx": 0.3,
+      "vy": 0.0,
+      "wz": 0.0
+    },
+    "max_lag_steps": 20,
+    "command_check": {
+      "uniq_cmd_vx": [
+        0.200197,
+        0.201771,
+        0.204894,
+        0.209517,
+        0.215567,
+        0.222949,
+        0.231545,
+        0.241221,
+        0.251825,
+        0.263188,
+        0.275131,
+        0.287467
+      ],
+      "n_uniq_cmd_vx": 25,
+      "last_cmd_env0": [
+        0.287467,
+        0.0,
+        -0.0752
+      ],
+      "expected_last": [
+        0.287467,
+        0.0,
+        -0.0752
+      ]
+    },
+    "survivors": 0,
+    "terminated_frac": 1.0,
+    "upright_mean": null,
+    "vx_tracking": {
+      "nrmse_best": {
+        "n": 0
+      },
+      "nrmse_lag0": {
+        "n": 0
+      },
+      "lag_s_best": {
+        "n": 0
+      },
+      "phase_lag_deg": {
+        "n": 0
+      },
+      "gain_best": {
+        "n": 0
+      },
+      "gain_lag0": {
+        "n": 0
+      },
+      "bias_best": {
+        "n": 0
+      },
+      "lag_explains": {
+        "n": 0
+      },
+      "meas_mean": {
+        "n": 0
+      }
+    },
+    "wz_tracking": {
+      "nrmse_best": {
+        "n": 0
+      },
+      "nrmse_lag0": {
+        "n": 0
+      },
+      "lag_s_best": {
+        "n": 0
+      },
+      "gain_best": {
+        "n": 0
+      },
+      "lag_explains": {
+        "n": 0
+      }
+    },
+    "contact_duty_median": null,
+    "metrics_env0": {
+      "mean_action_acc": 0.18675916833492617
+    },
+    "headline": {
+      "nrmse_vx_best": null,
+      "nrmse_vx_lag0": null,
+      "nrmse_normaliser": "ac_rms (period>0, mean-removed command swing)",
+      "lag_s": null,
+      "phase_lag_deg": null,
+      "gain": null
+    },
+    "gates": {
+      "waveform_injected_ok": true,
+      "cmd_vx_above_deadzone": null,
+      "survivors_enough": false,
+      "no_fall": false,
+      "stays_upright": null,
+      "tracks_period": null,
+      "lag_is_transport_delay": false
+    },
+    "verdict": null,
+    "passed": [
+      "waveform_injected_ok"
+    ],
+    "failed": [
+      "survivors_enough",
+      "no_fall",
+      "lag_is_transport_delay"
+    ],
+    "cost_vs_baseline": {
+      "mean_action_acc": 1.0175158444193915
+    }
+  },
+  {
+    "task": "Mjlab-Velocity-Flat-MicroDuck",
+    "checkpoint": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_mini3/2026-12-14_11-46-12_velocity/model_300.pt",
+    "num_envs": 24,
+    "seconds": 12.0,
+    "warmup_s": 2.0,
+    "step_dt": 0.02,
+    "device": "cuda:0",
+    "plant": "hd1910_kp8",
+    "plant_info": {
+      "plant": "hd1910_kp8",
+      "spec_fn": "get_walk_spec",
+      "actuators": [
+        "FrictionDRBamActuatorCfg"
+      ],
+      "kp_fw": 8.0,
+      "json": "official_m6_stslaw.json",
+      "json_path": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/tools/bam_params/hd1910/official_m6_stslaw.json",
+      "action_term": "JointPositionActionCfg",
+      "conditioner": {}
+    },
+    "plant_fingerprint": {
+      "name": "hd1910_kp8",
+      "source_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Lib\\site-packages\\mjlab_microduck\\robot\\microduck_constants.py",
+      "source_sha256_12": "30768e18ffeb",
+      "kwargs": {
+        "json_path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\bam_params\\hd1910\\official_m6_stslaw.json",
+        "target_names_expr": [
+          "^(?!passive_).*"
+        ],
+        "kp_fw": 8.0,
+        "vin_range": [
+          6.5,
+          8.2
+        ],
+        "vin_drop_gain_range": [
+          0.0,
+          0.2
+        ],
+        "vin_min": 6.0,
+        "delay_min_lag": 3,
+        "delay_max_lag": 6
+      },
+      "json_path_exists": true,
+      "json_sha256_12": "799800a2ea0d",
+      "kp_fw": 8.0,
+      "actuator_class": "FrictionDRBamActuatorCfg",
+      "kp_fw_matches_spec": true
+    },
+    "solver": {
+      "before": {
+        "iterations": 10,
+        "ls_iterations": 20
+      },
+      "after": {
+        "iterations": 100,
+        "ls_iterations": 50
+      }
+    },
+    "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "seed": 11,
+    "swept_command_knobs": {
+      "init_velocity_prob": 0.0,
+      "rel_forward_envs": 0.2,
+      "rel_heading_envs": 0.0,
+      "rel_standing_envs": 0.02,
+      "rel_turn_in_place_envs": 0.15,
+      "rel_world_envs": 0.0
+    },
+    "dropped_events": [
+      "push_robot"
+    ],
+    "curriculum_counter_before_pin": 7224,
+    "episode_length_s": {
+      "before": 20.0,
+      "after": 14.0
+    },
+    "waveform": "sine",
+    "period_s": 5.0,
+    "amp": {
+      "vx": 0.1,
+      "vy": 0.0,
+      "wz": 0.6
+    },
+    "base": {
+      "vx": 0.3,
+      "vy": 0.0,
+      "wz": 0.0
+    },
+    "max_lag_steps": 20,
+    "command_check": {
+      "uniq_cmd_vx": [
+        0.200008,
+        0.200071,
+        0.200197,
+        0.200387,
+        0.200639,
+        0.200954,
+        0.201331,
+        0.201771,
+        0.202273,
+        0.202837,
+        0.203462,
+        0.204148
+      ],
+      "n_uniq_cmd_vx": 125,
+      "last_cmd_env0": [
+        0.360793,
+        0.0,
+        0.364758
+      ],
+      "expected_last": [
+        0.360793,
+        0.0,
+        0.364758
+      ]
+    },
+    "survivors": 0,
+    "terminated_frac": 1.0,
+    "upright_mean": null,
+    "vx_tracking": {
+      "nrmse_best": {
+        "n": 0
+      },
+      "nrmse_lag0": {
+        "n": 0
+      },
+      "lag_s_best": {
+        "n": 0
+      },
+      "phase_lag_deg": {
+        "n": 0
+      },
+      "gain_best": {
+        "n": 0
+      },
+      "gain_lag0": {
+        "n": 0
+      },
+      "bias_best": {
+        "n": 0
+      },
+      "lag_explains": {
+        "n": 0
+      },
+      "meas_mean": {
+        "n": 0
+      }
+    },
+    "wz_tracking": {
+      "nrmse_best": {
+        "n": 0
+      },
+      "nrmse_lag0": {
+        "n": 0
+      },
+      "lag_s_best": {
+        "n": 0
+      },
+      "gain_best": {
+        "n": 0
+      },
+      "lag_explains": {
+        "n": 0
+      }
+    },
+    "contact_duty_median": null,
+    "metrics_env0": {
+      "mean_action_acc": 0.17901330170221627
+    },
+    "headline": {
+      "nrmse_vx_best": null,
+      "nrmse_vx_lag0": null,
+      "nrmse_normaliser": "ac_rms (period>0, mean-removed command swing)",
+      "lag_s": null,
+      "phase_lag_deg": null,
+      "gain": null
+    },
+    "gates": {
+      "waveform_injected_ok": true,
+      "cmd_vx_above_deadzone": null,
+      "survivors_enough": false,
+      "no_fall": false,
+      "stays_upright": null,
+      "tracks_period": null,
+      "lag_is_transport_delay": false
+    },
+    "verdict": null,
+    "passed": [
+      "waveform_injected_ok"
+    ],
+    "failed": [
+      "survivors_enough",
+      "no_fall",
+      "lag_is_transport_delay"
+    ],
+    "cost_vs_baseline": {
+      "mean_action_acc": 0.9753142106371754
+    }
+  }
+]

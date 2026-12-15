@@ -1413,17 +1413,19 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-14 续13：新增 kws-threshold-sweep 工具（阈值扫描修复后翻案+边界实测），台账 90→91。
 # 2026-12-14 续15：新增 kws-field-calibration-sop + registry-entry-contract 工具（真人标定SOP+台账entry契约元审计），台账 92→94。
 # 2026-12-14 续16：新增 training-symmetry-feasibility 工具（训练侧对称增强启用前可行性审计），台账 94→95。
+# 2026-12-14 续22：新增 goal-align 工具（上力前goal对准当前位，根治上力把腿拉回中立；台账 100→101）。
+# 2026-12-15 续23：新增 flat-stand-sop 工具（fanhao一手平地放手站稳SOP；台账 101→102）。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 100 tools（2026-12-14 续21：新增 xbotics-borrow，99→100）；
+# 真查询：台账 --list 必须含 106 tools（2026-12-15 续26：新增 four-evidence-consistency，105→106）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 31/31 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 23/23 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '100 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 43/43 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 27/27 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '106 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -1432,6 +1434,28 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 47))
 fi
 rm -f "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log "$HERE"/_tb_list.log "$HERE"/_tb_mcp_hs.log
+
+echo "===== 4.61b 上力前goal对准（根因修复：goal±32767不裁+自检13 + 静态守卫 3 = 16）====="
+GA="$HERE/md_servo_goal_align.py"
+CORE="$HERE/md_rezero_0x0b.py"
+"$PY" -u "$GA" --selfcheck --evidence "$CLI_ROOT/.workbuddy/evidence/goal-align-selftest-20261214.json" \
+  > "$HERE/_selftest_ga.log" 2>&1; ga_self_rc=$?
+if [ "$ga_self_rc" -ne 0 ] || ! grep -q 'SELFCHECK 13/13 ALL_PASS' "$HERE/_selftest_ga.log"; then
+  echo "GOAL_ALIGN_GATE_FAIL self=$ga_self_rc"
+  cat "$HERE"/_selftest_ga.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 13))
+fi
+# core 三处 goal 写必须 encode_mag_full（±32767），不得回退 encode_mag（±2047 clamp 3071）
+if ! grep -q 'REG_GOAL, encode_mag_full(new_pos)' "$CORE" || \
+   grep -q 'REG_GOAL, encode_mag(new_pos)' "$CORE"; then
+  echo "GOAL_FULL_RANGE_STATIC_GATE_FAIL"
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 3))
+fi
+rm -f "$HERE"/_selftest_ga.log
 
 echo "===== 4.62 稳定性安全网一手源码防回归（selftest 8 + 真锚 24 = 32）====="
 SSJ="$HERE/../microduck-stable-motion/md_stability_safety_judge.py"
@@ -2856,7 +2880,8 @@ REC="$HERE/../microduck-toolbox/md_registry_entry_contract_judge.py"
 "$PY" -u "$REC" --selftest > "$HERE/_selftest_rec.log" 2>&1; rec_self_rc=$?
 "$PY" -u "$REC" --out "$CLI_ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json" \
   > "$HERE/_selftest_rec_judge.log" 2>&1; rec_judge_rc=$?
-if [ "$rec_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 5/5 ALL_NEGATIVE_CONTROLS_RED' "$HERE/_selftest_rec.log" || \
+# 2026-12-15：元审计 resolve() 扩第三种 dir 格式(.workbuddy/evidence/...)，自检 5→7（加 evidence 可达正对照+篡改负对照）。
+if [ "$rec_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 ALL_NEGATIVE_CONTROLS_RED' "$HERE/_selftest_rec.log" || \
    [ "$rec_judge_rc" -ne 0 ] || \
    ! grep -q '"verdict": "REGISTRY_ENTRY_CONTRACT_OK"' "$CLI_ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json" || \
    ! grep -q '"passed": 6' "$CLI_ROOT/.workbuddy/evidence/registry-entry-contract-judge-20261214.json" || \
@@ -2978,6 +3003,26 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 34))
 fi
 rm -f "$HERE"/_selftest_xbor.log "$HERE"/_xbor_audit.json "$HERE"/_xbor_audit_console.log
+
+echo "===== 4.142 四份一手证据口径一致性（selftest 8 + 真判 10 = 18）====="
+FEC="$HERE/../microduck-toolbox/md_four_evidence_consistency_judge.py"
+# 2026-12-15 续26：只查四份证据与 SSOT 的关键口径，不重做采集、零板写。
+"$PY" -u "$FEC" --selftest > "$HERE/_selftest_fec.log" 2>&1; fec_self_rc=$?
+"$PY" -u "$FEC" --out "$CLI_ROOT/.workbuddy/evidence/four-evidence-consistency-20261215.json" \
+  > "$HERE/_fec_audit_console.log" 2>&1; fec_audit_rc=$?
+if [ "$fec_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 ALL_NEGATIVE_CONTROLS_RED' "$HERE/_selftest_fec.log" || \
+   [ "$fec_audit_rc" -ne 0 ] || \
+   ! grep -q 'FOUR_EVIDENCE_CONSISTENCY_OK PASS=10/10' "$HERE/_fec_audit_console.log" || \
+   ! grep -q '"verdict": "FOUR_EVIDENCE_CONSISTENCY_OK"' "$CLI_ROOT/.workbuddy/evidence/four-evidence-consistency-20261215.json" || \
+   ! grep -q '"passed": 10' "$CLI_ROOT/.workbuddy/evidence/four-evidence-consistency-20261215.json" || \
+   ! grep -q '"total": 10' "$CLI_ROOT/.workbuddy/evidence/four-evidence-consistency-20261215.json"; then
+  echo "FOUR_EVIDENCE_CONSISTENCY_GATE_FAIL self=$fec_self_rc audit=$fec_audit_rc"
+  cat "$HERE"/_selftest_fec.log "$HERE"/_fec_audit_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 18))
+fi
+rm -f "$HERE"/_selftest_fec.log "$HERE"/_fec_audit_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

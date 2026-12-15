@@ -1,0 +1,47 @@
+{
+  "kind": "init_stall_fanhao_literature_confirmation",
+  "date": "2026-12-15",
+  "collected_at_utc": "2026-12-15T00:40:23.669978+00:00",
+  "question": "用户:再查查资料 —— 用一手 fanhao/官方复刻文档交叉验证我们的 init 开环ramp卡关节结论",
+  "sources": [
+    ".upstream/fanhao-master-20261202/docs/HD1910-20261012-夜-IMU校准与首次迈步.md §6 站HOME时膝盖会塌",
+    ".upstream/fanhao-master-20261202/docs/HD1910-20261013-夜-掉电-舵机D与蹭地.md §5-7",
+    ".upstream/fanhao-master-20261202/踩坑记录.md (舵机/校准、软件、策略迁移各节)",
+    ".upstream/fanhao-master-20261202/docs/HD1910-20261012-kissqy整套上机.md (HOME被拒)"
+  ],
+  "direct_hits": [
+    {
+      "hit": "站HOME膝盖被压弯、机身前倾,接管判据(mje≤5°且tilt≤10°连续3帧)过不了就只回HOME",
+      "source": "10-12夜 §6 + 踩坑'站HOME时膝盖会被压弯'",
+      "numbers": "膝盖被压弯5~9°(左+8.3/右-6.2符号相反是镜像),机身前倾最多17°;P5增益偏软+膝盖承重最大;站法不同(扶不扶/脚平不平)停的位置不同",
+      "maps_to_us": "我们 S1/S2 mje=16.57° tilt=89.3° 卡住,与'软增益下承重关节被压离HOME'同类;且我们从手掰歪姿(mje59°)init,比fanhao的站法更差"
+    },
+    {
+      "hit": "用别的程序上了力再切过来,HOME被拒:temporary P/D readback mismatch;torque-on refused",
+      "source": "10-12整套上机 §HOME被拒 + 踩坑'别的程序上了力再切到kissqy'",
+      "mechanism": "发现舵机已上力就当自己之前上的,只核对P/D不对就拒;必须先robot.relax再robot.init",
+      "maps_to_us": "对应我们反复看到的'上力前torque已被外部置1→工具ABORT_TORQUE_NOT_OFF零写入'以及init被拒;触发置1的外部进程仍UNVERIFIED但与fanhao记录的这类现象同源"
+    },
+    {
+      "hit": "髋横滚往外劈、每次不一样,像被体重压的(推测)",
+      "source": "10-13夜 §6补充 + 踩坑'站HOME两只脚左右不共面'",
+      "numbers": "两个髋横滚没跟到HOME目标,方向每次左+/右-,0.2~6.9°;地面托脚力落在髋横滚轴外侧约23mm",
+      "maps_to_us": "我们定量收窄的右髋pitch(需走16.66°)/左髋pitch(15.95°)卡住,与'承重关节在软增益下没跟到HOME'一致"
+    },
+    {
+      "hit": "增益别一下加太多,电流拉垮电源;软起步;站HOME用训练P5偏软,别为站姿加增益",
+      "source": "踩坑'增益别一下加太多/软起步/站HOME膝盖会塌' + 10-13夜 §2掉电",
+      "maps_to_us": "解释了为何开环init从歪姿拉HOME时关节跟不上(软增益+电流/承重),也提示不要靠加P解决"
+    }
+  ],
+  "key_new_insight": "fanhao一手明确:站HOME关节没跟到HOME(mje超5°)是已知普遍现象,根因=训练P5软增益+关节承重+站法不同,不是我们板坏了;正确做法=放平地手拿开让它自己站稳再enable,而不是加增益或从歪姿硬ramp",
+  "our_board_state": "evidence显示 registers_before_arm=[] / servo_parameters=null / temporary_gains_applied=false ⇒ 板上是官方robotd(v40),无kissqy P/D可调机制;init按部署合同软P开环推HOME,与fanhao机理一致",
+  "remediation_from_literature": [
+    "先robot.relax彻底卸力,机器放平地,手扶到接近正立但别施力,再robot.init(对应fanhao'放平地手拿开')",
+    "不要为站姿加P(偏离训练条件且电流拉垮电源)",
+    "enable被拒时看是哪条没过:mje(膝盖塌/髋没跟到)还是tilt(身子歪/IMU偏)",
+    "下次在线读joints字段定位具体关节(见前一份init-stall-localization证据)"
+  ],
+  "board_actions": "ZERO (pure literature read; 板离线)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

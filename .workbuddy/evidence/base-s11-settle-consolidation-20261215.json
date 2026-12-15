@@ -1,0 +1,92 @@
+{
+  "kind": "base_s11_settle_consolidation",
+  "date": "2026-12-15",
+  "collected_at": "2026-12-15T10:23:50+08:00",
+  "trigger": "训练后台任务mrmTj3自然完成(rc=0,iter3500→5000,1h48m)+用户问纯软件还能做什么→执行 #1 训练结算",
+  "training_facts": {
+    "resume_from": "model_3500.pt (iter3500)",
+    "to": "model_4999.pt (iter5000)",
+    "envs": 4096,
+    "seed": 11,
+    "elapsed": "01:45:01",
+    "rc": 0,
+    "ckpt_chain": [
+      3500,
+      4000,
+      4500,
+      4999
+    ],
+    "onnx_exported": true
+  },
+  "settle_result": {
+    "verdict": "BASE_S11_COMPLETED_CONVERGING",
+    "checks_passed": 10,
+    "checks_total": 10,
+    "reward_head_to_tail": [
+      67.140938,
+      75.049571
+    ],
+    "fell_over_head_to_tail": [
+      1.457639,
+      1.384028
+    ],
+    "not_formed": [
+      "symmetry_effect",
+      "gain_delta",
+      "seed_variance",
+      "autonomous_stand",
+      "walk_readiness"
+    ],
+    "verdict_chain_crosscheck": "md_pilot_verdict_chain_judge --audit --suffix formal → SUMMARY_EMPTY_NOT_FORMED (诚实拒绝, 与NOT_FORMED一致)"
+  },
+  "bug_fixed": {
+    "issue": "pilot.log混12-14旧试点(model_599)+12-15本次; 初版re.search误抓首条rc→证据final_ckpt错写model_599",
+    "fix": "取SINGLE_LEG launch之后最后一条rc + 加负对照自检pilot_ignores_stale_rc",
+    "verify": "final_ckpt=model_4999.pt, chosen_after_launch=true, rc_records=2, 自检10/10"
+  },
+  "six_layer": {
+    "脚本": {
+      "path": ".workbuddy/scripts/microduck-training/md_base_s11_settle_judge.py",
+      "sha256_16": "33bcb02614fe23b3",
+      "selftest": "10/10 (8负对照)"
+    },
+    "证据": "evidence/base-s11-settle-20261215.json",
+    "台账": {
+      "id": "base-s11-settle",
+      "tools_total": 103,
+      "access": "offline"
+    },
+    "CLI": "selftest 37/37 → 39/39 (加find训练结算/ckpt链reward趋势)",
+    "MCP": "26/26不变(读同台账自动暴露)",
+    "Skill": "frontmatter 102→103+触发词; selftest37→39; 知识库入口3→4篇(加训练结算); tools.md+1条目",
+    "门禁": "§4.61 102→103 tools, CLI37/37→39/39",
+    "SSOT文档": "docs/active/microduck-base-s11续训5000结算-完成但对称性未判-2026-12-15.md"
+  },
+  "verification": {
+    "cli": "39/39",
+    "mcp": "26/26",
+    "settle_selfcheck": "10/10",
+    "gate_consistency": "OK tools=103 gate_anchor=103 findings=0",
+    "entry_contract": "OK 6/6 (base-s11-settle在full_path_dir_format中可达)",
+    "find": "训练结算 → base-s11-settle",
+    "full_gate": {
+      "rc": 0,
+      "verdict": "ALL_SELFTESTS_PASS",
+      "gate_fail_count": 0,
+      "detail": "10解析+29判据+15接线+静态守卫+3404工具判据+回填12文件",
+      "log": "evidence/selftest-all-20261215-settle.log",
+      "automation_17_30": "b7efe56c-b94b-... ACTIVE, prompt含ALREADY_FINISHED分支, 训练已自然完成→到点安全记录不误杀, 保持未改"
+    }
+  },
+  "honesty": {
+    "board_actions": "ZERO (全离线: 只读tensorboard/ckpt/pilot.log, 零板零训练写)",
+    "not_claimed": [
+      "对称性有效",
+      "gainΔ结论",
+      "seed方差结论",
+      "自主站立",
+      "可步行"
+    ],
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

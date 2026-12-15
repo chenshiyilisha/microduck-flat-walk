@@ -14,7 +14,12 @@
 """
 import json, math, os, socket, subprocess, sys, time
 
-LOG = {"kind": "enable_stand_monitored", "date": "2026-12-14",
+LOG = {"kind": "enable_stand_monitored_HAND_ASSISTED", "date": "2026-12-14",
+       "hand_assisted": True,
+       "autonomous_stand_pass": False,
+       "observation_claim": "手扶辅助下策略接管30s受控观测；不构成自主站立/自平衡证明",
+       "NOT_claims": ["autonomous_stand", "self_balance", "ship_ready"],
+       "ship_verdict": "NOT_SHIPPABLE",
        "never": ["intent", "寄存器写", "0x0B", "HOME写", "goal写", "步行/摇杆输入"]}
 ENABLED = False
 TILT_LIMIT = 3.0
@@ -166,17 +171,19 @@ try:
         tj = {"n": len(tilts), "max_tilt_deg": round(max_tilt, 3) if max_tilt is not None else None,
               "within_3deg": max_tilt is not None and max_tilt <= TILT_LIMIT,
               "fallen_n": fallen_n, "picked_n": picked_n, "picked_up_supported": picked_supported,
-              "miss_fallen": miss_fallen}
+              "miss_fallen": miss_fallen, "min_frames": 8, "enough_frames": len(tilts) >= 8}
         LOG["tilt_judge"] = tj
-        if len(tilts) == 0 or miss_fallen:
+        if len(tilts) < 8 or miss_fallen:
             LOG["verdict"] = "STAND_UNVERIFIED"
-            LOG["reason"] = "无倾角或 fallen 缺失 -> UNVERIFIED 不假判 PASS"
+            LOG["reason"] = "有效倾角帧<8 或 fallen 缺失 -> 证据不足,UNVERIFIED 不假判 PASS"
         elif fallen_n or picked_n:
             LOG["verdict"] = "STAND_FALL_EMERGENCY"
         elif not tj["within_3deg"]:
             LOG["verdict"] = "STAND_TILT_EXCEED_3DEG"
         else:
-            LOG["verdict"] = "STAND_PASS"
+            # 倾角合格也只证明"手扶辅助下保持30s", 不升级为自主站立通过
+            LOG["verdict"] = "HAND_ASSISTED_HELD_30S_NOT_AUTONOMOUS"
+            LOG["reason"] = "倾角合格但全程人手扶助; autonomous_stand_pass=false, 不构成自稳站立证明"
         # 成功也收回(避免无人值守长时间上力)
         safe_off("post_stand_" + LOG["verdict"])
 

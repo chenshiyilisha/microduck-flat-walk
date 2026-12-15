@@ -1,0 +1,91 @@
+{
+  "kind": "torque_replay_consolidation_20261215",
+  "date": "2026-12-15",
+  "collected_at": "2026-12-15T10:47:04+08:00",
+  "trigger": "用户'继续,按你的计划来'→执行软件清单 #2 torque触发源收口 + #3 SOP真证据回放",
+  "task2_torque": {
+    "verdict": "SOURCE_CAPABILITY_NARROWED_ATTRIBUTION_UNVERIFIED",
+    "checks": "7/7",
+    "capability_paths": [
+      "intent_enable",
+      "robotctl_init",
+      "manual_reg40"
+    ],
+    "excluded": [
+      "robotd 守护进程(self-start)",
+      "systemd timers/cron 自动上力",
+      "padd 直接写 reg40（只经 relax intent）"
+    ],
+    "attribution": "ATTRIBUTION_UNVERIFIED",
+    "why_unverified": "12-14 上力窗口 journal_torque 空、crontab 无自启项；regs_now/torque_before 是状态快照(全 torque=1)不含身份。须在线抓 intent 队列/寄存器时序。",
+    "one_source": "main.rs design invariant: 进程启动不上力/只有显式robot.enable(人按Start); 3条能力路径全部一手锚",
+    "version_boundary": "板上固件 main.rs sha=6b6b2aa8（wake-greet-judge got=want）；本地 checkout=8bf5662d，design invariant 逐字一致；本判据只取通用不变量，不外推版本特定行为",
+    "evidence": "evidence/torque-source-audit-20261215.json",
+    "script_sha16": "e233fc25d5f23246",
+    "selftest": "8/8"
+  },
+  "task3_replay": {
+    "verdict": "SOP_REPLAY_REAL_PASS",
+    "checks": "10/10",
+    "guard_track": {
+      "decide": "MJE_BLOCK_NOT_HOME",
+      "mje": 16.574,
+      "tilt": 89.31
+    },
+    "joints_track": {
+      "n": 15,
+      "max_err": 123.5,
+      "worst_id": 12,
+      "excluded_id": 34
+    },
+    "same_frame": false,
+    "worst_of_16_574": "UNVERIFIED（init 采集未存同帧 joints，不猜具体关节）",
+    "key_correction": "顶层.joints是旧格式(10颗rad/raw)勿用; 正确=native.joints(15颗position_rad/feedback_fresh)",
+    "evidence": "evidence/sop-replay-real-20261215.json",
+    "script_sha16": "82fc8ccb084f2b95",
+    "selftest": "5/5"
+  },
+  "six_layer": {
+    "脚本": [
+      "md_torque_source_audit.py",
+      "md_sop_replay_real.py"
+    ],
+    "台账": {
+      "tools": 105,
+      "added": [
+        "torque-source-audit",
+        "sop-replay-real"
+      ]
+    },
+    "CLI": "39/39 → 42/42 (加 find 上力触发源/torque谁打开的/真数据必拦截)",
+    "MCP": "26/26不变(读同台账自动暴露)",
+    "Skill": "frontmatter 103→105+触发词; selftest39→42; 知识库入口4→5篇; tools.md+2条目",
+    "门禁": "§4.61 103→105 tools, CLI39/39→42/42",
+    "SSOT文档": "docs/active/microduck-torque触发源收口与SOP真证据回放-2026-12-15.md"
+  },
+  "verification": {
+    "cli": "42/42",
+    "mcp": "26/26",
+    "torque_selftest": "8/8",
+    "replay_selftest": "5/5",
+    "gate_consistency": "OK tools=105 gate_anchor=105 findings=0",
+    "entry_contract": "OK 6/6 (两新工具full_path_dir可达)",
+    "find": "上力触发源/真数据必拦截 各1命中",
+    "full_gate": {
+      "rc": 0,
+      "verdict": "ALL_SELFTESTS_PASS",
+      "gate_fail_count": 0,
+      "detail": "10解析+29判据+15接线+静态守卫+3404工具判据+回填12文件",
+      "log": "evidence/selftest-all-20261215-torque.log"
+    }
+  },
+  "honesty": {
+    "board_actions": "ZERO (全程离线: 只读证据JSON+源码, 零板/零寄存器/零intent/零训练)",
+    "not_claimed": [
+      "已找到具体触发进程",
+      "torque由守护进程自动打开",
+      "16.574由某颗特定关节造成"
+    ],
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

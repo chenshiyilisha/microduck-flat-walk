@@ -1,0 +1,89 @@
+{
+  "kind": "torque_source_audit",
+  "verdict": "SOURCE_CAPABILITY_NARROWED_ATTRIBUTION_UNVERIFIED",
+  "capability": {
+    "verdict": "CAPABILITY_NARROWED",
+    "source_invariant": "main.rs: 进程启动绝不上力；只有显式 robot.enable（人按Start）",
+    "paths": [
+      {
+        "id": "intent_enable",
+        "desc": "robot.enable → PowerRequest::Init(Torque on, ramp to home) → safety.set_torque 独占写句柄"
+      },
+      {
+        "id": "robotctl_init",
+        "desc": "robotctl robot init 子命令单独开串口、需 daemon 停止后 set_torque(true)"
+      },
+      {
+        "id": "manual_reg40",
+        "desc": "手持 /dev/ttyS2 直接写 reg40（任何有串口+协议知识的主体）"
+      }
+    ],
+    "excluded": [
+      "robotd 守护进程(self-start)",
+      "systemd timers/cron 自动上力",
+      "padd 直接写 reg40（只经 relax intent）"
+    ]
+  },
+  "attribution": {
+    "verdict": "ATTRIBUTION_UNVERIFIED",
+    "blank_fields": {
+      "journal_torque": true,
+      "crontab": true
+    },
+    "state_snapshots": {
+      "regs_now_all_torque1": true,
+      "torque_before_all_torque1": true,
+      "note": "状态快照只证已上力，不含触发者身份"
+    },
+    "why_unverified": "12-14 上力窗口 journal_torque 空、crontab 无自启项；regs_now/torque_before 是状态快照(全 torque=1)不含身份。须在线抓 intent 队列/寄存器时序。",
+    "next_online_step": "板在线时在上力前后订阅 robot.busStatus 与 safety 日志，抓 intent 来源(btd/padd/web/CLI)与 set_torque 调用栈"
+  },
+  "checks": [
+    {
+      "name": "a1_design_invariant",
+      "ok": true,
+      "detail": "main.rs 不变量锚 4/4"
+    },
+    {
+      "name": "a2_intent_enable",
+      "ok": true,
+      "detail": "intents.rs 含 PowerRequest::Init"
+    },
+    {
+      "name": "a2_robotctl_init",
+      "ok": true,
+      "detail": "main.rs run_init() 含 set_torque(true)"
+    },
+    {
+      "name": "a2_manual_reg40",
+      "ok": true,
+      "detail": "串口工具含 reg40 写能力"
+    },
+    {
+      "name": "a3_padd_relay_only",
+      "ok": true,
+      "detail": "padd 探针 relax 锚 3"
+    },
+    {
+      "name": "b_attribution_evidence_insufficient",
+      "ok": true,
+      "detail": "归因字段空: {\"journal_torque\": true, \"crontab\": true}"
+    },
+    {
+      "name": "b_state_snapshots_no_identity",
+      "ok": true,
+      "detail": "regs_now(15颗)+torque_before(15颗) 全 torque=1，只证状态不含触发者"
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "honesty": {
+    "not_claimed": [
+      "已找到具体触发进程",
+      "torque 由某守护进程自动打开"
+    ],
+    "source_version_note": "板上固件 main.rs sha=6b6b2aa8（wake-greet-judge got=want）；本地 checkout=8bf5662d，design invariant 逐字一致；本判据只取通用不变量，不外推版本特定行为",
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "inject": null
+}

@@ -1,0 +1,104 @@
+{
+  "kind": "sop_replay_real_evidence",
+  "verdict": "SOP_REPLAY_REAL_PASS",
+  "passed": 10,
+  "total": 10,
+  "track_guard": {
+    "source": "robot-init-home-repose-20261214.json snaps[0]",
+    "guard_input": {
+      "joint_tolerance_deg": 5.0,
+      "max_joint_error_deg": 16.574222253017037,
+      "ready": false,
+      "reason": "关节实际位置尚未到 HOME（允许误差 5°）",
+      "stable_samples": 0,
+      "tilt_deg": 89.30674791926943,
+      "tilt_tolerance_deg": 10.0
+    },
+    "homed": true,
+    "policy_enabled": false,
+    "guard_state": {
+      "ready": false,
+      "mje": 16.574222253017037,
+      "mje_ok": false,
+      "tilt": 89.30674791926943,
+      "tilt_ok": false,
+      "reason": "关节实际位置尚未到 HOME（允许误差 5°）",
+      "stable": 0,
+      "homed": true,
+      "policy_off": true
+    },
+    "decide_verdict": "MJE_BLOCK_NOT_HOME",
+    "diagnosis": "髋没跟到(hip)：mje=16.57°>5°，right_hip_pitch；放平地手拿开让它自己站稳，别加增益/别从歪姿硬拉",
+    "note": "真 guard 回放：mje=16.574°/tilt=89.3° 必拦截；不同帧于 joints，不作同帧联合判定"
+  },
+  "track_joints": {
+    "source": "battery-swap-probe-20261214-2041.json .joints",
+    "joint_count": 15,
+    "excluded_id": 34,
+    "max_err_deg": 123.5349,
+    "worst_id": 12,
+    "note": "真 joints 回放：验 mouth 排除+rad→deg+逐关节误差计算；此快照是瘫软态、与 init guard 不同帧，严禁反推 16.574 卡点"
+  },
+  "honesty": {
+    "same_frame": false,
+    "worst_joint_of_16_574": "UNVERIFIED（init 采集未存同帧 joints，不猜具体关节）",
+    "not_claimed": [
+      "16.574°由某颗特定关节造成",
+      "guard 与 joints 同帧联合判定"
+    ],
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "checks": [
+    {
+      "name": "guard_real_mje_16_574",
+      "ok": true,
+      "detail": "mje=16.574"
+    },
+    {
+      "name": "guard_real_tilt_89",
+      "ok": true,
+      "detail": "tilt=89.31"
+    },
+    {
+      "name": "guard_real_homed_true",
+      "ok": true,
+      "detail": "homed=True"
+    },
+    {
+      "name": "guard_real_policy_off",
+      "ok": true,
+      "detail": "policy_enabled=False"
+    },
+    {
+      "name": "real_guard_must_block",
+      "ok": true,
+      "detail": "verdict=MJE_BLOCK_NOT_HOME (必须为拦截类)"
+    },
+    {
+      "name": "real_guard_not_ready_hold",
+      "ok": true,
+      "detail": "真 guard 绝不能判 READY/HOLD"
+    },
+    {
+      "name": "joints_real_count",
+      "ok": true,
+      "detail": "真实 joints 颗数=15"
+    },
+    {
+      "name": "mouth_excluded",
+      "ok": true,
+      "detail": "mouth id34 排除; excluded_id=34"
+    },
+    {
+      "name": "joints_worst_nonzero",
+      "ok": true,
+      "detail": "max_err=123.53"
+    },
+    {
+      "name": "joints_worst_is_loadbearing",
+      "ok": true,
+      "detail": "worst_id=12 (承重关节)"
+    }
+  ],
+  "inject": null
+}

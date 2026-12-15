@@ -1,6 +1,6 @@
 {
   "schema": "microduck-tool-registry/v1",
-  "asof": "2026-12-14",
+  "asof": "2026-12-15",
   "purpose": "AI 单一入口台账：一条命令定位任意 MicroDuck 工具的调用方式、证据路径、只读/写板边界。避免翻 209 份文档。",
   "conventions": {
     "PY": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
@@ -2556,13 +2556,183 @@
       },
       "evidence": ".workbuddy/evidence/xbotics-borrow-judge-20261214.json",
       "note": "2026-12-14续21一手查证固化：用户给github.com/Xbotics-Embodied-AI-club要求能借鉴的都借鉴。API一手盘点27仓(页显27/API返26口径差异不判缺仓)，强相关=Xbotics-MiniDuck-Course(同类飞特HD-1910鸭子,Apache-2.0)+RL_duck(归档52星,与本项目同源pollen-robotics/microduck_rl,自写Lightning PPO不走rsl_rl)。五点可借鉴(仅思路/判据不搬代码)：①竖直门控镜像损失(ppo.py upright_min_cos=-obs[:,5]>=阈值,35°门限,目标侧detach,避开倒地起身BC冲突;与当前aug路线互补成A/B备选)②12/15项硬件随机化清单(零点±5°/陀螺仪角±6°/电压5.8-6.1V/力气0.9-1.35×/转速0.75-1.3×/旷量±1°/摩擦惯量±10%/延迟0-40ms丢包0-8%/陀螺延迟0-20ms/鞋底摩擦/重心±2cm;两口径并存不混)③按轮次选ckpt(走路750/起身1500/坐站3500非取最后,印证milestone扫描)④续训体系(save250/5字段/防覆盖新run名/warm-start/ONNX-init/transplant/critic-warmup100)⑤RL_duck产物约定(目录按task派生不覆盖+run_label文件名+字体缺失硬报错不静默回落)。交叉印证其desired_kl=0.01(README0.02/0.005是2×/½阈值)与本项目velocity cfg一致。不适用边界诚实标注:ESP32固件/烧写/pyduck/web_sim/6动作整机线(当前台架复刻线SSOT订正⑬)+Lightning代码本身(当前rsl_rl原生只借思想)。真跑selftest33/33+9负对照全红、audit XBOTICS_BORROW_AUDIT_OK33/33。零clone零改训练零板写,gainΔ仍未判决,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "goal-align",
+      "dir": ".workbuddy/scripts/microduck-stand-walk",
+      "name": "上力前goal对准当前物理位（根治上力把腿拉回中立；goal用±32767 full量程，零torque/offset/intent写）",
+      "triggers": [
+        "上力拉回中立",
+        "腿被拉直",
+        "goal对准",
+        "上力顺序",
+        "右腿立起来",
+        "4095中立",
+        "goal clamp",
+        "3071被裁",
+        "上电拉回",
+        "甩回折叠"
+      ],
+      "access": "board-write",
+      "entry": "md_servo_goal_align.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_servo_goal_align.py --dry-run",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_servo_goal_align.py --selfcheck  (13/13 + 4负对照必红)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_servo_goal_align.py --selfcheck",
+        "只读预检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_servo_goal_align.py --dry-run --port /dev/ttyS2",
+        "受控对准": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_servo_goal_align.py --apply --yes --port /dev/ttyS2"
+      },
+      "evidence": ".workbuddy/evidence/goal-align-selftest-20261214.json",
+      "note": "2026-12-14一手根因修复+固化：用户报'右腿又立起来'。四寄存器证据(who-torque-1950)显示15颗torque=1、右腿12/13 goal=2047中立/pos伸直、左腿22/23 goal=1025仍fold。本地复核一手registers.rs:150 reg42 goal量程±32767、reg31 offset±2047；local验证encode_mag(3071)=2047(clamp)、encode_mag_full(3071)=3071。判定真根因=md_rezero_0x0b.py三处写goal误用encode_mag(±2047)：fold目标3071被裁成2047(中立)→一上力右腿拉回伸直；左腿1025<2047未裁故保持——完美解释左右不对称。推翻上一轮'舵机单独断电重上电SRAM回默认'推断(bootcheck未重启、且若整片复位左腿goal不会留1025)。core已修三处为encode_mag_full并加3条守卫(3071不裁/真跑apply goal值/静态禁裸encode_mag)，篡改负对照双红、恢复43/43、fold13/13。本工具提供受控对准入口：torque off时把每颗goal写成自身当前pos(56)，使goal≈pos，上力不再拉动；硬门=幽灵ID99不应答+每颗torque读得到且必须全为0+pos可读，任一不过零写；刻意不上力(上力是独立物理动作需现场拍板)，零offset/intent写。13/13自检含4负对照。修的是goal目标不是零位——offset(EPROM)全程没丢。ship_verdict=NOT_SHIPPABLE，板上即时恢复(卸力→摆姿→对准→上力→验pos)待现场拍板。"
+    },
+    {
+      "id": "flat-stand-sop",
+      "dir": ".workbuddy/evidence/_state_recheck_2014",
+      "name": "平地放手站稳 SOP 执行器(fanhao一手)",
+      "triggers": [
+        "站立不稳",
+        "init卡住",
+        "mje超5",
+        "膝盖塌",
+        "平地放手",
+        "站稳",
+        "关节没跟到HOME",
+        "tilt88",
+        "侧躺",
+        "开环",
+        "卡关节",
+        "mje16.57",
+        "关节没跟到",
+        "膝盖被压弯",
+        "HOME被拒",
+        "根因订正",
+        "髋没跟到"
+      ],
+      "access": "mixed",
+      "entry": "md_flat_stand_sop.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_state_recheck_2014/md_flat_stand_sop.py",
+      "selftest": "--selfcheck  (20/20)",
+      "common": {
+        "打印SOP(默认零动作)": "--plan",
+        "只读前置门": "--stage pre",
+        "卸力(拍板)": "--stage relax --apply --yes",
+        "平地放手确认": "--stage ground --confirm FLAT-HANDS-OFF",
+        "init(拍板)": "--stage init --apply --yes --ground-confirmed",
+        "逐关节定位判定": "--stage locate"
+      },
+      "evidence": ".workbuddy/evidence/flat-stand-sop-deliverable-20261215.json",
+      "note": "fanhao §6一手:relax→平地放手站稳→init→同帧joints定位,不过则relax收回;禁加增益/禁改零位/禁歪姿硬拉;joints在busStatus.native.joints[]非独立RPC;position_rad弧度;默认plan零动作,物理门apply+yes;20/20自检;ship_verdict=NOT_SHIPPABLE ; 一手根因SSOT=docs/active/microduck-init卡住与tilt88一手根因订正链-2026-12-15.md (tilt88语义/init开环/卡关节/fanhao四命中, 四证据JSON索引) 卡关节定位收窄到右髋pitch(需走16.66°)/左髋pitch(15.95°), 髋关节在软增益承重下没跟到HOME。"
+    },
+    {
+      "id": "base-s11-settle",
+      "dir": ".workbuddy/scripts/microduck-training",
+      "name": "base s11 单腿续训完成度与收敛趋势诚实结算器",
+      "triggers": [
+        "训练跑完了吗",
+        "训练结算",
+        "iter5000",
+        "ckpt链",
+        "reward趋势",
+        "收敛了吗",
+        "续训结果",
+        "model_4999",
+        "训练完成度",
+        "base s11"
+      ],
+      "access": "offline",
+      "entry": "md_base_s11_settle_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_base_s11_settle_judge.py --run-dir $RUN --pilot-log $ROOT/.workbuddy/evidence/symmetry-pilot-20261214/pilot.log --out $ROOT/.workbuddy/evidence/base-s11-settle-20261215.json",
+      "selftest": "--selfcheck  (10/10, 含8负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_base_s11_settle_judge.py --selfcheck",
+        "结算": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_base_s11_settle_judge.py --run-dir $RUN --pilot-log $ROOT/.workbuddy/evidence/symmetry-pilot-20261214/pilot.log --out $ROOT/.workbuddy/evidence/base-s11-settle-20261215.json"
+      },
+      "evidence": ".workbuddy/evidence/base-s11-settle-20261215.json",
+      "note": "2026-12-15 base s11 从model_3500续到5000(model_4999)的一手结算: 解析tensorboard events(Train/mean_reward 67.1→75.0/fell_over 1.46→1.38/Policy mean_std 0.226→0.222非塌缩)+ckpt链3500/4000/4500/4999单调+onnx导出+pilot rc0。真判BASE_S11_COMPLETED_CONVERGING 10/10。诚实边界: 单腿续训无sym/seed对照⇒symmetry_effect/gain_delta/seed_variance/autonomous_stand/walk_readiness 全部NOT_FORMED不假判PASS(对称性判决链md_pilot_verdict_chain_judge会SUMMARY_EMPTY_NOT_FORMED拒绝)。修过一个真bug: pilot.log混12-14旧记录,re.search误抓model_599→改为取launch之后最后一条rc+负对照。全程离线零板零训练,ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "torque-source-audit",
+      "dir": ".workbuddy/scripts/microduck-toolbox",
+      "name": "torque被外部置1触发源离线收口审计(能力面/归因面分离)",
+      "triggers": [
+        "torque谁打开的",
+        "上力触发源",
+        "谁上的力",
+        "torque被置1",
+        "外部置1",
+        "torque来源",
+        "上力来源",
+        "reg40谁写",
+        "自动上力",
+        "torque触发源"
+      ],
+      "access": "offline",
+      "entry": "md_torque_source_audit.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_torque_source_audit.py --out $ROOT/.workbuddy/evidence/torque-source-audit-20261215.json",
+      "selftest": "--selfcheck  (8/8, 含3负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_torque_source_audit.py --selfcheck",
+        "审计": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_torque_source_audit.py --out $ROOT/.workbuddy/evidence/torque-source-audit-20261215.json"
+      },
+      "evidence": ".workbuddy/evidence/torque-source-audit-20261215.json",
+      "note": "能力面收口3条路径(intent robot.enable人按Start / robotctl init子命令单独开串口 / 手动写reg40), main.rs design invariant逐字:进程启动绝不上力只有显式enable; 排除守护进程self-start/cron/timers/padd直写(只relax). 归因面12-14那次具体谁触发UNVERIFIED(journal_torque/crontab空, regs_now/torque_before是状态快照全torque=1不含身份)须在线抓intent队列. verdict=SOURCE_CAPABILITY_NARROWED_ATTRIBUTION_UNVERIFIED, 8/8自检. 板上main.rs sha6b6b2aa8 vs本地checkout8bf5662d, 只取通用不变量不外推版本. ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "sop-replay-real",
+      "dir": ".workbuddy/scripts/microduck-toolbox",
+      "name": "站立SOP判据真证据回放自检(假件→真数据)",
+      "triggers": [
+        "SOP真证据回放",
+        "判据真数据",
+        "回放自检",
+        "mje16.574回放",
+        "tilt89回放",
+        "真数据必拦截",
+        "joints回放"
+      ],
+      "access": "offline",
+      "entry": "md_sop_replay_real.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_sop_replay_real.py --out $ROOT/.workbuddy/evidence/sop-replay-real-20261215.json",
+      "selftest": "--selfcheck  (5/5, 含2负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_sop_replay_real.py --selfcheck",
+        "回放": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_sop_replay_real.py --out $ROOT/.workbuddy/evidence/sop-replay-real-20261215.json"
+      },
+      "evidence": ".workbuddy/evidence/sop-replay-real-20261215.json",
+      "note": "把12-14真实guard(mje16.574/tilt89.3/homed1/policy0)+真joints(busStatus.result.native.joints 15颗)回放喂进md_flat_stand_sop纯函数, 验真数据必拦截(MJE_BLOCK)+mouth排除+worst指向承重关节id12右髋. 两轨独立不同帧, 严禁反推16.574是哪颗(UNVERIFIED). verdict=SOP_REPLAY_REAL_PASS 10/10, 自检5/5. joints正确路径=native.joints非顶层.joints(旧格式rad/raw). ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "four-evidence-consistency",
+      "dir": ".workbuddy/scripts/microduck-toolbox",
+      "name": "四份一手证据口径一致性判据（tilt88/init开环/卡关节/fanhao）",
+      "triggers": [
+        "四份证据",
+        "口径一致性",
+        "四证据一致性",
+        "证据口径",
+        "tilt88证据",
+        "init开环证据",
+        "卡关节证据",
+        "fanhao证据",
+        "SSOT证据索引"
+      ],
+      "access": "offline",
+      "entry": "md_four_evidence_consistency_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_four_evidence_consistency_judge.py --out $ROOT/.workbuddy/evidence/four-evidence-consistency-20261215.json",
+      "selftest": "--selftest  (8/8, 含6负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_four_evidence_consistency_judge.py --selftest",
+        "一致性审计": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_four_evidence_consistency_judge.py --out $ROOT/.workbuddy/evidence/four-evidence-consistency-20261215.json"
+      },
+      "evidence": ".workbuddy/evidence/four-evidence-consistency-20261215.json",
+      "note": "2026-12-15 收口：把 SSOT §五四份证据（tilt88语义/init开环/卡关节定位/fanhao交叉验证）的口径漂移做成离线判据。C1四文件存在+kind/date/ZERO/NOT_SHIPPABLE；C2 tilt公式与mje先短路；C3 CLI init=20ms开环interpolate_to不读反馈；C4 native.joints路径+mouth排除+髋pitch候选+精确关节UNVERIFIED；C5 fanhao四条一手命中与平地放手不加P；C6 SSOT索引完整；C7禁把UNVERIFIED升格PASS。真判10/10、自检8/8含6组改坏必红。只查口径一致性，不重做采集、不证明真机结论，零板写，ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3385,
-    "last_pass": "2026-12-14"
+    "tool_criteria_current": 3422,
+    "last_pass": "2026-12-15"
   },
   "common": {}
 }

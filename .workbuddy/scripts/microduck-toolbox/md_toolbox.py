@@ -107,6 +107,22 @@ def selftest() -> int:
     add("find_by_trigger_toddlerbot", any(t["id"] == "sim-truth" for t in find_tools(reg, "ToddlerBot")))
     add("find_by_trigger_fetch", any(t["id"] == "official-fetch" for t in find_tools(reg, "查资料")))
     add("find_by_trigger_codeload", any(t["id"] == "official-fetch" for t in find_tools(reg, "codeload")))
+    # 2026-12-15：平地放手站稳 SOP（站立不稳/init卡/mje超/膝盖塌）
+    add("find_flat_stand_by_kw", any(t["id"] == "flat-stand-sop" for t in find_tools(reg, "平地放手")))
+    add("find_flat_stand_multiword", any(t["id"] == "flat-stand-sop" for t in find_tools(reg, "init 卡住 mje")))
+    add("find_flat_stand_by_knee", any(t["id"] == "flat-stand-sop" for t in find_tools(reg, "膝盖塌")))
+    # 2026-12-15 补：一手根因订正四个结论的省token检索（tilt88/开环/卡关节+髋/fanhao塌）
+    add("find_flat_by_tilt88", any(t["id"] == "flat-stand-sop" for t in find_tools(reg, "tilt88 侧躺")))
+    add("find_flat_by_openloop", any(t["id"] == "flat-stand-sop" for t in find_tools(reg, "init 开环")))
+    add("find_flat_by_hip_stall", any(t["id"] == "flat-stand-sop" for t in find_tools(reg, "卡关节 髋")))
+    # 2026-12-15 补：base s11 训练结算器
+    add("find_base_settle", any(t["id"] == "base-s11-settle" for t in find_tools(reg, "训练结算")))
+    add("find_base_settle_ckpt", any(t["id"] == "base-s11-settle" for t in find_tools(reg, "ckpt链 reward趋势")))
+    # 2026-12-15 续25：torque触发源收口 + SOP真证据回放
+    add("find_torque_source", any(t["id"] == "torque-source-audit" for t in find_tools(reg, "上力触发源")))
+    add("find_torque_who", any(t["id"] == "torque-source-audit" for t in find_tools(reg, "torque谁打开的")))
+    add("find_sop_replay", any(t["id"] == "sop-replay-real" for t in find_tools(reg, "真数据必拦截")))
+    add("find_four_evidence_consistency", any(t["id"] == "four-evidence-consistency" for t in find_tools(reg, "四份证据 口径一致性")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
     add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))

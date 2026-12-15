@@ -1,0 +1,16 @@
+{
+  "kind": "robot_init_ramp_openloop_source_resolution",
+  "date": "2026-12-15",
+  "collected_at_utc": "2026-12-15T00:32:52.081836+00:00",
+  "source": "control48-full/Microduck-kissqy-.../firmware/robotd/src/main.rs (robotd sha dc4594bf tree)",
+  "trigger": "12-14 robot init 从手掰歪姿(mje59°)ramp后停 mje=16.57° 不再收敛,此前根因UNVERIFIED",
+  "findings": {
+    "cli_init_path": "run_init() 先 io.set_gain(params.policy.gain)(确保正常刚度,不是gain_limp=50),再 io.interpolate_to(deployment::home(), duration, 20ms) —— 按时间每20ms写插值位置到舵机goal,开环,不读反馈位置;到点即停手,不校验物理到位",
+    "daemon_control_loop_path": "Bringup::homing_target() 每tick算 from->home 线性插值,作为控制环 target 下发(状态'homing',moving=true),随策略gain闭环;这条是robot enable/模式切换内部ramp,非CLI init主路径",
+    "interpolate_to_semantics": "open-loop position ramp by time; no closed-loop position feedback in the ramp itself; a joint mechanically blocked / self-weight / hand-held / floor-blocked cannot reach the target and stays behind when the ramp ends",
+    "attribution": "mje=16.57° 不是'ramp目标与下发脱节'也不是'闭环跟随不上'(此前两版推断都不准),而是 CLI init 开环插值到期、某关节物理未跟到;至于是哪一个物理阻碍(机械卡/自重/手扶/地面)需真机,标UNVERIFIED不猜"
+  },
+  "correction": "此前日志/口头把init ramp说成'闭环力矩跟随目标角度';源码一手确认CLI robotctl init 实为 io.interpolate_to 开环位置插值(20ms步长),到点不校验物理到位;homed=true仅计时完成标志",
+  "board_actions": "ZERO (pure local source read)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

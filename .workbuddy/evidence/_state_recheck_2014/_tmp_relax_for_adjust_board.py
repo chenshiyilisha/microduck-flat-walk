@@ -6,8 +6,8 @@ import json, os, subprocess, sys
 sys.path.insert(0, "/tmp")
 import md_rezero_0x0b as core
 
-LOG = {"kind": "relax_for_adjust", "date": "2026-12-14",
-       "reason": "用户现场请求'稍微松一点,让我微调一下'——松开 init 上力的关节供手掰微调",
+LOG = {"kind": "relax_for_rezero", "date": "2026-12-14",
+       "reason": "用户判定原固化站姿不对、扶稳后请求卸力重摆——松开 HOME 位上力关节供重新摆姿",
        "never": ["goal写", "offset写", "0x0B", "HOME置位", "intent", "policy load", "init", "enable", "寄存器写"]}
 
 

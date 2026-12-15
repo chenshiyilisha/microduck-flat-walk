@@ -1,0 +1,69 @@
+{
+  "kind": "init_mje_1657_stall_localization",
+  "date": "2026-12-15",
+  "collected_at_utc": "2026-12-15T00:37:40.586062+00:00",
+  "question": "用户:UNVERIFIED那个 init 再查下具体卡在哪 (12-14 robot init ramp后 mje=16.574° 停住)",
+  "what_is_now_confirmed": {
+    "mje_algo": "home_start.rs Guard::observe: max over 15 joints except MOUTH_INDEX(=9 -> dynamixel id34 mouth) of |actual_rad - contract_home_rad| in degrees; fields tilt/mje filled unconditionally; reason短路链 home_phase→fresh→imu→torque→mje≤5→tilt≤10",
+    "contract_home_verified": "deployment::home() 由 ONNX model.joints[].home 注入, 与 model.rs DEFAULT_POSITION 及训练baseline一致(逐关节 raw 差0): id12右髋+26.24°/id22左髋-26.24°/id14右踝-25.95°/id24左踝+25.95°/id30颈+20°/id31头+20°",
+    "cli_init_openloop": "robotctl robot init = io.set_gain(policy.gain)+io.interpolate_to(home,2s,20ms步长) 开环位置插值, 到点停手不校验物理到位; homed=true仅计ramp计时",
+    "mje_value": "16.574222253017037° (S1_after_ramp 与 S2_settled 完全相同, 稳定不再收敛)"
+  },
+  "why_cannot_pin_exact_joint_offline": {
+    "reason": "init 采集脚本 _tmp_robot_init_controlled.py 的 snapshot() 只读 robot.busStatus.guard(max_joint_error_deg), 未读同响应的逐关节 joints 字段; 故16.574°是哪一颗没有当场采样",
+    "post_init_pos_not_usable": "post-init-dryrun 的 pos 是 relax 瘫软后读的(verdict=ABORT,torque=None), 姿态与 guard 判定时刻不同; 其逐关节max_err=23.16°(颈)对不上16.574°, 不能反推",
+    "busstatus_has_no_per_joint": "BusDynamic 结构(raw_stream.rs)只含 home_start_guard 的 max; 逐关节位置实际在同一 robot.busStatus 响应的 result.native.joints[] (字段 id/name/position_raw/position_rad/feedback_fresh), 不是独立 robot.joints RPC —— 12-15 SOP 一手查证订正, 见 flat-stand-sop-deliverable-20261215.json"
+  },
+  "quantitative_narrowing_from_pre_init_pose": {
+    "method": "init前手掰姿(home-pose-dryrun各pos)换算rad, 算每关节离契约HOME的行程=ramp需走角度; 若某关节几乎没跟到则其行程≈残留mje",
+    "rows_deg": [
+      {
+        "id": 31,
+        "name": "head_pitch",
+        "need": 30.55
+      },
+      {
+        "id": 24,
+        "name": "left_ankle",
+        "need": 21.21
+      },
+      {
+        "id": 14,
+        "name": "right_ankle",
+        "need": 20.51
+      },
+      {
+        "id": 12,
+        "name": "right_hip_pitch",
+        "need": 16.66
+      },
+      {
+        "id": 22,
+        "name": "left_hip_pitch",
+        "need": 15.95
+      },
+      {
+        "id": 21,
+        "name": "left_hip_roll",
+        "need": 7.48
+      },
+      {
+        "id": 30,
+        "name": "neck_pitch",
+        "need": 7.35
+      }
+    ],
+    "closest_to_16_574": "右髋pitch(需走16.66°)与左髋pitch(需走15.95°)数值最接近mje=16.574°; 强烈提示是某个髋关节pitch在开环ramp中没跟到",
+    "caveat": "但S1/S2 tilt=89.3°(机身近侧躺), 开环ramp把goal推到HOME时若机器侧躺/被地面顶住/被手扶, 多关节都可能跟不上; 16.574只是当时最大偏差者; 无法从max值唯一反推具体哪颗, 标UNVERIFIED不猜"
+  },
+  "next_online_readonly_test": "在线时执行 robot init 后, 在同一次 RPC 里同时读 robot.busStatus 的 result.home_start_guard(guard) + result.native.joints[](15颗pos, 字段 id/name/position_raw/position_rad/feedback_fresh), 复现S1时刻逐关节pos; 对每关节算 |degrees(position_rad) - home_deg|(position_rad单位是弧度, feetech.rs:1220), 最大者即卡住关节; 并读每颗 goal(串口reg42, 不在RPC关节字段)确认 open-loop 是否把 goal 推到了 HOME raw(若 goal=HOME 而 pos 落后=物理跟随不足; 若 goal 也没到=命令未下发)",
+  "verdict": "机制定性完成(开环ramp到期+某关节物理没跟到); 候选收窄到右/左髋pitch; 精确关节UNVERIFIED直到在线读joints字段",
+  "corrections": [
+    "mje排除的是MOUTH_INDEX=9(id34 mouth), 不是head",
+    "busStatus不含逐关节pos(在独立joints字段)",
+    "post-init pos是relax后状态不可用于反推guard时刻",
+    "【2026-12-15 整理时回改】本文件初稿把逐关节pos写成'独立 RPC 字段/robot.joints(15颗pos)', 与一手查证不符; 正确为 robot.busStatus.result.native.joints[], 已订正上述两处(与 md_flat_stand_sop.py 口径一致)"
+  ],
+  "board_actions": "ZERO (pure offline source+evidence analysis; 板离线)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

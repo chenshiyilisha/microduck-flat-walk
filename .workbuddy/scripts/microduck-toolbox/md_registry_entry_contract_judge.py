@@ -43,10 +43,14 @@ VERDICT_FAIL = "REGISTRY_ENTRY_CONTRACT_FAIL"
 
 
 def resolve(t, ws=WS, scripts=SCRIPTS):
-    """健壮解析 entry：兼容 dir=纯目录名 与 dir=.workbuddy/scripts/... 两种格式。"""
+    """健壮解析 entry：兼容三种 dir 格式（2026-12-15 扩第三种）。
+      ① 纯目录名 → scripts/<dir>/<entry>
+      ② .workbuddy/scripts/... → ws/<dir>/<entry>
+      ③ .workbuddy/ 其它子路径(evidence/...) → ws/<dir>/<entry>（如 flat-stand-sop 脚本在 evidence 下）
+    """
     e = t.get("entry", "")
     dr = t.get("dir", "")
-    if dr.startswith(".workbuddy/scripts/"):
+    if dr.startswith(".workbuddy/"):
         return ws / dr / e
     return scripts / dr / e
 
@@ -162,6 +166,21 @@ def _selftest():
         def mut_no_entry(d):
             d["tools"][1].pop("entry", None)
         results.append(("missing entry field red", run_mutated(mut_no_entry) == VERDICT_FAIL))
+
+        # 正对照5：第三种 dir 格式(.workbuddy/evidence/...)可达（flat-stand-sop 在 evidence 下）
+        def flat_reachable():
+            d = json.loads(REGISTRY.read_text(encoding="utf-8"))
+            t = next((x for x in d["tools"] if x["id"] == "flat-stand-sop"), None)
+            return t is not None and resolve(t).is_file()
+        results.append(("evidence_dir_entry_reachable", flat_reachable()))
+
+        # 负对照6：把 flat-stand-sop 的 dir 改回会被旧 resolve 误拼的前缀 → 必须红
+        def mut_flat_dir(d):
+            for t in d["tools"]:
+                if t["id"] == "flat-stand-sop":
+                    t["dir"] = "wrong_prefix/.workbuddy/evidence/_state_recheck_2014"
+                    return
+        results.append(("evidence_dir_tamper_red", run_mutated(mut_flat_dir) == VERDICT_FAIL))
 
     total = len(results); good = sum(1 for _, ok in results if ok)
     neg_all_red = all(ok for _, ok in results[1:])

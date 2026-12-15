@@ -1,0 +1,15 @@
+{
+  "kind": "tilt88_semantics_source_resolution",
+  "date": "2026-12-15",
+  "collected_at_utc": "2026-12-15T00:32:23.580974+00:00",
+  "source": "control48-full/Microduck-kissqy-.../firmware/robotd/src/home_start.rs (robotd sha dc4594bf 对应源码树)",
+  "findings": {
+    "tilt_formula": "tilt_deg(gravity)=acos(-z/||g||) in degrees; upright g=[0,0,-1]->0deg; side-lying g=[1,0,0]->90deg (unit test line 221 confirms)",
+    "tilt_field_unconditional": "Report.tilt_deg = tilt always computed and filled, independent of which reason branch short-circuits; so tilt=88deg is a REAL gravity reading (trunk genuinely side-lying at that instant), NOT a bug and NOT 'unreliable limp-state artifact'",
+    "reason_priority": "home_phase -> joints-fresh -> imu_ready -> torque_confirmed -> mje<=5 -> tilt<=10 (short-circuit chain, home_start.rs:127-141)",
+    "init_failure_attribution": "这次 robot init 的 reason='关节实际位置尚未到 HOME(允许误差5°)' 在 tilt 分支之前短路, 故 mje=16.57° 才是拦截主因; tilt=89.30° 是同帧附带的真实侧躺姿态读数",
+    "correction": "此前日志多处把 limp 态 tilt=88deg 标为'侧躺读数可能不可信'; 源码一手确认应修正为: tilt 是真实 gravity 导出的姿态角, 只是 limp 态由现场扶姿决定, 不代表测坏了"
+  },
+  "board_actions": "ZERO (pure local source read; no board/no torque/no HOME/no 0x0B/no write)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

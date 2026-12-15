@@ -216,6 +216,15 @@ def selftest() -> int:
     add("find_multiword_via_mcp", "kws-field-calibration-sop" in multi and multi.count("\n") == 0)
     add("find_query_alias", "kws-field-calibration-sop" in dispatch({"method": "tools/call", "id": 17,
         "params": {"name": "toolbox_find", "arguments": {"query": "标定 SOP 真人"}}})["result"]["content"][0]["text"])
+    # 2026-12-15：平地放手站稳 SOP —— MCP 也能定位（CLI/MCP 一致性对照）
+    add("find_flat_stand_via_mcp", "flat-stand-sop" in dispatch({"method": "tools/call", "id": 18,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "平地放手"}}})["result"]["content"][0]["text"])
+    add("find_flat_stand_multi_via_mcp", "flat-stand-sop" in dispatch({"method": "tools/call", "id": 19,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "init 卡住 mje"}}})["result"]["content"][0]["text"])
+    add("describe_flat_stand_via_mcp", "md_flat_stand_sop.py" in dispatch({"method": "tools/call", "id": 20,
+        "params": {"name": "toolbox_describe", "arguments": {"id": "flat-stand-sop"}}})["result"]["content"][0]["text"])
+    add("find_four_evidence_via_mcp", "four-evidence-consistency" in dispatch({"method": "tools/call", "id": 21,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "四份证据 口径一致性"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and

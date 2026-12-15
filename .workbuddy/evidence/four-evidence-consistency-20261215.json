@@ -1,0 +1,70 @@
+{
+  "verdict": "FOUR_EVIDENCE_CONSISTENCY_OK",
+  "tool": "four-evidence-consistency",
+  "passed": 10,
+  "total": 10,
+  "all_pass": true,
+  "info": {
+    "ssot": "docs\\active\\microduck-init卡住与tilt88一手根因订正链-2026-12-15.md",
+    "evidence": [
+      "tilt88-semantics-source-resolution-20261215.json",
+      "robot-init-ramp-openloop-source-20261215.json",
+      "init-stall-localization-20261215.json",
+      "init-stall-fanhao-literature-20261215.json"
+    ],
+    "files_parsed": 4
+  },
+  "checks": [
+    {
+      "name": "C1_file_tilt88",
+      "status": "PASS",
+      "detail": "tilt88-semantics-source-resolution-20261215.json"
+    },
+    {
+      "name": "C1_file_openloop",
+      "status": "PASS",
+      "detail": "robot-init-ramp-openloop-source-20261215.json"
+    },
+    {
+      "name": "C1_file_localization",
+      "status": "PASS",
+      "detail": "init-stall-localization-20261215.json"
+    },
+    {
+      "name": "C1_file_fanhao",
+      "status": "PASS",
+      "detail": "init-stall-fanhao-literature-20261215.json"
+    },
+    {
+      "name": "C2_tilt88_semantics",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "C3_init_openloop",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "C4_stall_localization",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "C5_fanhao_crosscheck",
+      "status": "PASS",
+      "detail": "direct_hits=4"
+    },
+    {
+      "name": "C6_ssot_index",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "C7_no_unverified_upgrade",
+      "status": "PASS",
+      "detail": "[]"
+    }
+  ],
+  "honesty": "只查四份证据与 SSOT 的关键口径一致性，不重做源码/文献采集，不证明真机结论；精确卡关节与自主站立仍 UNVERIFIED；全程零板写，ship_verdict=NOT_SHIPPABLE。"
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "six_layer_consolidation",
+  "date": "2026-12-15",
+  "collected_at": "2026-12-15T09:18:39+08:00",
+  "subject": "flat-stand-sop 六形态固化同步（skill/mcp/cli/脚本/台账/知识库/门禁）",
+  "six_layers": {
+    "脚本": {
+      "path": ".workbuddy/evidence/_state_recheck_2014/md_flat_stand_sop.py",
+      "sha256_16": "f04a3827bb5bc61d",
+      "selftest": "20/20 ALL_PASS"
+    },
+    "台账": {
+      "path": ".workbuddy/scripts/microduck-toolbox/tool-registry.json",
+      "tools": 102,
+      "entry": {
+        "id": "flat-stand-sop",
+        "access": "mixed",
+        "selftest": "--selfcheck  (20/20)"
+      }
+    },
+    "CLI": {
+      "path": ".workbuddy/scripts/microduck-toolbox/md_toolbox.py",
+      "selftest": "34/34",
+      "new_checks": 3,
+      "verify_find": "平地放手/站稳/init卡住mje/膝盖塌 → flat-stand-sop"
+    },
+    "MCP": {
+      "path": ".workbuddy/scripts/microduck-toolbox/mcp_server.py",
+      "selftest": "26/26",
+      "new_checks": 3,
+      "cli_mcp_consistency": true
+    },
+    "Skill": {
+      "path": "~/.workbuddy/skills/microduck-toolbox/SKILL.md",
+      "updated": [
+        "frontmatter 100→102 + 5触发词",
+        "六层表 MCP21→26",
+        "一句话调用+2行",
+        "selftest31→34",
+        "新增flat-stand-sop段",
+        "详细清单97→102",
+        "知识库入口扩到2篇"
+      ],
+      "refs": "references/tools.md +1条目"
+    },
+    "知识库": {
+      "path": "docs/active/microduck-平地放手站稳SOP-fanhao一手-2026-12-15.md",
+      "hooked_from_skill": true
+    }
+  },
+  "gate": {
+    "path": ".workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
+    "anchors_synced": [
+      "§4.61 清单+工具数 101→102",
+      "CLI31/31→34/34",
+      "MCP23/23→26/26",
+      "§4.96 entry-contract SELFTEST5/5→7/7"
+    ],
+    "TOOL_CHECKS_TOTAL": "+47 保持不变（非selftest之和、不参与判定）",
+    "final_rc": 0,
+    "final_line": "ALL_SELFTESTS_PASS (10 解析 + 29 判据 + 15 接线 + 静态守卫 + 3404 工具判据 + 回填清单 12 文件)",
+    "gate_fail_count": 0
+  },
+  "meta_audits": {
+    "registry_gate_consistency": {
+      "verdict": "REGISTRY_GATE_CONSISTENCY_OK",
+      "tools": 102,
+      "gate_anchor": 102,
+      "findings": 0,
+      "evidence": "gate-consistency-20261215-resync.json"
+    },
+    "registry_entry_contract": {
+      "verdict": "REGISTRY_ENTRY_CONTRACT_OK",
+      "passed": 6,
+      "total": 6,
+      "selftest": "7/7 ALL_NEGATIVE_CONTROLS_RED",
+      "fix": "resolve() 扩第三种 dir 格式 .workbuddy/evidence/...",
+      "evidence": "registry-entry-contract-20261215.json"
+    }
+  },
+  "fixes_this_round": [
+    "台账 access board-staged(非法枚举)→mixed，修 CLI all_tools_have_access 红",
+    "entry-contract resolve() 只认 scripts/ 前缀 → 扩 .workbuddy/ 通用前缀，新SOP脚本在 evidence/ 下可达",
+    "门禁 §4.96 元审计自检期望 5/5→7/7 与新增对照同步"
+  ],
+  "honesty": {
+    "board_actions": "ZERO（全程离线，未发 robotctl 真机动作）",
+    "gate_log_note": "日志中 [FAIL] 多为判据负对照样例(设计上应FAIL)或 safe-delete 钩子噪音；真 GATE_FAIL=0、rc=0",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

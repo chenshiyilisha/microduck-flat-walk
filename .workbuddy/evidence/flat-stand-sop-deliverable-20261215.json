@@ -1,0 +1,49 @@
+{
+  "kind": "flat_stand_sop_deliverable",
+  "date": "2026-12-15",
+  "collected_at": "2026-12-15T08:51:38+08:00",
+  "script": "md_flat_stand_sop.py",
+  "script_sha256": "f04a3827bb5bc61d5cc1c57884c3e0baa56df3b76754a0aa2c4ebdbedce70668",
+  "script_bytes": 26588,
+  "doc": "docs/active/microduck-平地放手站稳SOP-fanhao一手-2026-12-15.md",
+  "selfcheck": {
+    "rc": 0,
+    "lines": [
+      "PASS plan_declares_never",
+      "PASS plan_no_init_exec",
+      "SELFCHECK 20/20 ALL_PASS"
+    ]
+  },
+  "one_source_facts": {
+    "joints_path": "robot.busStatus.result.native.joints[] (id/name/position_raw/position_rad/feedback_fresh); NOT standalone robot.joints RPC",
+    "position_rad_unit": "radians = (raw-zero_raw)*TAU/4096*direction (feetech.rs:1220); thresholds in deg -> degrees() first",
+    "mje_excludes": "MOUTH_INDEX=9 -> JOINT_IDS[9]=34(mouth) excluded (model.rs)",
+    "guard_fields": "result.home_start_guard.ready/max_joint_error_deg/tilt_deg/reason/stable_samples; homed/policy_enabled at result top",
+    "goal_not_in_rpc": "goal only via serial reg42; SOP does not gate on goal, marks LIMITED",
+    "home_contract": "official-home-pose-target-raw-20261214.json; = model.rs DEFAULT_POSITION = training baseline; roundtrip err 0.0436deg",
+    "fanhao_proc": "fanhao §6/踩坑: relax first (torque-on refused if external force) -> flat ground -> hands off -> self-stand -> enable; DO NOT add gain / DO NOT edit zero / DO NOT ramp from skew pose"
+  },
+  "sop_stages": [
+    "pre",
+    "relax",
+    "ground",
+    "init",
+    "locate"
+  ],
+  "safety": {
+    "default_action": "plan_only_zero_board_ops",
+    "physical_gate": "relax/init require --apply --yes; ground requires FLAT-HANDS-OFF token",
+    "never": [
+      "goal写",
+      "offset写",
+      "0x0B",
+      "intent",
+      "改增益",
+      "步行",
+      "enable在此脚本内"
+    ],
+    "hand_assisted_not_autonomous": true
+  },
+  "board_actions": "ZERO (板离线：仅写脚本/文档/自检/证据，未发任何 robotctl 真机动作)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

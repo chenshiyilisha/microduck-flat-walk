@@ -1,0 +1,86 @@
+{
+  "kind": "catchup_consolidation_20261215",
+  "date": "2026-12-15",
+  "collected_at": "2026-12-15T09:32:20+08:00",
+  "trigger": "用户问'这几天没整理的都整理进去了?' + '请继续完成未完成的任务'",
+  "audit_scope": "盘点 12-13/12-14/12-15 全部产出 vs 六形态固化体系",
+  "audit_result": {
+    "12-13_12-14": "已规范固化(台账102工具/门禁3404判据/各SSOT文档齐全/一次性_tmp探针按先例不进台账)",
+    "12-15_flat_stand_sop": "上轮已六形态齐(脚本/台账/CLI34/MCP26/Skill/知识库/门禁)",
+    "gap_found": [
+      "12-15 四个一手根因订正(tilt88语义/init开环/卡关节定位/fanhao交叉验证)无独立SSOT文档,只在证据JSON+memory日志",
+      "台账触发词不覆盖 tilt88/开环/卡关节/髋, --find 三查询0命中",
+      "init-stall-localization-20261215.json 留有过时措辞(独立joints字段/robot.joints)与一手订正矛盾"
+    ]
+  },
+  "fixes": {
+    "SSOT_doc": {
+      "path": "docs/active/microduck-init卡住与tilt88一手根因订正链-2026-12-15.md",
+      "sha256_16": "8c4bbd32a7f3ef2e",
+      "sections": 5,
+      "covers": [
+        "tilt公式acos(-z/||g||)+单测/MJE拦截主因与tilt附带的短路链",
+        "CLI init=io.interpolate_to开环20ms不读反馈/homed仅计时",
+        "mje算法排除mouth id34/契约HOME表/定量收窄右髋16.66左髋15.95/精确UNVERIFIED",
+        "fanhao四命中(膝盖5-9度/前倾17度/HOME被拒temporaryPD/髋横滚0.2-6.9度)+板状态佐证",
+        "四证据JSON索引+三条UNVERIFIED边界"
+      ]
+    },
+    "evidence_json_correction": {
+      "path": "evidence/init-stall-localization-20261215.json",
+      "fixes": [
+        "独立RPC字段/robot.joints -> result.native.joints[] 非独立RPC",
+        "next_online_test补 degrees()换算与goal串口reg42受限",
+        "corrections加第4条订正记录"
+      ],
+      "json_valid": true
+    },
+    "retrieval": {
+      "registry_triggers_added": [
+        "tilt88",
+        "侧躺",
+        "开环",
+        "卡关节",
+        "mje16.57",
+        "关节没跟到",
+        "膝盖被压弯",
+        "HOME被拒",
+        "根因订正",
+        "髋没跟到"
+      ],
+      "note_added": "右髋pitch16.66/左髋15.95 + 根因SSOT指针",
+      "cli_selftest": "34/34 -> 37/37 (加 find tilt88/init开环/卡关节髋 三用例)",
+      "mcp_selftest": "26/26 不变",
+      "find_verified": {
+        "tilt88 侧躺": 1,
+        "init 开环": 1,
+        "卡关节 髋": 1,
+        "膝盖被压弯": 1,
+        "髋没跟到": 1
+      },
+      "skill_updated": [
+        "frontmatter触发词+9",
+        "selftest34->37",
+        "知识库入口2篇->3篇(加根因订正链)",
+        "tools.md表格行触发词"
+      ],
+      "gate_anchor": "§4.61 CLI 34/34 -> 37/37 (工具数102锚点保持不变)"
+    }
+  },
+  "verification": {
+    "cli": "37/37",
+    "mcp": "26/26",
+    "sop_selfcheck": "20/20",
+    "gate_consistency": "REGISTRY_GATE_CONSISTENCY_OK tools=102 gate_anchor=102 findings=0",
+    "entry_contract": "REGISTRY_ENTRY_CONTRACT_OK 6/6",
+    "full_gate": {
+      "rc": 0,
+      "verdict": "ALL_SELFTESTS_PASS",
+      "gate_fail_count": 0,
+      "detail": "10解析+29判据+15接线+静态守卫+3404工具判据+回填12文件",
+      "log": "evidence/selftest-all-20261215-catchup.log"
+    }
+  },
+  "board_actions": "ZERO (全程离线: 只写文档/改JSON/台账/CLI自检/Skill/门禁锚点; 未发任何robotctl真机动作)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

@@ -1,0 +1,116 @@
+{
+  "kind": "base_s11_settle",
+  "date": "2026-12-15",
+  "run_dir": "microduck-software/logs/rsl_rl/sympilot_base_s11_formal/2026-12-15_08-31-06_velocity",
+  "pilot": {
+    "ok": true,
+    "done_marker": true,
+    "rc": 0,
+    "final_ckpt": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_formal/2026-12-15_08-31-06_velocity//model_4999.pt",
+    "rc_records_total": 2,
+    "chosen_after_launch": true,
+    "launch_line_idx": 27
+  },
+  "ckpt": {
+    "ok": true,
+    "iters": [
+      3500,
+      4000,
+      4500,
+      4999
+    ],
+    "n_ckpt": 4,
+    "monotonic": true,
+    "last": 4999,
+    "onnx": [
+      "2026-12-15_08-31-06_velocity.onnx"
+    ]
+  },
+  "tensorboard": {
+    "ok": true,
+    "n_scalars": 46,
+    "series": {
+      "Train/mean_reward": {
+        "n": 1500,
+        "first": 1.060862,
+        "last": 74.393097,
+        "head_mean": 67.140938,
+        "tail_mean": 75.049571,
+        "max": 83.685432,
+        "min": 1.060862
+      },
+      "Train/mean_episode_length": {
+        "n": 1500,
+        "first": 12.346939,
+        "last": 846.440002,
+        "head_mean": 766.820757,
+        "tail_mean": 833.7597,
+        "max": 933.450012,
+        "min": 12.346939
+      },
+      "Episode_Termination/fell_over": {
+        "n": 1500,
+        "first": 0.0,
+        "last": 1.375,
+        "head_mean": 1.457639,
+        "tail_mean": 1.384028,
+        "max": 2.458333,
+        "min": 0.0
+      },
+      "Policy/mean_std": {
+        "n": 1500,
+        "first": 0.227067,
+        "last": 0.222261,
+        "head_mean": 0.225486,
+        "tail_mean": 0.221526,
+        "max": 0.232229,
+        "min": 0.213577
+      },
+      "Loss/value": {
+        "n": 1500,
+        "first": 0.04456,
+        "last": 0.148721,
+        "head_mean": 0.197251,
+        "tail_mean": 0.19852,
+        "max": 0.285846,
+        "min": 0.026127
+      },
+      "Episode_Reward/track_linear_velocity": {
+        "n": 1500,
+        "first": 0.013186,
+        "last": 1.099568,
+        "head_mean": 0.918869,
+        "tail_mean": 1.02881,
+        "max": 1.178428,
+        "min": 0.013186
+      }
+    }
+  },
+  "verdict_obj": {
+    "verdict": "BASE_S11_COMPLETED_CONVERGING",
+    "checks": {
+      "train_done_marker": true,
+      "train_rc_zero": true,
+      "ckpt_chain_nonempty": true,
+      "ckpt_monotonic": true,
+      "ckpt_reaches_5000": true,
+      "onnx_exported": true,
+      "tb_events_readable": true,
+      "reward_tail_not_collapsed": true,
+      "fell_over_nonincreasing": true,
+      "policy_std_not_collapsed": true
+    },
+    "passed": 10,
+    "total": 10,
+    "not_formed": [
+      "symmetry_effect",
+      "gain_delta",
+      "seed_variance",
+      "autonomous_stand",
+      "walk_readiness"
+    ],
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "board_actions": "ZERO",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

@@ -298,7 +298,10 @@ def do_rezero(tty, apply=False, require_hold=True, basis="pose"):
             if not (changed or already):
                 raise RuntimeError("OFFSET_UNCHANGED AND NOT_AT_TARGET")
             # 安全网 5：目标永远写**当前读数**，绝不写 target 值（写错也不会拉关节）。
-            write_u16(tty, pid, REG_GOAL, encode_mag(new_pos))
+            # 🔴 2026-12-14 根因修复：reg42 goal 一手量程 ±32767（registers.rs:150），
+            # 必须用 encode_mag_full。旧用 encode_mag（±2047，只给 reg31 offset 用）
+            # 会把 fold 目标 3071 clamp 成 2047（中立）→ 一上力右腿就被拉回伸直。
+            write_u16(tty, pid, REG_GOAL, encode_mag_full(new_pos))
             row["status"] = "PASS"
         except Exception as e:
             row["status"] = "FAIL"
@@ -311,7 +314,7 @@ def do_rezero(tty, apply=False, require_hold=True, basis="pose"):
             try:
                 p = query(tty, pid, REG_POS, 2)
                 if p:
-                    write_u16(tty, pid, REG_GOAL, encode_mag(signed_mag(p[0], p[1])))
+                    write_u16(tty, pid, REG_GOAL, encode_mag_full(signed_mag(p[0], p[1])))
                 if was_on:
                     write_u8(tty, pid, REG_TORQUE, 1)
             except Exception as e:
@@ -377,7 +380,7 @@ def do_rollback(tty, backup_file, apply=False):
         # 否则恢复偏移后开扭矩，舵机会朝旧 goal 甩。这里和 apply 的 finally 同口径。
         cur = query(tty, pid, REG_POS, 2)
         if cur:
-            write_u16(tty, pid, REG_GOAL, encode_mag(signed_mag(cur[0], cur[1])))
+            write_u16(tty, pid, REG_GOAL, encode_mag_full(signed_mag(cur[0], cur[1])))
         if was_on:
             write_u8(tty, pid, REG_TORQUE, 1)
         back = query(tty, pid, REG_OFFSET, 2)
@@ -495,11 +498,23 @@ def selfcheck():
     goal_prefix = "REG_" + "GOAL, "
     bad_writes = [goal_prefix + x for x in ("2048", "target)", "CALIB_TOL")]
     checks.append(("goal_current_pos_guard",
-                   "write_u16(tty, pid, REG_GOAL, encode_mag(new_pos))" in src and
+                   "write_u16(tty, pid, REG_GOAL, encode_mag_full(new_pos))" in src and
                    not any(bad in src for bad in bad_writes)))
     checks.append(("finally_cleanup_guard",
                    "finally:" in src and "REG_TORQUE, 1" in src and
-                   "REG_GOAL, encode_mag(signed_mag(p[0], p[1]))" in src))
+                   "REG_GOAL, encode_mag_full(signed_mag(p[0], p[1]))" in src))
+    # 🔴 2026-12-14 根因负对照：reg42 goal 量程 ±32767，fold 目标 3071 必须原样写。
+    # 旧版用 encode_mag（±2047）把它裁成 2047（中立）→ 一上力右腿被拉回伸直。
+    # 若有人把 goal 写回 encode_mag，这条 + 上面的守卫同时必红。
+    checks.append(("goal_full_range_no_clamp",
+                   encode_mag_full(3071) == 3071 and encode_mag(3071) == 2047 and
+                   signed_mag(encode_mag_full(3071) & 0xFF,
+                              encode_mag_full(3071) >> 8) == 3071))
+    # 字面量拆开构造，避免守卫扫到自己
+    bad_goal_call = "REG_GOAL, encode_" + "mag("
+    checks.append(("goal_no_encode_mag_raw_guard",
+                   bad_goal_call not in src and
+                   "REG_GOAL, encode_mag_full(" in src))
 
     # 🔴 2026-12-02 新负对照：静态字面量守卫抓不到「apply 循环 target 残留」
     # 和「was_on 恒 True」——这两条只在真跑 apply 时才显形。用一个假 TTY 跑
@@ -584,6 +599,11 @@ def selfcheck():
                        all(v == 0 for _, v in ft.torque_writes)))  # 校前关→不得写1
         checks.append(("apply_fold_negative_control",
                        got.get(22) != 2048 and got.get(12) != 2048))  # 若仍残留必红
+        # 🔴 2026-12-14 根因真跑负对照：12/13 fold 目标 3071 的 goal 写入必须保留
+        # 3071，不得被旧 encode_mag(±2047) 裁成 2047（=中立 → 上力把腿拉直）。
+        goal_vals = [v for (p, a, v) in ft.reg_writes if a == REG_GOAL]
+        checks.append(("apply_goal_full_range_3071",
+                       3071 in goal_vals and 2047 not in goal_vals))
         # 一手 server.py:699 finally release_speed：每颗收尾必须放开限速 41=0/46=3000
         acc_zero = {(p, v) for p, a, v in ft.reg_writes if a == REG_ACC}
         spd_max = {(p, v) for p, a, v in ft.reg_writes if a == REG_SPEED}
