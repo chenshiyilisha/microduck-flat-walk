@@ -768,7 +768,7 @@
       "access": "offline-network",
       "entry": "md_gh_fetch.py + md_official_fetch.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py probe",
-      "selftest": "两个脚本各 --selftest（12/12 + 15/15 脱网负对照）",
+      "selftest": "两个脚本各 --selftest（16/16 + 15/15 脱网负对照）",
       "common": {
         "探活官方源": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py probe [--json]",
         "怎么用官方源": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py how pip|npm|cargo|go|maven|node|pytorch|apt|git|docker|huggingface|all",
@@ -780,7 +780,7 @@
         "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_gh_fetch.py --selftest && $PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_official_fetch.py --selftest"
       },
       "evidence": ".workbuddy/evidence/official-fetch-probe-20261211.json",
-      "note": "根因=github.com 主域 TLS 握手被切(schannel failed to receive handshake; openssl 也 unexpected eof; socks5h 同挂)，代理 CONNECT 本身 200/ALPN 成功→非'代理不稳定'。绕行：codeload.github.com 整仓 tarball(实测 540MB/1405文件110s下完,断点续传-C -可用)、raw.githubusercontent.com 单文件、ssh.github.com:443 TCP OPEN；api.github.com contents 403(未认证60/h配额)。官方源实测通:pypi/npm/crates/maven/node/pytorch/debian(404=域名通)、gh-objects(404)；不通(000):huggingface/docker hub/proxy.golang.org。pip/npm/cargo 原生读 HTTP(S)_PROXY+NO_PROXY 环境变量(一手文档确认)→当前 26900 代理下直连官方源即可,无需清华/阿里镜像。git 是特例必须走 codeload/raw。边界:只解决拿源码/依赖,不解决 git push 写操作;探活是时刻快照会抖动;不改系统代理/路由/镜像配置"
+      "note": "根因=github.com 主域 TLS 握手被切(schannel failed to receive handshake; openssl 也 unexpected eof; socks5h 同挂)，代理 CONNECT 本身 200/ALPN 成功→非'代理不稳定'。绕行：codeload.github.com 整仓 tarball(实测 540MB/1405文件110s下完;2026-12-15 一手纠正:codeload 动态 tarball 实测拒绝 byte ranges,curl -C - 续传半截包必失败(curl:33),已改为 gzip -t 验真+残缺整包重下,16/16 自检含404/截断负对照)、raw.githubusercontent.com 单文件、ssh.github.com:443 TCP OPEN；api.github.com contents 403(未认证60/h配额)。官方源实测通:pypi/npm/crates/maven/node/pytorch/debian(404=域名通)、gh-objects(404)；不通(000):huggingface/docker hub/proxy.golang.org。pip/npm/cargo 原生读 HTTP(S)_PROXY+NO_PROXY 环境变量(一手文档确认)→当前 26900 代理下直连官方源即可,无需清华/阿里镜像。git 是特例必须走 codeload/raw。边界:只解决拿源码/依赖,不解决 git push 写操作;探活是时刻快照会抖动;不改系统代理/路由/镜像配置"
     },
     {
       "id": "onnx-loadgate",

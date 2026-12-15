@@ -121,26 +121,45 @@ def ssh_clone_cmd(owner_repo: str) -> str:
             f"git clone git@github.com:{owner_repo}.git")
 
 
+def tarball_usable(tgz: Path) -> bool:
+    """完整 gzip tarball 才复用；半截流 / 404 文本必须重下。
+    一手教训 2026-12-15：codeload 动态 tarball 实测拒绝 byte ranges
+    (curl: 33 HTTP server does not seem to support byte ranges)，
+    '-C -' 续传半截包必然卡死，故改成 gzip -t 验真 + 整包重下。
+    """
+    try:
+        if not tgz.exists() or tgz.stat().st_size < 1024:
+            return False
+        return subprocess.run(["gzip", "-t", str(tgz)],
+                              capture_output=True).returncode == 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def do_repo(owner_repo: str, branch: str = "main", out_dir: Path | None = None) -> dict:
-    """整仓 tarball 断点续传 + 解压到 .upstream/<repo>。返回结构化结果。"""
+    """整仓 tarball 下载 + 解压到 .upstream/<repo>；完整包复用，残缺包重下。"""
     dest_dir = out_dir or UPSTREAM
     dest_dir.mkdir(parents=True, exist_ok=True)
     repo_name = owner_repo.split("/")[-1]
     tgz = dest_dir / f"_gh_{repo_name}_{branch}.tar.gz"
     url = repo_url(owner_repo, branch)
-    try:
-        p = subprocess.run(
-            ["curl", "-sSL", "-C", "-", "--retry", "5", "--retry-all-errors",
-             "--retry-delay", "2", "--max-time", "600", "-o", str(tgz),
-             "-w", "%{http_code}", url],
-            capture_output=True, text=True, timeout=630,
-        )
-    except Exception as e:  # noqa: BLE001
-        return {"ok": False, "url": url, "err": str(e)[:160]}
-    code = p.stdout.strip()
-    if p.returncode != 0 or not code.startswith("2"):
-        return {"ok": False, "url": url, "http": code,
-                "err": (p.stderr or "").strip()[:160]}
+    if tarball_usable(tgz):
+        code = "reuse"
+    else:
+        tgz.unlink(missing_ok=True)
+        try:
+            p = subprocess.run(
+                ["curl", "-sSL", "--retry", "5", "--retry-all-errors",
+                 "--retry-delay", "2", "--max-time", "600", "-o", str(tgz),
+                 "-w", "%{http_code}", url],
+                capture_output=True, text=True, timeout=630,
+            )
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "url": url, "err": str(e)[:160]}
+        code = p.stdout.strip()
+        if p.returncode != 0 or not code.startswith("2") or not tarball_usable(tgz):
+            return {"ok": False, "url": url, "http": code,
+                    "err": (p.stderr or "").strip()[:160]}
     # 解压并规范目录名 <repo>-<branch> -> <repo>
     unpack = subprocess.run(["tar", "-xzf", str(tgz), "-C", str(dest_dir)],
                             capture_output=True, text=True)
@@ -201,6 +220,19 @@ def selftest() -> int:
     add("probe verdict 可解析", r["verdict"] in ("GH_FETCH_OK", "GH_FETCH_SSH_ONLY", "GH_FETCH_DEGRADED"))
     add("probe 含 4 入口", set(r["probes"]) == set(PROBE_TARGETS))
     add("probe 给结论字段", "conclusion" in r and "avoid" in r)
+    # tarball 验真（脱网，负对照）：残缺/404/截断必拒，完整 gzip 必收
+    import gzip as _gz, tempfile as _tf
+    with _tf.TemporaryDirectory() as _d:
+        _p = Path(_d)
+        add("tarball 不存在必拒", not tarball_usable(_p / "none.tar.gz"))
+        _e = _p / "404.tar.gz"; _e.write_bytes(b"404: Not Found")
+        add("tarball 404文本必拒", not tarball_usable(_e))
+        import os as _os
+        _blob = _os.urandom(4096)  # 不可压缩，确保 gzip 后仍 >1024 字节阈值
+        _t = _p / "trunc.tar.gz"; _t.write_bytes(_gz.compress(_blob)[:600])
+        add("tarball 截断gzip必拒", not tarball_usable(_t))
+        _g = _p / "good.tar.gz"; _g.write_bytes(_gz.compress(_blob))
+        add("tarball 完整gzip必收", tarball_usable(_g))
 
     npass = sum(1 for _, p in checks if p)
     print(f"[gh-fetch selftest] {npass}/{len(checks)}")
