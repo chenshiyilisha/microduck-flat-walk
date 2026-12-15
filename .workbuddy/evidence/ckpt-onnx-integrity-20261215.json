@@ -1,0 +1,100 @@
+{
+  "kind": "ckpt_onnx_integrity",
+  "date": "2026-12-15",
+  "facts": {
+    "ok": true,
+    "run_dir": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_formal/2026-12-15_08-31-06_velocity",
+    "ckpts": [
+      {
+        "name": "model_3500.pt",
+        "iter": 3500,
+        "n_params": 197971,
+        "nan": 0,
+        "inf": 0,
+        "l2_delta_prev": null
+      },
+      {
+        "name": "model_4000.pt",
+        "iter": 4000,
+        "n_params": 197971,
+        "nan": 0,
+        "inf": 0,
+        "l2_delta_prev": 11.969632
+      },
+      {
+        "name": "model_4500.pt",
+        "iter": 4500,
+        "n_params": 197971,
+        "nan": 0,
+        "inf": 0,
+        "l2_delta_prev": 12.152917
+      },
+      {
+        "name": "model_4999.pt",
+        "iter": 4999,
+        "n_params": 197971,
+        "nan": 0,
+        "inf": 0,
+        "l2_delta_prev": 12.100697
+      }
+    ],
+    "onnx": {
+      "file": "2026-12-15_08-31-06_velocity.onnx",
+      "loadable": true,
+      "in_shape": [
+        1,
+        61
+      ],
+      "out_shape": [
+        1,
+        14
+      ],
+      "infer_finite": true,
+      "infer_abs_max_zero_obs": 1.531949,
+      "tail_op": "Gemm",
+      "has_bounded_tail": false,
+      "unbounded_label": "UNVERIFIED_NO_TANH_BOUND",
+      "joint_names_count": 14,
+      "has_mouth_joint": false,
+      "command_names": "twist,head_pose,body_pose",
+      "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command",
+      "n_compared": 9,
+      "matched_final": 9,
+      "final_ckpt": "model_4999.pt",
+      "final_max_absdiff": 0.0,
+      "best_other_ckpt": "model_4500.pt",
+      "best_other_max_absdiff": 0.27904719,
+      "per_ckpt_max_absdiff": {
+        "model_3500.pt": 0.61958283,
+        "model_4000.pt": 0.50535116,
+        "model_4500.pt": 0.27904719,
+        "model_4999.pt": 0.0
+      }
+    }
+  },
+  "verdict_obj": {
+    "verdict": "CKPT_ONNX_INTEGRITY_OK",
+    "checks": {
+      "facts_readable": true,
+      "ckpt_count": true,
+      "ckpt_params_consistent": true,
+      "ckpt_no_nan_inf": true,
+      "ckpt_iter_monotonic": true,
+      "ckpt_weights_updated": true,
+      "onnx_loadable": true,
+      "onnx_infer_finite": true,
+      "onnx_legacy_shape": true,
+      "onnx_final_exact_match": true,
+      "onnx_not_intermediate": true,
+      "onnx_legacy_metadata": true,
+      "onnx_unbounded_labeled": true,
+      "ship_not_shipped": true
+    },
+    "passed": 14,
+    "total": 14,
+    "boundary": "产物健康+导出闭环≠可上线; onnx末层无Tanh输出数学无界只记UNVERIFIED, 不推实机",
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "board_actions": "ZERO",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

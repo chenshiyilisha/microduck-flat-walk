@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 107 tools（2026-12-15 续27：新增 fullscale-trend-audit，106→107）；
+# 真查询：台账 --list 必须含 108 tools（2026-12-15 续28：新增 ckpt-onnx-integrity，107→108）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 28/28 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '107 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 47/47 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 29/29 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '108 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3044,6 +3044,27 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 16))
 fi
 rm -f "$HERE"/_selftest_fst.log "$HERE"/_fst_audit_console.log
+
+echo "===== 4.144 base s11 续训产物健康+导出闭环（selftest 12 + 真判 14 = 26）====="
+CKI="$HERE/../microduck-training/md_ckpt_onnx_integrity_judge.py"
+CKI_RUN="E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_formal/2026-12-15_08-31-06_velocity"
+# 2026-12-15 续28：ckpt无nan/inf且权重确更新; onnx逐张量精确匹配最终ckpt非中间; 无界只标UNVERIFIED。
+"$PY" -u "$CKI" --selfcheck > "$HERE/_selftest_cki.log" 2>&1; cki_self_rc=$?
+"$PY" -u "$CKI" --run-dir "$CKI_RUN" --out "$CLI_ROOT/.workbuddy/evidence/ckpt-onnx-integrity-20261215.json" \
+  > "$HERE/_cki_audit_console.log" 2>&1; cki_audit_rc=$?
+if [ "$cki_self_rc" -ne 0 ] || ! grep -q 'SELFCHECK 12/12 ALL_PASS' "$HERE/_selftest_cki.log" || \
+   [ "$cki_audit_rc" -ne 0 ] || \
+   ! grep -q 'CKPT_ONNX_INTEGRITY_OK (14/14)' "$HERE/_cki_audit_console.log" || \
+   ! grep -q '"verdict": "CKPT_ONNX_INTEGRITY_OK"' "$CLI_ROOT/.workbuddy/evidence/ckpt-onnx-integrity-20261215.json" || \
+   ! grep -q 'onnx_final_exact_match' "$CLI_ROOT/.workbuddy/evidence/ckpt-onnx-integrity-20261215.json" || \
+   ! grep -q 'UNVERIFIED_NO_TANH_BOUND' "$CLI_ROOT/.workbuddy/evidence/ckpt-onnx-integrity-20261215.json"; then
+  echo "CKPT_ONNX_INTEGRITY_GATE_FAIL self=$cki_self_rc audit=$cki_audit_rc"
+  cat "$HERE"/_selftest_cki.log "$HERE"/_cki_audit_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 26))
+fi
+rm -f "$HERE"/_selftest_cki.log "$HERE"/_cki_audit_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

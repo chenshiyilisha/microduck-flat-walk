@@ -227,6 +227,8 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "四份证据 口径一致性"}}})["result"]["content"][0]["text"])
     add("find_fullscale_trend_via_mcp", "fullscale-trend-audit" in dispatch({"method": "tools/call", "id": 22,
         "params": {"name": "toolbox_find", "arguments": {"kw": "全标量趋势 课程冻结"}}})["result"]["content"][0]["text"])
+    add("find_ckpt_onnx_via_mcp", "ckpt-onnx-integrity" in dispatch({"method": "tools/call", "id": 23,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "续训产物 onnx闭环"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and

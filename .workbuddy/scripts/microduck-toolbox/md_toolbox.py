@@ -126,6 +126,9 @@ def selftest() -> int:
     # 2026-12-15 续26：全标量趋势审计（课程冻结/同配方）
     add("find_fullscale_trend", any(t["id"] == "fullscale-trend-audit" for t in find_tools(reg, "全标量趋势")))
     add("find_curriculum_frozen", any(t["id"] == "fullscale-trend-audit" for t in find_tools(reg, "课程冻结 同配方续训")))
+    # 2026-12-15 续28：续训产物健康 + 导出闭环
+    add("find_ckpt_onnx_integrity", any(t["id"] == "ckpt-onnx-integrity" for t in find_tools(reg, "续训产物健康")))
+    add("find_onnx_export_closure", any(t["id"] == "ckpt-onnx-integrity" for t in find_tools(reg, "onnx闭环")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
     add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))

@@ -2752,12 +2752,38 @@
       },
       "evidence": ".workbuddy/evidence/fullscale-trend-20261215.json",
       "note": "2026-12-15 base s11续训(model_3500→4999)全46标量一手审计: 7项Curriculum(standing_envs0.25/head_pose_range1.4等)在1500 iters全程min==max ⇒ 同配方续训(铁律#2)机器证据; reward三分量(mean_reward 67.1→75.0/track_linear_velocity0.919→1.029/upright1.296→1.413)尾段不塌与结算器交叉验证. 训练内信号(error_vel_yaw+0.158/action_rate_l2惩罚增大/entropy-0.265)只记录为UNVERIFIED_TRAINING_INTERNAL不参与verdict不推实机(项目口径:训练内twist有delay lag,部署侧为准). 真判FULLSCALE_TREND_PROFILED 9/9,自检7/7含课程漂移/标签缺失/reward塌缩/观察项升格PASS/tb不可读负对照. 全程离线零板零训练,ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "ckpt-onnx-integrity",
+      "dir": ".workbuddy/scripts/microduck-training",
+      "name": "base s11 续训产物健康+导出闭环(ckpt无nan且权重确更新+onnx逐张量精确匹配最终ckpt非中间)",
+      "triggers": [
+        "续训产物健康",
+        "onnx对应哪个ckpt",
+        "权重有没有nan",
+        "导出是不是最新的",
+        "训练产物能用吗",
+        "ckpt更新了吗",
+        "onnx闭环",
+        "模型导出闭环",
+        "Legacy14关节onnx"
+      ],
+      "access": "offline",
+      "entry": "md_ckpt_onnx_integrity_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_ckpt_onnx_integrity_judge.py --run-dir $RUN --out $ROOT/.workbuddy/evidence/ckpt-onnx-integrity-20261215.json",
+      "selftest": "--selfcheck  (12/12, 含11负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_ckpt_onnx_integrity_judge.py --selfcheck",
+        "审计": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_ckpt_onnx_integrity_judge.py --run-dir $RUN --out $ROOT/.workbuddy/evidence/ckpt-onnx-integrity-20261215.json"
+      },
+      "evidence": ".workbuddy/evidence/ckpt-onnx-integrity-20261215.json",
+      "note": "2026-12-15 base s11续训产物健康+导出闭环纯离线判据: 4个ckpt actor参数量197971一致/nan=inf=0/iter3500→4999单调/相邻L2Δ≈12确在更新; onnx[1,61]→[1,14]Legacy家族(14关节无mouth,cmd=twist/head_pose/body_pose), ORT零obs推理finite abs_max1.53, 末层Gemm无Tanh输出数学无界只记UNVERIFIED_NO_TANH_BOUND; 关键闭环=onnx initializer逐张量精确匹配model_4999(9/9 maxdiff=0)且与3500/4000/4500明显不同(best_other 4500=0.279) ⇒最终导出对应最终权重非中间ckpt. 真判CKPT_ONNX_INTEGRITY_OK 14/14,自检12/12含nan/inf/iter不单调/权不更新/推理nan/onnx非最终/onnx匹配中间/家族形状错/mouth/有界误标负对照. 产物健康≠可上线, ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3438,
+    "tool_criteria_current": 3464,
     "last_pass": "2026-12-15"
   },
   "common": {}
