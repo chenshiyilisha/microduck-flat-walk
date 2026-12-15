@@ -293,3 +293,38 @@ _边界：**离线/源码/商品页 ≠ 实机验收**；陆吾硬件/几何/ID/
 xgoduck 真机表现是它那套硬件的证据，不是本项目可走/可站的证据；2047/低电阈值/delay 数值禁照搬；本项目 robotd 单进程 + Safety clamp 非缺功能。本轮只读本地 clone，零板写零 intent，`ship_verdict=NOT_SHIPPABLE` 不变。
 
 固化：判据 `md_xgoduck_control_stack_judge.py`（13/13 自检含 10 负对照、真判 `XGODUCK_CONTROL_STACK_CONTRAST_OK`）+ 证据 `xgoduck-control-stack-20261215.json`，接门禁 §4.148。★踩坑：selfcheck fixture 简化措辞（`Microduck` 大小写、`before arming` 措辞）曾致自检绿真判红，改为逐字照抄真源后才全绿——与 `judge_battery_json`/§9 同型教训（fixture 必须与真判逐字语义一致）。
+
+## 11. 追加：XGO-Duck 量产安全恢复/避障对照（2026-12-15「继续查资料」第二击）
+
+用户再令"继续查资料"。承接 §10 控制栈，本轮深挖 `xgoduck_runtime_arduino@6186a14` 的**安全恢复与避障一手源码**，对位本项目物理安全待拍板项。核心纪律仍是：**方向可参考、数值禁照搬、不声称本项目可走/可站/可听懂**。五层判定如下（全部从本地 clone 文件文本真实提取，非硬编码结论）：
+
+### 11.1 L1 跌倒恢复状态机 = ARCH_REFERENCE_NOT_PORTABLE
+
+一手 `recovery.py`：pitch>55° 或 roll>35° 持续 0.15s → `getup`；angle<15° 持续 1.0s → `walk`；无效/非有限重力 `invalidate()`。分俯仰/侧倾双轴阈值 + 时间确认 + 状态机回读。
+**对本项目**：训练侧摔倒口径是 70°（部署侧 55° 属另一硬件线一手值）；本项目 12s PASS/30s 跌倒 ⇒ NOT_SHIPPABLE。恢复策略可参考，55/35/0.15s 禁照搬。
+
+### 11.2 L2 堵转/过流恢复 = SAFETY_DIRECTION_NOT_THRESHOLD
+
+一手 `stall_recovery.py`：**三通道**——Channel A 锁转确认（overcurrent + 角误差>12° + 滤波速度≤9deg/s + 角度不漂移，持续 60s）、Channel B 累积过流热漏桶（65s，且能抓<12° 静态过载）、Channel C 硬件硬故障（过heat 0x04/电压 0x01，0.8s）；按活动分档（`walk/sit/pick/getup` 有 60s 阈值，`dynamic` 不触发纯0x08锁转，`roller` 仅热阈值）；漏桶 `cool_us=dt_us//2` 冷却；**嘴索引豁免**（"Mouth gripping an object must never unload the legs and collapse the duck"）。
+**对本项目**：F02/F03 过温阈值带载实测未做、PATH_3 kp8 已到物理天花板/瓶颈在执行器层。"三通道 + 分档 + 关键索引豁免"是安全架构参考，60/65/0.8s 及 12°/9deg/s 禁照搬。
+
+### 11.3 L3 桥接恢复 = DIAGNOSTIC_LADDER_REFERENCE
+
+一手 `bridge_recovery.py` + `controller.py`：`bridge_stall()` 返回 `command echo` vs `state feedback` **双 lane**；恢复线程（daemon、控制环外）先 `probe_stm32()`——STM32 不通就等 MCU 路由；命令 stall **不重连**（等固件修路由）、只有 state feedback stall 才 `disconnect`+重连并 re-declare handlers；2s 去重。
+**对本项目**：历史 218 条 reg40 SyncRead 超时（rx_bytes=0）物理根因 UNVERIFIED、socket `/run/{robotd,configd,media}.sock`。分层诊断阶梯可参考，不推断本项目超时根因。
+
+### 11.4 L4 AEC 自唤醒防护 = DEPTH_NOT_AVAILABLE
+
+一手 6 文件：`capture_channels.py` 顶端注释"Select a mono near-end signal before AEC; never sum uncalibrated microphones"；`audio_devices.py::aec_playback_transform` "Reserve speaker headroom only during real full-duplex AEC capture"；`voice_config.py` `enable_aec=True`/`aec_output_headroom_db=12`；`voice_process.py` `aec_ref_delay_ms=600`/`prebuffer_ms=360`/`wakeword interrupt_playback=True`；`application.py` DTLN 2.2s ring 跨 barge-in、端侧 AEC 后给服务端 `timestamp 恒为 0` 防重复消回声、库不可用退回播放期关麦、`wake_echo_cancel=False`；`wakeword_manager.py` 共享 codec 60ms after-AEC 帧经 `feed_pcm`；`dtln_aec.c` 纯 C DTLN-AEC 128。
+**对本项目**：wake-greet 是纯软件问候（非真听懂）、ALSA dsnoop、sherpa-onnx 编译链可行但"听懂唤醒词"未验证。量产防护深度远高于本项目当前形态，但**不判本项目缺功能**——是不同落地阶段；12dB/600ms/2.2s 禁照搬。
+
+### 11.5 L5 ToF 前向避障 = SAME_GUARD_DIFFERENT_SENSOR
+
+一手 `forward_avoidance.py` + `docs/forward-avoidance.md`：缓存只读（"No hardware I/O in policy/control calls"）、`enabled=False` 默认关、`stop_mm=100`/`slow_mm=150`/`clear_margin_mm=50`/`max_age_ms=600`/`min_valid_zones=3`；文档明写"工具接受/排队成功不等于实际姿态或位移已经完成"、ToF 5Hz 双缓存带帧号/帧龄"不冒充同步采样或新触发测量"、语音 MCP 独立低上限 0.1 最高 0.15 m/s。
+**对本项目**：i2c-3 0x29 ToF 在位、`accepted≠物理动作` 铁律、部署下限 0.15 m/s。门控思路一致，传感器与阈值不同。
+
+### 11.6 诚实边界与固化
+
+xgoduck 真机表现是它那套硬件的证据，不是本项目可走/可站/可听懂的证据；55/35°/0.15s、60/65/0.8s、12dB、100/150/600mm 均为另一硬件线一手值，禁照搬；wake-greet 是纯软件问候非真听懂，可编译≠听懂。本轮只读本地 clone，零板写零 intent 零 torque，`ship_verdict=NOT_SHIPPABLE` 不变。
+
+固化：判据 `md_xgoduck_safety_recovery_judge.py`（39/39 自检含 31 负对照 + 真源逐字锚在位 + 阈值解析、真判 `XGODUCK_SAFETY_RECOVERY_CONTRAST_OK`）+ 证据 `xgoduck-safety-recovery-20261215.json`，接门禁 §4.149。★抗假绿加固：所有锚 = 真源码逐字子串，selfcheck 直接读真文件逐条断言在位（措辞漂移立红），不再用简化 fixture 喂 verdict——这是继 `judge_battery_json`/§9 wake_weights/§10 control_stack 后第三次同型教训后的结构性加固。

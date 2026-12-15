@@ -2879,13 +2879,40 @@
         "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_control_stack_judge.py"
       },
       "evidence": ".workbuddy/evidence/xgoduck-control-stack-20261215.json",
-      "note": "2026-12-15续查资料: xgoduck_rl@a4c78aa+xgoduck_runtime_arduino@6186a14一手源码, 对位本项目PATH_3执行器瓶颈/零位掉电痛点. 四层分层判定: L1分层控制(HOST 50Hz ONNX+MCU STM32 100Hz总线,MCU不等Linux/late cycle skipped/no queued backlog/240B快照)=DIFFERENT_NOT_MISSING(本项目robotd单进程50Hz+Safety clamp非缺功能); L2零位(硬件中心存舵机encoder_center=2047,legacy zero_pos.json不再应用,非默认旧零位before arming须acknowledged)=ENHANCEMENT_DIRECTION_ONLY(方向可借鉴:零位存非易失/硬件; 2047是另一舵机线定值禁照搬; 对位本项目样机指纹2281/2176/1372/1599+reg55不保存+掉电丢B23); L3执行器(HLS1910 BAM电压+反电动势,max_velocity=100关固件goal-slew,kp_fw=5,kp_fw=5匹配真实Feetech P,delay 0-6步@5ms=0-30ms,±1.5°齿轮游隙,README明写not the MicroDuck XL330)=ARCH_REFERENCE_NOT_PORTABLE(型号不同不可移植; 对位PATH_3 kp8物理天花板/瓶颈在执行器层); L4分级低电+降级(6900mV/10s充电提醒+6600mV/5s低电+7600mV/2s重装+150ms反馈超时保扭矩非断力+1s Bridge stall+IMU全零10样本释放扭矩)=SAME_IDEA_DIFFERENT_THRESHOLD(本项目7.00/7.16V+60s+deadman500ms只零twist). 阈值/2047/delay均另一硬件线(UNO Q)一手值仅工程参考. 自检13/13真判XGODUCK_CONTROL_STACK_CONTRAST_OK. ★踩坑: selfcheck fixture简化措辞致假绿(Microduck大小写/before arming措辞), 改为逐字照抄真源后真判才绿, 同judge_battery_json教训. 全程只读本地clone零板写零intent, ship_verdict=NOT_SHIPPABLE"
+      "note": "2026-12-15续查资料: xgoduck_rl@a4c78aa+xgoduck_runtime_arduino@6186a14一手源码, 对位本项目PATH_3执行器瓶颈/零位掉电痛点. 四层分层判定: L1分层控制(HOST 50Hz ONNX+MCU STM32 100Hz总线,MCU不等Linux/late cycle skipped/no queued backlog/240B快照)=DIFFERENT_NOT_MISSING(本项目robotd单进程50Hz+Safety clamp非缺功能); L2零位(硬件中心存舵机encoder_center=2047,legacy zero_pos.json不再应用,非默认旧零位before arming须acknowledged)=ENHANCEMENT_DIRECTION_ONLY(方向可借鉴:零位存非易失/硬件; 2047是另一舵机线定值禁照搬; 对位本项目样机指纹2281/2176/1372/1599+reg55不保存+掉电丢B23); L3执行器(HLS1910 BAM电压+反电动势,max_velocity=100关固件goal-slew,kp_fw=5匹配真实Feetech P,delay 0-6步@5ms=0-30ms,±1.5°齿轮游隙,README明写not the MicroDuck XL330)=ARCH_REFERENCE_NOT_PORTABLE(型号不同不可移植; 对位PATH_3 kp8物理天花板/瓶颈在执行器层); L4分级低电+降级(6900mV/10s充电提醒+6600mV/5s低电+7600mV/2s重装+150ms反馈超时保扭矩非断力+1s Bridge stall+IMU全零10样本释放扭矩)=SAME_IDEA_DIFFERENT_THRESHOLD(本项目7.00/7.16V+60s+deadman500ms只零twist). 阈值/2047/delay均另一硬件线(UNO Q)一手值仅工程参考. 自检13/13真判XGODUCK_CONTROL_STACK_CONTRAST_OK. ★踩坑: selfcheck fixture简化措辞致假绿(Microduck大小写/before arming措辞), 改为逐字照抄真源后真判才绿, 同judge_battery_json教训. 全程只读本地clone零板写零intent, ship_verdict=NOT_SHIPPABLE"
+    },
+    {
+      "id": "xgoduck-safety-recovery",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "XGO-Duck量产安全恢复/避障对照判据(跌倒恢复/堵转过流三通道/桥接双lane/AEC自唤醒/ToF避障, 纯离线只读clone)",
+      "triggers": [
+        "xgoduck 安全恢复",
+        "跌倒恢复 状态机",
+        "堵转 过流 对照",
+        "桥接恢复 双lane",
+        "AEC 自唤醒 对照",
+        "自唤醒 回声防护",
+        "ToF 前向避障",
+        "量产安全 对照",
+        "getup 恢复策略",
+        "锁转 过流 漏桶"
+      ],
+      "access": "offline",
+      "entry": "md_xgoduck_safety_recovery_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_safety_recovery_judge.py",
+      "selftest": "--selfcheck  (39/39, 含31负对照+真源逐字锚在位+阈值解析)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_safety_recovery_judge.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_xgoduck_safety_recovery_judge.py"
+      },
+      "evidence": ".workbuddy/evidence/xgoduck-safety-recovery-20261215.json",
+      "note": "2026-12-15续查资料第二击: xgoduck_runtime_arduino@6186a14一手源码, 对位本项目物理安全待拍板项. 五层判定: L1跌倒恢复(recovery.py pitch>55°或roll>35°持续0.15s→getup,angle<15°持续1.0s→walk,无效/非有限重力invalidate)=ARCH_REFERENCE_NOT_PORTABLE(本项目训练摔倒口径70°/部署55°另一硬件线,12sPASS/30s跌倒NOT_SHIPPABLE); L2堵转过流(stall_recovery.py三通道A锁转60s/B热漏桶65s/C硬故障0.8s+按活动分档dynamic不触发/roller仅热阈值+漏桶dt/2冷却+嘴索引豁免防夹物卸腿力)=SAFETY_DIRECTION_NOT_THRESHOLD(对位F02/F03过温带载未实测+PATH_3执行器瓶颈); L3桥接恢复(bridge_recovery.py command echo vs state feedback双lane+先探STM32+只在state stall重连+2s去重+daemon线程控制环外)=DIAGNOSTIC_LADDER_REFERENCE(对位历史218条reg40超时根因UNVERIFIED); L4 AEC自唤醒(capture_channels单近端不叠加未校准麦+audio_devices全双工才预留headroom12dB+aec_ref_delay_ms600/prebuffer360+DTLN2.2s ring跨barge-in+端侧AEC后timestamp=0服务端不重复+库不可用退回播放期关麦+共享PCM feed_pcm)=DEPTH_NOT_AVAILABLE(对位本项目wake-greet纯软件问候非真听懂+ALSA dsnoop+sherpa-onnx编译可行听懂未验证); L5 ToF避障(forward_avoidance.py缓存只读/控制环零硬件IO/enabled=False默认关/stop100/slow150/age600/至少3区+文档accepted≠物理动作/ToF5Hz双缓存不冒充同步/语音MCP独立低上限0.1最高0.15m/s)=SAME_GUARD_DIFFERENT_SENSOR(对位本项目i2c-3 0x29 ToF在位+accepted≠物理动作铁律+部署下限0.15). ★抗假绿加固: 所有锚=真源码逐字子串, selfcheck直接读真文件逐条断言在位(措辞漂移立红), 不再用简化fixture喂verdict——第三次同型教训后加固. 自检39/39真判XGODUCK_SAFETY_RECOVERY_CONTRAST_OK. 全程只读本地clone零板写零intent零torque, ship_verdict=NOT_SHIPPABLE"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3544,
+    "tool_criteria_current": 3612,
     "last_pass": "2026-12-15"
   },
   "common": {}

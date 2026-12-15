@@ -237,6 +237,8 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "量产KWS对照 唤醒模型许可证"}}})["result"]["content"][0]["text"])
     add("find_xgoduck_control_stack_via_mcp", "xgoduck-control-stack" in dispatch({"method": "tools/call", "id": 27,
         "params": {"name": "toolbox_find", "arguments": {"kw": "量产控制架构 硬件零位 执行器瓶颈 对照"}}})["result"]["content"][0]["text"])
+    add("find_xgoduck_safety_recovery_via_mcp", "xgoduck-safety-recovery" in dispatch({"method": "tools/call", "id": 28,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "跌倒恢复 堵转过流 AEC自唤醒 ToF避障 对照"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and
