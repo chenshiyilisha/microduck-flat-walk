@@ -190,3 +190,46 @@ _边界：**离线/源码/商品页 ≠ 实机验收**；陆吾硬件/几何/ID/
 | 10 | `xgoduck_community/README.md` `bbe8f701…` + `examples/demo/duck-roller.md` | 四板块平台 / 轮足改装纳为官方板块 / "虚构演示无模型" |
 | 11 | `xgoduck_rl/README.md` `d73b90c6…` + `luwu_mjlab/README.md` `7397bc62…` | 几何惯量不同 / 13 任务 / 四足栈 mjlab 1.2.0 |
 | 12 | 本仓 `docs/active/microduck-开源复刻项目-参考价值-2026-11-09.md` §2、四源对照 §7、`microduck-Studio借鉴…2026-11-11.md` §0 | 划清已挖(10-09)/本轮新挖边界、避免重复记功 |
+
+---
+
+## 8. 追加：完整源码本地 clone 复核（2026-12-15）
+
+> 触发：用户"把 xgoduck 的项目拉到本地深入研究"。本轮从"联网 raw/API 抓 22 文件"升级到**完整浅 clone 三仓落地**，只读审计、零改动三仓源码、零板写、零 intent。本节只记**完整源码才拿得到、且修正/补充既有口径**的增量；§0–§7 结论不变。
+
+### 8.1 落盘锚点（可复核）
+
+| 仓 | commit sha | 分支 | 文件数 | 本地路径（gitignored，不入代码库） |
+|---|---|---|---|---|
+| `xgoduck_rl` | `a4c78aacd5eaa724cf246fe12d24bfe1e837fa50` | main | 294 | `.upstream/xgoduck_rl_src/` |
+| `xgoduck_hardware` | `082243a2bc5dbabfc5103d01311c696b5ea846b4` | master | 190 | `.upstream/xgoduck_hardware_ssh/` |
+| `xgoduck_runtime_arduino` | `6186a14d53d3c4631651c33c76942721df454c82` | master | 429 | `.upstream/xgoduck_runtime_arduino_ssh/` |
+
+**通道教训**：HTTP `codeload` 被代理限速（rl 10 分钟仅 5MB 且 gzip 验真失败）+ 拒绝 byte-range（`curl -C -` 半截包必卡死）；**GitHub SSH（22 端口）`git clone --depth 1` 可用且快**（rl 11s 下完 294 文件）。此前记的"代理 502 不能 clone"是 HTTP 通道结论，SSH 通道翻案。已固化：`md_gh_fetch.py` 整仓下载改 gzip 验真重下（selftest 16/16，commit `0cb8617`）。
+
+### 8.2 血缘订正：不是"完全不同线"，是"训练配方同源的 downstream"
+
+`xgoduck_rl/README.md` 原文（一手，commit `a4c78aa`）：*"This repository is a **downstream project based on microduck_rl** by Pollen Robotics… **The task code follows the MicroDuck recipes, but the robot does not**"*。
+
+⇒ 订正 §6 "陆吾与路①完全不同线、只借手法"的口径：**训练栈/任务配方同源**（同为 `mjlab_microduck` 包、`pollen-robotics/microduck_rl` downstream、mjlab+PPO+ONNX），**差异在植物与执行器**（XgoDuck MJCF/meshes；HLS1910 BAM `1910_m6.json` 而非 MicroDuck XL330）。硬件层（Arduino UNO Q + Feetech 1910 vs Radxa Zero 3W + HD1910）仍是不可移植的不同线——此结论不变。可借范围收窄为**同一训练栈内的工程实践**（任务 cfg、对称性接线、导出），比"只借泛化手法"更具体。
+
+### 8.3 对称性：xgoduck 13 任务只有 roulade 启用，且路线与我们试点相反
+
+完整 clone 全仓 grep `ENABLE_SYMMETRY` 真值（一手）：
+
+| 任务 cfg | ENABLE_SYMMETRY |
+|---|---|
+| `microduck_roulade_env_cfg.py`（翻滚） | **True** |
+| velocity / standup / ball_kick / ground_pick / sitstand / spin / roller_crouch / velocity_rollers 等其余 | 全部 **False** |
+
+- xgoduck `symmetry.py`（sha `e3798038…`）是 **61-D 老布局**，`SYMMETRY_CFG={use_data_augmentation:False, use_mirror_loss:True, mirror_loss_coeff:0.5}`——**镜像损失**路线；仅翻滚任务开。
+- 我们当前试点（`ab3s1215`）是官方 develop 的 **65-D**，`SYMMETRY_CFG={use_data_augmentation:True, use_mirror_loss:False}`——**数据增强**路线（`ENABLE_SYMMETRY=True` 的 sym 臂），依据 ICRA 2024 S5 + joy 第九版"mirror_loss 把左右平均成都不抬"的失败模式，见 `microduck-训练侧优化机会-对称增强可行性一手审计-2026-12-14.md`。
+- **结论**：xgoduck 不是我们对称性试点的正面佐证（路线相反、且专业产品只在翻滚用、主流走站全关）。它只证明"成熟产品也把对称当**可选、按任务挑选**的增强，非默认全开"——支持我们"试点验证、不默认启用"的谨慎口径。对称性增益/判决仍以本地 ≥3 seed 试点为准，不引用 xgoduck 作效果证据。
+
+### 8.4 蓝色半透明 ghost：完整源码复核归零，确认非 xgoduck 产物
+
+对三仓全部 XML/PY 全仓 grep `rgba|material|transparen|color`：xgoduck 的 `scene.xml`/`robot_walk.xml`/`view.py` **无任何 geom rgba 半透明定义**（仅 `<rgba haze="0.15 0.25 0.35 1">` 场景雾 + 地面 checker 材质；`view.py` 只画 RGB 坐标轴/站点球）。⇒ 全文复核再次证实：截图里蓝色半透明 `(0.5,0.5,0.8,0.8)` 是 **SuperMimic**（HybridRobotics/CoRL）《世界模型想象 rollout 的预测体》（`viewers.py::create_wm_vis_model`，`add_ghost_entity(label="wm_prediction")`），**不是 xgoduck**，也不是"官方参考姿态"（此前口径已订正为"预测体"）。证据 `xgoduck-blue-ghost-find-20261215.json`。数字孪生借鉴仍按该证据的方案 A（改几个配色常量、低风险）待用户拍板，本轮未改 app。
+
+### 8.5 本轮边界
+
+完整源码仅本地只读审计；三仓均 gitignored 不入代码库；未改任何训练/硬件/采购判决；门禁与台账零改动；`ship_verdict=NOT_SHIPPABLE` 不变。
