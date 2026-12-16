@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-16",
+  "question": "HD1910 ratio 0.881 为什么差这么多？偏航/横移缺口根因诊断（纯仿真）",
+  "instrument": {
+    "tool": "tools/hd1910/rehearse_hd1910.py",
+    "onnx": "out/hd1910_resume_4096_to6000_1027_it5999.onnx (本鸭 model_5999 线)",
+    "plant": "m5 = hd1910_openmicroduck_m5 (kp_fw=32, 训练 plant)",
+    "note": "单机确定性彩排，与 64env eval 是不同仪器，读数不可直接横比；结论靠 sweep 趋势不靠单次"
+  },
+  "finding_1_ratio_definition": {
+    "ratio_vs_cmd": "vx_mean_steady / cmd_vx = 0.3524 / 0.4 = 0.881 (rehearse_deploy.py:514)",
+    "meaning": "ratio 是稳态前进速度的跟踪率，不是跌倒/稳定性指标；0.881=达到命令速度88%",
+    "sweep_range": "6 个存活条件 ratio 0.786~0.893 ⇒ 0.881 是系统性常态，不是本次异常",
+    "why_not_1": "HD1910 plant 比 XL330 慢是 MEMORY §13 已记真实差量；64env eval m5 vx=0.319/0.4=0.798 同量级"
+  },
+  "finding_2_root_cause": {
+    "obs_61d": "ang_vel3 + proj_grav3 + joint_pos14 + joint_vel14 + last_action14 + twist3 + head4 + body6 —— 无 heading/yaw 误差项",
+    "consequence": "策略 obs 里没有相对目标航向的误差，无法感知自己在偏航；外部命令 wz 只当瞬时转速指令，不构成航向反馈",
+    "mechanism": "MEMORY §15 航向随机游走：航向无反馈扩散，净沿初始航向位移只剩13~21%；本鸭 64env eval dx_over_expected=0.217 正是此数",
+    "not_asymmetry": "MEMORY §15 symmetry 已证伪（符号翻转 +2.52/-1.99/-1.08 deg/s，同号率0.51≈抛硬币），非左右结构不对称"
+  },
+  "finding_3_sweep_evidence": {
+    "conditions": [
+      {"cond":"low_volt","ratio":0.824,"dx_body":1.475,"dy_body":0.800,"yaw_deg":59.7,"fell":false},
+      {"cond":"nominal","ratio":0.861,"dx_body":0.378,"dy_body":0.420,"yaw_deg":-149.3,"fell":false},
+      {"cond":"low_batt","ratio":0.844,"dx_body":1.160,"dy_body":0.748,"yaw_deg":114.5,"fell":false},
+      {"cond":"high_batt","ratio":0.893,"dx_body":0.953,"dy_body":0.577,"yaw_deg":-149.5,"fell":false},
+      {"cond":"delay1","ratio":0.786,"dx_body":-0.243,"dy_body":-0.822,"yaw_deg":164.8,"fell":false},
+      {"cond":"delay2","ratio":0.818,"dx_body":-0.317,"dy_body":-1.669,"yaw_deg":-120.6,"fell":false},
+      {"cond":"delay4","ratio":-0.224,"dx_body":0.191,"dy_body":0.101,"yaw_deg":140.4,"fell":true,"tilt":63.2}
+    ],
+    "reading": "yawΔ 在 ±114~165° 随机翻号（非固定偏置）；dx_body +1.475→-0.317 剧烈波动；横移 dy_body 同量级。ratio 却稳定 ⇒ 速度环正常，偏航/横移是独立缺口"
+  },
+  "finding_4_heading_closed_loop_ab": {
+    "setup": "同一 ONNX/plant/cmd，只加 --heading-target-deg 0（P控制 gain=0.5=训练值, max=1.0）",
+    "open_loop":  {"ratio":0.881,"dx_body":0.257,"dy_body":-0.238,"yaw_deg":-50.9,"heading_converged":"N/A","all_gates":true},
+    "closed_loop":{"ratio":0.865,"dx_body":1.057,"dy_body":0.962,"yaw_deg":-149.5,"heading_error_final_deg":149.5,"heading_converged":false,"all_gates":false},
+    "reading": "外部闭环把 dx_body 提到 4x 但 heading_converged FAIL、err_final=149° —— 印证 MEMORY §18 两坑：wz 饱和震荡 + 干净 heading 对照在 model_0 中止无有效结论。不能宣称闭环有效；根因仍要回到训练侧 rel_heading_envs / obs 设计"
+  },
+  "fix_path": {
+    "source": "MEMORY §18：rel_heading_envs 把 heading env 的 cmd[2] 每步重算成 P 控制；不必改 model/task 源码",
+    "tools": "tools/train_heading_variant.py (进程内改 live cfg, site-packages 不动) + tools/hd1910/probe_heading_loop.py (CPU 验机制)",
+    "gate": "tools/gate_p3_yaw.py G3: mean(error_vel_yaw) <= 0.90 × 基线 (m5/kp32 model_5999 基线 err_yaw=1.1989)",
+    "cost": "rel_* 独立伯努利, heading×forward 重叠 6%; 观测/动作契约 obs61/act14/50Hz 与 ONNX 通用性不变",
+    "status": "干净对照(kp8+rel_heading0.3)在 model_0 中止,无有效结论 —— 未做、未验、不宣称"
+  },
+  "honest_boundary": {
+    "simulation_only": "纯仿真彩排，非真机；手扶不算自主站立",
+    "single_instrument": "单机确定性彩排不可逐位复现(MEMORY §14)，结论靠 7 条件 sweep 趋势",
+    "not_board": "零板写零 intent 零 torque 零 HOME 零 0x0B，未切 live plant(hd1910_kp8)，训练 PID620 未中断",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

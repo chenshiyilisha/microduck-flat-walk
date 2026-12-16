@@ -1,0 +1,811 @@
+{
+  "tool": "rehearse_deploy",
+  "onnx": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\out\\hd1910_resume_4096_to6000_1027_it5999.onnx",
+  "infer_policy": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\microduck_rl-develop\\scripts\\infer_policy.py",
+  "scene": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Lib\\site-packages\\mjlab_microduck\\robot\\microduck\\scene.xml",
+  "training_parity": {
+    "same": [
+      "HD1910 plant 'm5' = hd1910_openmicroduck_m5 (json=m5.json, kp_fw=32, model=m6, target_names_expr excludes passive_*) \u2014 patched via rehearse_hd1910.py",
+      "obs layout 61D: ang_vel3 + proj_grav3 + joint_pos14 + joint_vel14 + last_action14 + twist3 + head4 + body6 (verified against the live cfg term order)",
+      "joint_pos action scale 1.0 (cfg.actions['joint_pos'].scale)",
+      "DEFAULT_POSE == HOME_FRAME.STAND2 (verified elementwise; actuator order == DEFAULT_POSE order)",
+      "control 50 Hz = decimation 4 x timestep 0.005; MuJoCo solver iterations 100/50",
+      "use_projected_gravity=True (USE_PROJECTED_GRAVITY=True in the task cfg)"
+    ],
+    "differs": [
+      "actuator delay 3-6 x 5 ms = 15-30 ms in training (physics steps), vs 0 by default here; rehearsal --delay is counted in 20 ms CONTROL steps, so only delay=1 (20 ms) lands inside the training band \u2014 delay>=2 is a stress number, not a verdict",
+      "CPU MuJoCo (Newton/implicitfast + stiff friction constraints) vs warp/MJX at train time -> same model, different solver numerics",
+      "training uses collisions=(FULL_COLLISION,): every geom pair collides; the CPU scene keeps the XML's `self_collision_only` class for the leg shells",
+      "friction DR (FrictionDRBamActuatorCfg) is per-env at train time; here it is the fixed XML value (MuJoCo default sliding mu=1.0)",
+      "one robot, deterministic initial state (yaw=0) vs 32 envs with reset_base yaw in (-pi, pi)",
+      "no push_by_setting_velocity events here; the eval script drops them too",
+      "plant is hd1910_openmicroduck_m5 (kp_fw=32), not XL330 m6 (kp_fw=200); infer_policy.py itself is unchanged"
+    ]
+  },
+  "protocol": {
+    "note": "single robot, deterministic initial state -> NOT comparable with the 32-env eval_velocity_in_sim.py numbers (different instrument).",
+    "fall_criterion": "tilt > 70 deg == training fell_over (bad_orientation, limit_angle=1.2217304764 rad). Height does not trigger a fall.",
+    "truncate_at_fall": true,
+    "truncate_reason": "training terminates the episode on fell_over and resets, so no post-fall state enters its statistics; rolling through a fall fabricates a velocity for a robot that is on the floor.",
+    "window": "speed/displacement cover valid_s seconds = min(requested, fell_at)",
+    "steady_window": "last 75% of the VALID control steps"
+  },
+  "runs": [
+    {
+      "condition": "low_volt",
+      "settings": {
+        "vin": 4.5,
+        "vin_drop_gain": 0.1,
+        "delay": 0,
+        "kp_fw": 32.0,
+        "action_scale": 1.0,
+        "timestep": 0.005,
+        "decimation": 4,
+        "control_hz": 50.0,
+        "delay_ms": 0.0,
+        "delay_train_band_ms": [
+          15.0,
+          30.0
+        ],
+        "start_height": 0.125,
+        "yaw_deg": 0.0,
+        "bam": true
+      },
+      "command": {
+        "vx": 0.4,
+        "vy": 0.0,
+        "wz": 0.0
+      },
+      "shape": {
+        "obs_dim": 61,
+        "nu": 14,
+        "actuator_names": [
+          "left_hip_yaw",
+          "left_hip_roll",
+          "left_hip_pitch",
+          "left_knee",
+          "left_ankle",
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll",
+          "right_hip_yaw",
+          "right_hip_roll",
+          "right_hip_pitch",
+          "right_knee",
+          "right_ankle"
+        ]
+      },
+      "window": {
+        "requested_s": 6.0,
+        "valid_s": 6.0,
+        "truncated_by_fall": false,
+        "control_steps": 300,
+        "tilt_at_fall_deg": null,
+        "z_at_fall": null
+      },
+      "speed": {
+        "vx_mean_steady": 0.32971537570158643,
+        "vx_p50_steady": 0.32457202672958374,
+        "ratio_vs_cmd": 0.824288439253966,
+        "vx_first_second": 0.20424177815206349,
+        "comparable": true,
+        "note": null
+      },
+      "displacement": {
+        "dx_body": 1.4748103610422403,
+        "dy_body": 0.800436588518804,
+        "dx_world": 1.4748103610422403,
+        "dy_world": 0.800436588518804
+      },
+      "heading": {
+        "yaw0_deg": 0.0,
+        "yaw_end_deg": 59.68113850942842,
+        "yaw_delta_deg": 59.68113850942842,
+        "heading_closed_loop": false,
+        "heading_target_deg": null,
+        "heading_gain": 0.5,
+        "heading_max_ang_vel": 1.0,
+        "heading_error_final_deg": null,
+        "yaw_drift_deg_s": 66.73158535027736,
+        "note": "moves_forward uses dx_body (initial heading). If vx_body>0 but dx_world<0, check yaw_delta (~\u00b1180 = turned around)."
+      },
+      "stability": {
+        "fell_at_s": null,
+        "fell": false,
+        "fall_criterion": "tilt > 70 deg (== training fell_over limit_angle 1.2217304764 rad)",
+        "nan_at_s": null,
+        "min_height": 0.0753773653791082,
+        "final_height": 0.09291934340884962,
+        "max_tilt_deg": 5.400331000902334,
+        "mean_abs_tilt_deg": 2.0479866437916594
+      },
+      "ctrl_path": {
+        "probed": true,
+        "max_abs_ctrl_minus_target": 0.6069859425558529,
+        "ctrl_max_abs": 0.5154589337685863,
+        "bam_flag": true
+      },
+      "action": {
+        "p95_abs_max": null
+      },
+      "gates": {
+        "obs_dim_61": true,
+        "actuators_14": true,
+        "no_nan": true,
+        "stayed_upright": true,
+        "moves_forward": true,
+        "covered_window": true,
+        "ctrl_path_matches_flag": true
+      },
+      "forward_gate_basis": "dx_body",
+      "not_applicable": [],
+      "failed": []
+    },
+    {
+      "condition": "nominal",
+      "settings": {
+        "vin": 7.4,
+        "vin_drop_gain": 0.1,
+        "delay": 0,
+        "kp_fw": 32.0,
+        "action_scale": 1.0,
+        "timestep": 0.005,
+        "decimation": 4,
+        "control_hz": 50.0,
+        "delay_ms": 0.0,
+        "delay_train_band_ms": [
+          15.0,
+          30.0
+        ],
+        "start_height": 0.125,
+        "yaw_deg": 0.0,
+        "bam": true
+      },
+      "command": {
+        "vx": 0.4,
+        "vy": 0.0,
+        "wz": 0.0
+      },
+      "shape": {
+        "obs_dim": 61,
+        "nu": 14,
+        "actuator_names": [
+          "left_hip_yaw",
+          "left_hip_roll",
+          "left_hip_pitch",
+          "left_knee",
+          "left_ankle",
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll",
+          "right_hip_yaw",
+          "right_hip_roll",
+          "right_hip_pitch",
+          "right_knee",
+          "right_ankle"
+        ]
+      },
+      "window": {
+        "requested_s": 6.0,
+        "valid_s": 6.0,
+        "truncated_by_fall": false,
+        "control_steps": 300,
+        "tilt_at_fall_deg": null,
+        "z_at_fall": null
+      },
+      "speed": {
+        "vx_mean_steady": 0.3444200515995423,
+        "vx_p50_steady": 0.3560008406639099,
+        "ratio_vs_cmd": 0.8610501289988557,
+        "vx_first_second": 0.2505604460369796,
+        "comparable": true,
+        "note": null
+      },
+      "displacement": {
+        "dx_body": 0.37808409957546246,
+        "dy_body": 0.42035897479118733,
+        "dx_world": 0.37808409957546246,
+        "dy_world": 0.42035897479118733
+      },
+      "heading": {
+        "yaw0_deg": 0.0,
+        "yaw_end_deg": -149.3430060091571,
+        "yaw_delta_deg": -149.3430060091571,
+        "heading_closed_loop": false,
+        "heading_target_deg": null,
+        "heading_gain": 0.5,
+        "heading_max_ang_vel": 1.0,
+        "heading_error_final_deg": null,
+        "yaw_drift_deg_s": 144.51857021904584,
+        "note": "moves_forward uses dx_body (initial heading). If vx_body>0 but dx_world<0, check yaw_delta (~\u00b1180 = turned around)."
+      },
+      "stability": {
+        "fell_at_s": null,
+        "fell": false,
+        "fall_criterion": "tilt > 70 deg (== training fell_over limit_angle 1.2217304764 rad)",
+        "nan_at_s": null,
+        "min_height": 0.08375139605460104,
+        "final_height": 0.08566780100777403,
+        "max_tilt_deg": 7.2894382043408035,
+        "mean_abs_tilt_deg": 2.3012892923609045
+      },
+      "ctrl_path": {
+        "probed": true,
+        "max_abs_ctrl_minus_target": 0.6443637343820943,
+        "ctrl_max_abs": 0.5545454511059498,
+        "bam_flag": true
+      },
+      "action": {
+        "p95_abs_max": null
+      },
+      "gates": {
+        "obs_dim_61": true,
+        "actuators_14": true,
+        "no_nan": true,
+        "stayed_upright": true,
+        "moves_forward": true,
+        "covered_window": true,
+        "ctrl_path_matches_flag": true
+      },
+      "forward_gate_basis": "dx_body",
+      "not_applicable": [],
+      "failed": []
+    },
+    {
+      "condition": "low_batt",
+      "settings": {
+        "vin": 6.5,
+        "vin_drop_gain": 0.2,
+        "delay": 0,
+        "kp_fw": 32.0,
+        "action_scale": 1.0,
+        "timestep": 0.005,
+        "decimation": 4,
+        "control_hz": 50.0,
+        "delay_ms": 0.0,
+        "delay_train_band_ms": [
+          15.0,
+          30.0
+        ],
+        "start_height": 0.125,
+        "yaw_deg": 0.0,
+        "bam": true
+      },
+      "command": {
+        "vx": 0.4,
+        "vy": 0.0,
+        "wz": 0.0
+      },
+      "shape": {
+        "obs_dim": 61,
+        "nu": 14,
+        "actuator_names": [
+          "left_hip_yaw",
+          "left_hip_roll",
+          "left_hip_pitch",
+          "left_knee",
+          "left_ankle",
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll",
+          "right_hip_yaw",
+          "right_hip_roll",
+          "right_hip_pitch",
+          "right_knee",
+          "right_ankle"
+        ]
+      },
+      "window": {
+        "requested_s": 6.0,
+        "valid_s": 6.0,
+        "truncated_by_fall": false,
+        "control_steps": 300,
+        "tilt_at_fall_deg": null,
+        "z_at_fall": null
+      },
+      "speed": {
+        "vx_mean_steady": 0.33767083870040043,
+        "vx_p50_steady": 0.3367244303226471,
+        "ratio_vs_cmd": 0.844177096751001,
+        "vx_first_second": 0.20983798016794025,
+        "comparable": true,
+        "note": null
+      },
+      "displacement": {
+        "dx_body": 1.1599990540894192,
+        "dy_body": 0.7475768552507522,
+        "dx_world": 1.1599990540894192,
+        "dy_world": 0.7475768552507522
+      },
+      "heading": {
+        "yaw0_deg": 0.0,
+        "yaw_end_deg": 114.45176976289667,
+        "yaw_delta_deg": 114.45176976289667,
+        "heading_closed_loop": false,
+        "heading_target_deg": null,
+        "heading_gain": 0.5,
+        "heading_max_ang_vel": 1.0,
+        "heading_error_final_deg": null,
+        "yaw_drift_deg_s": 74.144173471001,
+        "note": "moves_forward uses dx_body (initial heading). If vx_body>0 but dx_world<0, check yaw_delta (~\u00b1180 = turned around)."
+      },
+      "stability": {
+        "fell_at_s": null,
+        "fell": false,
+        "fall_criterion": "tilt > 70 deg (== training fell_over limit_angle 1.2217304764 rad)",
+        "nan_at_s": null,
+        "min_height": 0.0789275560100412,
+        "final_height": 0.09069650768917507,
+        "max_tilt_deg": 5.130340445793794,
+        "mean_abs_tilt_deg": 2.1248423110674795
+      },
+      "ctrl_path": {
+        "probed": true,
+        "max_abs_ctrl_minus_target": 0.5478165264850383,
+        "ctrl_max_abs": 0.454250073737558,
+        "bam_flag": true
+      },
+      "action": {
+        "p95_abs_max": null
+      },
+      "gates": {
+        "obs_dim_61": true,
+        "actuators_14": true,
+        "no_nan": true,
+        "stayed_upright": true,
+        "moves_forward": true,
+        "covered_window": true,
+        "ctrl_path_matches_flag": true
+      },
+      "forward_gate_basis": "dx_body",
+      "not_applicable": [],
+      "failed": []
+    },
+    {
+      "condition": "high_batt",
+      "settings": {
+        "vin": 8.2,
+        "vin_drop_gain": 0.0,
+        "delay": 0,
+        "kp_fw": 32.0,
+        "action_scale": 1.0,
+        "timestep": 0.005,
+        "decimation": 4,
+        "control_hz": 50.0,
+        "delay_ms": 0.0,
+        "delay_train_band_ms": [
+          15.0,
+          30.0
+        ],
+        "start_height": 0.125,
+        "yaw_deg": 0.0,
+        "bam": true
+      },
+      "command": {
+        "vx": 0.4,
+        "vy": 0.0,
+        "wz": 0.0
+      },
+      "shape": {
+        "obs_dim": 61,
+        "nu": 14,
+        "actuator_names": [
+          "left_hip_yaw",
+          "left_hip_roll",
+          "left_hip_pitch",
+          "left_knee",
+          "left_ankle",
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll",
+          "right_hip_yaw",
+          "right_hip_roll",
+          "right_hip_pitch",
+          "right_knee",
+          "right_ankle"
+        ]
+      },
+      "window": {
+        "requested_s": 6.0,
+        "valid_s": 6.0,
+        "truncated_by_fall": false,
+        "control_steps": 300,
+        "tilt_at_fall_deg": null,
+        "z_at_fall": null
+      },
+      "speed": {
+        "vx_mean_steady": 0.35738942757248876,
+        "vx_p50_steady": 0.3716200888156891,
+        "ratio_vs_cmd": 0.8934735689312219,
+        "vx_first_second": 0.22532104702666403,
+        "comparable": true,
+        "note": null
+      },
+      "displacement": {
+        "dx_body": 0.9527416276274712,
+        "dy_body": 0.5773185390960953,
+        "dx_world": 0.9527416276274712,
+        "dy_world": 0.5773185390960953
+      },
+      "heading": {
+        "yaw0_deg": 0.0,
+        "yaw_end_deg": -149.47519467135098,
+        "yaw_delta_deg": -149.47519467135098,
+        "heading_closed_loop": false,
+        "heading_target_deg": null,
+        "heading_gain": 0.5,
+        "heading_max_ang_vel": 1.0,
+        "heading_error_final_deg": null,
+        "yaw_drift_deg_s": 148.21395065273018,
+        "note": "moves_forward uses dx_body (initial heading). If vx_body>0 but dx_world<0, check yaw_delta (~\u00b1180 = turned around)."
+      },
+      "stability": {
+        "fell_at_s": null,
+        "fell": false,
+        "fall_criterion": "tilt > 70 deg (== training fell_over limit_angle 1.2217304764 rad)",
+        "nan_at_s": null,
+        "min_height": 0.08825520786641082,
+        "final_height": 0.1135337292400179,
+        "max_tilt_deg": 6.46459660752636,
+        "mean_abs_tilt_deg": 2.6370412929339833
+      },
+      "ctrl_path": {
+        "probed": true,
+        "max_abs_ctrl_minus_target": 0.7185325222592222,
+        "ctrl_max_abs": 0.6342454395501204,
+        "bam_flag": true
+      },
+      "action": {
+        "p95_abs_max": null
+      },
+      "gates": {
+        "obs_dim_61": true,
+        "actuators_14": true,
+        "no_nan": true,
+        "stayed_upright": true,
+        "moves_forward": true,
+        "covered_window": true,
+        "ctrl_path_matches_flag": true
+      },
+      "forward_gate_basis": "dx_body",
+      "not_applicable": [],
+      "failed": []
+    },
+    {
+      "condition": "delay1",
+      "settings": {
+        "vin": 7.4,
+        "vin_drop_gain": 0.1,
+        "delay": 1,
+        "kp_fw": 32.0,
+        "action_scale": 1.0,
+        "timestep": 0.005,
+        "decimation": 4,
+        "control_hz": 50.0,
+        "delay_ms": 20.0,
+        "delay_train_band_ms": [
+          15.0,
+          30.0
+        ],
+        "start_height": 0.125,
+        "yaw_deg": 0.0,
+        "bam": true
+      },
+      "command": {
+        "vx": 0.4,
+        "vy": 0.0,
+        "wz": 0.0
+      },
+      "shape": {
+        "obs_dim": 61,
+        "nu": 14,
+        "actuator_names": [
+          "left_hip_yaw",
+          "left_hip_roll",
+          "left_hip_pitch",
+          "left_knee",
+          "left_ankle",
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll",
+          "right_hip_yaw",
+          "right_hip_roll",
+          "right_hip_pitch",
+          "right_knee",
+          "right_ankle"
+        ]
+      },
+      "window": {
+        "requested_s": 6.0,
+        "valid_s": 6.0,
+        "truncated_by_fall": false,
+        "control_steps": 300,
+        "tilt_at_fall_deg": null,
+        "z_at_fall": null
+      },
+      "speed": {
+        "vx_mean_steady": 0.31458104444874657,
+        "vx_p50_steady": 0.3058784008026123,
+        "ratio_vs_cmd": 0.7864526111218664,
+        "vx_first_second": 0.23049201421439647,
+        "comparable": true,
+        "note": null
+      },
+      "displacement": {
+        "dx_body": -0.2431240980633149,
+        "dy_body": -0.8224211345264101,
+        "dx_world": -0.2431240980633149,
+        "dy_world": -0.8224211345264101
+      },
+      "heading": {
+        "yaw0_deg": 0.0,
+        "yaw_end_deg": 164.84615977157642,
+        "yaw_delta_deg": 164.84615977157642,
+        "heading_closed_loop": false,
+        "heading_target_deg": null,
+        "heading_gain": 0.5,
+        "heading_max_ang_vel": 1.0,
+        "heading_error_final_deg": null,
+        "yaw_drift_deg_s": 130.6330326196613,
+        "note": "moves_forward uses dx_body (initial heading). If vx_body>0 but dx_world<0, check yaw_delta (~\u00b1180 = turned around)."
+      },
+      "stability": {
+        "fell_at_s": null,
+        "fell": false,
+        "fall_criterion": "tilt > 70 deg (== training fell_over limit_angle 1.2217304764 rad)",
+        "nan_at_s": null,
+        "min_height": 0.0866619766642144,
+        "final_height": 0.11120117274297739,
+        "max_tilt_deg": 6.821276176413855,
+        "mean_abs_tilt_deg": 2.678672487589419
+      },
+      "ctrl_path": {
+        "probed": false
+      },
+      "action": {
+        "p95_abs_max": null
+      },
+      "gates": {
+        "obs_dim_61": true,
+        "actuators_14": true,
+        "no_nan": true,
+        "stayed_upright": true,
+        "moves_forward": false,
+        "covered_window": true,
+        "ctrl_path_matches_flag": true
+      },
+      "forward_gate_basis": "dx_body",
+      "not_applicable": [],
+      "failed": [
+        "moves_forward"
+      ]
+    },
+    {
+      "condition": "delay2",
+      "settings": {
+        "vin": 7.4,
+        "vin_drop_gain": 0.1,
+        "delay": 2,
+        "kp_fw": 32.0,
+        "action_scale": 1.0,
+        "timestep": 0.005,
+        "decimation": 4,
+        "control_hz": 50.0,
+        "delay_ms": 40.0,
+        "delay_train_band_ms": [
+          15.0,
+          30.0
+        ],
+        "start_height": 0.125,
+        "yaw_deg": 0.0,
+        "bam": true
+      },
+      "command": {
+        "vx": 0.4,
+        "vy": 0.0,
+        "wz": 0.0
+      },
+      "shape": {
+        "obs_dim": 61,
+        "nu": 14,
+        "actuator_names": [
+          "left_hip_yaw",
+          "left_hip_roll",
+          "left_hip_pitch",
+          "left_knee",
+          "left_ankle",
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll",
+          "right_hip_yaw",
+          "right_hip_roll",
+          "right_hip_pitch",
+          "right_knee",
+          "right_ankle"
+        ]
+      },
+      "window": {
+        "requested_s": 6.0,
+        "valid_s": 6.0,
+        "truncated_by_fall": false,
+        "control_steps": 300,
+        "tilt_at_fall_deg": null,
+        "z_at_fall": null
+      },
+      "speed": {
+        "vx_mean_steady": 0.32721262792746225,
+        "vx_p50_steady": 0.30211251974105835,
+        "ratio_vs_cmd": 0.8180315698186555,
+        "vx_first_second": 0.1981722555309534,
+        "comparable": true,
+        "note": null
+      },
+      "displacement": {
+        "dx_body": -0.31717227099479145,
+        "dy_body": -1.6690306355432043,
+        "dx_world": -0.31717227099479145,
+        "dy_world": -1.6690306355432043
+      },
+      "heading": {
+        "yaw0_deg": 0.0,
+        "yaw_end_deg": -120.58912712438308,
+        "yaw_delta_deg": -120.58912712438308,
+        "heading_closed_loop": false,
+        "heading_target_deg": null,
+        "heading_gain": 0.5,
+        "heading_max_ang_vel": 1.0,
+        "heading_error_final_deg": null,
+        "yaw_drift_deg_s": 51.03198921350987,
+        "note": "moves_forward uses dx_body (initial heading). If vx_body>0 but dx_world<0, check yaw_delta (~\u00b1180 = turned around)."
+      },
+      "stability": {
+        "fell_at_s": null,
+        "fell": false,
+        "fall_criterion": "tilt > 70 deg (== training fell_over limit_angle 1.2217304764 rad)",
+        "nan_at_s": null,
+        "min_height": 0.08388375429029825,
+        "final_height": 0.12029613577007305,
+        "max_tilt_deg": 7.629463229203218,
+        "mean_abs_tilt_deg": 3.162456126724708
+      },
+      "ctrl_path": {
+        "probed": false
+      },
+      "action": {
+        "p95_abs_max": null
+      },
+      "gates": {
+        "obs_dim_61": true,
+        "actuators_14": true,
+        "no_nan": true,
+        "stayed_upright": true,
+        "moves_forward": false,
+        "covered_window": true,
+        "ctrl_path_matches_flag": true
+      },
+      "forward_gate_basis": "dx_body",
+      "not_applicable": [],
+      "failed": [
+        "moves_forward"
+      ]
+    },
+    {
+      "condition": "delay4",
+      "settings": {
+        "vin": 7.4,
+        "vin_drop_gain": 0.1,
+        "delay": 4,
+        "kp_fw": 32.0,
+        "action_scale": 1.0,
+        "timestep": 0.005,
+        "decimation": 4,
+        "control_hz": 50.0,
+        "delay_ms": 80.0,
+        "delay_train_band_ms": [
+          15.0,
+          30.0
+        ],
+        "start_height": 0.125,
+        "yaw_deg": 0.0,
+        "bam": true
+      },
+      "command": {
+        "vx": 0.4,
+        "vy": 0.0,
+        "wz": 0.0
+      },
+      "shape": {
+        "obs_dim": 61,
+        "nu": 14,
+        "actuator_names": [
+          "left_hip_yaw",
+          "left_hip_roll",
+          "left_hip_pitch",
+          "left_knee",
+          "left_ankle",
+          "neck_pitch",
+          "head_pitch",
+          "head_yaw",
+          "head_roll",
+          "right_hip_yaw",
+          "right_hip_roll",
+          "right_hip_pitch",
+          "right_knee",
+          "right_ankle"
+        ]
+      },
+      "window": {
+        "requested_s": 6.0,
+        "valid_s": 0.98,
+        "truncated_by_fall": true,
+        "control_steps": 49,
+        "tilt_at_fall_deg": 72.99578330636086,
+        "z_at_fall": 0.06477020010281341
+      },
+      "speed": {
+        "vx_mean_steady": -0.08976216614246368,
+        "vx_p50_steady": -0.05612298846244812,
+        "ratio_vs_cmd": -0.2244054153561592,
+        "vx_first_second": -0.05456268221938184,
+        "comparable": false,
+        "note": "NOT comparable: fell at 0.98s, value covers only the pre-fall window (survivorship bias inflates it)"
+      },
+      "displacement": {
+        "dx_body": 0.1905757433683295,
+        "dy_body": 0.10134581078690084,
+        "dx_world": 0.1905757433683295,
+        "dy_world": 0.10134581078690084
+      },
+      "heading": {
+        "yaw0_deg": 0.0,
+        "yaw_end_deg": 140.42217252261392,
+        "yaw_delta_deg": 140.4221725226139,
+        "heading_closed_loop": false,
+        "heading_target_deg": null,
+        "heading_gain": 0.5,
+        "heading_max_ang_vel": 1.0,
+        "heading_error_final_deg": null,
+        "yaw_drift_deg_s": 559.7880643111843,
+        "note": "moves_forward uses dx_body (initial heading). If vx_body>0 but dx_world<0, check yaw_delta (~\u00b1180 = turned around)."
+      },
+      "stability": {
+        "fell_at_s": 0.98,
+        "fell": true,
+        "fall_criterion": "tilt > 70 deg (== training fell_over limit_angle 1.2217304764 rad)",
+        "nan_at_s": null,
+        "min_height": 0.0748773362347053,
+        "final_height": 0.0748773362347053,
+        "max_tilt_deg": 63.16776419355174,
+        "mean_abs_tilt_deg": 16.578207456625037
+      },
+      "ctrl_path": {
+        "probed": false
+      },
+      "action": {
+        "p95_abs_max": null
+      },
+      "gates": {
+        "obs_dim_61": true,
+        "actuators_14": true,
+        "no_nan": true,
+        "stayed_upright": false,
+        "moves_forward": true,
+        "covered_window": false,
+        "ctrl_path_matches_flag": true
+      },
+      "forward_gate_basis": "dx_body",
+      "not_applicable": [],
+      "failed": [
+        "stayed_upright",
+        "covered_window"
+      ]
+    }
+  ],
+  "all_gates_pass": false
+}
