@@ -2,6 +2,7 @@
 
 > 用途：板已在线、人到板边时，**照此顺序做**。每步给「做什么 / 命令 / 预期 / 怎么判 / 不过怎么办」。
 > 一手依据：fanhao `servo-web/README.md:15`、`fold_contact/README.md:24`、`踩坑记录.md:181/515/138`、
+> `docs/robot/cheatsheet.md:543-546,571`（手柄急停分级）、`HD1910-20261012-夜` §3/§4/§6/§7、
 > 平地放手站稳 SOP（2026-12-15）、`md_stand_walk.py`、`md_flat_stand_sop.py` 源码。
 > 全程 `ship_verdict=NOT_SHIPPABLE`；**手扶站立 ≠ 自主站立，能走几步 ≠ 走得稳**。
 
@@ -69,9 +70,13 @@ SSOT：`.workbuddy/scripts/microduck-stand-walk/md_stand_walk.py`（阶段 A 站
 
 - **速度只能来自手柄摇杆**：一手确认 `robotctl` 没有下发速度的命令，CLI 只有 `robot do <skill>`
   一次性技能。本脚本**不发速度指令**，只采 odom 跨度 + fallen 判定。
-- 现场操作：人扶在旁，低速轻推左摇杆前进、采样约 8s；随时准备松手（deadman）或
-  **Start 按住 1.5s 受控回 HOME**。
-- 急停：`sudo robotctl robot enable --off`（脚本在 fallen/picked_up/>45° 自动触发，finally 兜底）。
+- 现场操作：人扶在旁，低速轻推左摇杆前进、采样约 8s；**随时准备松手**（deadman）。
+- 🔴 **没有 stop 键**（一手 cheatsheet:571 原文："There is no stop button: release the sticks
+  and the robot stands, and robotd's deadman stops it"）：**第一手段是松开摇杆 / 停 intent**，
+  robotd 的 deadman 让鸭子自己停住。别去按字母键（X 绑的是前滚翻）。
+- 受控退出：**Start 按住 1.5s** = HOME 姿势、电机保持刚性、策略关闭，从任何状态归位。
+- 脚本急停：`sudo robotctl robot enable --off`（受控收回，不卸力不摔机；脚本在
+  fallen/picked_up/>45° 自动触发，finally 兜底）。分级见 §6。
 - 录帧旁证：`python3 duck_rec_walk.py 秒数 输出文件`（含 odom/gyro/head），
   再 `python md_upright_walk_judge.py` 判 `UPRIGHT_WALK`。
 - 判据不过（fallen 缺失当 UNVERIFIED、位移不足、倾角超）→ 不宣称走路成功，收回重来。
@@ -81,15 +86,29 @@ SSOT：`.workbuddy/scripts/microduck-stand-walk/md_stand_walk.py`（阶段 A 站
 - 降压 ≤7.00V，`md_lowbat_trigger_probe_board.py` 阈值 7.00/7.16/60s（从 model 常量派生）。
 - 必须在**静止、无人扶机**态做；今日 8.06V 空闲真判 `NOT_TRIGGERED` 属预期。
 
-## 6. 急停 / 回滚速查
+## 6. 急停 / 回滚速查（一手 cheatsheet:543-546,571 分级）
+
+**没有 stop 键。** 按从轻到重，优先用前两级；越往后越激进、越需要人扶住防摔。
+
+| 级别 | 场景 | 动作 | 依据 / 后果 |
+|---|---|---|---|
+| ①首选 | 姿态失控、想停、接管即猛冲 | **松开摇杆 / 停 intent**，人扶住 | 松杆后鸭子站住，robotd deadman 让策略停（cheatsheet:571）。**不是按 stop** |
+| ②受控退出 | 要把一切归位、保持刚性 | **Start 按住 1.5s** | HOME 姿势、电机刚性、策略关（:544）。脚本侧等价 `sudo robotctl robot enable --off` |
+| ③rest | 过载跳闸后恢复、不想拔电池 | **Select 松开停在 2–4s** | `robot.rest`：坐→rest 姿→扭矩关 + 舵机重启（:545）；再按 Start 站起 |
+| ④卸力（慎用） | 必须切电源、有人扶住 | `sudo robotctl robot relax --yes` | 切电源、**鸭子会倒下**，只在人扶住时用（:452）；不是急停 |
+| ⑤关机 | 结束 | Select 按住 4s | `robot.shutdown`，随后的松开无动作（:546） |
+
+> 手柄按键提醒：**X 绑的是前滚翻，别乱按字母键**；Start 按一下=上力回 HOME、再按一下=策略接管切换。
+
+**其它回滚：**
 
 | 场景 | 动作 |
 |---|---|
-| 站立/走路中姿态失控 | `sudo robotctl robot enable --off`；或 Start 按住 1.5s 受控回 HOME |
 | 上力被拒（P/D mismatch） | 先 `relax` 再 `init`（踩坑记录:502） |
 | init 后 mje/tilt 不过 | 受控 relax 收回 → 平地放手重放；**不加增益、不改零位** |
-| 零位怀疑被改坏 | 回滚副本 `E:/tmp/hd1910-calibration.prezero-20261216-183542.toml`（今日正式预检抓取） |
-| 掉电丢证据 | 黑匣子 `duck-rec` + `duck-journal` 今日已 active，保持开启 |
+| 接管即摔/猛冲 | 松杆+Start 1.5s 归位 → **优先查 IMU 零点**（摔过/碰线/换线后偏差 >1–2° 重校 `imu_mount_quat`），不是模型问题 |
+| 零位怀疑被改坏 | 回滚副本 `E:/tmp/hd1910-calibration.prezero-20261216-183542.toml`（今日正式预检抓取）；注意髋横滚外劈每次不同是体重压的，别为它改零位 |
+| 掉电丢证据 | 黑匣子 `duck-rec` + `duck-journal` 今日已 active，保持开启；供电避免移动电源 PD 诱骗（过流退回 5V） |
 
 ## 7. 诚实边界（不可越过）
 
