@@ -3327,12 +3327,122 @@
       },
       "evidence": ".workbuddy/evidence/physical-sequence-20261216/demo-clean.json",
       "note": "2026-12-16用户'先做准备工作'(选站立行走准备)。缺口=执行单§2/状态卡§2反复强调强制顺序[3]0x0B→[2]走路→[1]低压不可颠倒、'先录帧没意义且更易摔'、'每步用判据不凭肉眼',但三项只有各自单项判据(offset_math/upright_walk/lowbat),无任何跨项判据复核顺序/跳步/前置;md_onboard_runbook只读编排、md_recover_plan恢复命令都不覆盖。项目在heading A/B队列踩过抢跑的亏(同构)。一手9锚真读源文件(selfcheck抹锚即FAIL):执行单:34顺序式/:37先录帧没意义/:38低压静止态/:43电压≥7.2/:75走路前置/:68重生成TOML,状态卡:65两判据/:65 PASS≠PASS/:42不可颠倒。判据:S1三项verdict+时间戳在位/S2 0x0B回读PASS时刻≤走路录帧(倒置或缺0x0B就录帧=VIOLATION)/S3走路前置零位非样机2281-2176且电压≥7.2/S4低压mode=independent豁免否则60s内与走路重叠违规/S5诚实。verdict PHYSICAL_SEQUENCE_COMPLIANT/VIOLATION/UNVERIFIED。自检17/17含16负对照(2026-12-16仿真压测修2假绿bug:样机指纹大小写绕过S3a→casefold比对;naive/aware混合时间按主机时区解释→verdict随机器翻转→naive归一UTC;新增4 fp-case+ts-utc+ts-bool+mixed-tz负对照),干净真判19/19。证据4份合成demo全标SYNTHETIC_DEMO_NO_BOARD(板不可达无现场实测,不冒充三项已做)。★can_claim_rezero_done/stands/walks/sequence_shippable恒false,通过≠零位已校≠站得稳≠走得动≠低压听感真实;ship_verdict=NOT_SHIPPABLE。零板写零intent零torque零HOME零0x0B,不抢A/B训练GPU。"
+    },
+    {
+      "id": "failure-prevention-20261216",
+      "name": "三类失效预防预案判据(站不起来/站不稳/走路摔倒;离线预案齐备度+诚实门;非物理结论)",
+      "triggers": [
+        "站不起来怎么办",
+        "站不稳怎么办",
+        "走路摔倒怎么办",
+        "预防准备",
+        "防摔预案",
+        "别人怎么做",
+        "起身policy",
+        "getup",
+        "跌倒恢复",
+        "failure prevention",
+        "三类失效"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_failure_prevention_playbook_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_failure_prevention_playbook_20261216.py --out $ROOT/.workbuddy/evidence/failure-prevention-20261216/playbook-verdict.json",
+      "selftest": "--selftest (10/10含6负对照:空根UNVERIFIED/缺G1兜底/谎称本鸭能自起/冒称板测/归纳措辞不算锚/锚缺失不合规)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_failure_prevention_playbook_20261216.py --selftest",
+        "查看": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_failure_prevention_playbook_20261216.py --json"
+      },
+      "evidence": ".workbuddy/evidence/failure-prevention-20261216/playbook-verdict.json",
+      "note": "2026-12-16用户'三类失效都要提前预防准备+查别人怎么做'。先查本地11 upstream再外网。一手22锚真读源文件:G1站不起来=fork hold-home/两次Start/manual兜底+microban getup.nnm两阶段(别人有本鸭无)/HumanUP RSS2025外网交叉(标EXTERNAL_REFERENCE_NOT_ONBOARD_NOT_THIS_ROBOT);G2站不稳=每关节≤5°/倾斜≤10°/连续3帧+膝盖P5压弯/IMU装歪8.5°需运行时校/脚底tan35°≈0.7下限;G3走路摔倒=BNO085姿态乱跳20ms跳20~60°改bno08x_fusion=gyro(chip 9s摔2次vs gyro 60s 0摔)/deadman意图归零≠物理静止/fall基线/低压<6.6V/电源8.0V留余量/control48 IMU fresh+coast/XGO recovery状态机(仅架构参考不照搬55/35°数值)。三个关键踩坑:只看gz分不清俯卧仰卧/无姿态约束卡鸭子坐局部最优/开环replay在软舵机站不起来必须闭环。真判PREVENTION_PLAN_COMPLIANT_HONEST 22/22锚+G1/G2/G3全PLANNED。诚实门:外网provenance必须EXTERNAL_REFERENCE且明写本鸭无getup,否则不合规(防拿别人能力冒充本鸭)。★can_claim_self_righting/no_fall/physical_done/stands/walks恒false;通过≠本鸭能自起≠不会摔≠已站已走;ship_verdict=NOT_SHIPPABLE。零板写零intent零torque零HOME。"
+    },
+    {
+      "id": "resilience-training-loop-20261216",
+      "name": "韧性训练闭环判据(走/起/避三腿;只练走路是半条链路;判规划缺口非重训)",
+      "triggers": [
+        "只练走路没意义",
+        "跌倒起身也是训练",
+        "起身训练",
+        "自动避障",
+        "避障训练",
+        "视觉加传感器",
+        "摄像头加ToF",
+        "传感器融合避障",
+        "韧性闭环",
+        "resilience loop",
+        "三腿训练",
+        "起身policy训练"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_resilience_training_loop_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_resilience_training_loop_20261216.py --out $ROOT/.workbuddy/evidence/failure-prevention-20261216/resilience-loop-verdict.json",
+      "selftest": "--selftest (10/10含4负对照:空根UNVERIFIED/冒称板测/谎称本鸭能起身/归纳措辞不算锚)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_resilience_training_loop_20261216.py --selftest",
+        "查看": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_resilience_training_loop_20261216.py --json"
+      },
+      "evidence": ".workbuddy/evidence/failure-prevention-20261216/resilience-loop-verdict.json",
+      "note": "2026-12-16用户'跌倒起身也是训练一环,只练走路没意义,还要学会自动避障'+'避障是不是摄像头和传感器结合更好'。判训练规划闭环完整性而非重训,不抢GPU不碰heading A/B(var臂在训)。13一手锚真读:T1走路=heading A/B队列在;T2起身=本鸭训练栈grep无upright/getup reward+部署层无起身policy状态机(三层根因见failure-prevention),对照microban ppo.yaml upright:2.0+standing_stages/getup.nnm、HumanUP RSS2025、XGO xgoduck_getup ONNX;T3避障=本鸭视觉bbox14/14但无本地IPC+ToF online但0帧未进环,对照XGO forward_avoidance.py(stop100/slow150/margin50/maxage600,控制环零硬件IO)。融合结论:视觉+ToF多源各判新鲜度取有效源优于单源,但双腿趋近硬门=只有ToF距离可用才放行(纯视觉无距离不顶用),见md_sensor_degradation_judge。真判RESILIENCE_LOOP_GAP_ACKNOWLEDGED 13/13三腿全判,本鸭只有走路腿。诚实门挡'冒称板测/谎称能自起'。★can_claim_getup/avoid/autonomous/physical_done恒false,ship=NOT_SHIPPABLE,零板写零intent零torque零HOME。"
+    },
+    {
+      "id": "autonomy-readiness-20261216",
+      "name": "自主决策就绪度判据(能做自主决策吗;现不能=大脑缺失+起身缺+感知不可用)",
+      "triggers": [
+        "能做自主决策吗",
+        "自主决策",
+        "自主",
+        "行为大脑",
+        "autonomous",
+        "16状态",
+        "这些都要做到不然没意义",
+        "自主就绪度",
+        "brain missing",
+        "受控自动化"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_autonomy_readiness_judge_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autonomy_readiness_judge_20261216.py --out $ROOT/.workbuddy/evidence/failure-prevention-20261216/autonomy-readiness-verdict.json",
+      "selftest": "--selftest (7/7含3负对照:空根UNVERIFIED/默认不假设大脑存在/归纳措辞不作锚)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autonomy_readiness_judge_20261216.py --selftest",
+        "查看": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autonomy_readiness_judge_20261216.py --json"
+      },
+      "evidence": ".workbuddy/evidence/failure-prevention-20261216/autonomy-readiness-verdict.json",
+      "note": "2026-12-16用户'能做到自主决策吗/这些都要做到不然没意义'。结论:现阶段做不到。10锚真读:官方同源树docs/ideas/autonomous_behavior.md逐字'autonomous.rs exists nowhere in the daemon'(parity§03最大gap)+16状态机+energy/mood+ToF freshness gating+gamepad↔autonomous toggle;本鸭md_autonomous_state_feasibility(BRAIN_MISSING全局门+Wander被ToF0帧BLOCKED)+md_sensor_degradation(纯视觉无距离不放行/全失效SAFE_STOP)+resilience起身缺。三层缺口:决策层大脑未移植/能力层无起身policy/感知层ToF0帧+视觉无本地IPC。能做到受控自动化(人在场+明确指令+物理门)不是自主决策。真判AUTONOMY_NOT_READY_BRAIN_MISSING 10/10。落地路线P0感知恢复→P1避障接入→P2起身训练(等heading A/B训完排期,不抢GPU)→P3移植大脑,硬依赖不可跳步。★can_claim_autonomous/self_righting/avoidance/physical恒false,brain_present真值默认False,口头翻绿被拒;ship=NOT_SHIPPABLE,零板写零intent零torque零HOME。"
+    },
+    {
+      "id": "autod-port-spec-20261216",
+      "name": "自主行为大脑移植规格判据(官方autod源码已公开Apache2.0已拉本地;不用自己写,直接移植)",
+      "triggers": [
+        "自主行为大脑我要移植",
+        "移植自主大脑",
+        "autod移植",
+        "brain.rs",
+        "autonomous.rs",
+        "移植规格",
+        "移植前置",
+        "没源码能不能自己写",
+        "官方开源源码"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_autod_port_spec_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autod_port_spec_20261216.py --out $ROOT/.workbuddy/evidence/failure-prevention-20261216/autod-port-spec-verdict.json",
+      "selftest": "--selftest (8/8含3负对照:空根UNVERIFIED/源码在手也不声称已移植/归纳措辞不作锚)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autod_port_spec_20261216.py --selftest",
+        "查看": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autod_port_spec_20261216.py --json"
+      },
+      "evidence": ".workbuddy/evidence/failure-prevention-20261216/autod-port-spec-verdict.json",
+      "note": "2026-12-16用户'自主行为大脑我要移植'+'没公开源码能不能自己写'+'有问题多查资料'。外网一手纠正旧结论'官方没开源':GitHub API确认pollen-robotics/microduck顶层有autod/ crate,Apache-2.0,README明写autod is the duck's own brain,产品页有Get back up自起。源码已拉本地.upstream/official-autod-main:main.rs1264/brain.rs2778(16状态enum State+energy+novelty grid)/getup.rs194(跌倒起身watcher timeout5-reset2-hold1)/obstacle.rs476(ToF避障STOP_M0.15 REACT_M0.45 Reprojector按重力水平化255=clear STALE_S记忆双zone确认)/map.rs225/Cargo.toml。答案:不用自己写,官方全开源直接移植。21锚真读(含8源码锚);selftest8/8;PORT_SPEC_SOURCE_AVAILABLE,source_in_hand=true。前置仍需:本鸭ToF0帧+起身policy缺+daemon intents契约对齐,移植!=已落地。★can_claim_autod_ported/autonomous/physical恒false,源码在手也不声称已移植,ship=NOT_SHIPPABLE,零板写零intent零torque零HOME,不抢GPU不刷板。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4148,
+    "tool_criteria_current": 4263,
     "last_pass": "2026-12-16"
   },
   "common": {}

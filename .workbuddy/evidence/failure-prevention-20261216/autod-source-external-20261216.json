@@ -1,0 +1,71 @@
+{
+  "topic": "自主行为大脑 autod 官方源码公开性核实（纠正'源码缺'旧结论）",
+  "collected_at_utc": "2026-12-16",
+  "method": "本地11仓先查(无autod源码,只有5份设计文档) -> WebSearch -> GitHub API contents -> raw.githubusercontent 拉源码",
+  "provenance": "EXTERNAL_OFFICIAL_SOURCE_PUBLIC_APACHE2",
+  "correction": "旧判据 autod-port-spec 曾判'官方没开源、需用户准许拉源码'——被外网一手推翻：官方 pollen-robotics/microduck 是 Apache-2.0 开源仓，顶层有 autod/ crate，README 明写 autod is the duck's own brain。源码已拉到本地 .upstream/official-autod-main。",
+  "facts": [
+    {
+      "claim": "GitHub API contents 显示 pollen-robotics/microduck 顶层有 autod 目录（无 autonomous 顶层目录）",
+      "url": "https://api.github.com/repos/pollen-robotics/microduck/contents/",
+      "verbatim": "\"name\": \"autod\"",
+      "kind": "github_api"
+    },
+    {
+      "claim": "官方 README: autod is the duck's own brain, when it is switched on",
+      "url": "https://github.com/pollen-robotics/microduck",
+      "verbatim": "autod is the duck's own brain",
+      "kind": "official_readme"
+    },
+    {
+      "claim": "autod/src 有 5 个源文件：brain.rs getup.rs main.rs map.rs obstacle.rs",
+      "url": "https://api.github.com/repos/pollen-robotics/microduck/contents/autod/src",
+      "verbatim": "\"name\": \"brain.rs\" / \"name\": \"getup.rs\" / \"name\": \"obstacle.rs\"",
+      "kind": "github_api"
+    },
+    {
+      "claim": "官方许可 Apache-2.0（LICENSE 文件）",
+      "url": "https://raw.githubusercontent.com/pollen-robotics/microduck/main/LICENSE",
+      "verbatim": "Apache License Version 2.0, January 2004",
+      "kind": "license"
+    },
+    {
+      "claim": "产品页列 Get back up 能力（官方 standing policy）",
+      "url": "https://pollen-robotics.com/microduck",
+      "verbatim": "Get back up — Flat on its back to standing, all by itself",
+      "kind": "official_product_page"
+    },
+    {
+      "claim": "官方 microduck-policies velstand.onnx 是默认 perpetual 策略：零指令原地站立、摔倒后平滑起身（起身打包在行走策略里）",
+      "url": "https://huggingface.co/pollen-robotics/microduck-policies/tree/main",
+      "verbatim": "velstand.onnx: back to the v7 policy, v8 was worse on the robot (v9)",
+      "kind": "official_hf_repo",
+      "extra_source": "https://pollen-robotics.com/microduck/policies (424 policies, 148 authors)"
+    }
+  ],
+  "local_pulled_sources": {
+    "dir": ".upstream/official-autod-main",
+    "files": {
+      "src/main.rs": 1264,
+      "src/brain.rs": 2778,
+      "src/getup.rs": 194,
+      "src/obstacle.rs": 476,
+      "src/map.rs": 225,
+      "Cargo.toml": 21
+    },
+    "base_url": "https://raw.githubusercontent.com/pollen-robotics/microduck/main/autod"
+  },
+  "key_source_facts": [
+    "getup.rs: 跌倒起身 watcher, Timing timeout5/reset2/hold1, cut policy->回init->重试(对应用户'站不起来怎么办')",
+    "obstacle.rs: ToF 避障 STOP_M=0.15 REACT_M=0.45, Reprojector按重力水平化, 255=observed clear, STALE_S记忆障碍, 双zone确认防噪(对应'避障')",
+    "brain.rs: 16状态 enum State + energy模型 + novelty grid持久化 + Wander走odometry目标(对应'自主决策')",
+    "main.rs: 三连接commands/state/depth, deadman保护, 'A duck with no depth never advances: the brain only walks a path it has seen'",
+    "velstand.onnx: 官方默认行走策略自带起身(零指令站立+摔倒平滑起身); 起身不必单独训练, 官方已发布权重; 本鸭 kissqy fork 用自有policy故仍缺, 可考虑直接部署官方velstand"
+  ],
+  "honest_limits": [
+    "源码是官方 pollen-robotics/microduck 的，不是本鸭 kissqy fork；本鸭移植需对齐 duck-ipc-proto/robotd-params/kinematics 本机同源接口",
+    "源码拉到本地 != 已移植 != 已落地；仍需 ToF 帧(当前0帧)+起身 policy+人在场物理门开验证",
+    "本判据只核对源码公开性与逐字锚，不编译、不刷板、不抢 heading A/B GPU；can_claim_autod_ported 恒 false",
+    "本鸭自训练 HD1910 policy 非官方 velstand；官方 velstand 权重是 XL330 栈，本鸭 HD-1910 移植需 plant/接口对齐，不能拿来即用"
+  ]
+}

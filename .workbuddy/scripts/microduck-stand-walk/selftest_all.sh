@@ -723,7 +723,7 @@ if [ "$bb_probe_rc" -ne 0 ] || [ "$im_probe_rc" -ne 0 ] || \
   cat "$HERE"/_selftest_bb_probe.log "$HERE"/_selftest_im_probe.log "$HERE"/_selftest_bb_judge.log "$HERE"/_selftest_im_judge.log "$HERE"/_bb_base.log "$HERE"/_im_base.log 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 38))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 46))
 fi
 rm -f "$HERE"/_selftest_bb_probe.log "$HERE"/_selftest_im_probe.log "$HERE"/_selftest_bb_judge.log "$HERE"/_selftest_im_judge.log "$HERE"/_bb_base.log "$HERE"/_im_base.log
 
@@ -744,7 +744,7 @@ if [ "$aosa_self_rc" -ne 0 ] || ! grep -q '"selftest": true' "$HERE/_selftest_ao
   cat "$HERE/_selftest_aosa.log" "$HERE/_aosa_base.log" 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 38))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 46))
 fi
 rm -f "$HERE"/_selftest_aosa.log "$HERE"/_aosa_base.log
 
@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 129 tools（2026-12-16：新增 physical-sequence，128→129）；
+# 真查询：台账 --list 必须含 133 tools（2026-12-16：新增 autod-port-spec，132→133）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '129 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '133 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3318,7 +3318,7 @@ if [ "$lm_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 23/23 PASS' "$HERE/_selftest_l
   cat "$HERE"/_selftest_lm.log "$HERE"/_lm_console.log 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 38))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 46))
 fi
 rm -f "$HERE"/_selftest_lm.log "$HERE"/_lm_console.log
 
@@ -3545,6 +3545,94 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 26))
 fi
 rm -f "$HERE"/_selftest_psq.log "$HERE"/_psq_input.json "$HERE"/_psq_judge.json "$HERE"/_psq_console.log
+
+echo "===== 4.166 三类失效预防预案判据（站不起来/站不稳/走路摔倒，selftest 10 + 判定 32 = 42）====="
+FPP="$HERE/../microduck-stable-motion/md_failure_prevention_playbook_20261216.py"
+# 2026-12-16 用户"三类失效都要提前预防+查别人怎么做"：判离线预案是否齐备且诚实。
+# 一手锚真读 fanhao 踩坑/microban 两阶段 getup/control48 安全源码/XGO recovery/外网 HumanUP；
+# 诚实门强制标注"本鸭无 getup policy、外部非板测"，防拿别人能力冒充本鸭。
+"$PY" -u "$FPP" --selftest > "$HERE/_selftest_fpp.log" 2>&1; fpp_self_rc=$?
+"$PY" -u "$FPP" --out "$HERE/_fpp_judge.json" > "$HERE/_fpp_console.log" 2>&1; fpp_audit_rc=$?
+if [ "$fpp_self_rc" -ne 0 ] || ! grep -q 'selftest: 10/10 ALL_PASS' "$HERE/_selftest_fpp.log" || \
+   [ "$fpp_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "PREVENTION_PLAN_COMPLIANT_HONEST"' "$HERE/_fpp_judge.json" || \
+   ! grep -q '"anchors_present": 25' "$HERE/_fpp_judge.json" || \
+   ! grep -q '"can_claim_self_righting": false' "$HERE/_fpp_judge.json" || \
+   ! grep -q '"can_claim_no_fall": false' "$HERE/_fpp_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_fpp_judge.json"; then
+  echo "FAILURE_PREVENTION_GATE_FAIL self=$fpp_self_rc audit=$fpp_audit_rc"
+  cat "$HERE"/_selftest_fpp.log "$HERE"/_fpp_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 42))
+fi
+rm -f "$HERE"/_selftest_fpp.log "$HERE"/_fpp_judge.json "$HERE"/_fpp_console.log
+
+echo "===== 4.167 韧性训练闭环判据（走/起/避三腿，selftest 10 + 判定 22 = 32）====="
+RL="$HERE/../microduck-stable-motion/md_resilience_training_loop_20261216.py"
+# 2026-12-16 用户"跌倒起身也是训练一环，只练走路没意义，还要学会自动避障"。
+# 判训练规划闭环完整性而非重训：本鸭只有走路腿；起身训练栈无reward、避障ToF 0帧未进环；
+# 视觉+ToF融合优于单源但双腿趋近硬门=只有ToF距离可用才放行。不抢GPU、不碰heading A/B。
+"$PY" -u "$RL" --selftest > "$HERE/_selftest_rl.log" 2>&1; rl_self_rc=$?
+"$PY" -u "$RL" --out "$HERE/_rl_judge.json" > "$HERE/_rl_console.log" 2>&1; rl_audit_rc=$?
+if [ "$rl_self_rc" -ne 0 ] || ! grep -q 'selftest: 10/10 ALL_PASS' "$HERE/_selftest_rl.log" || \
+   [ "$rl_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "RESILIENCE_LOOP_GAP_ACKNOWLEDGED"' "$HERE/_rl_judge.json" || \
+   ! grep -q '"anchors_present": 13' "$HERE/_rl_judge.json" || \
+   ! grep -q '"ours_rl_has_getup_task": false' "$HERE/_rl_judge.json" || \
+   ! grep -q '"can_claim_getup_trained": false' "$HERE/_rl_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_rl_judge.json"; then
+  echo "RESILIENCE_LOOP_GATE_FAIL self=$rl_self_rc audit=$rl_audit_rc"
+  cat "$HERE"/_selftest_rl.log "$HERE"/_rl_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 32))
+fi
+rm -f "$HERE"/_selftest_rl.log "$HERE"/_rl_judge.json "$HERE"/_rl_console.log
+
+echo "===== 4.168 自主决策就绪度判据（能做自主决策吗，selftest 7 + 判定 26 = 33）====="
+AR="$HERE/../microduck-stable-motion/md_autonomy_readiness_judge_20261216.py"
+# 2026-12-16 用户"能做到自主决策吗/这些都要做到不然没意义"。判就绪度而非实现大脑。
+# 一手:官方 autonomous_behavior.md "autonomous.rs exists nowhere in daemon"(parity§03最大gap)
+# + 本鸭16状态feasibility全局门 + 感知全失效SAFE_STOP + 起身缺。能做到受控自动化不是自主决策。
+"$PY" -u "$AR" --selftest > "$HERE/_selftest_ar.log" 2>&1; ar_self_rc=$?
+"$PY" -u "$AR" --out "$HERE/_ar_judge.json" > "$HERE/_ar_console.log" 2>&1; ar_audit_rc=$?
+if [ "$ar_self_rc" -ne 0 ] || ! grep -q 'selftest: 7/7 ALL_PASS' "$HERE/_selftest_ar.log" || \
+   [ "$ar_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "AUTONOMY_NOT_READY_BRAIN_MISSING"' "$HERE/_ar_judge.json" || \
+   ! grep -q '"anchors_present": 10' "$HERE/_ar_judge.json" || \
+   ! grep -q '"can_claim_autonomous": false' "$HERE/_ar_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_ar_judge.json"; then
+  echo "AUTONOMY_READINESS_GATE_FAIL self=$ar_self_rc audit=$ar_audit_rc"
+  cat "$HERE"/_selftest_ar.log "$HERE"/_ar_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 33))
+fi
+rm -f "$HERE"/_selftest_ar.log "$HERE"/_ar_judge.json "$HERE"/_ar_console.log
+
+echo "===== 4.169 自主大脑移植规格判据（能移植吗/无源码能否自己写，selftest 8 + 判定 38 = 46）====="
+AP="$HERE/../microduck-stable-motion/md_autod_port_spec_20261216.py"
+# 2026-12-16 用户"自主行为大脑我要移植"+"查资料没源码能否自己写"。外网一手纠正旧结论:
+# 官方 pollen-robotics/microduck 是Apache-2.0开源仓,顶层有autod/ crate,README明写autod is the duck's own brain。
+# 源码已拉本地 .upstream/official-autod-main: main.rs/brain.rs(16状态)/getup.rs(起身)/obstacle.rs(避障)/map.rs。
+# 不用自己写,直接移植;但ToF0帧+起身policy缺+接口需对齐,移植!=已落地。
+"$PY" -u "$AP" --selftest > "$HERE/_selftest_ap.log" 2>&1; ap_self_rc=$?
+"$PY" -u "$AP" --out "$HERE/_ap_judge.json" > "$HERE/_ap_console.log" 2>&1; ap_audit_rc=$?
+if [ "$ap_self_rc" -ne 0 ] || ! grep -q 'selftest: 8/8 ALL_PASS' "$HERE/_selftest_ap.log" || \
+   [ "$ap_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "PORT_SPEC_SOURCE_AVAILABLE"' "$HERE/_ap_judge.json" || \
+   ! grep -q '"anchors_present": 21' "$HERE/_ap_judge.json" || \
+   ! grep -q '"source_code_in_hand": true' "$HERE/_ap_judge.json" || \
+   ! grep -q '"can_claim_autod_ported": false' "$HERE/_ap_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_ap_judge.json"; then
+  echo "AUTOD_PORT_SPEC_GATE_FAIL self=$ap_self_rc audit=$ap_audit_rc"
+  cat "$HERE"/_selftest_ap.log "$HERE"/_ap_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 46))
+fi
+rm -f "$HERE"/_selftest_ap.log "$HERE"/_ap_judge.json "$HERE"/_ap_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

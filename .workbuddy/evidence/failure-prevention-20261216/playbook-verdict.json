@@ -1,0 +1,278 @@
+{
+  "verdict": "PREVENTION_PLAN_COMPLIANT_HONEST",
+  "scenes": {
+    "G1": {
+      "anchors_total": 9,
+      "anchors_present": 9,
+      "anchors_ok": true,
+      "fallback_ok": true,
+      "missing_anchors": [],
+      "status": "PLANNED"
+    },
+    "G2": {
+      "anchors_total": 6,
+      "anchors_present": 6,
+      "anchors_ok": true,
+      "fallback_ok": true,
+      "missing_anchors": [],
+      "status": "PLANNED"
+    },
+    "G3": {
+      "anchors_total": 10,
+      "anchors_present": 10,
+      "anchors_ok": true,
+      "fallback_ok": true,
+      "missing_anchors": [],
+      "status": "PLANNED"
+    }
+  },
+  "anchors_total": 25,
+  "anchors_present": 25,
+  "anchor_checks": [
+    {
+      "id": "G1_holdhome",
+      "scene": "G1",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "fork `f4bbe53` 加了 `hold-home`",
+      "semantic": "fallback: 15 舵机一起转 HOME 锁住，不管平衡要扶着",
+      "present": true
+    },
+    {
+      "id": "G1_two_start",
+      "scene": "G1",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "第一下只是把关节锁到站姿，模型没开；第二下模型才接管",
+      "semantic": "stand-up 两段式：先锁姿再模型接管",
+      "present": true
+    },
+    {
+      "id": "G1_no_getup_note",
+      "scene": "G1",
+      "source": ".upstream\\Ardupilot-Neural-Mixer\\robots\\microban\\policies\\README.md",
+      "verbatim": "getup.nnm",
+      "semantic": "别人(microban)有自动起身 policy——本鸭没有，须诚实标注缺口",
+      "present": true
+    },
+    {
+      "id": "G1_two_phase",
+      "scene": "G1",
+      "source": ".upstream\\Ardupilot-Neural-Mixer\\docs\\robots\\gesture_imitation.md",
+      "verbatim": "## Get-up: due fasi, un solo percorso via prono",
+      "semantic": "两阶段起身范式（别人做法，非本鸭）",
+      "present": true
+    },
+    {
+      "id": "G1_why_no_getup_limp",
+      "scene": "G1",
+      "source": ".upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\duck-control\\src\\feetech.rs",
+      "verbatim": "Reboot recovery is always limp",
+      "semantic": "根因③硬件保护层：摔/重启一律 limp 卸力护舵机，不是起身",
+      "present": true
+    },
+    {
+      "id": "G1_why_no_getup_falldet",
+      "scene": "G1",
+      "source": ".upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\duck-control\\src\\trunk_imu.rs",
+      "verbatim": "gravity is what fall detection trusts",
+      "semantic": "根因②只有 fall detection（检测），检测到之后无起身 policy",
+      "present": true
+    },
+    {
+      "id": "G1_why_no_start",
+      "scene": "G1",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "中间摔倒起身一次，起身后约 11 秒断电",
+      "semantic": "踩坑里唯一'起身'=现场人扶起后继续，非自动",
+      "present": true
+    },
+    {
+      "id": "G1_humanup",
+      "scene": "G1",
+      "source": ".upstream\\Ardupilot-Neural-Mixer\\docs\\robots\\gesture_imitation.md",
+      "verbatim": "HumanUP](https://humanoid-getup.github.io/) (RSS 2025)",
+      "semantic": "microban 文档一手引用 HumanUP",
+      "present": true
+    },
+    {
+      "id": "G1_ext_crosscheck",
+      "scene": "G1",
+      "source": ".workbuddy\\evidence\\failure-prevention-20261216\\humanup-external-20261216.json",
+      "verbatim": "two-phase approach that follows a curriculum",
+      "semantic": "外网证据交叉确认两阶段范式",
+      "present": true
+    },
+    {
+      "id": "G2_stand_precheck",
+      "scene": "G2",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "每个关节离 HOME ≤5°、机身倾斜 ≤10°",
+      "semantic": "站立接管硬前置容差",
+      "present": true
+    },
+    {
+      "id": "G2_three_frames",
+      "scene": "G2",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "连续 3 帧",
+      "semantic": "连续帧确认，防瞬时假站稳",
+      "present": true
+    },
+    {
+      "id": "G2_knee_soft",
+      "scene": "G2",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "有时被压弯 5°～9°，机身前倾到 17°",
+      "semantic": "膝盖 P5 偏软压弯，站不稳根因之一",
+      "present": true
+    },
+    {
+      "id": "G2_imu_offset",
+      "scene": "G2",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "装歪了约前倾 8.5°、右倾 1.75°",
+      "semantic": "IMU 固定偏差→运行时校掉，否则模型一直往后救",
+      "present": true
+    },
+    {
+      "id": "G2_foot_friction",
+      "scene": "G2",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "35° ≈ 0.7 是训练的下限",
+      "semantic": "脚底摩擦系数下限判据",
+      "present": true
+    },
+    {
+      "id": "G2_tilt_recheck",
+      "scene": "G2",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "摔狠了、碰过 IMU、换过线以后",
+      "semantic": "摔后/碰后复查零点（预防二次失稳）",
+      "present": true
+    },
+    {
+      "id": "G3_gyro_fusion",
+      "scene": "G3",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "bno08x_fusion = \"gyro\"",
+      "semantic": "BNO085 姿态乱跳→用陀螺积分，chip 9s 摔2次 vs gyro 60s 0摔",
+      "present": true
+    },
+    {
+      "id": "G3_jitter_root",
+      "scene": "G3",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "20 ms 里跳 20～60°",
+      "semantic": "走路摔倒根因一手量化",
+      "present": true
+    },
+    {
+      "id": "G3_lowvolt",
+      "scene": "G3",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "任一舵机电压低于 6.6 V 就停",
+      "semantic": "低压保护阈值（运行器侧防摔/防掉电）",
+      "present": true
+    },
+    {
+      "id": "G3_power_headroom",
+      "scene": "G3",
+      "source": ".upstream\\r_踩坑记录.md",
+      "verbatim": "电源调到约 8.0 V 留余量",
+      "semantic": "HD-1910 上限 8.4V，留余量",
+      "present": true
+    },
+    {
+      "id": "G3_deadman_semantics",
+      "scene": "G3",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_deadman_physical_judge.py",
+      "verbatim": "Deadman/意图归零 ≠ 物理静止",
+      "semantic": "deadman 语义判据存在（意图归零不等于物理停住）",
+      "present": true
+    },
+    {
+      "id": "G3_fall_baseline",
+      "scene": "G3",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_fall_onset_baseline_judge.py",
+      "verbatim": "跌倒 onset 样本基线洁净度判定",
+      "semantic": "跌倒预警前置：先证明录帧起点干净",
+      "present": true
+    },
+    {
+      "id": "G3_imu_fresh",
+      "scene": "G3",
+      "source": ".upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\duck-control\\src\\trunk_imu.rs",
+      "verbatim": "HOST_IMU_MAX_AGE",
+      "semantic": "control48 IMU freshness 50ms 窗口（安全网真焊在源码）",
+      "present": true
+    },
+    {
+      "id": "G3_coast",
+      "scene": "G3",
+      "source": ".upstream\\control48-source-20261202\\microduck-hd1910\\firmware\\duck-control\\src\\feetech.rs",
+      "verbatim": "JOINT_COAST_TICKS",
+      "semantic": "control48 丢帧 coast 保护",
+      "present": true
+    },
+    {
+      "id": "G3_xgo_fall",
+      "scene": "G3",
+      "source": ".upstream\\xgoduck_runtime_arduino_ssh\\python\\recovery.py",
+      "verbatim": "Detect falls from directional tilt and run the get-up policy until upright.",
+      "semantic": "别人(XGO)跌倒恢复状态机源码存在（架构参考，不照搬数值）",
+      "present": true
+    },
+    {
+      "id": "G3_xgo_stall",
+      "scene": "G3",
+      "source": ".upstream\\xgoduck_runtime_arduino_ssh\\python\\stall_recovery.py",
+      "verbatim": "Confirm sustained 60-second overcurrent or hardware servo fault",
+      "semantic": "别人(XGO)堵转/过流恢复源码存在（架构参考）",
+      "present": true
+    }
+  ],
+  "fallback": {
+    "G1": {
+      "n": 4,
+      "all_nonempty": true,
+      "items": [
+        "站不起来：先查是否只按了一次 Start（锁姿未接管）；松开手等站稳再按第二次",
+        "被拒看三件事：膝盖塌 / IMU 偏 / 身子歪；别为站稳私自加增益",
+        "标定模式站不起来属设计使然（只有单颗移动）；用 hold-home 且全程手扶",
+        "本鸭无自动起身：摔倒后人工扶正→复查 IMU 零点→重走站立前置，不宣称自恢复"
+      ]
+    },
+    "G2": {
+      "n": 4,
+      "all_nonempty": true,
+      "items": [
+        "站不稳：放平地、手拿开，等自检过（每关节≤5°、倾斜≤10°、连续3帧）再接管",
+        "上电前确认供电≈8.0V（HD-1910 上限 8.4V），避免压降触发卸力",
+        "摔过/碰过 IMU/换过线：复查零点，偏差>1°~2° 重校",
+        "脚底摩擦用斜板 tanθ 验证，低于 0.7 视为训练条件外"
+      ]
+    },
+    "G3": {
+      "n": 4,
+      "all_nonempty": true,
+      "items": [
+        "走路摔倒预警：确认 bno08x_fusion=gyro（chip 模式走两三步就摔）",
+        "人工虚护 2–3cm，速度 0 只判站不判走；第一次推杆先短距",
+        "deadman 触发后意图归零≠物理停住，仍要等物理静止再靠近",
+        "低压<6.6V 或整机重启先查供电余量，别归因模型；摔倒后立即查 IMU 是否漂"
+      ]
+    }
+  },
+  "honest_gate": {
+    "external_provenance": "EXTERNAL_REFERENCE_NOT_ONBOARD_NOT_THIS_ROBOT",
+    "external_facts": 4,
+    "honest_limits": 3,
+    "passed": true
+  },
+  "can_claim_self_righting": false,
+  "can_claim_no_fall": false,
+  "can_claim_physical_done": false,
+  "can_claim_stands": false,
+  "can_claim_walks": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "离线预案判据：只判'预防准备是否齐备+诚实'，不产生物理结论。本鸭无自动起身；通过≠不会摔≠已站/已走。零板写零 intent 零 torque 零 HOME。"
+}

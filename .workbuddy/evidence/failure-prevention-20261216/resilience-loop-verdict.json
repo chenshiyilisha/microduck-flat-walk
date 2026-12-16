@@ -1,0 +1,159 @@
+{
+  "verdict": "RESILIENCE_LOOP_GAP_ACKNOWLEDGED",
+  "thesis": "只练走路是半条链路；完整闭环=走+起+避，本鸭只具走路腿",
+  "legs": {
+    "T1": {
+      "anchors_total": 1,
+      "anchors_present": 1,
+      "anchors_ok": true,
+      "status": {
+        "leg": "走路/速度跟踪",
+        "ours": "有：heading A/B 变体在 GPU 训练（var 臂 rel=0.30），obs 61D 速度跟踪",
+        "evidence": "heading-ab-20261216 队列 + train_heading_variant.py 进程",
+        "claim_allowed": false
+      }
+    },
+    "T2": {
+      "anchors_total": 5,
+      "anchors_present": 5,
+      "anchors_ok": true,
+      "status": {
+        "leg": "跌倒起身",
+        "ours": "缺：训练栈无 upright/getup reward，部署层无起身 policy 与切换状态机，摔了 limp 卸力",
+        "evidence": "grep 无 upright/getup；control48 fall detection 仅检测；feetech limp",
+        "claim_allowed": false
+      }
+    },
+    "T3": {
+      "anchors_total": 7,
+      "anchors_present": 7,
+      "anchors_ok": true,
+      "status": {
+        "leg": "自动避障（视觉+ToF 融合优于单源）",
+        "ours": "规划有、硬件有、进环无：视觉 bbox 14/14 但无本地 IPC、ToF online 但 0 帧；融合判据在(多源各判新鲜度取有效源)，但双腿趋近硬门=只有 ToF 距离可用才放行，纯视觉不顶用",
+        "evidence": "md_sensor_degradation_judge 纯视觉无距离不放行；md_autonomous_state_feasibility tof=False",
+        "claim_allowed": false
+      }
+    }
+  },
+  "ours_rl_has_getup_task": false,
+  "anchors_total": 13,
+  "anchors_present": 13,
+  "anchor_checks": [
+    {
+      "id": "T1_head_ab_queue",
+      "leg": "T1",
+      "source": ".workbuddy\\scripts\\microduck-training\\run_heading_ab_queue_20261216.sh",
+      "verbatim": "--rel-heading-envs",
+      "semantic": "本鸭：heading A/B 变体训练队列在（走路腿，GPU 在训）",
+      "present": true
+    },
+    {
+      "id": "T1_walk_task",
+      "leg": "T2",
+      "source": ".upstream\\Ardupilot-Neural-Mixer\\robots\\microban\\robot\\ppo.yaml",
+      "verbatim": "upright: 2.0",
+      "semantic": "对照：microban 把站住/upright 写进 reward（本鸭没有）",
+      "present": true
+    },
+    {
+      "id": "T2_standing_stages",
+      "leg": "T2",
+      "source": ".upstream\\Ardupilot-Neural-Mixer\\robots\\microban\\robot\\ppo.yaml",
+      "verbatim": "standing_stages",
+      "semantic": "对照：microban 起身课程分阶段",
+      "present": true
+    },
+    {
+      "id": "T2_getup_policy",
+      "leg": "T2",
+      "source": ".upstream\\Ardupilot-Neural-Mixer\\robots\\microban\\policies\\README.md",
+      "verbatim": "getup.nnm",
+      "semantic": "对照：microban 有独立起身 policy",
+      "present": true
+    },
+    {
+      "id": "T2_humanup_ext",
+      "leg": "T2",
+      "source": ".workbuddy\\evidence\\failure-prevention-20261216\\humanup-external-20261216.json",
+      "verbatim": "two-phase approach that follows a curriculum",
+      "semantic": "外网：HumanUP RSS2025 两阶段起身可学（别人）",
+      "present": true
+    },
+    {
+      "id": "T2_xgo_getup_onnx",
+      "leg": "T2",
+      "source": ".upstream\\xgoduck_runtime_arduino_ssh\\docs\\forward-avoidance.md",
+      "verbatim": "xgoduck_getup",
+      "semantic": "对照：XGO 有专门起身 ONNX，Duck.Stand 先起身",
+      "present": true
+    },
+    {
+      "id": "T3_xgo_fa_module",
+      "leg": "T3",
+      "source": ".upstream\\xgoduck_runtime_arduino_ssh\\python\\forward_avoidance.py",
+      "verbatim": "Cached forward-only ToF guard",
+      "semantic": "对照：XGO 前向避障模块（控制环内零硬件 I/O）",
+      "present": true
+    },
+    {
+      "id": "T3_xgo_fa_thresh",
+      "leg": "T3",
+      "source": ".upstream\\xgoduck_runtime_arduino_ssh\\python\\forward_avoidance.py",
+      "verbatim": "stop_mm=100.",
+      "semantic": "对照：XGO 避障 stop/slow/margin 阈值（不照搬本鸭）",
+      "present": true
+    },
+    {
+      "id": "T3_xgo_fa_doc",
+      "leg": "T3",
+      "source": ".upstream\\xgoduck_runtime_arduino_ssh\\docs\\forward-avoidance.md",
+      "verbatim": "前向限制",
+      "semantic": "对照：XGO ToF 前向限制文档",
+      "present": true
+    },
+    {
+      "id": "T3_dd_wander_needs_tof",
+      "leg": "T3",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_autonomous_state_feasibility_judge.py",
+      "verbatim": "Wander",
+      "semantic": "本鸭：自主状态里 Wander 需要 ToF 避障（规划存在）",
+      "present": true
+    },
+    {
+      "id": "T3_dd_tof_unavailable",
+      "leg": "T3",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_autonomous_state_feasibility_judge.py",
+      "verbatim": "\"tof\": False",
+      "semantic": "本鸭诚实标注：ToF 0 帧，避障输入不可用",
+      "present": true
+    },
+    {
+      "id": "T3_fusion_better",
+      "leg": "T3",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_sensor_degradation_judge.py",
+      "verbatim": "vision_usable = bbox_available AND local_ipc AND not stale",
+      "semantic": "本鸭已有视觉+ToF融合判据：多源各自判新鲜度，取有效源（优于单源）",
+      "present": true
+    },
+    {
+      "id": "T3_distance_hardgate",
+      "leg": "T3",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_sensor_degradation_judge.py",
+      "verbatim": "纯视觉无距离不放行",
+      "semantic": "融合硬门：双腿趋近只有 ToF 距离可用才放行，视觉 bbox 无距离不顶用",
+      "present": true
+    }
+  ],
+  "honest_gate": {
+    "external_provenance": "EXTERNAL_REFERENCE_NOT_ONBOARD_NOT_THIS_ROBOT",
+    "external_facts": 4,
+    "passed": true
+  },
+  "can_claim_getup_trained": false,
+  "can_claim_avoid_trained": false,
+  "can_claim_autonomous": false,
+  "can_claim_physical_done": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "训练闭环完整性判据：三条腿里本鸭只有走路；起身/避障是别人的范式与本鸭的缺口，不抢 GPU、不重训、不产生物理结论。零板写零 intent 零 torque 零 HOME。"
+}

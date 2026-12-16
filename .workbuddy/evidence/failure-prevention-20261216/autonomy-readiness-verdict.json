@@ -1,0 +1,107 @@
+{
+  "verdict": "AUTONOMY_NOT_READY_BRAIN_MISSING",
+  "question": "能做到自主决策吗",
+  "answer": "现阶段不能。行为大脑缺失 + 起身缺 + 避障感知不可用；能做到受控自动化，不是自主决策。",
+  "gaps": {
+    "brain": "行为大脑 autonomous.rs 不存在，16 状态机无处运行",
+    "getup": "起身能力缺：训练栈无 upright/getup reward，部署层无 policy",
+    "sensor": "避障感知两路不可用：ToF 0 帧 + 视觉 bbox 无本地 IPC",
+    "physics": "物理门：torque off / 零位未重校 / 无 HOME ⇒ 双腿动作禁行"
+  },
+  "brain_present_assumed": false,
+  "anchors_total": 10,
+  "anchors_present": 10,
+  "anchor_checks": [
+    {
+      "id": "A_brain_missing",
+      "gap": "brain",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\docs\\ideas\\autonomous_behavior.md",
+      "verbatim": "exists nowhere in the daemon",
+      "semantic": "一手：行为大脑整个不存在（parity §03 最大 gap）",
+      "present": true
+    },
+    {
+      "id": "A_states16",
+      "gap": "brain",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\docs\\ideas\\autonomous_behavior.md",
+      "verbatim": "A 16-state machine",
+      "semantic": "一手：官方设计有 16 状态自主机（Chill..Held）",
+      "present": true
+    },
+    {
+      "id": "A_energy_mood",
+      "gap": "brain",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\docs\\ideas\\autonomous_behavior.md",
+      "verbatim": "model** driving state choice",
+      "semantic": "一手：状态选择靠 energy/mood 模型",
+      "present": true
+    },
+    {
+      "id": "A_tof_fresh",
+      "gap": "sensor",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\docs\\ideas\\autonomous_behavior.md",
+      "verbatim": "obstacle avoidance** with freshness gating",
+      "semantic": "一手：自主避障是行为大脑的一部分，带新鲜度门",
+      "present": true
+    },
+    {
+      "id": "A_toggle",
+      "gap": "brain",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\docs\\ideas\\autonomous_behavior.md",
+      "verbatim": "gamepad↔autonomous toggle",
+      "semantic": "一手：手柄↔自主切换是大脑入口",
+      "present": true
+    },
+    {
+      "id": "B_global_gate",
+      "gap": "brain",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_autonomous_state_feasibility_judge.py",
+      "verbatim": "BRAIN_MISSING",
+      "semantic": "本鸭判据：BRAIN_MISSING 全局门，任何状态无法在 daemon 运行",
+      "present": true
+    },
+    {
+      "id": "B_wander_block",
+      "gap": "sensor",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_autonomous_state_feasibility_judge.py",
+      "verbatim": "wander_blocked_by_tof_zero_frames",
+      "semantic": "本鸭判据：ToF 0 帧 ⇒ Wander 被 BLOCKED_SENSOR",
+      "present": true
+    },
+    {
+      "id": "C_leg_hardgate",
+      "gap": "sensor",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_sensor_degradation_judge.py",
+      "verbatim": "纯视觉无距离不放行",
+      "semantic": "本鸭判据：双腿趋近只有 ToF 距离可用才放行",
+      "present": true
+    },
+    {
+      "id": "C_allsafe",
+      "gap": "sensor",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_sensor_degradation_judge.py",
+      "verbatim": "全失效才 SAFE_STOP",
+      "semantic": "本鸭判据：感知全失效 ⇒ SAFE_STOP",
+      "present": true
+    },
+    {
+      "id": "D_getup_gap",
+      "gap": "getup",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_resilience_training_loop_20261216.py",
+      "verbatim": "ours_rl_has_getup_task",
+      "semantic": "本鸭判据：起身能力缺（resilience T2）",
+      "present": true
+    }
+  ],
+  "what_is_possible_now": [
+    "受控自动化：人在场 + 明确指令（Done/Start/摇杆）+ 物理门放行",
+    "纯软件行为若不依赖大脑可单独做（Chill/发声类），但不等于自主决策",
+    "自主决策必须先移植 autonomous.rs，再补起身 policy + 恢复 ToF/视觉 IPC"
+  ],
+  "can_claim_autonomous": false,
+  "can_claim_self_righting": false,
+  "can_claim_avoidance": false,
+  "can_claim_physical_done": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "自主决策就绪度判据：只读规划，不实现大脑、不连板、不抢 GPU、不产生物理结论。零板写零 intent 零 torque 零 HOME。"
+}

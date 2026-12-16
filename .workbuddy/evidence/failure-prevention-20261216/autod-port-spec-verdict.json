@@ -1,0 +1,205 @@
+{
+  "verdict": "PORT_SPEC_SOURCE_AVAILABLE",
+  "question": "自主行为大脑能移植吗 / 没有公开源码能不能自己写",
+  "answer": "不用自己写：官方 autod 源码已公开（Apache-2.0）且已拉到本地，含 16 状态brain.rs + 起身 getup.rs + 避障 obstacle.rs；直接移植官方实现。但本鸭 ToF 0 帧/起身 policy 缺/接口需对齐，移植≠已落地，仍不抢 GPU 不刷板。",
+  "anchors_total": 21,
+  "anchors_present": 21,
+  "anchor_checks": [
+    {
+      "id": "D_autod_shape",
+      "category": "blueprint",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "`autod` — the autonomous brain",
+      "semantic": "一手设计稿：autod 是要移植的大脑 daemon",
+      "present": true
+    },
+    {
+      "id": "D_socket_client",
+      "category": "contract",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "unprivileged socket client",
+      "semantic": "输入契约：autod 是无特权 socket client，像 padd",
+      "present": true
+    },
+    {
+      "id": "D_inputs",
+      "category": "contract",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "reads `robot.state` from `robotd`",
+      "semantic": "输入：robot.state 50Hz",
+      "present": true
+    },
+    {
+      "id": "D_tof",
+      "category": "contract",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "tof.frame",
+      "semantic": "输入：tof.frame 15Hz（当前 0 帧 ⇒ 依赖未通）",
+      "present": true
+    },
+    {
+      "id": "D_intents",
+      "category": "contract",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "sends ordinary intents back",
+      "semantic": "输出：普通 intents，无特权",
+      "present": true
+    },
+    {
+      "id": "D_brain_pure",
+      "category": "blueprint",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "is pure: it reads a snapshot",
+      "semantic": "结构：brain.rs 纯函数，不碰 socket，可 10 分钟 soak 测试",
+      "present": true
+    },
+    {
+      "id": "D_switch",
+      "category": "blueprint",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "robot.autonomous",
+      "semantic": "开关：robotd 持有 robot.autonomous，默认 off",
+      "present": true
+    },
+    {
+      "id": "D_standup",
+      "category": "blueprint",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "Standing up without a pad",
+      "semantic": "能力：无需手柄 robot.enable 站立（依赖起身 policy）",
+      "present": true
+    },
+    {
+      "id": "D_novelty_disk",
+      "category": "blueprint",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "novelty grid is kept on disk",
+      "semantic": "记忆：novelty grid 磁盘持久化",
+      "present": true
+    },
+    {
+      "id": "D_draft",
+      "category": "honesty",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-main\\docs\\design\\autonomous.md",
+      "verbatim": "Status: draft",
+      "semantic": "诚实：官方设计稿状态是 draft，不是成品源码",
+      "present": true
+    },
+    {
+      "id": "I_source_missing",
+      "category": "honesty",
+      "source": ".upstream\\firmware-deep-dive-20261202\\pollen-v0.15.1\\docs\\ideas\\autonomous_behavior.md",
+      "verbatim": "exists nowhere in the daemon",
+      "semantic": "历史状态：旧快照/ideas 记录源码不存在（官方 main 后来已移植，非当前结论）",
+      "present": true
+    },
+    {
+      "id": "S_main",
+      "category": "source",
+      "source": ".upstream\\official-autod-main\\src\\main.rs",
+      "verbatim": "the autonomous brain, as an intent client",
+      "semantic": "官方源码：autod main.rs 是 intent client daemon",
+      "present": true
+    },
+    {
+      "id": "S_brain_states",
+      "category": "source",
+      "source": ".upstream\\official-autod-main\\src\\brain.rs",
+      "verbatim": "pub enum State",
+      "semantic": "官方源码：brain.rs 有 16 状态机 enum State",
+      "present": true
+    },
+    {
+      "id": "S_brain_energy",
+      "category": "source",
+      "source": ".upstream\\official-autod-main\\src\\brain.rs",
+      "verbatim": "a randomised state machine on an energy model",
+      "semantic": "官方源码：brain.rs 是 energy 模型驱动的随机状态机",
+      "present": true
+    },
+    {
+      "id": "S_getup",
+      "category": "source",
+      "source": ".upstream\\official-autod-main\\src\\getup.rs",
+      "verbatim": "Getting back up after a fall",
+      "semantic": "官方源码：getup.rs 跌倒起身 watcher（用户问的站不起来解法）",
+      "present": true
+    },
+    {
+      "id": "S_getup_timing",
+      "category": "source",
+      "source": ".upstream\\official-autod-main\\src\\getup.rs",
+      "verbatim": "timeout: 5.0",
+      "semantic": "官方源码：getup Timing timeout5/reset2/hold1",
+      "present": true
+    },
+    {
+      "id": "S_obstacle",
+      "category": "source",
+      "source": ".upstream\\official-autod-main\\src\\obstacle.rs",
+      "verbatim": "pub const STOP_M: f64 = 0.15",
+      "semantic": "官方源码：obstacle.rs ToF 避障 STOP_M/REACT_M（用户问的避障）",
+      "present": true
+    },
+    {
+      "id": "S_obstacle_reproject",
+      "category": "source",
+      "source": ".upstream\\official-autod-main\\src\\obstacle.rs",
+      "verbatim": "Reprojector",
+      "semantic": "官方源码：障碍 beam 按重力水平化（比朴素阈值成熟）",
+      "present": true
+    },
+    {
+      "id": "S_cargo",
+      "category": "source",
+      "source": ".upstream\\official-autod-main\\Cargo.toml",
+      "verbatim": "name = \"autod\"",
+      "semantic": "官方源码：autod crate Cargo.toml（Apache-2.0）",
+      "present": true
+    },
+    {
+      "id": "R_brain_missing",
+      "category": "deps",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_autonomy_readiness_judge_20261216.py",
+      "verbatim": "AUTONOMY_NOT_READY_BRAIN_MISSING",
+      "semantic": "依赖：自主就绪度判据大脑缺失",
+      "present": true
+    },
+    {
+      "id": "R_getup_gap",
+      "category": "deps",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_resilience_training_loop_20261216.py",
+      "verbatim": "ours_rl_has_getup_task",
+      "semantic": "依赖：起身能力缺（P2）",
+      "present": true
+    }
+  ],
+  "source_code_in_hand": true,
+  "source_files": [
+    ".upstream\\official-autod-main\\src\\main.rs",
+    ".upstream\\official-autod-main\\src\\brain.rs",
+    ".upstream\\official-autod-main\\src\\getup.rs",
+    ".upstream\\official-autod-main\\src\\obstacle.rs",
+    ".upstream\\official-autod-main\\src\\map.rs",
+    ".upstream\\official-autod-main\\Cargo.toml"
+  ],
+  "preconditions": {
+    "source": "已解决：官方 autod 源码(main/brain/getup/obstacle/map.rs)已拉到本地 .upstream/official-autod-main，Apache-2.0，不用自己写",
+    "P0_sensor": "tof.frame 必须有真实帧（当前 0 帧）+ 视觉本地 IPC 打通，否则避障/自主输入为空；官方 main.rs 明写'A duck with no depth never advances'",
+    "P2_getup": "官方 getup.rs 是 watcher，真正站起靠官方 standing policy（产品页 Get back up ONNX / microduck-policies）；本鸭需部署对应 policy",
+    "interface": "本机 daemon 需暴露 robot.state/tof.stream/robot.* intents 契约（对齐官方 duck-ipc-proto；本机同源树有该 crate）",
+    "soak": "brain.rs 纯函数先做十分钟 soak 测试，不上机器人（对齐 §D_brain_pure 与官方源码注释）"
+  },
+  "port_steps_from_official": [
+    "1 源码已到手：.upstream/official-autod-main（Apache-2.0，GitHub API 一手确认 autod/ crate 公开）",
+    "2 读 main.rs 三连接（commands/state/depth）+ brain.rs 纯函数 + obstacle.rs + getup.rs + map.rs",
+    "3 brain.rs/obstacle.rs/getup.rs 纯函数先 soak 测试不上机器人（官方测试用 synthetic frames）",
+    "4 对齐本机 daemon 契约 duck-ipc-proto/robotd-params/kinematics（同源树都有）+ robot.autonomous 开关",
+    "5 部署官方 standing policy（Get back up ONNX）+ 打通 ToF 帧，才在人在场+物理门开条件下现场验证"
+  ],
+  "can_claim_autod_ported": false,
+  "can_claim_autonomous": false,
+  "can_claim_physical_done": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "移植规格判据：只核对一手设计稿/输入契约/依赖前置，不写 Rust、不刷板、不抢 GPU、不产生物理结论。零板写零 intent 零 torque 零 HOME。"
+}

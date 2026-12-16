@@ -1,0 +1,42 @@
+{
+  "topic": "跌倒起身(get-up)工程范式外部一手/二手核对",
+  "collected_at_utc": "2026-12-16",
+  "method": "WebSearch 2026-12-16；先查本地 11 upstream（microban getup 两阶段已先命中），再补外网确认普适性",
+  "provenance": "EXTERNAL_REFERENCE_NOT_ONBOARD_NOT_THIS_ROBOT",
+  "facts": [
+    {
+      "claim": "HumanUP: two-phase curriculum — phase1 discover limb trajectories, phase2 refine to smooth deployable motions",
+      "source": "techxplore PDF of arXiv:2502.12152 / RSS 2025",
+      "url": "https://www.roboticsproceedings.org/rss21/p063.pdf",
+      "verbatim": "we address these challenges through a two-phase approach that follows a curriculum",
+      "kind": "paper_abstract"
+    },
+    {
+      "claim": "Unitree G1 六地形俯卧/仰卧起身 78.3% vs 内置控制器 41.7%",
+      "source": "techxplore 2025-02-24 / RSS 2025 p063",
+      "url": "https://techxplore.com/news/2025-02-humanoid-robots-swiftly-fall-framework.pdf",
+      "verbatim": "HumanUP succeeds more consistently (78.3% vs. 41.7%)",
+      "kind": "paper_result_reported"
+    },
+    {
+      "claim": "起身不是 locomotion 子问题：大面积接触与构型剧变，locomotion 策略直接外推不成立",
+      "source": "Robotics_Notebooks wiki/paper-humanup getting-up (GitHub)",
+      "url": "https://github.com/ImChong/Robotics_Notebooks/blob/main/wiki/entities/paper-humanup-getting-up.md",
+      "verbatim": "起身不是 locomotion 的子问题: 起身过程包含 大面积接触与构型剧变",
+      "kind": "third_party_summary"
+    },
+    {
+      "claim": "Stage II 用 tracking DoF position reward 实数权重 8 跟踪目标姿态，并对 torque/DoF/ankle 限幅惩罚",
+      "source": "RSS 2025 p063 Table III",
+      "url": "http://roboticsproceedings.org/rss21/p063.pdf",
+      "verbatim": "Tracking DoF position exp(-(d_t-d_t^target)^2/4) 8",
+      "kind": "paper_table"
+    }
+  ],
+  "honest_limits": [
+    "本鸭(fanhao375/microduck-replica + HD-1910 + kissqy fork)未部署任何 getup policy；以上全是别的项目在别的本体上的做法，不可声称本鸭能自动起身",
+    "78.3% 是 Unitree G1 特定六地形口径，换本体换地形需重测，不作通用'起身已解'结论",
+    "HumanUP 官方可运行实现状态待核实，勿凭脚注臆断可复现"
+  ],
+  "cross_check": "与本地 microban docs/gesture_imitation.md 第365-456行引用的 HumanUP(RSS 2025) 与两阶段法完全一致；本地一手先命中，外网仅确认普适性"
+}
