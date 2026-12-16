@@ -3437,8 +3437,13 @@ RD_EV="$CLI_ROOT/.workbuddy/evidence/stand-walk-readiness-20261216.json"
 # 2026-12-16 用户"接着做站立行走准备"：板当前不可达，物理动作须现场人做。
 # 判据只判离线软件/工具/证据侧就绪，can_claim_physical 恒 false，绝不冒充物理完成。
 "$PY" -u "$RD" --selftest > "$HERE/_selftest_rd.log" 2>&1; rd_self_rc=$?
-# 外部事实取当前 ping 结果（板不可达）；fresh-days=30 只用于本判据窗口，不改物理结论。
+# 外部事实取当前 ping 结果；fresh-days=30 只用于本判据窗口，不改物理结论。
+# 2026-12-16 订正：一手确认本机 EEPROM 早已按 fold 校好（12-02 applied + 今日 offset 一致
+# + 折叠 raw≈FOLD_TARGETS），故传 --eeprom-fold-calibrated true。board_online 仍按当前
+# 只读探针取（可 true 可 false），二者独立；此前漏传导致证据被覆盖成 UNVERIFIED+0x0B 旧口径。
+# board_online=false 保持离线准备负对照场景；到场真判另见 stand-walk-prep-20261216/readiness-onsite-true.json。
 "$PY" -u "$RD" --board-online false --homed false --policy-enabled false \
+  --eeprom-fold-calibrated true \
   --fresh-days 30 --out "$RD_EV" > "$HERE/_rd_console.log" 2>&1; rd_audit_rc=$?
 if [ "$rd_self_rc" -ne 0 ] || ! grep -q 'selftest: ALL_PASS' "$HERE/_selftest_rd.log" || \
    [ "$rd_audit_rc" -ne 0 ] || \
@@ -3447,6 +3452,9 @@ if [ "$rd_self_rc" -ne 0 ] || ! grep -q 'selftest: ALL_PASS' "$HERE/_selftest_rd
    ! grep -q '"can_claim_stands": false' "$RD_EV" || \
    ! grep -q '"can_claim_walks": false' "$RD_EV" || \
    ! grep -q '"status": "PASS"' "$RD_EV" || \
+   ! grep -q '"zero_write_needed": false' "$RD_EV" || \
+   grep -q '0x0B 零位重校' "$RD_EV" || \
+   ! grep -q '平地放手站稳SOP' "$RD_EV" || \
    ! grep -q 'NOT_SHIPPABLE' "$RD_EV"; then
   echo "STAND_WALK_READINESS_GATE_FAIL self=$rd_self_rc audit=$rd_audit_rc"
   cat "$HERE"/_selftest_rd.log "$HERE"/_rd_console.log 2>/dev/null

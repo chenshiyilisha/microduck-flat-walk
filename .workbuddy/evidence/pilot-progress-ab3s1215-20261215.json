@@ -55,8 +55,8 @@
         "result_file": "result_ab3s1215_sym_s11.json",
         "result_exists": false,
         "run_dirs": 1,
-        "n_ckpt": 4,
-        "best_iter": 1500,
+        "n_ckpt": 10,
+        "best_iter": 4500,
         "best_ckpt_bytes": 4843445
       },
       "sym_s22": {

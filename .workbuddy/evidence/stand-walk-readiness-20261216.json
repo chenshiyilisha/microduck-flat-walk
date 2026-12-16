@@ -41,12 +41,15 @@
       "homed": false,
       "policy_enabled": false,
       "sample_fingerprint": null,
+      "eeprom_fold_calibrated": true,
       "status": "PASS",
-      "mandatory_next": "0x0B 零位重校（人摆 fold 姿 + 断电回读）后再走路录帧"
+      "mandatory_next": "平地放手站稳SOP（relax→放平地放手→init→locate 判定）；EEPROM 已按 fold 校好，不写 0x0B、不改零位",
+      "zero_write_needed": false,
+      "note": "2026-12-16 一手：fold 姿态核对全关节在硬门内、offset 与 12-02 报告一致⇒零位已校；站不起来按 fanhao §6放平地放手等站稳，别加增益/改零位"
     }
   },
   "mandatory_order": [
-    "3) 0x0B 零位重校",
+    "3) 平地放手站稳SOP(已校零位,不写EEPROM)",
     "2) 走路非 limp 录帧",
     "1) 低压听感(可独立)"
   ],

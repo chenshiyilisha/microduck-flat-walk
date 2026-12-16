@@ -13,6 +13,19 @@
 > `READY_FOR_ON_SITE`（到场场景）通过，证据 `stand-walk-prep-20261216/`。
 > **现场执行以 `docs/active/microduck-站立行走现场速查卡-2026-12-16.md` 为准。**
 
+> **⚠️ 2026-12-16 19:30 收口（用户"做好准备"）**：
+> 1. **证据口径回退已修**：全量门禁 `selftest_all.sh §4.161` 原调用就绪度判据时漏传
+>    `--eeprom-fold-calibrated true`，每次重跑都把 `.workbuddy/evidence/stand-walk-readiness-20261216.json`
+>    覆盖成 `UNVERIFIED + 0x0B 零位重校` 旧口径。已补传该参数并加防回退断言
+>    （必须 `zero_write_needed=false`、`mandatory_order` 含"平地放手站稳SOP"、不得出现"0x0B 零位重校"）。
+>    重跑后 R6=PASS、`zero_write_needed=false`、无 0x0B 残留；到场场景证据仍为
+>    `stand-walk-prep-20261216/readiness-onsite-true.json`（`READY_FOR_ON_SITE`）。
+> 2. **当前只读体检**（`health-20261216-1925-recheck/cli-health.json`，零写板）：
+>    `healthy=true`、50.1Hz、bus ok、imu ready、robotd/configd/btd/padd/tofd 全 active。
+>    **电压 7.66V(66%)**，较 18:32 的 8.06V(91%) 一小时降 0.4V——仍在 ≥7.2V 站立门槛内，
+>    但已走低；站立/走路属大电流动作，到场先复测电压，低于 7.2V 先充电再做，不得以余量硬上。
+> 3. 物理动作仍全部待现场人拍板，AI 零写板零 intent 零 torque 零 HOME 零 0x0B 不变。
+
 ## 1. 当前一手事实
 
 - 板 `192.168.50.216` ping 3/3 全丢（100% 丢包），与 2026-12-15 13:5x 那次一致——**板当前不可达**。

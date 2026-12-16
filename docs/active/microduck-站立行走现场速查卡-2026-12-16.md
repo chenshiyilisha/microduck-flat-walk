@@ -42,6 +42,9 @@ ping -n 4 192.168.50.216
 - 再跑一次 `robotctl health`（口令经 stdin，不落盘）：确认 `healthy=true`、50Hz、bus ok、imu ready、
   电压 ≥7.2V（今日 8.045V/91%）。
 - 任一不过 → 停，记录 BLOCKED，不做物理动作。
+- **最近实测（12-16 19:30，`health-20261216-1925-recheck/`）**：healthy、50.1Hz、bus ok、imu ready，
+  robotd/configd/btd/padd/tofd 全 active；**电压 7.66V(66%)**，较 18:32 的 8.06V 一小时降 0.4V。
+  到场务必先复测电压：**<7.2V 先充电再做**站立/走路（大电流动作，别用余量硬上）。
 
 ## 3. 站立：平地放手站稳 SOP（唯一现场第一步）
 

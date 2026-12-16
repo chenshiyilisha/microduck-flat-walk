@@ -7,3 +7,6 @@
 [2026-12-16 12:40:43] GATE_OK head_ab_ctl_1216 (E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/microduck_velocity_hd1910/2026-12-16_11-01-16_head_ab_ctl_1216)
 [2026-12-16 12:40:44] DRY head_ab_var_1216 rel_heading_envs=0.30
 [2026-12-16 12:41:06] START head_ab_var_1216 envs=1024 iters=1500 from model_2999.pt
+[2026-12-16 14:36:19] DONE head_ab_var_1216 rc=0
+[2026-12-16 14:36:20] GATE_OK head_ab_var_1216 (E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/microduck_velocity_hd1910/2026-12-16_12-41-26_head_ab_var_1216)
+[2026-12-16 14:36:21] HEADING_AB_QUEUE_DONE
