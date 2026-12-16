@@ -1,0 +1,5 @@
+[2026-12-16 09:05:58] waiting for symmetry pilot root PID 5016 to exit
+[2026-12-16 09:05:59] pilot root PID 5016 exited
+[2026-12-16 09:06:01] gate selftest ok
+[2026-12-16 09:06:01] DRY head_ab_ctl_1216 rel_heading_envs=0.0
+[2026-12-16 09:06:21] START head_ab_ctl_1216 envs=1024 iters=1500 from model_2999.pt

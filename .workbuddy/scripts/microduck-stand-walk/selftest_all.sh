@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 120 tools（2026-12-15 续40：新增 pitfall-docs-coverage，119→120）；
+# 真查询：台账 --list 必须含 121 tools（2026-12-16：新增 two-repos-deepdive-20261216，120→121）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 62/62 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 41/41 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '120 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 63/63 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 42/42 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '121 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3344,6 +3344,28 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 73))
 fi
 rm -f "$HERE"/_selftest_pdoc.log "$HERE"/_pdoc_console.log
+
+echo "===== 4.157 新两仓一手深挖判据（selftest 12 + 真判 27 = 39）====="
+TR="$HERE/../microduck-stable-motion/md_two_repos_deepdive_20261216.py"
+TR_EV="$CLI_ROOT/.workbuddy/evidence/new-repos-20261216/two-repos-deepdive-20261216.json"
+# 2026-12-16 用户指定 OpenMicroDuck/easyduck 按昨晚深挖方式研究：27锚+7层判定+许可证矛盾UNRESOLVED。
+"$PY" -u "$TR" --selfcheck > "$HERE/_selftest_tr.log" 2>&1; tr_self_rc=$?
+"$PY" -u "$TR" --out "$TR_EV" > "$HERE/_tr_console.log" 2>&1; tr_audit_rc=$?
+if [ "$tr_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 12/12 PASS' "$HERE/_selftest_tr.log" || \
+   [ "$tr_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=TWO_REPOS_RESEARCH_OK_WITH_LICENSE_CONFLICT' "$HERE/_tr_console.log" || \
+   ! grep -q '"verdict": "TWO_REPOS_RESEARCH_OK_WITH_LICENSE_CONFLICT"' "$TR_EV" || \
+   ! grep -q '"anchor_count": 27' "$TR_EV" || \
+   ! grep -q 'LICENSE_CONTRADICTION_UNRESOLVED' "$TR_EV" || \
+   ! grep -q 'HD1910_RETRAIN_BOUNDARY_CONFIRMED' "$TR_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$TR_EV"; then
+  echo "TWO_REPOS_DEEPDIVE_GATE_FAIL self=$tr_self_rc audit=$tr_audit_rc"
+  cat "$HERE"/_selftest_tr.log "$HERE"/_tr_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 39))
+fi
+rm -f "$HERE"/_selftest_tr.log "$HERE"/_tr_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

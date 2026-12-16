@@ -253,6 +253,8 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "许可证 矩阵 非商业"}}})["result"]["content"][0]["text"])
     add("find_pitfall_docs_via_mcp", "pitfall-docs-coverage" in dispatch({"method": "tools/call", "id": 35,
         "params": {"name": "toolbox_find", "arguments": {"kw": "踩坑 文档 覆盖 映射"}}})["result"]["content"][0]["text"])
+    add("find_two_repos_via_mcp", "two-repos-deepdive-20261216" in dispatch({"method": "tools/call", "id": 36,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "OpenMicroDuck easyduck"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and

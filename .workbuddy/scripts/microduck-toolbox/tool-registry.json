@@ -3095,13 +3095,37 @@
       },
       "evidence": ".workbuddy/evidence/community-scan-20261215/pitfall-docs-coverage-20261215.json",
       "note": "2026-12-15用户'各仓踩坑文档也看一遍'：逐份通读replica踩坑记录/调试记录、rdk-x5 PITFALLS/BUILD_LOG、kissqy FAQ/装配说明、官方faq.md、摄像头与联网调试记录、diy day1日志。核心结论=坑几乎全部已被现有判据/铁律覆盖，不重复造轮子。22条坑逐字锚定真文件并映射到现有判据台账id或HW_LINE_NO_COPY硬件线标记：写128只认0x0B/关扭矩掉80步/别把站姿校成2048→rezero-offset-math；样机零位指纹/HOME髋横滚外劈每次≠零位/增益过流/不照搬作者标定→four-evidence-consistency；BNO085姿态乱跳用陀螺积分→gyro-fusion-portability；判跳变尺子晚一帧→imu-gyro-consistency；手扶测不出步态→flat-stand-sop；rdk-x5 PITFALLS五条+仿真≠实机→community11-fresh-audit；1000µF电容/5GHz WiFi/重模型offboard/摄像头排线/wlan DHCP/只读总线检查=另一套硬件禁照搬。★抗假绿:所有锚=真踩坑文档逐字子串,selfcheck直接读9份真文档逐条断言22锚在位+台账id真实存在+27负对照必红(曾因'调整排线正反面后成功出图'措辞非原文致1锚FAIL,订正为'排线调整后成功出图'后51/51)。自检51/51真判PITFALL_DOCS_COVERAGE_OK。诚实:踩坑是血缘上游其硬件线一手经历禁照搬;已覆盖不等于本项目已具备物理能力;零位未本机校准/0x0B-HOME-上力未做/真实听感冻结走与非limp均UNVERIFIED;零板写零intent零torque零训练启动,ship_verdict=NOT_SHIPPABLE."
+    },
+    {
+      "id": "two-repos-deepdive-20261216",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "JoyandAI/OpenMicroDuck + jlckfb/easyduck 两仓一手深挖(27逐字锚/7层判定/许可证矛盾UNRESOLVED,纯离线零板写)",
+      "triggers": [
+        "OpenMicroDuck",
+        "easyduck",
+        "两仓 深挖",
+        "HD1910 国产复刻",
+        "许可证 矛盾",
+        "velstand 站立",
+        "低电 坐下"
+      ],
+      "access": "offline",
+      "entry": "md_two_repos_deepdive_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_two_repos_deepdive_20261216.py",
+      "selftest": "--selfcheck  (12/12, 含7层负对照+许可证矛盾抹锚必红, 27一手逐字锚)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_two_repos_deepdive_20261216.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_two_repos_deepdive_20261216.py"
+      },
+      "evidence": ".workbuddy/evidence/new-repos-20261216/two-repos-deepdive-20261216.json",
+      "note": "2026-12-16用户指定两仓'按昨晚研究方式'深挖。EasyDuck本地浅克隆commit abe5a59；OpenMicroDuck SSH浅克隆进行中+GitHub contents API一手文档落证commit b88bdd5。27锚逐字来自README/models/low_battery/obs/safety/xgo/docs_servo/docs_architecture/policies README/LICENSE/NOTICE；selfcheck直接读真文件逐条断言,7层负对照抹锚必红+许可证矛盾抹README CERN-OHL-S必不成立。七层:血缘与许可-split/低电状态机-只借语义不借6.2-6.6V阈值/安全与obs-多数已覆盖+适配矩阵哈希可借/HD1910换舵机必重训边界/架构纪律-特征非帧+只有robotd写电机/部署槽位-velstand零twist站立但禁照搬/许可证矛盾-README写CERN-OHL-S而LICENSE+NOTICE写CC BY-NC-SA 4.0,UNRESOLVED禁借CAD。真判TWO_REPOS_RESEARCH_OK_WITH_LICENSE_CONFLICT。诚实:上游另一硬件线,数值/槽位/阈值禁照搬;零板写零intent零torque零训练启动,ship_verdict=NOT_SHIPPABLE."
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3947,
-    "last_pass": "2026-12-15"
+    "tool_criteria_current": 3986,
+    "last_pass": "2026-12-16"
   },
   "common": {}
 }

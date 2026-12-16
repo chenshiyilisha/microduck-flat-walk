@@ -1,0 +1,18 @@
+E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\tyro\_parsers.py:365: UserWarning: The field `env.scene.entities.robot.collisions.0.geom-names-expr` is annotated with type `tuple[str, ...]`, but the default value `['.*_collision']` has type `<class 'list'>`. We'll try to handle this gracefully, but it may cause unexpected behavior.
+  warnings.warn(message)
+E:\WorkBuddyData\WorkBuddy\2026-10-23-08-26-15\microduck-software\.venv-mjlab\Lib\site-packages\tyro\_resolver.py:684: TyroWarning: <class 'list'> does not match any type in Union: [<class 'str'>, <class 'tuple'>, <class 'NoneType'>]
+  warnings.warn(
+[mdp] Patches 1-2 active: NaN-safe reward/advantage
+[mdp] Patch 4 active: ONNX export filters passive_* joints
+[mdp] Patch 5 active: MICRODUCK_WARM_START=1 restarts curricula after checkpoint load
+rel_heading_envs 0.0 -> 0.0
+  expected heading x forward overlap = 0.0000
+  forward vz=0 survives on 100.0% of forward envs; vx stays clamped >= 0.3 on all of them
+  cmd[2] saturates beyond 1.000 rad heading error
+heading rewards ABSENT (control arm); command loop still narrowed:
+  ang_vel_z (-1.0, 1.0) -> (-0.5, 0.5)
+  cmd[2] saturates beyond 1.000 rad heading error
+command resampling_time_range (effective): [3.0, 8.0]
+track_linear_velocity std (effective): 0.31622776601683794
+heading meta -> out\heading_meta_head_ab_ctl_1216.json
+--dry-run: resolved and recorded, not launching training
