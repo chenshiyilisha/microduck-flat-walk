@@ -1,0 +1,62 @@
+{
+  "basis": "fold",
+  "observed_raw": {
+    "20": 2087,
+    "21": 2073,
+    "22": 950,
+    "23": 1031,
+    "24": 2053,
+    "30": 1846,
+    "31": 2059,
+    "32": 1932,
+    "33": 2042,
+    "34": 2055,
+    "10": 1995,
+    "11": 1992,
+    "12": 3138,
+    "13": 3119,
+    "14": 2086
+  },
+  "zero_raw": {
+    "20": 2048,
+    "21": 2048,
+    "22": 1025,
+    "23": 1025,
+    "24": 2048,
+    "30": 2048,
+    "31": 2048,
+    "32": 2048,
+    "33": 2048,
+    "34": 2048,
+    "10": 2048,
+    "11": 2048,
+    "12": 3071,
+    "13": 3071,
+    "14": 2048
+  },
+  "direction": {
+    "20": -1,
+    "21": -1,
+    "22": -1,
+    "23": -1,
+    "24": -1,
+    "30": -1,
+    "31": -1,
+    "32": -1,
+    "33": -1,
+    "34": -1,
+    "10": -1,
+    "11": -1,
+    "12": -1,
+    "13": -1,
+    "14": -1
+  },
+  "_provenance": {
+    "collected_at_utc": "2026-12-16T10:43:09Z",
+    "source": "reg56 read-only snapshot via md_collect_current_raw.py",
+    "negative_control_id99": null,
+    "torque_all_zero": true,
+    "robotd": "stopped during collect, restored after"
+  },
+  "_note": "CONTROL: zero_raw replaced with fold targets (what a correct fold-calibrated TOML would hold)"
+}

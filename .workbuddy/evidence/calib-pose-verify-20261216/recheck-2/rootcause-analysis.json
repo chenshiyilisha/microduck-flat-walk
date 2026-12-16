@@ -1,0 +1,39 @@
+{
+  "analysis_at_utc": "2026-12-16T10:48:00Z",
+  "subject": "0x0B 前折叠姿态核对：两次摆姿均 MISMATCH 的根因定位",
+  "verdict": "JUDGE_BASIS_CONFLICT__EEPROM_FOLD_ALREADY_CALIBRATED__HOLD_NO_WRITE",
+  "findings": {
+    "f1_hardware_fold_already_calibrated": {
+      "claim": "舵机 EEPROM offset 已按 fold 基准校过，非未校态",
+      "evidence": "今天实测 fold raw 22=950/23=1022/12=3132/13=3129≈FOLD_TARGETS(1025/1025/3071/3071); 15颗offset多数与12-02 fold applied报告一致(24=-1815vs-1825,33=1765vs1761,13=-1097vs-1091等)",
+      "source": ".workbuddy/evidence/rezero-20261202-190255/md-rezero-applied-20261202-190255.json + recheck-2/raw-collect.json"
+    },
+    "f2_judge_basis_conflict": {
+      "claim": "md_calib_pose_verify_judge 的 zero_raw 基准假设与 fold 校准实际行为物理冲突",
+      "source_a": "md_rezero_0x0b.py:199-206 fold=校成FOLD_TARGETS(22/23=1025,12/13=3071),TOML--centered-at zero(全2048)",
+      "source_b": "md_calib_pose_verify_judge.py:18-19,74-76 假设 fold 基准 zero_raw==FOLD_TARGETS 并要求折叠反算θ≈0",
+      "why_conflict": "fold 校零后 offset 已把 1025 物理定义为折叠角；软件 zero 应=2048。判据再拿 1025 当 zero 减=双重扣减，制造 22/12 关节 ±96° 假偏差",
+      "note": "判据的 'fold 基准 zero=FOLD_TARGETS' 只对 '未校零、拿目标当参考' 的自洽合成样例成立(_synth_fold)，对已按 fold 校准的真实机不成立"
+    },
+    "f3_pose_recheck_improved": {
+      "claim": "第二次摆姿头颈改善但仍非完美标准 fold",
+      "evidence": "neck_pitch 1846→1915(θ 17.75°→11.69°), head_pitch 2059→2129; head_yaw 1932→1939基本未动(θ≈9.6°), 髋yaw/roll 3-7°外撇",
+      "note": "头颈/髋的小偏差属现场摆姿精度，非腿四颗大偏差；腿四颗大偏差是判据基准错误所致"
+    }
+  },
+  "decision": {
+    "write_eeprom": false,
+    "home": false,
+    "torque": false,
+    "0x0b": false,
+    "reason": "两次MISMATCH主因是判据基准冲突而非真实未校；在判据基准修正前，任何基于该判据的 go/no-go 都不可靠，不得据此写 EEPROM",
+    "next_safe_step": "先修正 md_calib_pose_verify_judge 的 fold 基准语义（zero_raw 应为2048、expected fold raw=FOLD_TARGETS），跑负对照+自检；或直接用 md_rezero_0x0b.py 的 offset-changed 一手口径判已校性。修正属离线，零板写。"
+  },
+  "claims": {
+    "can_claim_zero_calibrated": false,
+    "can_claim_stands": false,
+    "can_claim_walks": false,
+    "can_claim_pose_correct": false,
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

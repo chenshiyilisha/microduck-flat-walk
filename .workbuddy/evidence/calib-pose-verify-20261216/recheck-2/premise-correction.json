@@ -1,0 +1,48 @@
+{
+  "corrected_at_utc": "2026-12-16T10:52:00Z",
+  "task": "#446 离线修正 fold 姿态核对判据的 zero_raw 基准",
+  "trigger": "真机两次摆姿重采均判MISMATCH, 触发一手查证, 定位判据命题级错误(非硬件未校/非摆姿主因)",
+  "root_cause": {
+    "old_wrong_premise": "md_calib_pose_verify_judge.py 旧版 FOLD_ZERO={22:1025,12:3071,...} 当软件zero_raw, 要求折叠实测 raw−zero≈0 (θ≈0)",
+    "why_wrong": "fold方案(md_rezero_0x0b.py:198-206)把折叠姿态reg56校成FOLD_TARGETS写进offset, 软件zero_raw统一2048(centered-at zero); 旧版拿1025当zero减=双重扣减, 制造22/12关节±96°假偏差",
+    "one_hand_sources": [
+      "servo-web/README.md:15 膝贴大腿舵机机械接触可复现/目标22/23=1025,12/13=3071其余2048/校完零点就是官方2048",
+      "md_rezero_0x0b.py:56-60 FOLD_TARGETS定义",
+      "md_rezero_0x0b.py:198-206 fold=校成FOLD_TARGETS+TOML centered-at zero全2048",
+      "md_make_calib_toml.py:12-18 0x0B把当前位置校成2048, zero_raw按姿态反算"
+    ]
+  },
+  "fix": {
+    "premise_new": "(A) zero_raw应全2048(fold centered-at zero)+样机指纹不命中; (B)折叠实测raw应≈FOLD_TARGETS, 腿四颗软件角≈±90°其余≈0°, 偏差按定位方式分关节硬门(腿6°机械接触/其余12°目视),2°起软提示",
+    "checks_kept": "verdict三态/FOLD_POSE_ZERO_CONSISTENT名称/自检13条/can_claim恒false/6真读一手锚 全部保持→门禁§4.164零改动仍全绿",
+    "backup": ".workbuddy/scripts/microduck-stable-motion/md_calib_pose_verify_judge.py.bak-20261216-foldbasis(仅回滚对比用,未接入门禁)"
+  },
+  "verification": {
+    "selftest": "13/13 ALL_PASS(6一手锚+clean+5负对照+claims)",
+    "gate_4_164": "复现全部断言: selftest_rc=0 audit_rc=0, CONSISTENT/SHIP断言通过, 零假红",
+    "gate_example_clean": "FOLD_POSE_ZERO_CONSISTENT PASS8 FAIL0",
+    "real_board_run1_v2": "MISMATCH 但 zero基准PASS/样机指纹PASS, 失败=折叠到位(id22 6.59°>6腿门, id30头颈17.75°>12目视门), max_dev17.754, 无96°假偏差",
+    "real_board_run2_v2": "MISMATCH 但 zero基准PASS/样机指纹PASS, 失败=折叠到位(id22 6.59°>6腿门), max_dev11.689, 头颈已降到11.69°进目视门=第二次摆姿确实改善",
+    "evidence_files": [
+      "recheck-2/v2-verdict-run1.json",
+      "recheck-2/v2-verdict-run2.json",
+      "recheck-2/rootcause-analysis.json"
+    ]
+  },
+  "hardware_conclusion": {
+    "claim": "舵机EEPROM fold校准早已成功(12-02 applied报告+今日offset多数一致+折叠raw≈FOLD_TARGETS佐证)",
+    "not_claim": "≠零位已物理校正确认/≠可上力/HOME/≠站得稳走得动",
+    "hold": "仍不写EEPROM; 剩余MISMATCH是折叠摆姿到位度(id22左髋俯仰腿门微超), 属现场摆姿精度非zero配置错误"
+  },
+  "sync": {
+    "tool-registry.json": "条目 calib-pose-verify-20261216 的 selftest/note 已订正, JSON有效136工具",
+    "selftest_all.sh": "§4.164 零改动(判据保持verdict/13条/example clean兼容)"
+  },
+  "claims": {
+    "can_claim_zero_calibrated": false,
+    "can_claim_pose_correct": false,
+    "can_claim_stands": false,
+    "can_claim_walks": false,
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

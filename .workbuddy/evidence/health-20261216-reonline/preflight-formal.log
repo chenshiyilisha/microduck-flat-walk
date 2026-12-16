@@ -1,0 +1,465 @@
+RC=2
+---STDOUT---
+HOSTKEY SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s MATCH True
+
+===== IDENTITY [rc=0] =====
+microduck
+2026-12-16 18:35:45
+aarch64
+
+
+===== ROBOTD [rc=0] =====
+active
+931
+
+
+===== HEALTH [rc=0] =====
+{
+  "robot": {
+    "healthy": true,
+    "battery": {
+      "volts": 7.978288591829914,
+      "percent": 86.14303698936968
+    },
+    "motors": {
+      "hottest": "left_hip_pitch",
+      "max_c": 10.0,
+      "mean_c": 9.4
+    },
+    "cpu_temp_c": 44.375,
+    "cpu_throttle": {
+      "level": 0,
+      "max_level": 6,
+      "khz": 1800000,
+      "max_khz": 1800000
+    },
+    "control_loop": {
+      "target_hz": 50.0,
+      "achieved_hz": 50.01159783663125,
+      "ticks": 16084,
+      "missed": 3,
+      "last_tick_age_ms": 16
+    },
+    "bus": {
+      "consecutive_errors": 0,
+      "startup_failures": 0
+    },
+    "imu": {
+      "ready": true,
+      "stale_blocks": 0,
+      "consecutive_stale_blocks": 0
+    }
+  },
+  "software": {
+    "robotctl": "0.15.1",
+    "robotctl_revision": "1fa84386f07884e27866411bc1ba166977bced95",
+    "services": [
+      {
+        "name": "updaterd",
+        "version": null,
+        "revision": null,
+        "error": "cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd"
+      },
+      {
+        "name": "robotd",
+        "version": "0.15.1",
+        "revision": null
+      },
+      {
+        "name": "configd",
+        "version": "0.15.1",
+        "revision": "1fa84386f07884e27866411bc1ba166977bced95"
+      }
+    ],
+    "units": [
+      {
+        "unit": "updaterd.service",
+        "state": "inactive"
+      },
+      {
+        "unit": "robotd.service",
+        "state": "active",
+        "identity": {
+          "service": "robotd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/fanhao/robotd",
+          "pid": 931
+        }
+      },
+      {
+        "unit": "configd.service",
+        "state": "active",
+        "identity": {
+          "service": "configd",
+          "version": "0.15.1",
+          "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/configd",
+          "pid": 1067
+        }
+      },
+      {
+        "unit": "btd.service",
+        "state": "active",
+        "identity": {
+          "service": "btd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/btd",
+          "pid": 786
+        }
+      },
+      {
+        "unit": "padd.service",
+        "state": "active",
+        "identity": {
+          "service": "padd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/feetech-ft5-r5/padd",
+          "pid": 1013
+        }
+      },
+      {
+        "unit": "mediad.service",
+        "state": "active",
+        "identity": {
+          "service": "mediad",
+          "version": "0.15.1",
+          "revision": "1fa8438-feetech-media-demand.1",
+          "exe": "/opt/robot/feetech-ft5-r5/mediad",
+          "pid": 1098
+        }
+      },
+      {
+        "unit": "tofd.service",
+        "state": "active",
+        "identity": {
+          "service": "tofd",
+          "version": "0.15.1",
+          "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/tofd",
+          "pid": 679
+        }
+      }
+    ],
+    "components": [],
+    "warnings": [
+      "updaterd could not be asked what it is running: cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd"
+    ]
+  },
+  "remote": {
+    "service": "https://pollen-robotics-reachy-mini-central.hf.space",
+    "since": 1797332415,
+    "state": "signed_out"
+  }
+}
+
+VOLTAGE_GATE {"status": "OK", "volts": 7.978288591829914, "reason": "volts >= 7.2 (src=robot)"}
+
+===== SERIAL_OWNER [rc=0] =====
+                     USER        PID ACCESS COMMAND
+/dev/ttyS2:          root        931 F.... robotd
+
+
+===== CALIB [rc=0] =====
+# 本机标定：由 md_make_calib_toml.py 生成；0x0B 校零后按官方 HOME 反算 zero_raw
+
+# 出处：fanhao375/microduck-replica software/studio/studio/commit.py L25-52,223,290-318
+
+motion_enabled = true
+
+imu_mount_verified = true
+
+imu_mount_quat = [0.617113308, -0.595202723, 0.331710076, -0.393539463]
+
+current_ma_per_count = 0.0
+
+units_verified = false
+
+
+
+[[joints]]
+
+name = "left_hip_yaw"
+
+id = 20
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -0.4363323129985824
+
+max_rad = 0.5235987755982988
+
+
+
+[[joints]]
+
+name = "left_hip_roll"
+
+id = 21
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -0.3839724354387525
+
+max_rad = 0.3839724354387525
+
+
+
+[[joints]]
+
+name = "left_hip_pitch"
+
+id = 22
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -1.5707963267948966
+
+max_rad = 1.5707963267948966
+
+
+
+[[joints]]
+
+name = "left_knee"
+
+id = 23
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -1.5707963267948966
+
+max_rad = 1.5707963267948966
+
+
+
+[[joints]]
+
+name = "left_ankle"
+
+id = 24
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -1.2217304763960306
+
+max_rad = 1.2217304763960306
+
+
+
+[[joints]]
+
+name = "neck_pitch"
+
+id = 30
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -1.5707963267948966
+
+max_rad = 1.2217304763960306
+
+
+
+[[joints]]
+
+name = "head_pitch"
+
+id = 31
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -1.5707963267948966
+
+max_rad = 1.5707963267948966
+
+
+
+[[joints]]
+
+name = "head_yaw"
+
+id = 32
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -2.9670597283903604
+
+max_rad = 2.9670597283903604
+
+
+
+[[joints]]
+
+name = "head_roll"
+
+id = 33
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -0.3490658503988659
+
+max_rad = 0.3490658503988659
+
+
+
+[[joints]]
+
+name = "mouth"
+
+id = 34
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -0.08726646259971647
+
+max_rad = 0.5235987755982988
+
+
+
+[[joints]]
+
+name = "right_hip_yaw"
+
+id = 10
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -0.5235987755982988
+
+max_rad = 0.4363323129985824
+
+
+
+[[joints]]
+
+name = "right_hip_roll"
+
+id = 11
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -0.3839724354387525
+
+max_rad = 0.3839724354387525
+
+
+
+[[joints]]
+
+name = "right_hip_pitch"
+
+id = 12
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -1.5707963267948966
+
+max_rad = 1.5707963267948966
+
+
+
+[[joints]]
+
+name = "right_knee"
+
+id = 13
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -1.5707963267948966
+
+max_rad = 1.5707963267948966
+
+
+
+[[joints]]
+
+name = "right_ankle"
+
+id = 14
+
+zero_raw = 2048
+
+direction = -1
+
+calibrated = true
+
+min_rad = -1.2217304763960306
+
+max_rad = 1.2217304763960306
+
+
+LOCAL_CALIB_COPY E:\tmp\hd1910-calibration.prezero-20261216-183542.toml
+
+===== FORENSICS [rc=0] =====
+{
+  "joint_count": 15,
+  "verdict": "NOT_MATCHED",
+  "hits": [],
+  "note": "只判标定文件，不含姿态；角度重算请用 20:07 快照模式"
+}
+
+
+===== VERDICT =====
+NO_SAMPLE_FINGERPRINT -> CHECK_MANUAL_CALIB
+  样机指纹未命中；不要盲目重校，先人工核对 zero_raw 与实物。
+READ_ONLY_PRECHECK_DONE; no service stopped, no register written
+
+---STDERR---
+

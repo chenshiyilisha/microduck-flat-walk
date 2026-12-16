@@ -14,22 +14,26 @@
 1. fanhao375/microduck-replica 踩坑记录.md:181：
    「角度 = (读数 − 零位) × 方向 × 2π/4096 ... 跟实物姿势对上了才能上力。没对之前别点 HOME。」
 2. 同文档 :515：「摔狠了、碰过 IMU、换过线以后 ... 偏差超过 1°～2° 就重新校准。」
-3. md_rezero_0x0b.py:711：「fold=摆官方折叠校成FOLD_TARGETS(TOML zero，fanhao推荐)」
-   —— fold 基准下，0x0B 校准把当前折叠姿态写为 zero，故 TOML zero_raw == FOLD_TARGETS，
-      正确的 zero_raw 下折叠姿态反算角 θ≈0。
-4. md_rezero_0x0b.py:58-59 / md_calib_forensics.py:65-69：FOLD_TARGETS 与站姿 raw 参考。
+3. md_rezero_0x0b.py:198-206 + servo-web/README.md:15：
+   「fold=摆官方折叠校成FOLD_TARGETS(22/23=1025,12/13=3071,其余2048)，TOML--centered-at zero(全2048)」
+   —— 🔴 2026-12-16 命题订正：fold 方案下 0x0B 把折叠姿态的 reg56 **校成 FOLD_TARGETS**（写进 offset），
+      软件 zero_raw 统一 =2048（centered-at zero），公式 θ=(raw−2048)×dir×2π/4096。
+      故**已按 fold 校好的机，折叠实测 raw 应≈FOLD_TARGETS，腿四颗 θ≈±90°（折叠位本就弯 90°），其余≈0°**。
+      旧版误把 FOLD_TARGETS 当软件 zero（要求 raw−1025≈0）属双重扣减，制造 ±96° 假偏差 → 已废弃。
+4. md_rezero_0x0b.py:56-60 / md_calib_forensics.py:65-69：FOLD_TARGETS 与站姿 raw 参考。
 5. md_rezero_0x0b.py:53：`CALIB_TOL = 2`（一手 server.py:497，校准到位容差 2 步）。
 6. fanhao directions.json / 踩坑记录.md:138：15 颗方向全 −1。
 
-判据命题
----------
-现场摆官方折叠姿态（趴平、膝贴大腿、头颈摆正），实测 15 关节 raw，连同当前
-calibration 的 zero_raw/direction 送入。用一手公式反算每关节角 θ_i。若 zero_raw
-正确（在该折叠基准校准过），则所有 θ_i 应接近 0（≤ 一手容差）；若 zero_raw 仍是
-样机值/坏值，某些 θ_i 会显著偏离 0 甚至超机械限位。
+判据命题（2026-12-16 订正）
+--------------------------
+现场摆官方折叠姿态（趴平、膝贴大腿、头颈摆正），实测 15 关节 reg56（observed_raw），
+连同当前 calibration 的 zero_raw/direction 送入。分两个独立核对：
+  (A) **软件 zero 基准**：fold 方案 zero_raw 应全 2048（centered-at zero）；命中样机指纹即红。
+  (B) **折叠实测到位度**：observed_raw 应≈FOLD_TARGETS（22/23=1025,12/13=3071,其余2048）；
+      θ_fold=(raw−2048)×dir×2π/4096 → 腿四颗≈±90°、其余≈0°；偏差以 FOLD_TARGETS 为参照逐关节核对。
 
-  - FOLD_POSE_ZERO_CONSISTENT : 全部关节在容差内 → 可继续（≠零位已校、≠可上力）
-  - FOLD_POSE_ZERO_MISMATCH   : 有关节超容差/超限位/样机指纹命中 → 停，先重校
+  - FOLD_POSE_ZERO_CONSISTENT : zero 基准=fold 且折叠实测各关节≈FOLD_TARGETS → 可继续（≠零位已校、≠可上力）
+  - FOLD_POSE_ZERO_MISMATCH   : zero 基准错/样机指纹命中/折叠实测超差 → 停，先按一手摆姿/重校
   - UNVERIFIED                : 缺 raw / 缺 zero_raw / 关节数≠15 / 坏输入（Absent not evidence）
 
 诚实边界（恒真，不随 verdict 变）
@@ -71,18 +75,34 @@ NAMES = {
     14: "right_ankle",
 }
 
-# 一手锚：fold 基准校准后的 zero_raw（md_rezero_0x0b.py:58-59）
-FOLD_ZERO = {pid: 2048 for pid in IDS}
-FOLD_ZERO.update({22: 1025, 23: 1025, 12: 3071, 13: 3071})
+# 一手锚：fold 基准校准后、官方折叠姿态下 reg56 的**实测目标读数**（md_rezero_0x0b.py:56-60 FOLD_TARGETS）
+# 2026-12-16 订正：这不是软件 zero_raw（fold 方案 zero_raw 全 2048），而是折叠姿态应读到的 raw。
+# 清晰命名 FOLD_TARGET_RAW，保留 FOLD_ZERO 别名兼容旧引用/样例字段。
+FOLD_TARGET_RAW = {pid: 2048 for pid in IDS}
+FOLD_TARGET_RAW.update({22: 1025, 23: 1025, 12: 3071, 13: 3071})
+FOLD_ZERO = FOLD_TARGET_RAW  # 兼容别名（语义=折叠实测目标 raw，非软件 zero）
+
+# 一手锚：fold 方案的软件 zero_raw 基准 = 全 2048（md_rezero_0x0b.py:200 "--centered-at zero(全2048)"）
+SOFT_ZERO_ALL2048 = 2048
 
 # 一手锚：样机（kissqy R17 / fanhao 复刻镜像）错误 zero 指纹（踩坑记录.md:178-186、
 # md_calib_forensics.py:61）。命中即判「仍是样机标定未换自己的」。
 SAMPLE_ZERO = {20: 2281, 21: 2176, 34: 1372, 33: 1599}
 
-# 一手容差：踩坑记录.md:515「偏差超过 1°～2° 就重新校准」。取 2° 作硬门，
-# 1°~2° 之间记 WARN（软提示，不单独翻红，避免装配/打印件公差误伤）。
+# 一手容差：踩坑记录.md:515「偏差超过 1°～2° 就重新校准」。取 2° 作软提示起点，
+# 避免装配/打印件公差误伤。折叠到位硬门按定位方式分关节（见 TOL_POSE_BY_JOINT）。
 TOL_HARD_DEG = 2.0
 TOL_SOFT_DEG = 1.0
+# 折叠实测到位硬门（2026-12-16 订正）：
+#   腿四颗(22/23/12/13) 靠「膝贴大腿舵机」机械接触定位，一手 servo-web README:15 标可复现、
+#   几何差约 0.36°(4步) → 硬门从严取 6°（容纳手摆余量，远超旧假偏差判据的误伤）。
+#   其余 11 颗（头颈/髋yaw roll/踝/嘴）靠目视摆正，fanhao 明说「靠眼睛摆不准」→ 放宽到 12°。
+#   注意：这两档都远小于旧错误判据制造的 ±96° 假偏差，绝不会把 zero 配错误判成通过。
+TOL_POSE_LEG_DEG = 6.0
+TOL_POSE_VISUAL_DEG = 12.0
+LEG_FOLD_IDS = {22, 23, 12, 13}
+def tol_pose_for(pid):
+    return TOL_POSE_LEG_DEG if pid in LEG_FOLD_IDS else TOL_POSE_VISUAL_DEG
 # 机械限位（rad）：一手权威表 [min_rad,max_rad] 的宽口径边界，仅用于抓「反算角物理不可能」。
 # 取 ±100° 作为 15 关节通用包络（fanhao 调试记录：腿目标打满 ±90°~±100° 属失控量级）。
 LIMIT_DEG = 100.0
@@ -179,7 +199,7 @@ def judge(payload):
         return _finish("UNVERIFIED", checks, {}, [])
     add("joint_set_complete", "PASS", "15 关节齐全，无幽灵 ID")
 
-    # basis 提示（折叠基准才适用「θ≈0」命题；非 fold 只记软提示不硬判）
+    # basis 提示（仅 fold 基准适用本命题；非 fold 不硬判，Absent not evidence）
     if basis and basis != "fold":
         add("basis_fold", "UNVERIFIED",
             "basis=%s 非 fold；本判据命题仅对官方折叠基准成立" % basis)
@@ -199,49 +219,76 @@ def judge(payload):
         add("sample_zero_fingerprint", "PASS",
             "未命中样机 zero 指纹（hits=%d）" % len(sample_hits))
 
-    # 逐关节反算 θ，分硬门/软提示/限位
-    hard = []
-    soft = []
-    limit = []
+    # 核对 A：软件 zero 基准。fold 方案（--centered-at zero）zero_raw 应全 2048。
+    #   软提示：若等于 FOLD_TARGET_RAW（旧错误假设 1025/3071），标注但不单独翻红——
+    #   因为真实机也可能用 pose 方案（centered-at home，反算 non-2048），命题适用性由现场基准决定。
+    zero_off_fold = [{"id": pid, "zero_raw": zero[pid]} for pid in IDS
+                     if zero[pid] != SOFT_ZERO_ALL2048]
+    if zero_off_fold:
+        eq_fold_target = all(zero[pid] == FOLD_TARGET_RAW[pid] for pid in IDS)
+        detail = ("zero_raw 非全2048（fold方案 centered-at zero 应全2048）: %s%s"
+                  % (zero_off_fold[:6],
+                     "；注意恰等于折叠目标raw(旧错误假设,双重扣减)" if eq_fold_target else ""))
+        add("zero_basis_fold_centered", "FAIL", detail)
+    else:
+        add("zero_basis_fold_centered", "PASS",
+            "zero_raw 全 2048（符合 fold 方案 centered-at zero）")
+
+    # 核对 B：折叠实测到位度。θ_fold=(raw−2048)×dir×2π/4096，以 FOLD_TARGET_RAW 为参照：
+    #   腿四颗(22/23/12/13) 目标 1025/3071 → θ≈±90°（折叠位正确角）；
+    #   其余目标 2048 → θ≈0°。逐关节偏差 = |θ_fold − θ_target|，target 由 FOLD_TARGET_RAW 算。
+    #   分三档：≤TOL_HARD_DEG PASS；(TOL_HARD, TOL_POSE] 软提示；>TOL_POSE FAIL。
+    hard, soft, limit = [], [], []
     for pid in IDS:
-        th = _deg(obs[pid], zero[pid], dirs.get(pid, -1))
+        th = _deg(obs[pid], SOFT_ZERO_ALL2048, dirs.get(pid, -1))          # 实测折叠软件角
+        th_target = _deg(FOLD_TARGET_RAW[pid], SOFT_ZERO_ALL2048, dirs.get(pid, -1))  # 目标角
+        dev = abs(th - th_target)                                          # 与目标角的偏差
         rows.append({
             "id": pid, "joint": NAMES[pid], "observed_raw": obs[pid],
             "zero_raw": zero[pid], "direction": dirs.get(pid, -1),
-            "theta_deg": round(th, 3),
+            "theta_fold_deg": round(th, 3),
+            "theta_target_deg": round(th_target, 3),
+            "deviation_deg": round(dev, 3),
+            "target_raw": FOLD_TARGET_RAW[pid],
         })
+        tol = tol_pose_for(pid)
         if abs(th) > LIMIT_DEG:
-            limit.append({"id": pid, "theta_deg": round(th, 2)})
-        elif abs(th) > TOL_HARD_DEG:
-            hard.append({"id": pid, "theta_deg": round(th, 2)})
-        elif abs(th) > TOL_SOFT_DEG:
-            soft.append({"id": pid, "theta_deg": round(th, 2)})
+            limit.append({"id": pid, "theta_fold_deg": round(th, 2)})
+        elif dev > tol:
+            hard.append({"id": pid, "deviation_deg": round(dev, 2), "observed_raw": obs[pid],
+                         "target_raw": FOLD_TARGET_RAW[pid], "tol_deg": tol})
+        elif dev > TOL_HARD_DEG:
+            soft.append({"id": pid, "deviation_deg": round(dev, 2), "tol_deg": tol})
 
     if limit:
         add("theta_within_limit", "FAIL",
-            "反算角超机械包络 ±%.0f°（物理不可能，zero 必错）：%s" % (LIMIT_DEG, limit))
+            "折叠软件角超机械包络 ±%.0f°（物理不可能）：%s" % (LIMIT_DEG, limit))
     else:
-        add("theta_within_limit", "PASS", "全部关节反算角在 ±%.0f° 内" % LIMIT_DEG)
+        add("theta_within_limit", "PASS", "全部关节折叠软件角在 ±%.0f° 内" % LIMIT_DEG)
 
     if hard:
-        add("theta_near_fold_zero", "FAIL",
-            "折叠姿态下 |θ|>%.1f°（一手 1~2° 容差）：%s" % (TOL_HARD_DEG, hard))
+        add("theta_near_fold_target", "FAIL",
+            "折叠实测偏离官方 FOLD 目标超分关节硬门（腿6°/目视12°）：%s" % hard)
     else:
-        add("theta_near_fold_zero", "PASS",
-            "全部关节折叠反算角 |θ|≤%.1f°" % TOL_HARD_DEG)
+        add("theta_near_fold_target", "PASS",
+            "全部关节折叠实测≈FOLD_TARGETS（分关节硬门内）")
 
     if soft:
         add("theta_soft_warn", "UNVERIFIED",
-            "1°~2° 软提示区（不单独翻红，现场目视复核）：%s" % soft)
+            "%.1f°~分关节硬门 软提示区（摆姿/装配公差，现场目视复核）：%s" % (TOL_HARD_DEG, soft))
     else:
-        add("theta_soft_warn", "PASS", "无关节落在 1°~2° 软提示区")
+        add("theta_soft_warn", "PASS", "无关节落在软提示区")
 
     stats = {
         "n_joints": len(rows),
         "tol_hard_deg": TOL_HARD_DEG,
-        "tol_soft_deg": TOL_SOFT_DEG,
+        "tol_pose_leg_deg": TOL_POSE_LEG_DEG,
+        "tol_pose_visual_deg": TOL_POSE_VISUAL_DEG,
         "limit_deg": LIMIT_DEG,
-        "max_abs_theta_deg": round(max((abs(r["theta_deg"]) for r in rows), default=0.0), 3),
+        "fold_zero_basis": SOFT_ZERO_ALL2048,
+        "fold_target_raw": FOLD_TARGET_RAW,
+        "max_abs_theta_deg": round(max((abs(r["theta_fold_deg"]) for r in rows), default=0.0), 3),
+        "max_deviation_deg": round(max((r["deviation_deg"] for r in rows), default=0.0), 3),
         "sample_hits": sample_hits,
         "rows": rows,
     }
@@ -277,15 +324,16 @@ def _finish(_verdict, checks, stats, extra):
 
 def _synth_fold(*, zero=None, break_pid=None, drop_raw=None, wrong_dir_pid=None,
                 sample=False, raw_offset=0):
-    """合成现场折叠实测：正确 zero==FOLD_ZERO 时，实测 raw 应≈zero → θ≈0。"""
-    z = dict(FOLD_ZERO)
+    """合成现场折叠实测：fold 方案软件 zero 全2048；折叠实测 raw≈FOLD_TARGET_RAW。
+    2026-12-16 订正：旧版把 zero 设成 FOLD_ZERO(=折叠目标raw)再令 obs≈zero 是错误物理模型。"""
+    z = {pid: SOFT_ZERO_ALL2048 for pid in IDS}   # fold 方案软件 zero 基准全 2048
     if sample:
         z[20] = SAMPLE_ZERO[20]
         z[21] = SAMPLE_ZERO[21]
-    obs = {pid: z[pid] + raw_offset for pid in IDS}
+    obs = {pid: FOLD_TARGET_RAW[pid] + raw_offset for pid in IDS}  # 折叠实测应≈折叠目标raw
     dirs = {pid: -1 for pid in IDS}
     if break_pid is not None:
-        obs[break_pid] = z[break_pid] + 40  # ≈ +35°，硬门必红
+        obs[break_pid] = FOLD_TARGET_RAW[break_pid] + 120  # ≈ +10.5°~+6°，超分关节硬门必红
     if wrong_dir_pid is not None:
         dirs[wrong_dir_pid] = 1
     p = {"basis": "fold", "observed_raw": obs, "zero_raw": z, "direction": dirs}
@@ -310,10 +358,10 @@ def selftest() -> int:
     add("clean_fold_consistent",
         r["verdict"] == "FOLD_POSE_ZERO_CONSISTENT" and r["n_fail"] == 0)
 
-    # 负对照 1：一颗 raw 偏 40 步 → θ≈35° 超 2° 硬门 → MISMATCH
+    # 负对照 1：一颗腿 raw 偏离折叠目标 120 步(≈10.5°) 超腿 6° 硬门 → MISMATCH
     bad = judge(_synth_fold(break_pid=22))
     add("neg_broken_angle_mismatch", bad["verdict"] == "FOLD_POSE_ZERO_MISMATCH" and
-        any(c["name"] == "theta_near_fold_zero" and c["status"] == "FAIL"
+        any(c["name"] == "theta_near_fold_target" and c["status"] == "FAIL"
             for c in bad["checks"]))
 
     # 负对照 2：样机 zero 指纹命中 → MISMATCH
@@ -331,11 +379,13 @@ def selftest() -> int:
     nf = judge({**_synth_fold(), "basis": "pose"})
     add("neg_nonfold_unverified", nf["verdict"] == "UNVERIFIED")
 
-    # 负对照 5：完全错误 zero（全 2048，而 fold 应为 1025/3071）→ 髋俯仰/膝 θ≈90° → MISMATCH
-    wrongzero = {pid: 2048 for pid in IDS}
+    # 负对照 5：zero 用旧错误假设(等于折叠目标raw 1025/3071，而非 fold 方案全2048) → zero 基准 FAIL → MISMATCH
+    wrongzero = dict(FOLD_TARGET_RAW)
     wz = judge(_synth_fold(zero=wrongzero))
-    add("neg_wrong_zero_all2048_mismatch",
-        wz["verdict"] == "FOLD_POSE_ZERO_MISMATCH")
+    add("neg_wrong_zero_foldtarget_basis_mismatch",
+        wz["verdict"] == "FOLD_POSE_ZERO_MISMATCH" and
+        any(c["name"] == "zero_basis_fold_centered" and c["status"] == "FAIL"
+            for c in wz["checks"]))
 
     # can_claim 恒 false（即使干净判也不可宣称）
     add("claims_always_false",

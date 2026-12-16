@@ -3293,13 +3293,13 @@
       "dir": ".workbuddy/scripts/microduck-stable-motion",
       "entry": "md_calib_pose_verify_judge.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_calib_pose_verify_judge.py --input FOLD_POSE.json --out $ROOT/.workbuddy/evidence/calib-pose-verify-20261216/field.json",
-      "selftest": "--selftest (13/13含6真读一手文件逐字锚+6负对照:抹一手锚/样机指纹/角度超阈/缺raw/非fold/全2048zero)",
+      "selftest": "--selftest (13/13含6真读一手文件逐字锚+5负对照+clean:折叠目标raw超腿6度/目视12度门/样机指纹/zero基准非全2048/缺raw/非fold)",
       "common": {
         "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_calib_pose_verify_judge.py --selftest",
         "样例": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_calib_pose_verify_judge.py --example"
       },
       "evidence": ".workbuddy/evidence/calib-pose-verify-20261216/demo-clean.json",
-      "note": "2026-12-16用户'接着做站立行走准备'。缺口=状态卡§0c标注 NO_SAMPLE_FINGERPRINT->CHECK_MANUAL_CALIB （板上标定已非样机指纹但预检只打印一行'人工核对zero_raw与实物'）此前纯肉眼无判据，是上一轮就绪度判据R6 sample_fingerprint=null的UNVERIFIED来源。一手依据:fanhao踩坑记录.md:181 角度=(读数−零位)×方向×2π/4096'跟实物对上才上力'、:515 偏差>1~2°重校、:138 方向全−1;md_rezero_0x0b.py:711 fold基准校成FOLD_TARGETS作TOML zero(故正确zero下折叠实测θ≈0)、:58-59 FOLD_TARGETS(22/23=1025,12/13=3071,其余2048)、:52 CALIB_TOL=2。判据:现场折叠实测15关节raw+当前zero/dir→一手公式反算θ;全|θ|≤2°=FOLD_POSE_ZERO_CONSISTENT,超阈/超±100°机械包络/命中样机2281-2176指纹=FOLD_POSE_ZERO_MISMATCH,缺字段/关节不齐/非fold=UNVERIFIED。★6个逐字锚selfcheck真读一手源文件验证(抹源文件即FAIL,非bool常量假自检);13/13全绿。证据3份合成demo明确标 input_source=SYNTHETIC_DEMO_NO_BOARD(板不可达无人摆姿,不冒充现场通过)。★诚实:can_claim_zero_calibrated/stands/walks/pose_correct/can_power_on 恒false;通过仅表折叠实测与zero配置自洽,≠零位已校≠可上力≠站得稳走得动;现场仍须目视+按执行单。零板写零intent零torque零HOME零0x0B,ship_verdict=NOT_SHIPPABLE。"
+      "note": "2026-12-16用户'接着做站立行走准备'建,同日真机只读复核后命题订正。缺口=状态卡§0c NO_SAMPLE_FINGERPRINT->CHECK_MANUAL_CALIB此前纯肉眼无判据。★2026-12-16命题订正(真机两次摆姿均MISMATCH触发一手查证):旧版误把FOLD_TARGETS(1025/3071)当软件zero、要求折叠实测raw−1025≈0=双重扣减,制造±96°假偏差。一手真值 md_rezero_0x0b.py:198-206+servo-web/README.md:15:fold方案0x0B把折叠姿态reg56校成FOLD_TARGETS(22/23=1025,12/13=3071,其余2048写进offset),软件zero_raw统一2048(centered-at zero),故已校机折叠实测raw≈FOLD_TARGETS、腿四颗软件角≈±90°(折叠位本就弯90°)、其余≈0°。判据改为两独立核对:(A)zero_raw应全2048(centered-at zero)+样机指纹不命中;(B)折叠实测raw≈FOLD_TARGETS,偏差按定位方式分关节硬门(腿4颗机械接触6°,其余目视12°)、2°起软提示。一手指据:踩坑记录.md:181角度公式、:515偏差>1~2°重校、:138方向全−1、README:15膝贴大腿舵机机械接触可复现。verdict沿用FOLD_POSE_ZERO_CONSISTENT/MISMATCH/UNVERIFIED,6真读一手锚selfcheck13/13。真机两次实测重判:zero基准PASS/样机指纹PASS,失败仅在折叠到位度(id22 6.59°微超腿门,id30头颈17.75°第二次降到11.69°进目视门)=诚实姿态偏差非96°假偏差。★诚实:can_claim_*恒false,通过≠零位已校≠可上力≠站得稳;现场仍须目视+按执行单。零板写,ship_verdict=NOT_SHIPPABLE。"
     },
     {
       "id": "physical-sequence-20261216",
