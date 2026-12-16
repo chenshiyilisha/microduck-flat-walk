@@ -1,0 +1,339 @@
+{
+  "verdict": "TOF_LIVE_DOWNSTREAM_SIM_VERIFIED",
+  "question": "ToF 帧打通了吗 / L3-L5 下游能一起动吗（真机离线）",
+  "answer": "ToF 帧 12-14 已证据级 LIVE（VL53L5CX@15Hz、8帧真实测距），旧 tof=False 是 12-13 过时真值；真机当前离线未实时复验。L3/L4/L5 下游纯逻辑经官方 autod 40 个 synthetic 单测全过验证。但仿真通过 ≠ 真机消费 tof.stream ≠ 已移植 ≠ 已落地。",
+  "tof_truth": {
+    "level": "EVIDENCE_LIVE_CURRENT_UNREVERIFIED",
+    "meaning": "12-14 真机侦察证明帧流 LIVE；当前真机离线，不声称此刻在线可用",
+    "old_value": "autonomous-state-feasibility: board_inputs.tof=False (12-13, 过时)",
+    "new_value": "recon-tof-stream: TOF_STREAM_LIVE (12-14, 证据级)",
+    "distance_sample": [
+      19,
+      25,
+      35,
+      51,
+      393,
+      398,
+      28,
+      25
+    ],
+    "not_claimed": "不声称当前帧新鲜、不声称真机此刻在线、不声称下游已接真 depth 流"
+  },
+  "downstream": {
+    "L3_avoidance": "官方 obstacle.rs synthetic 单测过（避障消费帧逻辑）；真机 depth 流未接",
+    "L4_fusion": "帧语义单测过（no_target=clear / failed=unknown）；视觉+ToF 真数据融合未跑",
+    "L5_autonomy": "brain.rs 40 单测含十分钟 soak 全过；autod 未移植到本鸭 daemon",
+    "L2_getup": "getup.rs watcher 单测过；本鸭 RL 无 getup 任务、policy 未部署"
+  },
+  "anchors_total": 23,
+  "anchors_present": 23,
+  "anchor_checks": [
+    {
+      "id": "T_stream_live",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\recon-tof-stream-20261214-1923.json",
+      "path": "verdict",
+      "expected": "TOF_STREAM_LIVE",
+      "actual": "TOF_STREAM_LIVE",
+      "present": true,
+      "semantic": "帧真值：12-14 侦察 tof.stream LIVE"
+    },
+    {
+      "id": "T_connected",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\recon-tof-stream-20261214-1923.json",
+      "path": "connected",
+      "expected": true,
+      "actual": true,
+      "present": true,
+      "semantic": "帧真值：订阅已连接"
+    },
+    {
+      "id": "T_frames",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\recon-tof-stream-20261214-1923.json",
+      "path": "n_frames",
+      "expected": 8,
+      "actual": 8,
+      "present": true,
+      "semantic": "帧真值：收到 8 帧（非 0 帧）"
+    },
+    {
+      "id": "T_sensor",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\recon-tof-stream-20261214-1923.json",
+      "path": "subscribe.result.sensor",
+      "expected": "VL53L5CX",
+      "actual": "VL53L5CX",
+      "present": true,
+      "semantic": "帧真值：传感器型号 VL53L5CX"
+    },
+    {
+      "id": "T_hz",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\recon-tof-stream-20261214-1923.json",
+      "path": "subscribe.result.hz",
+      "expected": 15,
+      "actual": 15,
+      "present": true,
+      "semantic": "帧真值：15Hz"
+    },
+    {
+      "id": "T_distance",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\recon-tof-stream-20261214-1923.json",
+      "path": "first_frame.distance_sample",
+      "expected": [
+        19,
+        25,
+        35,
+        51,
+        393,
+        398,
+        28,
+        25
+      ],
+      "actual": [
+        19,
+        25,
+        35,
+        51,
+        393,
+        398,
+        28,
+        25
+      ],
+      "present": true,
+      "semantic": "帧真值：真实测距样本（非零，证明有物理数据）"
+    },
+    {
+      "id": "T_bus_ok",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\recon-tof-bus-recheck-20261214-1921.json",
+      "path": "verdict",
+      "expected": "BUS_HEALTHY",
+      "actual": "BUS_HEALTHY",
+      "present": true,
+      "semantic": "总线旁证：I2C 总线健康（旧 BUS_STUCK 是读错寄存器）"
+    },
+    {
+      "id": "S_verdict",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "verdict",
+      "expected": "OFFICIAL_AUTOD_SIM_TESTS_PASS",
+      "actual": "OFFICIAL_AUTOD_SIM_TESTS_PASS",
+      "present": true,
+      "semantic": "仿真：官方 synthetic 单测全过"
+    },
+    {
+      "id": "S_total",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "n_total",
+      "expected": 40,
+      "actual": 40,
+      "present": true,
+      "semantic": "仿真：40 个测试"
+    },
+    {
+      "id": "S_passed",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "n_passed",
+      "expected": 40,
+      "actual": 40,
+      "present": true,
+      "semantic": "仿真：40 passed"
+    },
+    {
+      "id": "S_failed",
+      "kind": "json",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "n_failed",
+      "expected": 0,
+      "actual": 0,
+      "present": true,
+      "semantic": "仿真：0 failed"
+    },
+    {
+      "id": "L3_no_tof",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L3_avoid",
+      "expected": "without_a_tof_the_duck_never_advances",
+      "actual": [
+        "brain::tests::a_goal_avoids_where_the_way_was_shut",
+        "brain::tests::an_obstacle_at_the_beak_turns_the_duck_away",
+        "brain::tests::backing_into_a_known_wall_is_stopped",
+        "brain::tests::goals_keep_off_known_walls_and_go_where_the_map_is_blank",
+        "brain::tests::without_a_tof_the_duck_never_advances"
+      ],
+      "present": true,
+      "semantic": "L3：无 ToF 不前进"
+    },
+    {
+      "id": "L3_obstacle",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L3_avoid",
+      "expected": "an_obstacle_at_the_beak_turns_the_duck_away",
+      "actual": [
+        "brain::tests::a_goal_avoids_where_the_way_was_shut",
+        "brain::tests::an_obstacle_at_the_beak_turns_the_duck_away",
+        "brain::tests::backing_into_a_known_wall_is_stopped",
+        "brain::tests::goals_keep_off_known_walls_and_go_where_the_map_is_blank",
+        "brain::tests::without_a_tof_the_duck_never_advances"
+      ],
+      "present": true,
+      "semantic": "L3：喙前障碍转身"
+    },
+    {
+      "id": "L3_goal",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L3_avoid",
+      "expected": "a_goal_avoids_where_the_way_was_shut",
+      "actual": [
+        "brain::tests::a_goal_avoids_where_the_way_was_shut",
+        "brain::tests::an_obstacle_at_the_beak_turns_the_duck_away",
+        "brain::tests::backing_into_a_known_wall_is_stopped",
+        "brain::tests::goals_keep_off_known_walls_and_go_where_the_map_is_blank",
+        "brain::tests::without_a_tof_the_duck_never_advances"
+      ],
+      "present": true,
+      "semantic": "L3：目标避开封路"
+    },
+    {
+      "id": "L4_clear",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L4_frame_semantics",
+      "expected": "no_target_is_a_clear_path",
+      "actual": [
+        "obstacle::tests::a_head_turned_away_does_not_refresh_the_path",
+        "obstacle::tests::a_lone_zone_is_not_believed",
+        "obstacle::tests::a_remembered_wall_gets_closer_and_survives_a_miss",
+        "obstacle::tests::a_wall_ahead_is_measured_from_the_beak",
+        "obstacle::tests::failed_statuses_are_unknown_not_clear",
+        "obstacle::tests::no_target_is_a_clear_path"
+      ],
+      "present": true,
+      "semantic": "L4：255=no_target=清空路径"
+    },
+    {
+      "id": "L4_failed",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L4_frame_semantics",
+      "expected": "failed_statuses_are_unknown_not_clear",
+      "actual": [
+        "obstacle::tests::a_head_turned_away_does_not_refresh_the_path",
+        "obstacle::tests::a_lone_zone_is_not_believed",
+        "obstacle::tests::a_remembered_wall_gets_closer_and_survives_a_miss",
+        "obstacle::tests::a_wall_ahead_is_measured_from_the_beak",
+        "obstacle::tests::failed_statuses_are_unknown_not_clear",
+        "obstacle::tests::no_target_is_a_clear_path"
+      ],
+      "present": true,
+      "semantic": "L4：失败状态既非清空也非墙"
+    },
+    {
+      "id": "L4_wall",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L4_frame_semantics",
+      "expected": "a_wall_ahead_is_measured_from_the_beak",
+      "actual": [
+        "obstacle::tests::a_head_turned_away_does_not_refresh_the_path",
+        "obstacle::tests::a_lone_zone_is_not_believed",
+        "obstacle::tests::a_remembered_wall_gets_closer_and_survives_a_miss",
+        "obstacle::tests::a_wall_ahead_is_measured_from_the_beak",
+        "obstacle::tests::failed_statuses_are_unknown_not_clear",
+        "obstacle::tests::no_target_is_a_clear_path"
+      ],
+      "present": true,
+      "semantic": "L4：墙距从喙算"
+    },
+    {
+      "id": "L5_soak",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L5_brain_soak",
+      "expected": "ten_minutes_of_duck_stay_in_bounds_and_do_things",
+      "actual": [
+        "brain::tests::a_robot_left_seated_is_eventually_stood_up",
+        "brain::tests::a_wander_bout_walks_to_its_goal",
+        "brain::tests::ten_minutes_of_duck_stay_in_bounds_and_do_things"
+      ],
+      "present": true,
+      "semantic": "L5：brain 十分钟 soak"
+    },
+    {
+      "id": "L5_wander",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L5_brain_soak",
+      "expected": "a_wander_bout_walks_to_its_goal",
+      "actual": [
+        "brain::tests::a_robot_left_seated_is_eventually_stood_up",
+        "brain::tests::a_wander_bout_walks_to_its_goal",
+        "brain::tests::ten_minutes_of_duck_stay_in_bounds_and_do_things"
+      ],
+      "present": true,
+      "semantic": "L5：Wander 走到目标"
+    },
+    {
+      "id": "L2_getup",
+      "kind": "case",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\official-autod-sim-tests.json",
+      "path": "key_cases.L2_getup_watcher",
+      "expected": "up_within_the_timeout_is_up_after_its_hold",
+      "actual": [
+        "getup::tests::still_down_at_five_seconds_asks_for_a_reset_then_gives_up",
+        "getup::tests::up_within_the_timeout_is_up_after_its_hold"
+      ],
+      "present": true,
+      "semantic": "L2：起身 watcher 超时内站起"
+    },
+    {
+      "id": "F_old_tof_false",
+      "kind": "text",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_autonomous_state_feasibility_judge.py",
+      "path": "\"tof\": False,",
+      "expected": "\"tof\": False,",
+      "actual": "\"tof\": False,",
+      "present": true,
+      "semantic": "诚实：旧真值仍是 tof=False（12-13，已过时）"
+    },
+    {
+      "id": "A_shim_documented",
+      "kind": "text",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\adaptation-log.md",
+      "path": "40 passed; 0 failed",
+      "expected": "40 passed; 0 failed",
+      "actual": "40 passed; 0 failed",
+      "present": true,
+      "semantic": "诚实：shim 适配记录含测试结果"
+    },
+    {
+      "id": "A_shim_boundary",
+      "kind": "text",
+      "source": ".workbuddy\\evidence\\tof-downstream-sim-20261216\\adaptation-log.md",
+      "path": "仿真通过 ≠ 真机可用 ≠ autod 已移植 ≠ 自主已落地",
+      "expected": "仿真通过 ≠ 真机可用 ≠ autod 已移植 ≠ 自主已落地",
+      "actual": "仿真通过 ≠ 真机可用 ≠ autod 已移植 ≠ 自主已落地",
+      "present": true,
+      "semantic": "诚实：适配记录标注仿真边界"
+    }
+  ],
+  "sim_harness": "v0.15.1 workspace + official autod + lib.rs + 3 API shims (see adaptation-log.md); WSL cargo 1.99.1",
+  "can_claim_tof_live_now": false,
+  "can_claim_avoidance": false,
+  "can_claim_fusion": false,
+  "can_claim_autod_ported": false,
+  "can_claim_autonomous": false,
+  "can_claim_physical_done": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "真值刷新+下游仿真判据：只读本地证据、核对官方单测清单，不连板、不发 intent/torque/HOME、不刷机。证据级 LIVE 不是当前在线保证；仿真通过不是落地。"
+}

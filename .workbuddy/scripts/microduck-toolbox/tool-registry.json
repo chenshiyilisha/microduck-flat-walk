@@ -3461,12 +3461,37 @@
       },
       "evidence": ".workbuddy/evidence/failure-prevention-20261216/landing-prep-readiness-verdict.json",
       "note": "2026-12-16用户'把我说的那些都做好落地准备'+'有问题查资料'。外网一手:官方autod是普通intent client,依赖duck-ipc-proto/robotd-params/kinematics(三crate本地同源齐备),起身靠velstand.onnx(61D obs→14D actions),视觉走mediad特征+ToF走tofd深度帧。六条线(L1站立走/L2起身/L3避障/L4融合/L5自主+移植/L6失效预防)备料全在手,25锚(源码锚+deps+onnx实体+判据+缺口锚)。但ToF0帧/本鸭无getup任务/intents未对齐/未soak/未编译未部署。verdict=LANDING_PREP_READY_WITH_BLOCKERS,can_claim全false,ship=NOT_SHIPPABLE,零intent/torque/HOME。"
+    },
+    {
+      "id": "tof-downstream-20261216",
+      "name": "ToF真值刷新+L3/L4/L5下游消费判据(帧已证据级LIVE/旧tof=False过时;官方40 synthetic单测全过)",
+      "triggers": [
+        "ToF帧打通了吗",
+        "打通ToF",
+        "L3避障一起动",
+        "L4融合一起动",
+        "L5自主一起动",
+        "下游消费",
+        "tof帧真值",
+        "仿真测试"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_tof_downstream_judge_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_downstream_judge_20261216.py --out $ROOT/.workbuddy/evidence/tof-downstream-sim-20261216/tof-downstream-verdict.json",
+      "selftest": "--selftest (11/11含3负对照:空根UNVERIFIED/仿真过不声称已落地/帧LIVE不声称此刻在线)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_downstream_judge_20261216.py --selftest",
+        "查看": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_tof_downstream_judge_20261216.py --json"
+      },
+      "evidence": ".workbuddy/evidence/tof-downstream-sim-20261216/tof-downstream-verdict.json",
+      "note": "2026-12-16用户'先把ToF帧打通L3/L4/L5一起动'+'真机离线先做仿真'。查证:12-14 recon-tof-stream=TOF_STREAM_LIVE(VL53L5CX@15Hz/8帧/真实距离[19,25,35,51,393,398,28,25]),旧autonomous-feasibility的tof=False是12-13过时真值。真机离线未实时复验=>权威口径'证据级LIVE当前未复验'。L3/L4/L5下游用官方autod源码40个synthetic-frame单测全过验证(避障消费/帧语义/brain十分钟soak/起身watcher),harness=WSL cargo1.99.1+v0.15.1 workspace+3 API shim见adaptation-log.md。仿真通过!=真机消费tof.stream!=已移植!=已落地。verdict=TOF_LIVE_DOWNSTREAM_SIM_VERIFIED,can_claim全false,ship=NOT_SHIPPABLE,零板写intent/torque/HOME。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4300,
+    "tool_criteria_current": 4334,
     "last_pass": "2026-12-16"
   },
   "common": {}
