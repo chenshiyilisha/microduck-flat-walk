@@ -48,12 +48,44 @@
 
 ## 4. 自检 / 真判 / 证据
 
-- 自检 **10/10 ALL_PASS**，含 9 负对照：顺序倒置、样机指纹、低电压、低压与走路重叠、
-  缺 verdict、缺时间戳、抹一手锚翻红、非 dict、`can_claim` 恒 false。
+- 自检 **17/17 ALL_PASS**，含 16 负对照：顺序倒置、样机指纹、低电压、低压与走路重叠、
+  缺 verdict、缺时间戳、抹一手锚翻红、非 dict、`can_claim` 恒 false，
+  + 2026-12-16 仿真压测新增：样机指纹 4 组大小写/空白变体、`_ts` naive=UTC、bool 时间戳拒绝、
+  naive/aware 混合顺序违规。
 - 干净真判 `PHYSICAL_SEQUENCE_COMPLIANT` **19/19**。
 - 证据 `.workbuddy/evidence/physical-sequence-20261216/`：4 份合成 demo（clean/reorder/
   sample-fp/lowbat-overlap）+ 输入 schema，全部标 `input_source=SYNTHETIC_DEMO_NO_BOARD`
   ——板不可达、无现场实测，**不冒充现场三项已做**。
+
+## 4b. 真实无板 demo + 仿真压测（2026-12-16 续）
+
+用户"先拿一个真实无板 demo 跑一遍三项顺序，然后仿真测试有没有问题"。
+
+- **真实无板 demo**（`md_physical_sequence_realdemo_20261216.py`，自检 15/15）：
+  不造数据，逐字段从真实归档读 verdict/时间戳/电压/指纹并记 provenance——
+  rezero=`OFFSET_MATH_CONSISTENT`(`rezero-offset-math-20261209.json`)、
+  walk=`NOT_UPRIGHT_WALK`(`upright-walk-fresh-20261213.json`)、
+  lowbat=`...FULL_LOOP_UNVERIFIED`(`lowbat-real-emit-20261213.json`)、
+  电压 8.01V(状态卡 §0c)、zero 指纹 2281(真 pre-rezero TOML)。
+  判据如实给 `PHYSICAL_SEQUENCE_VIOLATION`（S1_walk/S1_lowbat/S3a 三项 FAIL），
+  **不假绿**：真实归档里 walk 从未达 `UPRIGHT_WALK_OK`、lowbat 从未达 `LOW_BAT_TRIGGER_OK`。
+  证据 `.workbuddy/evidence/physical-sequence-realdemo-20261216/` 标 `REAL_ARCHIVED_EVIDENCE_NO_BOARD`。
+- **仿真压测修复 2 个真 bug**（证据 `.workbuddy/evidence/physical-sequence-stress-20261216/`）：
+  1. **样机指纹大小写绕过**：`SAMPLE`/`expected_sample_calib` 过去不在精确集合里，绕过 S3a
+     被当自定义标定 → 改 `casefold()` 比对，4 组变体全部翻红。
+  2. **主机时区依赖假绿**：`_ts` 旧版对 naive 串用 `datetime.timestamp()`（按本地时区解释），
+     同一份证据混 naive/aware 时，UTC 主机判 VIOLATION、UTC+8 主机判 COMPLIANT——离线判据
+     不可复现 → naive 一律归一到 UTC，bool 时间戳拒绝（True 曾变 1.0 秒）。
+  压测矩阵 17/17 ALL_PASS（电压 7.2 边界、时间戳相等、independent 重叠豁免、顺序倒置、
+  重叠窗口、指纹变体、mixed-tz、bool 类型），TZ=UTC/UTC+8/New_York 三环境 verdict 一致。
+  两 bug 已写入判据 selftest 负对照，防回归。
+- **MuJoCo 走路仿真**（CPU，HD1910 plant `m5`，策略 `hd1910_resume_..._it5999.onnx`，
+  cmd-vx=0.4 / 8s）：`all_gates_pass=True`、`failed=[]`，稳态 `vx_mean=0.352`、
+  `ratio_vs_cmd=0.881`、`max_tilt=7.29°`、无摔倒、obs 61D / 14 执行器、ctrl 路径一致。
+  偏航 `yawΔ≈−50.9°/8s`（~129°/s，`heading_closed_loop=false` 故 heading gate 不适用）——
+  正是 heading A/B 训练要补的横移/偏航缺口。证据 `mjlab-walk-hd1910.json`。
+  这是**单机器人确定性 CPU 仿真**，不是 32-env 评估、更不是板上实测；
+  不抢 GPU（heading A/B var 臂仍在 GPU 上训练），`ship_verdict=NOT_SHIPPABLE` 不变。
 
 ## 5. 诚实边界
 
@@ -63,7 +95,7 @@
 
 ## 6. 六形态接入
 
-台账 128→129 tools / 4122→4141 criteria；门禁 `selftest_all.sh` tools 断言 128→129 + 新增 **§4.165**；
+台账 128→129 tools / 4122→4148 criteria（+7：两项假绿 bug 的 7 条回归负对照）；门禁 `selftest_all.sh` tools 断言 128→129 + 新增 **§4.165**（selftest 10→17、计数 19→26）；
 CLI 66/66、MCP 45/45 自检不变；Skill `SKILL.md` + `references/tools.md` 同步；本 SSOT 文档。
 
 全程离线、零板写零 intent 零 torque 零 HOME 零 0x0B，不抢 heading A/B 训练 GPU，

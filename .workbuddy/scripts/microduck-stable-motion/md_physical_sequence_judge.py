@@ -108,21 +108,40 @@ def _anchor_ok(rel: str, needle: str) -> bool:
 
 
 def _ts(t):
+    """时间 -> UTC epoch。离线可复现判据：绝不能让主机时区改变 verdict。
+
+    2026-12-16 仿真压测发现的假绿 bug：旧版对 naive 串用 datetime.timestamp()，
+    该函数按**主机本地时区**解释 naive 时间；同一份证据在 UTC 主机判 VIOLATION、
+    在 UTC+8 主机判 COMPLIANT（mixed naive/aware 用例）。修复：naive 一律视为 UTC，
+    aware 按自身 offset 换算。这样 verdict 只取决于证据本身，与跑判据的机器无关。
+    """
+    if isinstance(t, bool):  # bool 是 int 子类，先挡掉，避免 True->1.0 秒
+        return None
     if isinstance(t, (int, float)):
         return float(t)
     if isinstance(t, str) and t.strip():
         try:
-            from datetime import datetime
-            return datetime.fromisoformat(t.strip().replace("Z", "+00:00")).timestamp()
+            from datetime import datetime, timezone
+            dt = datetime.fromisoformat(t.strip().replace("Z", "+00:00"))
+            if dt.tzinfo is None:  # naive -> UTC（固定基准，消除主机时区依赖）
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.timestamp()
         except ValueError:
             return None
     return None
 
 
 def _fp_is_sample(fp):
+    """样机指纹识别，大小写不敏感。
+
+    2026-12-16 仿真压测发现的假绿 bug：'SAMPLE' / 'expected_sample_calib' 等
+    大小写变体过去不在 SAMPLE_FPS 精确集合里，绕过 S3a 被当成"自定义标定"。
+    统一 casefold 比较，堵住绕过。
+    """
     if fp is None:
         return None
-    return str(fp).strip() in SAMPLE_FPS
+    needle = str(fp).strip().casefold()
+    return any(needle == str(s).strip().casefold() for s in SAMPLE_FPS)
 
 
 def _finish(verdict, checks, stats):
@@ -255,6 +274,12 @@ def _synth(*, reorder=False, sample_fp=False, voltage=8.0, lowbat_overlap=False,
     return p
 
 
+def _synth_with_fp(fp):
+    p = _synth()
+    p["rezero"]["zero_fingerprint"] = fp
+    return p
+
+
 def selftest() -> int:
     checks = []
 
@@ -277,6 +302,21 @@ def selftest() -> int:
     add("neg_missing_ts_unverified",
         judge(_synth(drop_ts="walk"))["verdict"] == "UNVERIFIED")
     add("neg_nondict_unverified", judge(["not", "dict"])["verdict"] == "UNVERIFIED")
+
+    # 2026-12-16 仿真压测回归：两个真发现的假绿 bug 必须被堵住
+    # (a) 样机指纹大小写变体必须判 VIOLATION（旧版 SAMPLE/expected_sample_calib 绕过 S3a）
+    for _i, variant in enumerate(("SAMPLE", "Sample", "expected_sample_calib", " 2281 ")):
+        add("neg_fp_case_%d_%s" % (_i, variant.strip().lower()),
+            judge(_synth_with_fp(variant))["verdict"] == "PHYSICAL_SEQUENCE_VIOLATION")
+    # (b) naive/aware 混合时间必须按 UTC 固定基准，verdict 不随主机时区翻转
+    add("ts_naive_is_utc",
+        _ts("2026-12-17T10:50:00") == _ts("2026-12-17T10:50:00+00:00"))
+    add("ts_bool_rejected", _ts(True) is None and _ts(False) is None)
+    p_tz = _synth()
+    p_tz["rezero"]["at"] = "2026-12-17T10:50:00"        # naive
+    p_tz["walk"]["at"] = "2026-12-17T10:45:00+00:00"    # aware：rezero 晚 5 分钟
+    add("neg_mixed_tz_order_violation",
+        judge(p_tz)["verdict"] == "PHYSICAL_SEQUENCE_VIOLATION")
 
     # 抹一手锚 -> FAIL 翻红（monkeypatch Path.read_text，验证真读源文件）
     real_read = Path.read_text

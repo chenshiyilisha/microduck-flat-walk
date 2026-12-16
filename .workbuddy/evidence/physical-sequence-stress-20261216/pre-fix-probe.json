@@ -1,0 +1,53 @@
+{
+  "phase": "PRE_FIX_PROBE",
+  "note": "仿真压测发现的两个假绿 bug 的原始观测；非现场实测",
+  "cases": [
+    {
+      "name": "mixed_naive_aware_tz",
+      "verdict": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "fail": [],
+      "rezero_ts_local": 1797475800.0,
+      "walk_ts_utc": 1797504300.0,
+      "bug": "同证据在 UTC 主机判 VIOLATION、UTC+8 主机判 COMPLIANT —— 判据不可复现"
+    },
+    {
+      "name": "fp_sample",
+      "verdict": "PHYSICAL_SEQUENCE_VIOLATION",
+      "fail": [
+        "S3a_zero_not_sample"
+      ],
+      "fp_is_sample": true,
+      "bug": "ok"
+    },
+    {
+      "name": "fp_SAMPLE",
+      "verdict": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "fail": [],
+      "fp_is_sample": false,
+      "bug": "样机指纹大小写变体绕过 S3a"
+    },
+    {
+      "name": "fp_Sample",
+      "verdict": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "fail": [],
+      "fp_is_sample": false,
+      "bug": "样机指纹大小写变体绕过 S3a"
+    },
+    {
+      "name": "fp_EXPECTED_SAMPLE_CALIB",
+      "verdict": "PHYSICAL_SEQUENCE_VIOLATION",
+      "fail": [
+        "S3a_zero_not_sample"
+      ],
+      "fp_is_sample": true,
+      "bug": "ok"
+    },
+    {
+      "name": "fp_expected_sample_calib",
+      "verdict": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "fail": [],
+      "fp_is_sample": false,
+      "bug": "样机指纹大小写变体绕过 S3a"
+    }
+  ]
+}

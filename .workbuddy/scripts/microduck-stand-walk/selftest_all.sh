@@ -3522,14 +3522,17 @@ else
 fi
 rm -f "$HERE"/_selftest_cpv.log "$HERE"/_cpv_input.json "$HERE"/_cpv_judge.json "$HERE"/_cpv_console.log
 
-echo "===== 4.165 三项物理动作强制顺序/前置/跳步复核判据（selftest 10 + 真judge 9 = 19）====="
+echo "===== 4.165 三项物理动作强制顺序/前置/跳步复核判据（selftest 17 + 真judge 9 = 26）====="
 PSQ="$HERE/../microduck-stable-motion/md_physical_sequence_judge.py"
 # 2026-12-16 用户"先做准备工作"：把执行单§2强制顺序[3]0x0B→[2]走路→[1]低压判据化。
 # 单项判据全绿≠顺序对；回收证据后离线复核顺序/跳步/前置。证据标 SYNTHETIC_DEMO_NO_BOARD。
+# 2026-12-16 仿真压测修两个假绿 bug：①样机指纹大小写绕过 S3a（'SAMPLE' 等）→ casefold 比对；
+# ②naive/aware 混合时间按主机时区解释→verdict 随机器翻转→naive 一律归一到 UTC。
+# selftest 10→17（新增 4 fp-case + ts naive-is-utc + ts bool 拒绝 + mixed-tz 负对照）。
 "$PY" -u "$PSQ" --selftest > "$HERE/_selftest_psq.log" 2>&1; psq_self_rc=$?
 "$PY" -u "$PSQ" --example > "$HERE/_psq_input.json" 2>&1
 "$PY" -u "$PSQ" --input "$HERE/_psq_input.json" --out "$HERE/_psq_judge.json" > "$HERE/_psq_console.log" 2>&1; psq_audit_rc=$?
-if [ "$psq_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 ALL_PASS' "$HERE/_selftest_psq.log" || \
+if [ "$psq_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 17/17 ALL_PASS' "$HERE/_selftest_psq.log" || \
    [ "$psq_audit_rc" -ne 0 ] || \
    ! grep -q '"verdict": "PHYSICAL_SEQUENCE_COMPLIANT"' "$HERE/_psq_judge.json" || \
    ! grep -q '"can_claim_rezero_done": false' "$HERE/_psq_judge.json" || \
@@ -3539,7 +3542,7 @@ if [ "$psq_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 ALL_PASS' "$HERE/_selft
   cat "$HERE"/_selftest_psq.log "$HERE"/_psq_console.log 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 19))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 26))
 fi
 rm -f "$HERE"/_selftest_psq.log "$HERE"/_psq_input.json "$HERE"/_psq_judge.json "$HERE"/_psq_console.log
 

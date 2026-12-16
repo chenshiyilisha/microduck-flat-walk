@@ -1,0 +1,154 @@
+{
+  "phase": "POST_FIX_STRESS",
+  "note": "判据修复后的边界/变异仿真压测；全离线只读；非现场实测",
+  "n_total": 17,
+  "n_ok": 17,
+  "all_pass": true,
+  "cases": [
+    {
+      "name": "equal_ts_rezero_eq_walk",
+      "expect": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "got": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "ok": true,
+      "fail": []
+    },
+    {
+      "name": "voltage_exactly_7_2",
+      "expect": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "got": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "ok": true,
+      "fail": []
+    },
+    {
+      "name": "independent_mode_overlap_exempt",
+      "expect": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "got": "PHYSICAL_SEQUENCE_COMPLIANT",
+      "ok": true,
+      "fail": []
+    },
+    {
+      "name": "voltage_just_below_7_2",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S3b_voltage_ge_7_2"
+      ]
+    },
+    {
+      "name": "rezero_verdict_wrong",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S1_rezero_verdict"
+      ]
+    },
+    {
+      "name": "reorder_after_walk",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S2_order_rezero_before_walk"
+      ]
+    },
+    {
+      "name": "lowbat_overlap_+59s",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S4_lowbat_static_no_overlap"
+      ]
+    },
+    {
+      "name": "lowbat_overlap_-59s",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S4_lowbat_static_no_overlap"
+      ]
+    },
+    {
+      "name": "sample_fp_2281",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S3a_zero_not_sample"
+      ]
+    },
+    {
+      "name": "sample_fp_sample",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S3a_zero_not_sample"
+      ]
+    },
+    {
+      "name": "sample_fp_sample",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S3a_zero_not_sample"
+      ]
+    },
+    {
+      "name": "sample_fp_expected_sample_calib",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S3a_zero_not_sample"
+      ]
+    },
+    {
+      "name": "sample_fp_2281",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S3a_zero_not_sample"
+      ]
+    },
+    {
+      "name": "sample_fp_expected_sample_calib",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S3a_zero_not_sample"
+      ]
+    },
+    {
+      "name": "mixed_tz_naive_aware",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S2_order_rezero_before_walk"
+      ]
+    },
+    {
+      "name": "bool_voltage",
+      "expect": "PHYSICAL_SEQUENCE_VIOLATION",
+      "got": "PHYSICAL_SEQUENCE_VIOLATION",
+      "ok": true,
+      "fail": [
+        "S3b_voltage_ge_7_2"
+      ]
+    },
+    {
+      "name": "bool_ts",
+      "expect": "UNVERIFIED",
+      "got": "UNVERIFIED",
+      "ok": true,
+      "fail": []
+    }
+  ]
+}

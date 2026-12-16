@@ -1,0 +1,33 @@
+{
+  "rezero": {
+    "verdict": "OFFSET_MATH_CONSISTENT",
+    "persist_pass": null,
+    "at": "2026-12-02T19:02:55",
+    "zero_fingerprint": "2281"
+  },
+  "walk": {
+    "verdict": "NOT_UPRIGHT_WALK",
+    "at": "2026-12-13T12:00:00"
+  },
+  "lowbat": {
+    "verdict": "FIRMWARE_EMIT_OBSERVED_ON_REAL_DISCHARGE_FULL_LOOP_UNVERIFIED",
+    "at": "2026-12-13T06:22:00+00:00",
+    "mode": "independent"
+  },
+  "precondition": {
+    "voltage_v": 8.01,
+    "homed_before_rezero": null
+  },
+  "_provenance": {
+    "rezero.verdict": "rezero-offset-math-20261209.json:verdict",
+    "rezero.at": "rezero-offset-math-20261209.json:report_path:rezero-YYYYMMDD-HHMMSS",
+    "rezero.zero_fingerprint": "rezero-20261202-190255/hd1910-calibration.toml.pre-rezero-20261202-190126:joint20.left_hip_yaw.zero_raw",
+    "walk.verdict": "upright-walk-fresh-20261213.json:verdict",
+    "walk.at": "upright-walk-fresh-20261213.json:segments[0].path:walk-fresh-YYYYMMDD",
+    "lowbat.verdict": "lowbat-real-emit-20261213.json:verdict",
+    "lowbat.at": "lowbat-real-emit-20261213.json:collected_at_utc",
+    "lowbat.mode": "natural-discharge-static-observation (independent)",
+    "precondition.voltage_v": "microduck-三项物理现场执行状态卡-板不可达-2026-12-15.md §0c 板 health 读数",
+    "input_source": "REAL_ARCHIVED_EVIDENCE_NO_BOARD"
+  }
+}

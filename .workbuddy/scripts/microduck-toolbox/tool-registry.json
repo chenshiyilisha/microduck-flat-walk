@@ -3326,13 +3326,13 @@
         "样例": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_physical_sequence_judge.py --example"
       },
       "evidence": ".workbuddy/evidence/physical-sequence-20261216/demo-clean.json",
-      "note": "2026-12-16用户'先做准备工作'(选站立行走准备)。缺口=执行单§2/状态卡§2反复强调强制顺序[3]0x0B→[2]走路→[1]低压不可颠倒、'先录帧没意义且更易摔'、'每步用判据不凭肉眼',但三项只有各自单项判据(offset_math/upright_walk/lowbat),无任何跨项判据复核顺序/跳步/前置;md_onboard_runbook只读编排、md_recover_plan恢复命令都不覆盖。项目在heading A/B队列踩过抢跑的亏(同构)。一手9锚真读源文件(selfcheck抹锚即FAIL):执行单:34顺序式/:37先录帧没意义/:38低压静止态/:43电压≥7.2/:75走路前置/:68重生成TOML,状态卡:65两判据/:65 PASS≠PASS/:42不可颠倒。判据:S1三项verdict+时间戳在位/S2 0x0B回读PASS时刻≤走路录帧(倒置或缺0x0B就录帧=VIOLATION)/S3走路前置零位非样机2281-2176且电压≥7.2/S4低压mode=independent豁免否则60s内与走路重叠违规/S5诚实。verdict PHYSICAL_SEQUENCE_COMPLIANT/VIOLATION/UNVERIFIED。自检10/10含9负对照,干净真判19/19。证据4份合成demo全标SYNTHETIC_DEMO_NO_BOARD(板不可达无现场实测,不冒充三项已做)。★can_claim_rezero_done/stands/walks/sequence_shippable恒false,通过≠零位已校≠站得稳≠走得动≠低压听感真实;ship_verdict=NOT_SHIPPABLE。零板写零intent零torque零HOME零0x0B,不抢A/B训练GPU。"
+      "note": "2026-12-16用户'先做准备工作'(选站立行走准备)。缺口=执行单§2/状态卡§2反复强调强制顺序[3]0x0B→[2]走路→[1]低压不可颠倒、'先录帧没意义且更易摔'、'每步用判据不凭肉眼',但三项只有各自单项判据(offset_math/upright_walk/lowbat),无任何跨项判据复核顺序/跳步/前置;md_onboard_runbook只读编排、md_recover_plan恢复命令都不覆盖。项目在heading A/B队列踩过抢跑的亏(同构)。一手9锚真读源文件(selfcheck抹锚即FAIL):执行单:34顺序式/:37先录帧没意义/:38低压静止态/:43电压≥7.2/:75走路前置/:68重生成TOML,状态卡:65两判据/:65 PASS≠PASS/:42不可颠倒。判据:S1三项verdict+时间戳在位/S2 0x0B回读PASS时刻≤走路录帧(倒置或缺0x0B就录帧=VIOLATION)/S3走路前置零位非样机2281-2176且电压≥7.2/S4低压mode=independent豁免否则60s内与走路重叠违规/S5诚实。verdict PHYSICAL_SEQUENCE_COMPLIANT/VIOLATION/UNVERIFIED。自检17/17含16负对照(2026-12-16仿真压测修2假绿bug:样机指纹大小写绕过S3a→casefold比对;naive/aware混合时间按主机时区解释→verdict随机器翻转→naive归一UTC;新增4 fp-case+ts-utc+ts-bool+mixed-tz负对照),干净真判19/19。证据4份合成demo全标SYNTHETIC_DEMO_NO_BOARD(板不可达无现场实测,不冒充三项已做)。★can_claim_rezero_done/stands/walks/sequence_shippable恒false,通过≠零位已校≠站得稳≠走得动≠低压听感真实;ship_verdict=NOT_SHIPPABLE。零板写零intent零torque零HOME零0x0B,不抢A/B训练GPU。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4141,
+    "tool_criteria_current": 4148,
     "last_pass": "2026-12-16"
   },
   "common": {}
