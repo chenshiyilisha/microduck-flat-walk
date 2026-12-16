@@ -1,0 +1,2 @@
+BIN_BYTES=54140776
+ed95adf9ace9fadf4593273a60c604fddb56f83b8eb2e2a51663d4731dbc0199  /tmp/md_autod_main_target/debug/deps/autod-70bdd7283dfab8ec

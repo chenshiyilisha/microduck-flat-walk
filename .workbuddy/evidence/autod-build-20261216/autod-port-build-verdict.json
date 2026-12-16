@@ -1,0 +1,118 @@
+{
+  "verdict": "AUTOD_PORT_BUILD_READY",
+  "question": "autod 移植前置：完整 daemon 编译 + 起身 policy 推理是否验证通过",
+  "anchors_present": 15,
+  "anchors_total": 15,
+  "checks": [
+    {
+      "id": "B_verdict",
+      "present": true,
+      "desc": "编译：完整 daemon 编译成功",
+      "actual": "AUTOD_FULL_DAEMON_COMPILED"
+    },
+    {
+      "id": "B_main",
+      "present": true,
+      "desc": "编译：含 main.rs 接线层",
+      "actual": true
+    },
+    {
+      "id": "B_shims",
+      "present": true,
+      "desc": "编译：零 API shim",
+      "actual": 0
+    },
+    {
+      "id": "B_unmodified",
+      "present": true,
+      "desc": "编译：官方源码未改",
+      "actual": false
+    },
+    {
+      "id": "B_wsver",
+      "present": true,
+      "desc": "编译：同源 main v0.24.2",
+      "actual": "0.24.2"
+    },
+    {
+      "id": "B_crates",
+      "present": true,
+      "desc": "编译：4 个同源 crate 全编译",
+      "actual": "[4 items]"
+    },
+    {
+      "id": "B_tests",
+      "present": true,
+      "desc": "测试：42 passed",
+      "actual": 42
+    },
+    {
+      "id": "B_failed",
+      "present": true,
+      "desc": "测试：0 failed",
+      "actual": 0
+    },
+    {
+      "id": "B_soak",
+      "present": true,
+      "desc": "测试：含关键用例列表（单独核对）",
+      "actual": "[5 items]"
+    },
+    {
+      "id": "G_verdict",
+      "present": true,
+      "desc": "起身：CPU 推理验证通过",
+      "actual": "GETUP_POLICY_INFER_VERIFIED"
+    },
+    {
+      "id": "G_contract",
+      "present": true,
+      "desc": "起身：61->14 契约成立",
+      "actual": true
+    },
+    {
+      "id": "G_infer",
+      "present": true,
+      "desc": "起身：onnx 真实推理执行",
+      "actual": true
+    },
+    {
+      "id": "G_obs61",
+      "present": true,
+      "desc": "起身：obs[1,61]",
+      "actual": true
+    },
+    {
+      "id": "G_act14",
+      "present": true,
+      "desc": "起身：actions[1,14]",
+      "actual": true
+    }
+  ],
+  "source_in_hand": true,
+  "source_files": [
+    "main.rs",
+    "brain.rs",
+    "getup.rs",
+    "map.rs",
+    "obstacle.rs"
+  ],
+  "key_cases_required": [
+    "without_a_tof_the_duck_never_advances",
+    "an_obstacle_at_the_beak_turns_the_duck_away",
+    "ten_minutes_of_duck_stay_in_bounds_and_do_things",
+    "standing_up_is_remembered_per_robotd"
+  ],
+  "can_claim_autod_ported": false,
+  "can_claim_autonomous": false,
+  "can_claim_physical_done": false,
+  "can_claim_getup_on_robot": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "board_write": false,
+  "intent": false,
+  "torque": false,
+  "home": false,
+  "flash": false,
+  "honest_boundary": "编译通过+CPU推理通过 != autod 已移植到本鸭 daemon != 自主落地。未上板、未接真 tof.stream、未写 intent。",
+  "generated_at_utc": "2026-12-16T09:23:55.588742+00:00"
+}

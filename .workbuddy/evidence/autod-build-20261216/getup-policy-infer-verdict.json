@@ -1,0 +1,128 @@
+{
+  "verdict": "GETUP_POLICY_INFER_VERIFIED",
+  "question": "起身/站立 policy 能否在纯 CPU 离线加载并满足 61D obs -> 14D action 契约",
+  "contract": {
+    "ok": true,
+    "checks": {
+      "input_name_obs": true,
+      "input_shape_1_61": true,
+      "output_name_actions": true,
+      "output_shape_1_14": true,
+      "elem_type_float32": true,
+      "obs_names_8_segments": true,
+      "action_scale_1": true
+    }
+  },
+  "infer": {
+    "ok": true,
+    "data": {
+      "onnxruntime": "1.31.0",
+      "models": {
+        "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\kissqy-firmware\\microduck-hd1910\\firmware\\verification\\official-reference\\hf-policies-current-velstand.onnx": {
+          "input_shape": [
+            1,
+            61
+          ],
+          "output_shape": [
+            1,
+            14
+          ],
+          "runs": {
+            "nominal": {
+              "shape": [
+                1,
+                14
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "min": -0.6311720609664917,
+              "max": 0.6255050301551819
+            },
+            "perturbed": {
+              "shape": [
+                1,
+                14
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "min": -0.5453761219978333,
+              "max": 0.623072624206543
+            },
+            "zeros": {
+              "shape": [
+                1,
+                14
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "min": -0.5681931376457214,
+              "max": 0.2437567114830017
+            }
+          },
+          "all_finite": true,
+          "shape_ok": true
+        },
+        "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\community-scan-20261215\\microduck-hd1910m-59d5117d2a\\radxa\\references\\reference_runtime_20261005\\hd1910_getup.onnx": {
+          "input_shape": [
+            1,
+            61
+          ],
+          "output_shape": [
+            1,
+            14
+          ],
+          "runs": {
+            "nominal": {
+              "shape": [
+                1,
+                14
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "min": -0.7539095878601074,
+              "max": 0.7641488909721375
+            },
+            "perturbed": {
+              "shape": [
+                1,
+                14
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "min": -0.6984031796455383,
+              "max": 0.6239282488822937
+            },
+            "zeros": {
+              "shape": [
+                1,
+                14
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "min": -0.5273346900939941,
+              "max": 0.2574818730354309
+            }
+          },
+          "all_finite": true,
+          "shape_ok": true
+        }
+      }
+    }
+  },
+  "onnx_files": [
+    "microduck-software\\.upstream\\kissqy-firmware\\microduck-hd1910\\firmware\\verification\\official-reference\\hf-policies-current-velstand.onnx",
+    ".workbuddy\\evidence\\community-scan-20261215\\microduck-hd1910m-59d5117d2a\\radxa\\references\\reference_runtime_20261005\\hd1910_getup.onnx"
+  ],
+  "runtime": "microduck-software\\.venv-mjlab\\Scripts\\python.exe",
+  "can_claim_getup_on_robot": false,
+  "can_claim_autonomous": false,
+  "can_claim_physical_done": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "board_write": false,
+  "intent": false,
+  "torque": false,
+  "home": false,
+  "flash": false,
+  "honest_boundary": "CPU 推理通过 != 真机起身成功 != policy 已部署到本鸭 daemon。",
+  "generated_at_utc": "2026-12-16T09:20:47.810091+00:00"
+}

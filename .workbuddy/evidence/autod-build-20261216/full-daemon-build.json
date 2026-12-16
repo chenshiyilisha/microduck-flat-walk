@@ -1,0 +1,52 @@
+{
+  "verdict": "AUTOD_FULL_DAEMON_COMPILED",
+  "question": "官方 autod（含 main.rs daemon 接线层）能否用同版依赖完整编译并跑通单元测试",
+  "answer": "能。从官方 main 拉取同源依赖树（kinematics/duck-ipc-proto/robotd-params 均 v0.24.2），完整 cargo build -p autod 成功（含 main.rs），零 API shim、官方源码一行未改。cargo test -p autod 42 passed / 0 failed。攻克了此前拼 v0.15.1 旧依赖导致的 main.rs 28 处 API 不匹配。",
+  "source": {
+    "repo": "https://github.com/pollen-robotics/microduck (main)",
+    "autod_source": ".upstream/official-autod-main/src/*.rs (同源 main，brain.rs/getup.rs 与 raw 下载逐字一致)",
+    "deps_tree": "GitHub trees API 精确拉取 autod + duck-ipc-proto + kinematics + robotd-params 的 main 版源码",
+    "workspace_version": "0.24.2",
+    "edition": "2024",
+    "rust_version_min": "1.89"
+  },
+  "build": {
+    "runner": "cargo build -p autod --offline (WSL2 GNU)",
+    "toolchain": "rustc 1.99.1 / cargo 1.99.1",
+    "result": "Finished dev profile [unoptimized + debuginfo]",
+    "crates_compiled": ["kinematics v0.24.2", "duck-ipc-proto v0.24.2", "robotd-params v0.24.2", "autod v0.24.2"],
+    "main_rs_included": true,
+    "shims_used": 0,
+    "official_source_modified": false,
+    "note": "此前 v0.15.1 树的 lib harness 需 3 处 API shim 绕开；本构建用同源 main 依赖，无需任何 shim。"
+  },
+  "tests": {
+    "runner": "cargo test -p autod --offline (完整 bin crate，非 lib harness)",
+    "result": "ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out",
+    "n_passed": 42,
+    "n_failed": 0,
+    "key_cases": [
+      "without_a_tof_the_duck_never_advances",
+      "an_obstacle_at_the_beak_turns_the_duck_away",
+      "ten_minutes_of_duck_stay_in_bounds_and_do_things",
+      "standing_up_is_remembered_per_robotd",
+      "policy_labels_sort_into_drive_wait_and_off"
+    ],
+    "note": "比 lib harness 的 40 个多 2 个（main.rs 内的 tests 模块也执行）。"
+  },
+  "artifact": {
+    "path": "/tmp/md_autod_main_target/debug/deps/autod-70bdd7283dfab8ec",
+    "bytes": 54140776,
+    "sha256": "ed95adf9ace9fadf4593273a60c604fddb56f83b8eb2e2a51663d4731dbc0199"
+  },
+  "honest_boundary": "完整编译通过 != autod 已移植到本鸭 daemon != 自主已落地。本机构建验证的是源码可构建性，未在真机运行、未接真 tof.stream、未写 intent。",
+  "can_claim_autod_ported": false,
+  "can_claim_autonomous": false,
+  "can_claim_physical_done": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "board_write": false,
+  "intent": false,
+  "torque": false,
+  "home": false,
+  "flash": false
+}

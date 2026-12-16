@@ -3486,12 +3486,36 @@
       },
       "evidence": ".workbuddy/evidence/tof-downstream-sim-20261216/tof-downstream-verdict.json",
       "note": "2026-12-16用户'先把ToF帧打通L3/L4/L5一起动'+'真机离线先做仿真'。查证:12-14 recon-tof-stream=TOF_STREAM_LIVE(VL53L5CX@15Hz/8帧/真实距离[19,25,35,51,393,398,28,25]),旧autonomous-feasibility的tof=False是12-13过时真值。真机离线未实时复验=>权威口径'证据级LIVE当前未复验'。L3/L4/L5下游用官方autod源码40个synthetic-frame单测全过验证(避障消费/帧语义/brain十分钟soak/起身watcher),harness=WSL cargo1.99.1+v0.15.1 workspace+3 API shim见adaptation-log.md。仿真通过!=真机消费tof.stream!=已移植!=已落地。verdict=TOF_LIVE_DOWNSTREAM_SIM_VERIFIED,can_claim全false,ship=NOT_SHIPPABLE,零板写intent/torque/HOME。"
+    },
+    {
+      "id": "autod-port-build-20261216",
+      "name": "autod移植前置就绪度判据(完整daemon编译+起身policy 61->14 CPU推理;同源main v0.24.2零shim)",
+      "triggers": [
+        "继续推进",
+        "autod移植前置",
+        "能编译吗",
+        "起身policy验证",
+        "61D到14D",
+        "完整daemon编译",
+        "autod build"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_autod_port_build_judge_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autod_port_build_judge_20261216.py --out $ROOT/.workbuddy/evidence/autod-build-20261216/autod-port-build-verdict.json",
+      "selftest": "--selftest (12/12含4负对照:空根/verdict篡改/shims非0/起身推理不声认真机)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autod_port_build_judge_20261216.py --selftest",
+        "查看": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_autod_port_build_judge_20261216.py --json"
+      },
+      "evidence": ".workbuddy/evidence/autod-build-20261216/autod-port-build-verdict.json",
+      "note": "2026-12-16用户'继续推进'选autod移植前置。两卡点:①从官方main用GitHub trees API精确拉同源依赖树(kinematics/duck-ipc-proto/robotd-params 全v0.24.2),完整cargo build -p autod含main.rs成功(此前v0.15.1旧依赖28处API错),零shim官方源码未改,cargo test -p autod 42 passed/0 failed,产物sha256 ed95adf9。②起身policy官方velstand.onnx用onnxruntime1.31 CPU真实推理:obs[1,61]->actions[1,14]全有限,多组obs稳定,selftest15/15。编译+推理通过!=已移植!=已落地。verdict=AUTOD_PORT_BUILD_READY,can_claim全false,ship=NOT_SHIPPABLE,零板写intent/torque/HOME。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4334,
+    "tool_criteria_current": 4361,
     "last_pass": "2026-12-16"
   },
   "common": {}

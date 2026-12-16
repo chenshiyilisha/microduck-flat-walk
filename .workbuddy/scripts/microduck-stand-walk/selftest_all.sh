@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 135 tools（2026-12-16：新增 tof-downstream，134→135）；
+# 真查询：台账 --list 必须含 136 tools（2026-12-16：新增 autod-port-build，135→136）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '135 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '136 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3674,6 +3674,26 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 34))
 fi
 rm -f "$HERE"/_selftest_td.log "$HERE"/_td_judge.json "$HERE"/_td_console.log
+
+echo "===== 4.172 autod移植前置就绪度判据（完整daemon编译42测+起身policy推理，selftest 12 + 判定 15 = 27）====="
+AP="$HERE/../microduck-stable-motion/md_autod_port_build_judge_20261216.py"
+# 2026-12-16 用户"继续推进"选autod移植前置。同源main v0.24.2完整编译autod(含main.rs)零shim,42测全过;
+# 起身velstand.onnx CPU推理obs[1,61]->actions[1,14]全有限。编译+推理通过!=已移植!=已落地。
+"$PY" -u "$AP" --selftest > "$HERE/_selftest_ap.log" 2>&1; ap_self_rc=$?
+"$PY" -u "$AP" --out "$HERE/_ap_judge.json" > "$HERE/_ap_console.log" 2>&1; ap_audit_rc=$?
+if [ "$ap_self_rc" -ne 0 ] || ! grep -q 'selftest: 12/12 ALL_PASS' "$HERE/_selftest_ap.log" || \
+   [ "$ap_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "AUTOD_PORT_BUILD_READY"' "$HERE/_ap_judge.json" || \
+   ! grep -q '"anchors_present": 15' "$HERE/_ap_judge.json" || \
+   ! grep -q '"can_claim_autod_ported": false' "$HERE/_ap_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_ap_judge.json"; then
+  echo "AUTOD_PORT_BUILD_GATE_FAIL self=$ap_self_rc audit=$ap_audit_rc"
+  cat "$HERE"/_selftest_ap.log "$HERE"/_ap_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 27))
+fi
+rm -f "$HERE"/_selftest_ap.log "$HERE"/_ap_judge.json "$HERE"/_ap_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
