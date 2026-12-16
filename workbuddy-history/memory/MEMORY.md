@@ -13,6 +13,13 @@ _2026-10-29 压缩重写。只留仍有效结论；翻案过程见 `2026-10-25/2
 **工作区入口**：根 `README.md`；文档在 `docs/`（`active`/`hardware`/`sideline`/`archive`/`reference`）。
 现行方案 `docs/active/microduck-HD1910软件方案.md`。
 
+**★鸭子血缘（用户 2026-12-16 明确强调「我的鸭子是参照 fanhao 的项目做的，这个要记住」）**：
+本鸭 = 参照 `fanhao375/microduck-replica` 做，**舵机只认飞特 HD-1910-C001**（HLS 固件分支，
+不是官方 XL330/Dynamixel，也不是 HL-2915-C002——后者 9–14 V、2S 带不动且脚序相反，已否决）。
+⇒ 任何"彩排/仿真/数字/ONNX"必须先问是哪套 plant：**XL330 栈的产物对本鸭 HD1910 无效**
+（见 §13 `walk_std004_1250` 等）。飞特脚序 `1=Signal 2=Vcc 3=GND` 与 XL330 完全相反；
+位置计数方向 15 颗全反（fanhao `tools/servo-web/directions.json`，robotd `[bus.feetech] directions`）。
+
 **读数与算术上下界矛盾 ⇒ 错的一定是读数**（曾读出 0.174 < 下界 0.233，追出 25% env 被课程偷改）。
 找不到两个互相矛盾的来源就判不了真假；验证问「这个量动没动、量级对不对」，不问「结果对不对」。
 

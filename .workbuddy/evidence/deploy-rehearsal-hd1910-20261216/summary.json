@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-16",
+  "purpose": "按用户确认的鸭子血缘（参照 fanhao、飞特 HD-1910-C001，即'飞特1019'）用 HD1910 plant 重跑彩排，订正上一轮误用 XL330 栈的归属",
+  "bloodline": {
+    "user_confirmed": "我的鸭子是参照 fanhao 的项目做的，这个要记住（2026-12-16）",
+    "replica": "fanhao375/microduck-replica",
+    "servo": "飞特 HD-1910-C001（HLS 固件分支，非 XL330/Dynamixel，非 HL-2915-C002）",
+    "feetech_1019_alias": "用户口语'飞特1019'= HD-1910；全仓查无'1019'舵机型号（仅行号/arXiv/读数命中），不脑造成新型号"
+  },
+  "correction": {
+    "previous_round": "上一轮用 tools/rehearse_deploy.py（:144 plant 写死 BAM M6 on xl330, kp_fw=200）+ walk_std004_1250.onnx（XL330 产物）做'站立行走部署仿真验证'",
+    "error": "MEMORY.md:133 早已钉死 walk_std004_1250 及全部数字/ONNX 属 XL330，对 HD1910 无效；上一轮汇报漏掉这条边界，把 XL330 读数当成用户飞特鸭的验证",
+    "resolution": "改用 tools/hd1910/rehearse_hd1910.py（本鸭专属包装器，transpile 不改 live plant）+ 本鸭 ONNX hd1910_resume_4096_to6000_1027_it5999.onnx，按训练 plant m5 彩排"
+  },
+  "plant_instrument": {
+    "tool": "tools/hd1910/rehearse_hd1910.py",
+    "live_plant_before": "hd1910_kp8 (kp_fw=8.0)",
+    "rehearsal_plant": "m5 = hd1910_openmicroduck_m5 (json=m5.json, kp_fw=32, model=m6)",
+    "why_m5": "包装器主动拦下跨 plant：it5999 ONNX 训练在 hd1910_openmicroduck_m5(kp_fw=32)，用 live p8 会 CROSS-PLANT REHEARSAL；p8/p3 是不同 plant。按训练 plant m5 彩排才有效",
+    "no_live_change": "transpile 一份 HD1910 infer_policy 供本次彩排，apply_to_live 未调用，live plant 保持 hd1910_kp8；正在跑的训练 PID620 不受影响"
+  },
+  "bug_fixed": {
+    "file": "microduck-software/tools/hd1910/plant_spec.py",
+    "issue": "HD1910_OPENMICRODUCK_M5 preset 缺 'model' 键，_publish_parity 读 plant['model'] 抛 KeyError，导致 --plant m5（默认 plant / 本鸭训练 plant）彩排末尾必崩、JSON 不落盘",
+    "fix": "补 \"model\": \"m6\"（与其他三个 preset 一致；_publish_parity 仅用它拼 parity 字符串，无物理副作用）",
+    "verified": "修复后两次彩排 RC=0、JSON 落盘、all_gates_pass=True"
+  },
+  "rehearsals": {
+    "stand_cmd0": {
+      "file": "hd1910-stand-cmd0-m5.json",
+      "all_gates_pass": true,
+      "vx_mean_steady": 0.00011,
+      "max_tilt_deg": 3.41,
+      "fell": false,
+      "not_applicable": ["moves_forward"],
+      "note": "cmd=0 是 stand 语义（项目铁律），vx≈0 正确"
+    },
+    "walk_cmd04": {
+      "file": "hd1910-walk-cmd04-m5.json",
+      "all_gates_pass": true,
+      "vx_mean_steady": 0.3524,
+      "ratio_vs_cmd": 0.881,
+      "max_tilt_deg": 7.29,
+      "fell": false,
+      "gates": "7/7",
+      "note": "HD1910 比 XL330(vx 0.463) 慢是 memory §13 已记的真实差量，偏航/横移是 HD1910 缺口，非 bug"
+    }
+  },
+  "honest_boundary": {
+    "instrument": "单机确定性彩排，只回答该 plant 下'部署栈是否还站得住/走得动'，不与 32-env eval 读数纵比（不同仪器）",
+    "not_board_proof": "这是仿真，非真机物理站立行走；手扶不算自主站立，真机仍未验证",
+    "policy_gap": "HD1910 线已知缺口=偏航/横移（error_vel_yaw 1.164、|dy| 0.899、not_sideways ❌），cmd0.4 ratio 0.881 不代表缺口已消除",
+    "zero_write": "全程只读快照+transpile 彩排，零板写零 intent 零 torque 零 HOME 零 0x0B，未切 live plant，训练未中断",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

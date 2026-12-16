@@ -48,6 +48,7 @@ REGISTER_SRC = (ROOT / "tools" / "bam_actuators.py").resolve()
 HD1910_OPENMICRODUCK_M5 = {
     "id": "hd1910_openmicroduck_m5",
     "json_path": str(M5_JSON).replace("\\", "/"),
+    "model": "m6",
     "kp_fw": 32.0,
     "vin_range": (6.5, 8.2),
     "vin_drop_gain_range": (0.0, 0.2),
