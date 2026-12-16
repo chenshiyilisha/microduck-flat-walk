@@ -1,0 +1,321 @@
+{
+  "verdict": "LANDING_PREP_READY_WITH_BLOCKERS",
+  "question": "把说的那些都做好落地准备——备料齐了吗、缺口诚实吗",
+  "answer": "六条线备料清单已逐项落库并机器可复核：autod 源码+三依赖 crate+起身 onnx+避障/融合/预防判据+SSOT 全在手；但 ToF 0 帧、本鸭无 getup 任务、intents 未对齐、未 soak、未编译未部署——READY_WITH_BLOCKERS 指备料齐，不是已落地。",
+  "anchors_total": 25,
+  "anchors_present": 25,
+  "by_category": {
+    "L5_source": {
+      "total": 5,
+      "present": 5
+    },
+    "L2_source": {
+      "total": 2,
+      "present": 2
+    },
+    "L3_source": {
+      "total": 1,
+      "present": 1
+    },
+    "L5_deps": {
+      "total": 4,
+      "present": 4
+    },
+    "L2_policy": {
+      "total": 4,
+      "present": 4
+    },
+    "L4_gap": {
+      "total": 1,
+      "present": 1
+    },
+    "L1_judge": {
+      "total": 2,
+      "present": 2
+    },
+    "L4_judge": {
+      "total": 2,
+      "present": 2
+    },
+    "L3_judge": {
+      "total": 1,
+      "present": 1
+    },
+    "L5_judge": {
+      "total": 2,
+      "present": 2
+    },
+    "L6_judge": {
+      "total": 1,
+      "present": 1
+    }
+  },
+  "anchor_checks": [
+    {
+      "id": "S_main_depth",
+      "category": "L5_source",
+      "source": ".upstream\\official-autod-main\\src\\main.rs",
+      "verbatim": "A duck with no depth never advances",
+      "semantic": "autod main.rs：无 ToF 深度不前进，避障/自主硬依赖 depth",
+      "present": true
+    },
+    {
+      "id": "S_brain_states",
+      "category": "L5_source",
+      "source": ".upstream\\official-autod-main\\src\\brain.rs",
+      "verbatim": "pub enum State",
+      "semantic": "brain.rs 16 状态机，自主决策内核在手",
+      "present": true
+    },
+    {
+      "id": "S_getup",
+      "category": "L2_source",
+      "source": ".upstream\\official-autod-main\\src\\getup.rs",
+      "verbatim": "Getting back up after a fall",
+      "semantic": "getup.rs 跌倒起身 watcher（站不起来解法在手）",
+      "present": true
+    },
+    {
+      "id": "S_getup_timing",
+      "category": "L2_source",
+      "source": ".upstream\\official-autod-main\\src\\getup.rs",
+      "verbatim": "timeout: 5.0",
+      "semantic": "getup Timing timeout5/reset2/hold1 逐字",
+      "present": true
+    },
+    {
+      "id": "S_obstacle_stop",
+      "category": "L3_source",
+      "source": ".upstream\\official-autod-main\\src\\obstacle.rs",
+      "verbatim": "pub const STOP_M: f64 = 0.15",
+      "semantic": "obstacle.rs ToF 避障 STOP0.15/REACT0.45（摔倒预防源码在手）",
+      "present": true
+    },
+    {
+      "id": "S_map_cell",
+      "category": "L5_source",
+      "source": ".upstream\\official-autod-main\\src\\map.rs",
+      "verbatim": "pub enum Cell",
+      "semantic": "map.rs novelty grid Cell，自主探索记忆在手",
+      "present": true
+    },
+    {
+      "id": "S_cargo",
+      "category": "L5_source",
+      "source": ".upstream\\official-autod-main\\Cargo.toml",
+      "verbatim": "name = \"autod\"",
+      "semantic": "autod crate Cargo.toml（Apache-2.0）",
+      "present": true
+    },
+    {
+      "id": "S_service",
+      "category": "L5_source",
+      "source": "microduck-software\\.upstream\\official-microduck-20261216\\autod\\systemd\\autod.service",
+      "verbatim": "[autonomous] enabled",
+      "semantic": "autod systemd unit：默认 off，开关 robot.autonomous",
+      "present": true
+    },
+    {
+      "id": "D_ipc",
+      "category": "L5_deps",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\duck-ipc-proto\\Cargo.toml",
+      "verbatim": "name = \"duck-ipc-proto\"",
+      "semantic": "依赖1/3：duck-ipc-proto JSON-RPC 线协议 crate 在手",
+      "present": true
+    },
+    {
+      "id": "D_ipc_contract",
+      "category": "L5_deps",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\duck-ipc-proto\\src\\lib.rs",
+      "verbatim": "JSON-RPC 2.0, one object per line (NDJSON)",
+      "semantic": "IPC 契约逐字：普通 client 走 NDJSON，autod 不需特权",
+      "present": true
+    },
+    {
+      "id": "D_params",
+      "category": "L5_deps",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\robotd-params\\Cargo.toml",
+      "verbatim": "name = \"robotd-params\"",
+      "semantic": "依赖2/3：robotd-params 限速参数 crate 在手",
+      "present": true
+    },
+    {
+      "id": "D_kin",
+      "category": "L5_deps",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\kinematics\\Cargo.toml",
+      "verbatim": "name = \"kinematics\"",
+      "semantic": "依赖3/3：kinematics 纯 Rust 运动学 crate 在手",
+      "present": true
+    },
+    {
+      "id": "G_velstand",
+      "category": "L2_policy",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\verification\\official-reference\\official-velstand-onnx-audit.json",
+      "verbatim": "\"name\": \"official_v5\"",
+      "semantic": "起身 policy：官方 velstand v5 onnx 审计在手（零指令站立+平滑起身）",
+      "present": true
+    },
+    {
+      "id": "G_obs61",
+      "category": "L2_policy",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\verification\\official-reference\\official-velstand-onnx-audit.json",
+      "verbatim": "\"shape\": [\n          1,\n          61\n        ]",
+      "semantic": "起身/走共享 61D obs 接口逐字",
+      "present": true
+    },
+    {
+      "id": "F_tof_zero",
+      "category": "L4_gap",
+      "source": ".workbuddy\\evidence\\autonomous-state-feasibility-20261213.json",
+      "verbatim": "\"tof\": false",
+      "semantic": "缺口：本鸭 ToF 当前无真实帧，避障/自主输入为空（P0 未打通）",
+      "present": true
+    },
+    {
+      "id": "J_standwalk",
+      "category": "L1_judge",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_stand_walk_readiness_20261216.py",
+      "verbatim": "stand",
+      "semantic": "L1 站立行走就绪度判据入口",
+      "present": true
+    },
+    {
+      "id": "J_physseq",
+      "category": "L1_judge",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_physical_sequence_judge.py",
+      "verbatim": "PHYSICAL_SEQUENCE",
+      "semantic": "L1 三项物理顺序判据入口",
+      "present": true
+    },
+    {
+      "id": "J_fusion",
+      "category": "L4_judge",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_sensor_degradation_judge.py",
+      "verbatim": "sensor",
+      "semantic": "L4 感知降级判据入口（纯视觉无距离不放行）",
+      "present": true
+    },
+    {
+      "id": "J_visual",
+      "category": "L4_judge",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_visual_sensor_fusion_judge.py",
+      "verbatim": "fusion",
+      "semantic": "L4 视觉+ToF 融合判据入口",
+      "present": true
+    },
+    {
+      "id": "J_resilience",
+      "category": "L3_judge",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_resilience_training_loop_20261216.py",
+      "verbatim": "RESILIENCE",
+      "semantic": "L3 走/起/避韧性闭环判据入口",
+      "present": true
+    },
+    {
+      "id": "J_autonomy",
+      "category": "L5_judge",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_autonomy_readiness_judge_20261216.py",
+      "verbatim": "AUTONOMY",
+      "semantic": "L5 自主决策就绪度判据入口",
+      "present": true
+    },
+    {
+      "id": "J_port",
+      "category": "L5_judge",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_autod_port_spec_20261216.py",
+      "verbatim": "PORT_SPEC",
+      "semantic": "L5 autod 移植规格判据入口",
+      "present": true
+    },
+    {
+      "id": "J_prevent",
+      "category": "L6_judge",
+      "source": ".workbuddy\\scripts\\microduck-stable-motion\\md_failure_prevention_playbook_20261216.py",
+      "verbatim": "PREVENTION",
+      "semantic": "L6 三类失效预防预案判据入口",
+      "present": true
+    },
+    {
+      "id": "P_velstand_onnx",
+      "category": "L2_policy",
+      "source": ".upstream\\control48-full\\Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b\\microduck-hd1910\\firmware\\verification\\official-reference\\hf-policies-current-velstand.onnx",
+      "semantic": "起身 policy 实体：官方 velstand onnx（793705B）在手，可部署备料",
+      "bytes": 793705,
+      "present": true
+    },
+    {
+      "id": "P_getup_onnx",
+      "category": "L2_policy",
+      "source": ".workbuddy\\evidence\\community-scan-20261215\\microduck-hd1910m-59d5117d2a\\radxa\\references\\reference_runtime_20261005\\hd1910_getup.onnx",
+      "semantic": "起身 policy 社区一手实体：hd1910_getup.onnx 在手（备用）",
+      "bytes": 793706,
+      "present": true
+    }
+  ],
+  "prep_matrix": {
+    "L1_stand_walk": {
+      "line": "站立/行走 + 三项物理顺序",
+      "prep": "备料齐：stand_walk/physseq 判据 + HD-1910 plant CPU 仿真已过（ratio0.881）",
+      "blocked_by": "真机无板验证未做；heading 变体 A/B 仍在训练",
+      "ready_to_land": false
+    },
+    "L2_getup": {
+      "line": "起身（站不起来怎么办）",
+      "prep": "备料齐：官方 getup.rs watcher + velstand/hd1910_getup onnx 在手 + 61D 契约审计",
+      "blocked_by": "本鸭 RL 栈无 getup 任务；官方 velstand 需 HD-1910 plant/接口对齐后才可部署",
+      "ready_to_land": false
+    },
+    "L3_avoidance": {
+      "line": "避障（走路摔倒怎么办）",
+      "prep": "备料齐：官方 obstacle.rs STOP0.15/REACT0.45 + Reprojector + 韧性闭环判据",
+      "blocked_by": "ToF 0 帧输入为空（P0）；Stale/双zone 需在真实 depth 流验证",
+      "ready_to_land": false
+    },
+    "L4_fusion": {
+      "line": "摄像头+ToF 感知融合",
+      "prep": "备料齐：mediad 视觉特征 + tofd 深度帧契约 + 融合/降级判据（纯视觉不放行）",
+      "blocked_by": "tofd 深度帧未打通；融合判据仅离线，未跑真数据流",
+      "ready_to_land": false
+    },
+    "L5_autonomy_port": {
+      "line": "自主决策 + autod 大脑移植",
+      "prep": "备料齐：autod 源码5文件+systemd + 三依赖 crate 本地同源 + brain 16 状态 + 86 anchor 判据",
+      "blocked_by": "robot.autonomous 契约/intents 未对齐；brain.rs 未做 10 分钟 soak；未编译未部署",
+      "ready_to_land": false
+    },
+    "L6_prevention": {
+      "line": "三类失效预防预案",
+      "prep": "备料齐：prevention playbook 判据 + SSOT 文档 + 站立接管硬前置(<=5°/<=10°/3帧)",
+      "blocked_by": "预案不等于不会摔；零板写未现场验证",
+      "ready_to_land": false
+    }
+  },
+  "blockers": {
+    "P0_sensor": "ToF 当前 0 帧 + 视觉本地 IPC 未打通 ⇒ 避障/自主输入为空（官方 main.rs: no depth never advances）",
+    "P2_getup": "本鸭 RL 无 getup 任务；起身靠 velstand 零指令策略，需 plant/接口对齐后才可部署",
+    "interface": "daemon 需暴露 robot.state/tof.stream/robot.* intents（对齐 duck-ipc-proto），robot.autonomous 开关默认 off",
+    "soak": "brain.rs/obstacle.rs/getup.rs 纯函数先做十分钟 soak（official 用 synthetic frames），不上机器人",
+    "physical_gate": "一切真机验证须人在场 + 物理门开 + 三项顺序/站立前置全绿；本判据零板写"
+  },
+  "ssot_docs": [
+    "docs\\active\\microduck-三类失效预防预案-站不起来站不稳走路摔倒-2026-12-16.md",
+    "docs\\active\\microduck-站立行走准备就绪度判定-2026-12-16.md",
+    "docs\\active\\microduck-官方65D布局与heading机制深入-2026-12-16.md"
+  ],
+  "ssot_present": {
+    "docs\\active\\microduck-三类失效预防预案-站不起来站不稳走路摔倒-2026-12-16.md": true,
+    "docs\\active\\microduck-站立行走准备就绪度判定-2026-12-16.md": true,
+    "docs\\active\\microduck-官方65D布局与heading机制深入-2026-12-16.md": true
+  },
+  "gate_wired": true,
+  "skill_wired": true,
+  "registry_wired": true,
+  "can_claim_landed": false,
+  "can_claim_autod_ported": false,
+  "can_claim_autonomous": false,
+  "can_claim_self_righting": false,
+  "can_claim_avoidance": false,
+  "can_claim_physical_done": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "落地准备判据：只核对本地一手素材/判据/SSOT/门禁/台账是否齐备并标注缺口，不写 Rust、不刷板、不抢 GPU、不发 intent/torque/HOME、不产生物理结论。"
+}

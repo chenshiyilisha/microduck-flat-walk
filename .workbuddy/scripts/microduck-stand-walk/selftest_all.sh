@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 133 tools（2026-12-16：新增 autod-port-spec，132→133）；
+# 真查询：台账 --list 必须含 134 tools（2026-12-16：新增 landing-prep，133→134）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '133 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '134 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3633,6 +3633,27 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 46))
 fi
 rm -f "$HERE"/_selftest_ap.log "$HERE"/_ap_judge.json "$HERE"/_ap_console.log
+
+echo "===== 4.170 落地准备就绪度判据（六条线备料+缺口，selftest 12 + 判定 25 = 37）====="
+LP="$HERE/../microduck-stable-motion/md_landing_prep_readiness_20261216.py"
+# 2026-12-16 用户"把我说的那些都做好落地准备"+"有问题查资料"。六条线备料全在手:
+# autod源码5文件+三依赖crate+起身onnx+避障/融合/预防判据+SSOT。外网一手核deps/起身policy/主流程。
+# 缺口诚实:ToF0帧/本鸭无getup任务/intents未对齐/未soak/未编译未部署。备料齐 != 已落地。
+"$PY" -u "$LP" --selftest > "$HERE/_selftest_lp.log" 2>&1; lp_self_rc=$?
+"$PY" -u "$LP" --out "$HERE/_lp_judge.json" > "$HERE/_lp_console.log" 2>&1; lp_audit_rc=$?
+if [ "$lp_self_rc" -ne 0 ] || ! grep -q 'selftest: 12/12 ALL_PASS' "$HERE/_selftest_lp.log" || \
+   [ "$lp_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "LANDING_PREP_READY_WITH_BLOCKERS"' "$HERE/_lp_judge.json" || \
+   ! grep -q '"anchors_present": 25' "$HERE/_lp_judge.json" || \
+   ! grep -q '"can_claim_landed": false' "$HERE/_lp_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_lp_judge.json"; then
+  echo "LANDING_PREP_GATE_FAIL self=$lp_self_rc audit=$lp_audit_rc"
+  cat "$HERE"/_selftest_lp.log "$HERE"/_lp_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 37))
+fi
+rm -f "$HERE"/_selftest_lp.log "$HERE"/_lp_judge.json "$HERE"/_lp_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

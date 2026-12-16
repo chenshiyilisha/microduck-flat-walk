@@ -3437,12 +3437,36 @@
       },
       "evidence": ".workbuddy/evidence/failure-prevention-20261216/autod-port-spec-verdict.json",
       "note": "2026-12-16用户'自主行为大脑我要移植'+'没公开源码能不能自己写'+'有问题多查资料'。外网一手纠正旧结论'官方没开源':GitHub API确认pollen-robotics/microduck顶层有autod/ crate,Apache-2.0,README明写autod is the duck's own brain,产品页有Get back up自起。源码已拉本地.upstream/official-autod-main:main.rs1264/brain.rs2778(16状态enum State+energy+novelty grid)/getup.rs194(跌倒起身watcher timeout5-reset2-hold1)/obstacle.rs476(ToF避障STOP_M0.15 REACT_M0.45 Reprojector按重力水平化255=clear STALE_S记忆双zone确认)/map.rs225/Cargo.toml。答案:不用自己写,官方全开源直接移植。21锚真读(含8源码锚);selftest8/8;PORT_SPEC_SOURCE_AVAILABLE,source_in_hand=true。前置仍需:本鸭ToF0帧+起身policy缺+daemon intents契约对齐,移植!=已落地。★can_claim_autod_ported/autonomous/physical恒false,源码在手也不声称已移植,ship=NOT_SHIPPABLE,零板写零intent零torque零HOME,不抢GPU不刷板。"
+    },
+    {
+      "id": "landing-prep-20261216",
+      "name": "落地准备就绪度判据(把用户说的六条线从纸面判定推进到可落地备料;备料齐但缺口诚实标注)",
+      "triggers": [
+        "落地准备",
+        "做好落地准备",
+        "都准备好",
+        "备料齐了吗",
+        "能落地了吗",
+        "六条线准备",
+        "LANDING_PREP"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_landing_prep_readiness_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_landing_prep_readiness_20261216.py --out $ROOT/.workbuddy/evidence/failure-prevention-20261216/landing-prep-readiness-verdict.json",
+      "selftest": "--selftest (12/12含3负对照:空根UNVERIFIED/备料齐不声称已落地/ToF0帧缺口在场)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_landing_prep_readiness_20261216.py --selftest",
+        "查看": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_landing_prep_readiness_20261216.py --json"
+      },
+      "evidence": ".workbuddy/evidence/failure-prevention-20261216/landing-prep-readiness-verdict.json",
+      "note": "2026-12-16用户'把我说的那些都做好落地准备'+'有问题查资料'。外网一手:官方autod是普通intent client,依赖duck-ipc-proto/robotd-params/kinematics(三crate本地同源齐备),起身靠velstand.onnx(61D obs→14D actions),视觉走mediad特征+ToF走tofd深度帧。六条线(L1站立走/L2起身/L3避障/L4融合/L5自主+移植/L6失效预防)备料全在手,25锚(源码锚+deps+onnx实体+判据+缺口锚)。但ToF0帧/本鸭无getup任务/intents未对齐/未soak/未编译未部署。verdict=LANDING_PREP_READY_WITH_BLOCKERS,can_claim全false,ship=NOT_SHIPPABLE,零intent/torque/HOME。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4263,
+    "tool_criteria_current": 4300,
     "last_pass": "2026-12-16"
   },
   "common": {}
