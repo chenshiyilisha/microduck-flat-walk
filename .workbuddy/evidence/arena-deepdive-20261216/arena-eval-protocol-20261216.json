@@ -1,0 +1,91 @@
+{
+  "verdict": "ARENA_EVAL_PROTOCOL_DEEPDIVE_OK",
+  "asof": "2026-12-16",
+  "source": "api.github.com/pollen-robotics/microduck-arena",
+  "source_sha": {
+    "README": "c8ab72540b040615402a47a1da6094e2c3049131",
+    "evaluate.py": "14fe0f774be45700ff3880a86c767728e51eae6a",
+    "golden.py": "94b36ffc573396556a102d81c0b46e186a9557b1",
+    "constants.py": "b42fb4e977e06f5f03ca00f26341b6b2cfb72e17",
+    "sprint-2m.toml": "c9b3c82245eae8995990f53c927bc13bb37684f5"
+  },
+  "layers": {
+    "L1": {
+      "verdict": "TWO_STAGE_SCAN_THEN_SCORE",
+      "anchors_present": true
+    },
+    "L2": {
+      "verdict": "EVENT_CONFIG_5SEED_21SPEED_3FINALIST",
+      "anchors_present": true
+    },
+    "L3": {
+      "verdict": "DNF_COUNTS_AS_TIME_LIMIT_BEST_OF_LOW_TIE",
+      "anchors_present": true
+    },
+    "L4": {
+      "verdict": "REPLAY_LOWER_MEDIAN_NOT_BEST",
+      "anchors_present": true
+    },
+    "L5": {
+      "verdict": "PHYSICS_FINGERPRINT_CROSSPLATFORM_BASELINE",
+      "anchors_present": true
+    },
+    "L6": {
+      "verdict": "RUNNER_VERSION_NO_CROSS_VERSION_COMPARE",
+      "anchors_present": true
+    },
+    "L7": {
+      "verdict": "METHOD_ONLY_NOT_NUMBERS",
+      "anchors_present": true
+    }
+  },
+  "protocol": {
+    "stage1": "1 seed (seeds[0], 固定非随机) 扫全部速度点 0.20..1.20 step 0.05 = 21 点",
+    "stage2": "finalists=3 个速度 × 5 seed 全评；scan 自身那次复用，每个 finalist 只多 4 次跑",
+    "score": "mean_finish_time；未完赛按 time_limit_s=50.0 计入均值；取 (score, vx) 最小，平局择更低 vx",
+    "finalist_topup": "除最快完赛者外，补齐'走得最远却未完赛'的速度（防单 seed 偶然完赛的假象）",
+    "replay": "lower-median 完赛 seed 回放；全未完赛则用 seed[0]，失败也要可观看",
+    "termination": "fall_gravity_z=-0.5 / fall_hold_s=0.3"
+  },
+  "fingerprint": {
+    "mujoco": "3.10.0",
+    "RUNNER_VERSION": 5,
+    "baselines_s": {
+      "Darwin-arm64": [
+        8.666,
+        0.5
+      ],
+      "Linux-x86_64": [
+        9.392,
+        0.45
+      ]
+    },
+    "tolerance": 0.02,
+    "rule": "RUNNER_VERSION 内才可比；跨 MuJoCo 版本/平台/舵机模型不比较；golden check 参与 Docker 构建，物理不复现即构建失败"
+  },
+  "borrow": {
+    "method_ok": [
+      "两阶段扫频+全seed验证",
+      "未完赛按上限计分防刷",
+      "lower-median回放",
+      "物理指纹+版本门禁+构建期基准复测"
+    ],
+    "numbers_forbidden": [
+      "21速度点/0.20-1.20",
+      "5seed=[1..5]",
+      "8.666/9.392s基准",
+      "BAM XL330舵机与50Hz数",
+      "2%容差"
+    ],
+    "reason": "arena 用 BAM XL330 模型，本鸭是 HD1910 线；方法与纪律可借，阈值/数值禁照搬"
+  },
+  "honesty": {
+    "ship_verdict": "NOT_SHIPPABLE",
+    "zero_board_write": true,
+    "zero_intent": true,
+    "zero_torque": true,
+    "zero_training_start": true,
+    "note": "只读 API 落证源码，不改本鸭 plant/obs/训练；评测协议是方法学借鉴，非本鸭 gate 已通过。"
+  },
+  "anchor_count": 53
+}

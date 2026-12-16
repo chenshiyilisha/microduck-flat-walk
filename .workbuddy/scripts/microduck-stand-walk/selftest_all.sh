@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 125 tools（2026-12-16：新增 stand-walk-readiness-20261216，124→125）；
+# 真查询：台账 --list 必须含 127 tools（2026-12-16：新增 arena-eval-protocol + imu-bus-slave，125→127）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '125 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '127 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3455,6 +3455,50 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 14))
 fi
 rm -f "$HERE"/_selftest_rd.log "$HERE"/_rd_console.log
+
+echo "===== 4.162 arena 评测协议源码深挖（selftest 10 + 真判 11 = 21）====="
+AE="$HERE/../microduck-stable-motion/md_arena_eval_protocol_20261216.py"
+AE_EV="$CLI_ROOT/.workbuddy/evidence/arena-deepdive-20261216/arena-eval-protocol-20261216.json"
+# 2026-12-16 用户"arena 评测协议再深挖一层"：GitHub API contents 一手源码落证，
+# 两阶段扫频+全seed、物理指纹+构建期基准复测。方法可借，XL330/BAM 数值禁搬本鸭。
+"$PY" -u "$AE" --selftest > "$HERE/_selftest_ae.log" 2>&1; ae_self_rc=$?
+"$PY" -u "$AE" --out "$AE_EV" > "$HERE/_ae_console.log" 2>&1; ae_audit_rc=$?
+if [ "$ae_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 PASS' "$HERE/_selftest_ae.log" || \
+   [ "$ae_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "ARENA_EVAL_PROTOCOL_DEEPDIVE_OK"' "$AE_EV" || \
+   ! grep -q '"stage1"' "$AE_EV" || ! grep -q '"fingerprint"' "$AE_EV" || \
+   ! grep -q '"RUNNER_VERSION": 5' "$AE_EV" || \
+   ! grep -q '"numbers_forbidden"' "$AE_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$AE_EV"; then
+  echo "ARENA_EVAL_PROTOCOL_GATE_FAIL self=$ae_self_rc audit=$ae_audit_rc"
+  cat "$HERE"/_selftest_ae.log "$HERE"/_ae_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
+fi
+rm -f "$HERE"/_selftest_ae.log "$HERE"/_ae_console.log
+
+echo "===== 4.163 IMU 总线从板源码深挖（selftest 11 + 真判 12 = 23）====="
+IB="$HERE/../microduck-stable-motion/md_imu_bus_slave_20261216.py"
+IB_EV="$CLI_ROOT/.workbuddy/evidence/imu-bus-slave-20261216.json"
+# 2026-12-16 用户"IMU 总线从板实现往源码里挖"：avanx SCS 从机 + community-kit 双协议，
+# 三条 IMU 线分层禁混；本鸭 BNO08x I2C 不是总线从板。数值禁照搬。
+"$PY" -u "$IB" --selftest > "$HERE/_selftest_ib.log" 2>&1; ib_self_rc=$?
+"$PY" -u "$IB" --out "$IB_EV" > "$HERE/_ib_console.log" 2>&1; ib_audit_rc=$?
+if [ "$ib_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 PASS' "$HERE/_selftest_ib.log" || \
+   [ "$ib_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "IMU_BUS_SLAVE_DEEPDIVE_OK"' "$IB_EV" || \
+   ! grep -q '"three_lines"' "$IB_EV" || ! grep -q '"protocol"' "$IB_EV" || \
+   ! grep -q '"bench_duck_not_bus_slave": true' "$IB_EV" || \
+   ! grep -q '"numbers_forbidden"' "$IB_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$IB_EV"; then
+  echo "IMU_BUS_SLAVE_GATE_FAIL self=$ib_self_rc audit=$ib_audit_rc"
+  cat "$HERE"/_selftest_ib.log "$HERE"/_ib_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 23))
+fi
+rm -f "$HERE"/_selftest_ib.log "$HERE"/_ib_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

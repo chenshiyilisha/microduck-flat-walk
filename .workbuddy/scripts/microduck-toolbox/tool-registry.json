@@ -3217,12 +3217,68 @@
       },
       "evidence": ".workbuddy/evidence/stand-walk-readiness-20261216.json",
       "note": "2026-12-16用户'接着做站立行走准备'。板当前ping 3/3全丢不可达,物理动作(#273/#331/#332)仍卡在板在线+人在场摆姿/手扶,远程不可做。新增离线就绪度判据回答'软件/工具/证据侧到底准备好没有':R1三项SSOT执行单齐备(4文件)/R2工具链就位(14工具)/R3判据自检自包含重跑(md_stand_walk SELFTEST+calib_forensics selfcheck)/R4状态卡与板可达外部输入一致/R5证据新鲜度/R6零位状态诚实(homed=false强制下一步0x0B)。真判OFFLINE_READY_BOARD_UNREACHABLE(软件就绪但板不可达),自检8/8。★核心诚实:READY_FOR_ON_SITE只说明软件侧就绪可约人,can_claim_physical/zero_calibrated/stands/walks恒false;通过不等于零位已校/站得稳/走得动;强制顺序0x0B→走路→低压仍在。判据R3自包含重跑而非读临时日志(日志会被清理导致假UNVERIFIED)。零板写零intent零torque零HOME零0x0B,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "arena-eval-protocol-20261216",
+      "name": "arena评测协议源码深挖(两阶段扫频+全seed/golden物理指纹/构建期基准复测;方法可借数值禁搬)",
+      "triggers": [
+        "arena",
+        "评测协议",
+        "可信评测",
+        "速度扫频",
+        "golden",
+        "基准复现",
+        " perturba",
+        "种子评测",
+        "排行榜",
+        "leaderboard",
+        "评测深挖"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_arena_eval_protocol_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_arena_eval_protocol_20261216.py --out $ROOT/.workbuddy/evidence/arena-deepdive-20261216/arena-eval-protocol-20261216.json",
+      "selftest": "--selftest (10/10含5负对照:aarawan两阶段/lower-median回放/跨平台BASELINES/DNF惩罚抹锚即红,53逐字锚)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_arena_eval_protocol_20261216.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_arena_eval_protocol_20261216.py"
+      },
+      "evidence": ".workbuddy/evidence/arena-deepdive-20261216/arena-eval-protocol-20261216.json",
+      "note": "2026-12-16用户'把arena评测协议再深挖一层'。GitHub API contents一手拉README(sha c8ab7254)+evaluate.py(14fe0f77)+golden.py(94b36ffc)+constants.py(b42fb4e9)+sprint-2m.toml(c9b3c822)落证。七层深挖远超README:L1两阶段协议(先seed[0]单seed扫全速度再finalists全seed验;scan那次复用,每finalist只多4跑);L2事件配置seeds=[1..5]/扫频0.20..1.20 step0.05=21点/finalists=3/time_limit50s/跌倒-0.5g持续0.3s;L3未完赛按time_limit计均值防刷、取(score,vx)最小平局择低、finalist补齐'走得最远却没完赛'的速度(实测18速只1个完赛且1/5偶然);L4回放取lower-median完赛seed非最好、全失败用seed0;L5 golden物理指纹:MuJoCo3.12→3.13参考鸭18.2s→44.9s,版本pin+每平台BASELINES(Darwin8.666@0.50/Linux9.392@0.45)+TOLERANCE0.02,Docker构建期复测不复现即失败;L6 RUNNER_VERSION=5每次物理变就bump,跨版本不比;L7 方法学借鉴(两阶段/DNF计上限/lower-median回放/物理指纹门禁),数值全禁搬(arena用BAM XL330,本鸭HD1910线)。真判ARENA_EVAL_PROTOCOL_DEEPDIVE_OK 53锚10/10。零板写零intent零torque零训练,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "imu-bus-slave-20261216",
+      "name": "IMU总线从板源码深挖(avanx SCS从机+community-kit双协议;三线分层;本鸭BNO08x非从板)",
+      "triggers": [
+        "IMU总线从板",
+        "imu_to_dxl",
+        "imu_to_servo",
+        "SCS从机",
+        "ID200",
+        "addr124",
+        "SFLP",
+        "半精度四元数",
+        "总线IMU",
+        "IMU深挖",
+        "飞特IMU板"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_imu_bus_slave_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_imu_bus_slave_20261216.py --out $ROOT/.workbuddy/evidence/imu-bus-slave-20261216.json",
+      "selftest": "--selftest (11/11含5负对照:ID200/SYNC_READ/BNO08x/addr124抹锚即红,50逐字锚)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_imu_bus_slave_20261216.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_imu_bus_slave_20261216.py"
+      },
+      "evidence": ".workbuddy/evidence/imu-bus-slave-20261216.json",
+      "note": "2026-12-16用户'IMU总线从板实现也往源码里挖一下'。本地三仓一手源码逐字锚。★三条IMU线分层(禁混):avanx-imu=AT32F425+LSM6DSV16X飞特SCS从机(ID200/1Mbps,ft1910官方线,DXL2主机需改SCS SYNC READ);community-kit v1=GD32F303双协议人格(飞特SCS/HLS+DXL2 0x8A fast sync read)并联15颗HD-1910(国产执行器线,本鸭同执行器血缘);本鸭hd1910m本体=BNO08x走I2C+imu_mount_wxyz安装四元数+reference_native参考滤波,不是总线从板。七层:L1 IMU做成总线从站/L2 SCS帧FF FF|ID|LEN|INST|PARAM|CS,CS=~(ID+LEN+INST+PARAM)低8位,INST PING01/READ02/WRITE03(仅addr5ID,6波特率)/SYNC82广播FE+ID表/L3控制表addr3型号0x4955/addr124起20B,主机只读前12B=陀螺i16(±500dps,17.50mdps/LSB)+SFLP四元数xyz binary16(FIFO tag0x13),w主机sqrt重建,后8B加速度0.122mg/LSB仅诊断/L4 SFLP未输出6B全0=沿用上帧(x=y=z=0单位四元数也全0,主机无法区分),ODR120Hz>主机50Hz防姿态卡死;L5 SYNC READ排队:本机在ID表序号k,k>0等前k个完整应答或每槽2ms超时,防撞总线;L6地址白名单(只addr5/6)+越界ID>253/波特率>11忽略+写Flash0x0800FC00掉电保留+代码限前63KB。真判IMU_BUS_SLAVE_DEEPDIVE_OK 50锚11/11。方法可借(从站思路/半精度解码/全0防假绿/排队防撞/白名单持久化),数值禁搬(ID200/1Mbps/addr124/17.50mdps/0x13/Flash地址型号0x4955)。零板写零intent零torque零寄存器写,ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4088,
+    "tool_criteria_current": 4109,
     "last_pass": "2026-12-16"
   },
   "common": {}

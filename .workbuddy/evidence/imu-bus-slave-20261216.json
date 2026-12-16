@@ -1,0 +1,78 @@
+{
+  "verdict": "IMU_BUS_SLAVE_DEEPDIVE_OK",
+  "asof": "2026-12-16",
+  "source": "local clones: avanx-imu + community-kit v1 + hd1910m",
+  "layers": {
+    "L1": {
+      "verdict": "IMU_AS_BUS_SLAVE_STANDALONE",
+      "anchors_present": true
+    },
+    "L2": {
+      "verdict": "SCS_FRAME_ID200_1MBPS_CHECKSUM",
+      "anchors_present": true
+    },
+    "L3": {
+      "verdict": "CTRL_TABLE_ADDR124_12B_SFLP_HALF",
+      "anchors_present": true
+    },
+    "L4": {
+      "verdict": "FIFO_120HZ_ABOVE_50HZ_HOST",
+      "anchors_present": true
+    },
+    "L5": {
+      "verdict": "SYNC_READ_QUEUE_BY_ID_INDEX",
+      "anchors_present": true
+    },
+    "L6": {
+      "verdict": "ADDR_WHITELIST_AND_FLASH_PERSIST",
+      "anchors_present": true
+    },
+    "L7": {
+      "verdict": "BENCH_DUCK_IS_BNO08X_I2C_NOT_SLAVE",
+      "anchors_present": true
+    }
+  },
+  "three_lines": {
+    "avanx": "AT32F425 + LSM6DSV16X，飞特 SCS 从机，ID200/1Mbps，ft1910 官方线（DXL2 主机需改 SCS SYNC READ）",
+    "community_kit": "GD32F303 + 双协议人格(飞特 SCS/HLS + DXL2 0x8A)，并联 15 HD-1910，国产执行器线（本鸭同执行器血缘）",
+    "bench_duck": "hd1910m 本体 = BNO08x 走 I2C + imu_mount_wxyz 安装四元数 + reference_native 参考滤波，不是总线从板"
+  },
+  "protocol": {
+    "frame": "FF FF | ID | LEN | INST | PARAM | CS；LEN=参数+2；CS=~(ID+LEN+INST+PARAM) 低8位",
+    "instructions": "PING 0x01 / READ 0x02 / WRITE 0x03(仅 addr5=ID,addr6=波特率) / SYNC READ 0x82(广播0xFE+ID列表)",
+    "ctrl_table": "addr3 型号0x4955(字节55 49) / addr5 ID / addr6 波特率 / addr124 起20B IMU块，主机每拍只读前12B",
+    "imu_block": "offset0-4 陀螺 i16(±500dps,17.50mdps/LSB) / offset6-10 SFLP四元数 xyz binary16(FIFO tag 0x13) / w 主机sqrt重建 / 后8B加速度+计数+状态仅诊断",
+    "sflp_zero": "SFLP 未输出6字节全0=沿用上一帧；x=y=z=0 的单位四元数也是全0，主机无法区分（板子不写非零占位）",
+    "queue": "SYNC READ 中本机在ID列表序号 k：k=0 立即回，k>0 等前 k 个完整应答或每槽 2ms 超时；故 IMU 必须排最后 [1,200]",
+    "persist": "ID/波特率写 Flash 0x0800FC00 掉电保留；越界 ID>253 / 波特率>11 忽略；代码区限前 63KB",
+    "rate": "IMU ODR 120Hz > 主机总线 50Hz，相邻 12B 读数通常不同，避免被当成姿态卡住"
+  },
+  "borrow": {
+    "method_ok": [
+      "把 IMU 做成总线从站与舵机同帧读取的工程思路",
+      "addr124 数据块+半精度四元数+w主机重建的解码纪律",
+      "全0=沿用上一帧的防假绿语义",
+      "SYNC READ 排队防撞总线",
+      "地址白名单+越界忽略+掉电持久化"
+    ],
+    "numbers_forbidden": [
+      "ID200 / 1Mbps / 500kbps 枚举",
+      "addr124 / READ_LEN12 / addr5-6 白名单",
+      "17.50mdps/LSB / 0.122mg/LSB / ±500dps",
+      "FIFO tag 0x13 / SFLP_GAME_EN / ODR120Hz",
+      "Flash 0x0800FC00 / 2ms 超时 / 63KB",
+      "型号 0x4955 / 广播 0xFE"
+    ],
+    "reason": "本鸭本体 IMU 是 BNO08x I2C + 安装四元数，不是总线从板；社区 kit 是 HD-1910 同执行器线但 IMU 从板是新增硬件，avanx 是 ft1910 官方线。三线禁混，数值禁照搬。"
+  },
+  "honesty": {
+    "ship_verdict": "NOT_SHIPPABLE",
+    "zero_board_write": true,
+    "zero_intent": true,
+    "zero_torque": true,
+    "zero_register_write": true,
+    "bench_duck_not_bus_slave": true,
+    "note": "只读三仓源码；本鸭零位未本机校准、0x0B/HOME/上力未做；从板协议是方法学深挖，非本鸭加装 IMU 从板的落地决定。"
+  },
+  "anchor_count": 50
+}
