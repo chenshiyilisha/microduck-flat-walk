@@ -1,0 +1,122 @@
+{
+  "verdict": "PHYSICAL_SEQUENCE_VIOLATION",
+  "n_pass": 18,
+  "n_fail": 1,
+  "n_unverified": 0,
+  "checks": [
+    {
+      "name": "S1_rezero_verdict",
+      "status": "PASS",
+      "detail": "rezero verdict='OFFSET_MATH_CONSISTENT' (期望 OFFSET_MATH_CONSISTENT)"
+    },
+    {
+      "name": "S1_walk_verdict",
+      "status": "PASS",
+      "detail": "walk verdict='UPRIGHT_WALK_OK' (期望 UPRIGHT_WALK_OK)"
+    },
+    {
+      "name": "S1_lowbat_verdict",
+      "status": "PASS",
+      "detail": "lowbat verdict='LOW_BAT_TRIGGER_OK' (期望 LOW_BAT_TRIGGER_OK)"
+    },
+    {
+      "name": "S1_rezero_ts",
+      "status": "PASS",
+      "detail": "rezero at='2026-12-17T10:30:00'"
+    },
+    {
+      "name": "S1_walk_ts",
+      "status": "PASS",
+      "detail": "walk at='2026-12-17T10:45:00'"
+    },
+    {
+      "name": "S1_lowbat_ts",
+      "status": "PASS",
+      "detail": "lowbat at='2026-12-17T11:30:00'"
+    },
+    {
+      "name": "S2_order_rezero_before_walk",
+      "status": "PASS",
+      "detail": "order=OK (rezero_ok=True rezero_at='2026-12-17T10:30:00' walk_at='2026-12-17T10:45:00')"
+    },
+    {
+      "name": "S3a_zero_not_sample",
+      "status": "FAIL",
+      "detail": "zero_fingerprint='2281' sample=True"
+    },
+    {
+      "name": "S3b_voltage_ge_7_2",
+      "status": "PASS",
+      "detail": "voltage_v=8.0 (min 7.2)"
+    },
+    {
+      "name": "S4_lowbat_static_no_overlap",
+      "status": "PASS",
+      "detail": "mode='independent' overlap=False (lowbat_at='2026-12-17T11:30:00' walk_at='2026-12-17T10:45:00')"
+    },
+    {
+      "name": "anchor_A1_order",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理闭环现场执行单-2026-12-12.md: [3] 0x0B 零位重校  →  [2] 站立/走路录帧  →  [1] 低电压听感（"
+    },
+    {
+      "name": "anchor_A2_no_frame_first",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理闭环现场执行单-2026-12-12.md: 先录帧没有意义且更易摔"
+    },
+    {
+      "name": "anchor_A3_lowbat_static",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理闭环现场执行单-2026-12-12.md: 必须在无人扶机、机器人静止时降压"
+    },
+    {
+      "name": "anchor_A4_voltage",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理闭环现场执行单-2026-12-12.md: 电压 ≥7.2 V"
+    },
+    {
+      "name": "anchor_A5_walk_pre",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理闭环现场执行单-2026-12-12.md: 前置：零位已重校、电压 ≥7.2 V、人在旁扶机"
+    },
+    {
+      "name": "anchor_A6_post_toml",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理闭环现场执行单-2026-12-12.md: 重新生成 TOML"
+    },
+    {
+      "name": "anchor_A7_judge_not_eyeball",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理现场执行状态卡-板不可达-2026-12-15.md: 每步用对应判据脚本判据，不凭姿态肉眼下结论"
+    },
+    {
+      "name": "anchor_A8_pass_ne_pass",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理现场执行状态卡-板不可达-2026-12-15.md: 回读 PASS ≠ 站立 PASS，站立 PASS ≠ 可步行"
+    },
+    {
+      "name": "anchor_A9_no_reorder",
+      "status": "PASS",
+      "detail": "一手锚 microduck-三项物理现场执行状态卡-板不可达-2026-12-15.md: 强制顺序（不可颠倒）"
+    }
+  ],
+  "stats": {
+    "order": "OK",
+    "lowbat_overlap": false,
+    "zero_is_sample": true,
+    "verdicts": {
+      "rezero": "OFFSET_MATH_CONSISTENT",
+      "walk": "UPRIGHT_WALK_OK",
+      "lowbat": "LOW_BAT_TRIGGER_OK"
+    },
+    "timestamps_present": 3
+  },
+  "can_claim_rezero_done": false,
+  "can_claim_stands": false,
+  "can_claim_walks": false,
+  "can_claim_sequence_shippable": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "honesty_note": "回读 PASS ≠ 站立 PASS，站立 PASS ≠ 可步行；顺序合规≠站得稳走得动；本判据只做回收证据后的离线逻辑复核，不代表任何物理动作已做。",
+  "input_source": "SYNTHETIC_DEMO_NO_BOARD",
+  "demo_note": "合成：样机零位未重校就录帧；板不可达、无现场实测，此证据仅验证判据逻辑，不冒充现场三项已做。"
+}

@@ -3300,12 +3300,39 @@
       },
       "evidence": ".workbuddy/evidence/calib-pose-verify-20261216/demo-clean.json",
       "note": "2026-12-16用户'接着做站立行走准备'。缺口=状态卡§0c标注 NO_SAMPLE_FINGERPRINT->CHECK_MANUAL_CALIB （板上标定已非样机指纹但预检只打印一行'人工核对zero_raw与实物'）此前纯肉眼无判据，是上一轮就绪度判据R6 sample_fingerprint=null的UNVERIFIED来源。一手依据:fanhao踩坑记录.md:181 角度=(读数−零位)×方向×2π/4096'跟实物对上才上力'、:515 偏差>1~2°重校、:138 方向全−1;md_rezero_0x0b.py:711 fold基准校成FOLD_TARGETS作TOML zero(故正确zero下折叠实测θ≈0)、:58-59 FOLD_TARGETS(22/23=1025,12/13=3071,其余2048)、:52 CALIB_TOL=2。判据:现场折叠实测15关节raw+当前zero/dir→一手公式反算θ;全|θ|≤2°=FOLD_POSE_ZERO_CONSISTENT,超阈/超±100°机械包络/命中样机2281-2176指纹=FOLD_POSE_ZERO_MISMATCH,缺字段/关节不齐/非fold=UNVERIFIED。★6个逐字锚selfcheck真读一手源文件验证(抹源文件即FAIL,非bool常量假自检);13/13全绿。证据3份合成demo明确标 input_source=SYNTHETIC_DEMO_NO_BOARD(板不可达无人摆姿,不冒充现场通过)。★诚实:can_claim_zero_calibrated/stands/walks/pose_correct/can_power_on 恒false;通过仅表折叠实测与zero配置自洽,≠零位已校≠可上力≠站得稳走得动;现场仍须目视+按执行单。零板写零intent零torque零HOME零0x0B,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "physical-sequence-20261216",
+      "name": "三项物理动作强制顺序/前置/跳步复核(跨项离线逻辑;单项全绿≠顺序对;回收证据后复核)",
+      "triggers": [
+        "强制顺序",
+        "三项顺序",
+        "跳步检测",
+        "抢跑",
+        "顺序复核",
+        "前置依赖复核",
+        "0x0B走路低压顺序",
+        "顺序对不对",
+        "physical sequence",
+        "三项证据复核"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_physical_sequence_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_physical_sequence_judge.py --input FIELD.json --out $ROOT/.workbuddy/evidence/physical-sequence-20261216/field.json",
+      "selftest": "--selftest (10/10含9负对照:顺序倒置/样机指纹/低压/低压与走路重叠/缺verdict/缺时间戳/抹一手锚翻红/非dict/can_claim恒false)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_physical_sequence_judge.py --selftest",
+        "样例": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_physical_sequence_judge.py --example"
+      },
+      "evidence": ".workbuddy/evidence/physical-sequence-20261216/demo-clean.json",
+      "note": "2026-12-16用户'先做准备工作'(选站立行走准备)。缺口=执行单§2/状态卡§2反复强调强制顺序[3]0x0B→[2]走路→[1]低压不可颠倒、'先录帧没意义且更易摔'、'每步用判据不凭肉眼',但三项只有各自单项判据(offset_math/upright_walk/lowbat),无任何跨项判据复核顺序/跳步/前置;md_onboard_runbook只读编排、md_recover_plan恢复命令都不覆盖。项目在heading A/B队列踩过抢跑的亏(同构)。一手9锚真读源文件(selfcheck抹锚即FAIL):执行单:34顺序式/:37先录帧没意义/:38低压静止态/:43电压≥7.2/:75走路前置/:68重生成TOML,状态卡:65两判据/:65 PASS≠PASS/:42不可颠倒。判据:S1三项verdict+时间戳在位/S2 0x0B回读PASS时刻≤走路录帧(倒置或缺0x0B就录帧=VIOLATION)/S3走路前置零位非样机2281-2176且电压≥7.2/S4低压mode=independent豁免否则60s内与走路重叠违规/S5诚实。verdict PHYSICAL_SEQUENCE_COMPLIANT/VIOLATION/UNVERIFIED。自检10/10含9负对照,干净真判19/19。证据4份合成demo全标SYNTHETIC_DEMO_NO_BOARD(板不可达无现场实测,不冒充三项已做)。★can_claim_rezero_done/stands/walks/sequence_shippable恒false,通过≠零位已校≠站得稳≠走得动≠低压听感真实;ship_verdict=NOT_SHIPPABLE。零板写零intent零torque零HOME零0x0B,不抢A/B训练GPU。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4122,
+    "tool_criteria_current": 4141,
     "last_pass": "2026-12-16"
   },
   "common": {}

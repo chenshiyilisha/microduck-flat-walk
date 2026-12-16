@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 128 tools（2026-12-16：新增 calib-pose-verify，127→128）；
+# 真查询：台账 --list 必须含 129 tools（2026-12-16：新增 physical-sequence，128→129）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '128 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '129 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3521,6 +3521,27 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
 fi
 rm -f "$HERE"/_selftest_cpv.log "$HERE"/_cpv_input.json "$HERE"/_cpv_judge.json "$HERE"/_cpv_console.log
+
+echo "===== 4.165 三项物理动作强制顺序/前置/跳步复核判据（selftest 10 + 真judge 9 = 19）====="
+PSQ="$HERE/../microduck-stable-motion/md_physical_sequence_judge.py"
+# 2026-12-16 用户"先做准备工作"：把执行单§2强制顺序[3]0x0B→[2]走路→[1]低压判据化。
+# 单项判据全绿≠顺序对；回收证据后离线复核顺序/跳步/前置。证据标 SYNTHETIC_DEMO_NO_BOARD。
+"$PY" -u "$PSQ" --selftest > "$HERE/_selftest_psq.log" 2>&1; psq_self_rc=$?
+"$PY" -u "$PSQ" --example > "$HERE/_psq_input.json" 2>&1
+"$PY" -u "$PSQ" --input "$HERE/_psq_input.json" --out "$HERE/_psq_judge.json" > "$HERE/_psq_console.log" 2>&1; psq_audit_rc=$?
+if [ "$psq_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 ALL_PASS' "$HERE/_selftest_psq.log" || \
+   [ "$psq_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "PHYSICAL_SEQUENCE_COMPLIANT"' "$HERE/_psq_judge.json" || \
+   ! grep -q '"can_claim_rezero_done": false' "$HERE/_psq_judge.json" || \
+   ! grep -q '"can_claim_sequence_shippable": false' "$HERE/_psq_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_psq_judge.json"; then
+  echo "PHYSICAL_SEQUENCE_GATE_FAIL self=$psq_self_rc audit=$psq_audit_rc"
+  cat "$HERE"/_selftest_psq.log "$HERE"/_psq_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 19))
+fi
+rm -f "$HERE"/_selftest_psq.log "$HERE"/_psq_input.json "$HERE"/_psq_judge.json "$HERE"/_psq_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

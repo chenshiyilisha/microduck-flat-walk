@@ -1,0 +1,21 @@
+{
+  "rezero": {
+    "verdict": "OFFSET_MATH_CONSISTENT",
+    "persist_pass": true,
+    "at": "2026-12-17T10:30:00",
+    "zero_fingerprint": "custom-calib"
+  },
+  "walk": {
+    "verdict": "UPRIGHT_WALK_OK",
+    "at": "2026-12-17T10:45:00"
+  },
+  "lowbat": {
+    "verdict": "LOW_BAT_TRIGGER_OK",
+    "at": "2026-12-17T11:30:00",
+    "mode": "independent"
+  },
+  "precondition": {
+    "voltage_v": 8.0,
+    "homed_before_rezero": false
+  }
+}
