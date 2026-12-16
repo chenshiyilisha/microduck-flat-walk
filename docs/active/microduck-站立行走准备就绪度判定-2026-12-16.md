@@ -4,6 +4,15 @@
 > 全程纯离线，零板写零 intent 零 torque 零 HOME 零 0x0B，不占 GPU（A/B 训练在跑）。
 > `ship_verdict=NOT_SHIPPABLE` 不变。
 
+> **⚠️ 2026-12-16 晚间订正（一手翻案，优先于本文 §1/§3 的旧快照）**：板当日重新上线并完成只读体检
+> （healthy/8.045V/50Hz，证据 `health-20261216-reonline/`）；一手查证确认**本机 EEPROM 早已按 fold
+> 校好**（12-02 applied 报告 + 今日 offset 多数一致 + 折叠 raw≈FOLD_TARGETS），**无需再跑 0x0B**。
+> 故本文 §1"板当前不可达"、§3"R6 强制下一步 0x0B"是当日早间的历史快照，已过时：
+> R6 已订正为"零位已校 ⇒ 必做前置=平地放手站稳 SOP（上力回 HOME），不写 EEPROM"，
+> 新增外部输入 `--eeprom-fold-calibrated`（未提供则 UNVERIFIED，不猜）。自检 8/8、真判
+> `READY_FOR_ON_SITE`（到场场景）通过，证据 `stand-walk-prep-20261216/`。
+> **现场执行以 `docs/active/microduck-站立行走现场速查卡-2026-12-16.md` 为准。**
+
 ## 1. 当前一手事实
 
 - 板 `192.168.50.216` ping 3/3 全丢（100% 丢包），与 2026-12-15 13:5x 那次一致——**板当前不可达**。

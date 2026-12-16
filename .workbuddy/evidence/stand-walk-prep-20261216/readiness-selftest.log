@@ -1,0 +1,11 @@
+md_stand_walk_readiness selftest (负对照):
+  [PASS] t1 空根必须 NOT_READY（不是 READY）
+  [PASS] t2 空根 can_claim_physical 恒 false
+  [PASS] t3 空根 R1 判 FAIL
+  [PASS] t4 真根软件侧齐备（R1/R2 PASS）
+  [PASS] t5 板不可达 => OFFLINE_READY_BOARD_UNREACHABLE（不冒充 READY_FOR_ON_SITE）
+  [PASS] t6 eeprom已校=>站稳SOP非重校 / 未校=>重校 / 未提供=>UNVERIFIED
+  [PASS] t7 板状态未知 => 不判 READY_FOR_ON_SITE
+  [PASS] t8 新鲜度 limit=-1 => FAIL 且不 READY
+
+selftest: ALL_PASS

@@ -3213,10 +3213,11 @@
       "selftest": "--selftest  (8/8负对照:空根NOT_READY/can_claim恒false/板未知不冒充READY/新鲜度limit必FAIL)",
       "common": {
         "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stand_walk_readiness_20261216.py --selftest",
-        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stand_walk_readiness_20261216.py --board-online false --homed false --policy-enabled false"
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stand_walk_readiness_20261216.py --board-online false --homed false --policy-enabled false",
+        "到场场景(零位已校)": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stand_walk_readiness_20261216.py --board-online true --homed false --policy-enabled false --eeprom-fold-calibrated true"
       },
       "evidence": ".workbuddy/evidence/stand-walk-readiness-20261216.json",
-      "note": "2026-12-16用户'接着做站立行走准备'。板当前ping 3/3全丢不可达,物理动作(#273/#331/#332)仍卡在板在线+人在场摆姿/手扶,远程不可做。新增离线就绪度判据回答'软件/工具/证据侧到底准备好没有':R1三项SSOT执行单齐备(4文件)/R2工具链就位(14工具)/R3判据自检自包含重跑(md_stand_walk SELFTEST+calib_forensics selfcheck)/R4状态卡与板可达外部输入一致/R5证据新鲜度/R6零位状态诚实(homed=false强制下一步0x0B)。真判OFFLINE_READY_BOARD_UNREACHABLE(软件就绪但板不可达),自检8/8。★核心诚实:READY_FOR_ON_SITE只说明软件侧就绪可约人,can_claim_physical/zero_calibrated/stands/walks恒false;通过不等于零位已校/站得稳/走得动;强制顺序0x0B→走路→低压仍在。判据R3自包含重跑而非读临时日志(日志会被清理导致假UNVERIFIED)。零板写零intent零torque零HOME零0x0B,ship_verdict=NOT_SHIPPABLE。"
+      "note": "2026-12-16用户'接着做站立行走准备'。板当前ping 3/3全丢不可达,物理动作(#273/#331/#332)仍卡在板在线+人在场摆姿/手扶,远程不可做。新增离线就绪度判据回答'软件/工具/证据侧到底准备好没有':R1三项SSOT执行单齐备(4文件)/R2工具链就位(14工具)/R3判据自检自包含重跑(md_stand_walk SELFTEST+calib_forensics selfcheck)/R4状态卡与板可达外部输入一致/R5证据新鲜度/R6零位状态诚实(homed=false强制下一步0x0B)。真判OFFLINE_READY_BOARD_UNREACHABLE(软件就绪但板不可达),自检8/8。★核心诚实:READY_FOR_ON_SITE只说明软件侧就绪可约人,can_claim_physical/zero_calibrated/stands/walks恒false;通过不等于零位已校/站得稳/走得动。判据R3自包含重跑而非读临时日志(日志会被清理导致假UNVERIFIED)。★2026-12-16晚间一手翻案订正:板当日重新上线体检全绿,本机EEPROM早已按fold校好(12-02 applied报告+今日offset多数一致+折叠姿态核对判据二次订正零FAIL),无需再写0x0B。R6新增外部输入--eeprom-fold-calibrated:已校+homed=false⇒必做前置=平地放手站稳SOP(relax→放平地放手→init→locate上力回HOME),zero_write_needed=false;未校⇒保留旧路径先0x0B;未提供⇒UNVERIFIED不猜。自检t6三向负对照(已校不含重校/未校含重校/未提供UNVERIFIED)8/8;到场场景真判READY_FOR_ON_SITE,证据stand-walk-prep-20261216/。现场执行以 microduck-站立行走现场速查卡-2026-12-16.md 为准。零板写零intent零torque零HOME零0x0B,ship_verdict=NOT_SHIPPABLE。"
     },
     {
       "id": "arena-eval-protocol-20261216",
