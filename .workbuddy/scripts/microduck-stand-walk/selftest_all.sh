@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 121 tools（2026-12-16：新增 two-repos-deepdive-20261216，120→121）；
+# 真查询：台账 --list 必须含 123 tools（2026-12-16：新增 model-artifact-lineage-20261216 + sign-matrix-portability-20261216，121→123）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 63/63 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 42/42 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '121 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 65/65 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 44/44 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '123 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3366,6 +3366,48 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 39))
 fi
 rm -f "$HERE"/_selftest_tr.log "$HERE"/_tr_console.log
+
+echo "===== 4.158 模型工件血缘清单判据（selftest 10 + 真判 17 = 27）====="
+ML="$HERE/../microduck-stable-motion/md_model_artifact_lineage_20261216.py"
+ML_EV="$CLI_ROOT/.workbuddy/evidence/model-artifact-lineage-20261216.json"
+# 2026-12-16 取长补短：一等工件清单+跨plant守卫，XL330工件禁当本鸭飞特HD1910用。
+"$PY" -u "$ML" --selfcheck > "$HERE/_selftest_ml.log" 2>&1; ml_self_rc=$?
+"$PY" -u "$ML" --out "$ML_EV" > "$HERE/_ml_console.log" 2>&1; ml_audit_rc=$?
+if [ "$ml_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 PASS' "$HERE/_selftest_ml.log" || \
+   [ "$ml_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=ARTIFACT_LINEAGE_OK' "$HERE/_ml_console.log" || \
+   ! grep -q '"verdict": "ARTIFACT_LINEAGE_OK"' "$ML_EV" || \
+   ! grep -q '"anchor_count": 20' "$ML_EV" || \
+   ! grep -q 'CROSS-PLANT REHEARSAL' "$ML_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$ML_EV"; then
+  echo "MODEL_ARTIFACT_LINEAGE_GATE_FAIL self=$ml_self_rc audit=$ml_audit_rc"
+  cat "$HERE"/_selftest_ml.log "$HERE"/_ml_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 27))
+fi
+rm -f "$HERE"/_selftest_ml.log "$HERE"/_ml_console.log
+
+echo "===== 4.159 符号矩阵可移植性判据（selftest 8 + 真判 13 = 21）====="
+SM="$HERE/../microduck-stable-motion/md_sign_matrix_portability_20261216.py"
+SM_EV="$CLI_ROOT/.workbuddy/evidence/sign-matrix-portability-20261216.json"
+# 2026-12-16 按昨晚方式深入：EasyDuck J/S方向适配schema可借但符号数值禁照搬。
+"$PY" -u "$SM" --selfcheck > "$HERE/_selftest_sm.log" 2>&1; sm_self_rc=$?
+"$PY" -u "$SM" --out "$SM_EV" > "$HERE/_sm_console.log" 2>&1; sm_audit_rc=$?
+if [ "$sm_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 8/8 PASS' "$HERE/_selftest_sm.log" || \
+   [ "$sm_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=SIGN_MATRIX_SCHEMA_BORROWABLE_VALUES_NOT_PORTABLE' "$HERE/_sm_console.log" || \
+   ! grep -q '"verdict": "SIGN_MATRIX_SCHEMA_BORROWABLE_VALUES_NOT_PORTABLE"' "$SM_EV" || \
+   ! grep -q '"anchor_count": 13' "$SM_EV" || \
+   ! grep -q 'SIGN_VALUES_HARDWARE_LINE_BOUND_NOT_PORTABLE' "$SM_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$SM_EV"; then
+  echo "SIGN_MATRIX_GATE_FAIL self=$sm_self_rc audit=$sm_audit_rc"
+  cat "$HERE"/_selftest_sm.log "$HERE"/_sm_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
+fi
+rm -f "$HERE"/_selftest_sm.log "$HERE"/_sm_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

@@ -3119,12 +3119,61 @@
       },
       "evidence": ".workbuddy/evidence/new-repos-20261216/two-repos-deepdive-20261216.json",
       "note": "2026-12-16用户指定两仓'按昨晚研究方式'深挖。EasyDuck本地浅克隆commit abe5a59；OpenMicroDuck SSH浅克隆进行中+GitHub contents API一手文档落证commit b88bdd5。27锚逐字来自README/models/low_battery/obs/safety/xgo/docs_servo/docs_architecture/policies README/LICENSE/NOTICE；selfcheck直接读真文件逐条断言,7层负对照抹锚必红+许可证矛盾抹README CERN-OHL-S必不成立。七层:血缘与许可-split/低电状态机-只借语义不借6.2-6.6V阈值/安全与obs-多数已覆盖+适配矩阵哈希可借/HD1910换舵机必重训边界/架构纪律-特征非帧+只有robotd写电机/部署槽位-velstand零twist站立但禁照搬/许可证矛盾-README写CERN-OHL-S而LICENSE+NOTICE写CC BY-NC-SA 4.0,UNRESOLVED禁借CAD。真判TWO_REPOS_RESEARCH_OK_WITH_LICENSE_CONFLICT。诚实:上游另一硬件线,数值/槽位/阈值禁照搬;零板写零intent零torque零训练启动,ship_verdict=NOT_SHIPPABLE."
+    },
+    {
+      "id": "model-artifact-lineage-20261216",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "模型工件血缘清单(取EasyDuck一等工件范式:sha/bytes/source/plant/io/license+跨plant守卫,XL330工件禁当本鸭飞特HD1910用,纯离线零板写)",
+      "triggers": [
+        "模型工件 血缘",
+        "ONNX 清单",
+        "一等工件",
+        "manifest 血缘",
+        "XL330 HD1910 归属",
+        "跨 plant 守卫",
+        "artifact lineage",
+        "bitrot sha 重算"
+      ],
+      "access": "offline",
+      "entry": "md_model_artifact_lineage_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_model_artifact_lineage_20261216.py",
+      "selftest": "--selfcheck  (10/10, 含XL330错标本鸭可用/错plant/sha篡改/io65D串味/许可证缺失/抹契约锚必红, 20一手逐字锚)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_model_artifact_lineage_20261216.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_model_artifact_lineage_20261216.py"
+      },
+      "evidence": ".workbuddy/evidence/model-artifact-lineage-20261216.json",
+      "note": "2026-12-16用户'取长补短完善本项目'：从两仓深挖可借方向#1(模型工件一等公民)落地。EasyDuck models/manifest.json真源11字段逐字锚(sha256/bytes/slots/upstream_commit/input/obs/actions/adapter_matrices/license_status/runtime_adapter/float32_le_sha256)；本项目血缘铁律锚summary.json(walk_std004_1250 XL330产物/对HD1910无效/it5999训练plant m5 kp32/CROSS-PLANT)。一等工件清单绑定两件部署ONNX:walk_std004_1250(XL330,applicable_to_this_duck=false,license UNVERIFIED)+it5999(本项目自训hd1910_openmicroduck_m5 kp32,applicable=true,license PROJECT_TRAINED),sha256/bytes真算+重算防bitrot,io锚61/14。★核心跨plant守卫:XL330工件错标本鸭可用必红——正是2026-12-16真实事故(XL330读数曾被误报本鸭飞特验证)的机械化防复发。自检10/10含7负对照,真判ARTIFACT_LINEAGE_OK。禁照搬:6.2/6.6V阈值/RK3566板级数值/上游未明授权模型。诚实:清单是台账声明非真机验证;换舵机必重训;零板写零intent零torque零训练启动,ship_verdict=NOT_SHIPPABLE."
+    },
+    {
+      "id": "sign-matrix-portability-20261216",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "name": "符号矩阵可移植性(按昨晚方式深入:EasyDuck J/S方向适配schema可借但符号数值禁照搬,本鸭15颗计数全反+R18已覆盖,纯离线零板写)",
+      "triggers": [
+        "符号矩阵 可移植",
+        "J S 方向适配",
+        "adapter 矩阵",
+        "计数方向 全反",
+        "joint_signs 照搬",
+        "线序 相反",
+        "sign matrix portability"
+      ],
+      "access": "offline",
+      "entry": "md_sign_matrix_portability_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_sign_matrix_portability_20261216.py",
+      "selftest": "--selfcheck  (8/8, 含14逐字锚三层抹锚+禁照搬铁律/15颗全反负对照必红)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_sign_matrix_portability_20261216.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_sign_matrix_portability_20261216.py"
+      },
+      "evidence": ".workbuddy/evidence/sign-matrix-portability-20261216.json",
+      "note": "2026-12-16用户'按昨晚研究方式深入'取长补短：深挖EasyDuck方向适配矩阵(models.md J在30/31=−1/S=−1/位置乘J速度乘J*S输出乘J/obs.rs sign layer双块同翻/manifest adapter_matrices sha)+replica踩坑(飞特脚序1=Signal与XL330完全相反/HD-1910位置计数方向15颗全反/全体反非个别)+本项目audit_robotd_toml.py R18(joint_signs+-1/长度静默截断护栏)。14逐字锚三层判定:schema可借(方向适配作为一等工件字段+obs/action同翻纪律+清单化溯源)、符号数值禁照搬(J/S符号默认姿态零点/6.2-6.6V/RK3566板级值)、同构护栏已存在(R18拦joint_signs)不重复造轮子。真判SIGN_MATRIX_SCHEMA_BORROWABLE_VALUES_NOT_PORTABLE,自检8/8。★核心:上游S=−1直接套本鸭必红;本鸭线序相反计数全反须自身零位重校后标定。诚实:只读一手源码,未改任何joint_signs/标定;零板写零intent零torque零HOME零0x0B零训练,ship_verdict=NOT_SHIPPABLE."
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 3986,
+    "tool_criteria_current": 4037,
     "last_pass": "2026-12-16"
   },
   "common": {}

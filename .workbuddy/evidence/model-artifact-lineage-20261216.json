@@ -1,0 +1,256 @@
+{
+  "created": "2026-12-16T10:31:04",
+  "verdict": "ARTIFACT_LINEAGE_OK",
+  "purpose": "取 EasyDuck 一等工件范式补本项目血缘短板：XL330 工件禁当本鸭飞特 HD1910 验证",
+  "reference_manifest": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+  "borrowed_contract": [
+    "sha256/bytes 落清单并重算防 bitrot",
+    "source_lineage/upstream plant 与舵机绑定",
+    "input.obs=61 / output.actions=14 形状锚",
+    "adapter_matrices/license_status 显式记录，未核许可证标 UNVERIFIED"
+  ],
+  "servo_bloodline": "本鸭参照 fanhao375/microduck-replica，只认飞特 HD-1910-C001（非 XL330/Dynamixel）",
+  "cross_plant_guard": "XL330 工件 applicable_to_this_duck 必须 false；错标 true（2026-12-16 真实事故 / CROSS-PLANT REHEARSAL）必红",
+  "artifacts": {
+    "walk_std004_1250.onnx": {
+      "sha256": "9e1d404eed8ab92db00fec207548f83474d6f3f4bc2b665a67ba4370ff1a8019",
+      "bytes": 793845,
+      "slot": "walk",
+      "source_lineage": "XL330 / BAM M6 on xl330 (kp_fw=200) 产物；见 MEMORY 铁律与 summary.json correction",
+      "plant": "xl330",
+      "servo": "XL330/Dynamixel",
+      "applicable_to_this_duck": false,
+      "license_status": "UNVERIFIED：XL330 栈产物，授权未核；且非本鸭飞特 HD1910 工件",
+      "io": {
+        "obs": [
+          1,
+          61
+        ],
+        "actions": [
+          1,
+          14
+        ]
+      },
+      "note": "本鸭参照 fanhao replica 只认 HD-1910-C001；此工件只可作 XL330 栈自身测量，禁报本鸭验证"
+    },
+    "hd1910_resume_4096_to6000_1027_it5999.onnx": {
+      "sha256": "dbebe095f4668f7c0005f1b6082a47063a5dcec299a60d207b46a7cfe483096e",
+      "bytes": 793871,
+      "slot": "walk/stand",
+      "source_lineage": "本项目自训 resume 4096→6000 it5999；训练 plant=hd1910_openmicroduck_m5(kp32,model=m6)",
+      "plant": "hd1910_openmicroduck_m5",
+      "servo": "飞特 HD-1910-C001",
+      "applicable_to_this_duck": true,
+      "license_status": "PROJECT_TRAINED：本项目训练产物；上游训练源码许可证以 training meta 为准",
+      "io": {
+        "obs": [
+          1,
+          61
+        ],
+        "actions": [
+          1,
+          14
+        ]
+      },
+      "note": "本鸭有效工件；彩排须 --plant m5，跨 plant(p8/p3) 会被包装器拦下"
+    }
+  },
+  "anchor_count": 20,
+  "anchors": [
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"sha256\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"bytes\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"slots\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"upstream_commit\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"input\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"obs\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"actions\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"adapter_matrices\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"license_status\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"runtime_adapter\":"
+    },
+    {
+      "source": "easy-contract",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"float32_le_sha256\":"
+    },
+    {
+      "source": "duck-lineage",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\deploy-rehearsal-hd1910-20261216\\summary.json",
+      "anchor": "walk_std004_1250.onnx（XL330 产物）"
+    },
+    {
+      "source": "duck-lineage",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\deploy-rehearsal-hd1910-20261216\\summary.json",
+      "anchor": "对 HD1910 无效"
+    },
+    {
+      "source": "duck-lineage",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\deploy-rehearsal-hd1910-20261216\\summary.json",
+      "anchor": "hd1910_resume_4096_to6000_1027_it5999.onnx"
+    },
+    {
+      "source": "duck-lineage",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\deploy-rehearsal-hd1910-20261216\\summary.json",
+      "anchor": "hd1910_openmicroduck_m5 (json=m5.json, kp_fw=32, model=m6)"
+    },
+    {
+      "source": "duck-lineage",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\deploy-rehearsal-hd1910-20261216\\summary.json",
+      "anchor": "飞特 HD-1910-C001"
+    },
+    {
+      "source": "duck-lineage",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\deploy-rehearsal-hd1910-20261216\\summary.json",
+      "anchor": "CROSS-PLANT REHEARSAL"
+    },
+    {
+      "source": "plant-spec",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\hd1910\\plant_spec.py",
+      "anchor": "\"id\": \"hd1910_openmicroduck_m5\""
+    },
+    {
+      "source": "plant-spec",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\hd1910\\plant_spec.py",
+      "anchor": "\"kp_fw\": 32.0"
+    },
+    {
+      "source": "plant-spec",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\hd1910\\plant_spec.py",
+      "anchor": "\"model\": \"m6\""
+    }
+  ],
+  "result": {
+    "verdict": "ARTIFACT_LINEAGE_OK",
+    "checks": [
+      {
+        "name": "一手逐字锚全部在位",
+        "status": "PASS",
+        "detail": "20 anchors; missing=[]"
+      },
+      {
+        "name": "契约字段齐全:walk_std004_1250.onnx",
+        "status": "PASS",
+        "detail": "absent=[]"
+      },
+      {
+        "name": "契约字段齐全:hd1910_resume_4096_to6000_1027_it5999.onnx",
+        "status": "PASS",
+        "detail": "absent=[]"
+      },
+      {
+        "name": "工件存在:walk_std004_1250.onnx",
+        "status": "PASS",
+        "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\out\\walk_std004_1250.onnx"
+      },
+      {
+        "name": "sha256重算一致:walk_std004_1250.onnx",
+        "status": "PASS",
+        "detail": "9e1d404eed8ab92db00fec207548f83474d6f3f4bc2b665a67ba4370ff1a8019"
+      },
+      {
+        "name": "bytes一致:walk_std004_1250.onnx",
+        "status": "PASS",
+        "detail": "record=793845 disk=793845"
+      },
+      {
+        "name": "io契约61/14:walk_std004_1250.onnx",
+        "status": "PASS",
+        "detail": "{'obs': [1, 61], 'actions': [1, 14]}"
+      },
+      {
+        "name": "跨plant适用性:walk_std004_1250.onnx",
+        "status": "PASS",
+        "detail": "servo=XL330/Dynamixel plant=xl330 applicable=False"
+      },
+      {
+        "name": "许可证状态非空:walk_std004_1250.onnx",
+        "status": "PASS",
+        "detail": "UNVERIFIED：XL330 栈产物，授权未核；且非本鸭飞特 HD1910 工件"
+      },
+      {
+        "name": "工件存在:hd1910_resume_4096_to6000_1027_it5999.onnx",
+        "status": "PASS",
+        "detail": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\out\\hd1910_resume_4096_to6000_1027_it5999.onnx"
+      },
+      {
+        "name": "sha256重算一致:hd1910_resume_4096_to6000_1027_it5999.onnx",
+        "status": "PASS",
+        "detail": "dbebe095f4668f7c0005f1b6082a47063a5dcec299a60d207b46a7cfe483096e"
+      },
+      {
+        "name": "bytes一致:hd1910_resume_4096_to6000_1027_it5999.onnx",
+        "status": "PASS",
+        "detail": "record=793871 disk=793871"
+      },
+      {
+        "name": "io契约61/14:hd1910_resume_4096_to6000_1027_it5999.onnx",
+        "status": "PASS",
+        "detail": "{'obs': [1, 61], 'actions': [1, 14]}"
+      },
+      {
+        "name": "跨plant适用性:hd1910_resume_4096_to6000_1027_it5999.onnx",
+        "status": "PASS",
+        "detail": "servo=飞特 HD-1910-C001 plant=hd1910_openmicroduck_m5 applicable=True"
+      },
+      {
+        "name": "许可证状态非空:hd1910_resume_4096_to6000_1027_it5999.onnx",
+        "status": "PASS",
+        "detail": "PROJECT_TRAINED：本项目训练产物；上游训练源码许可证以 training meta 为准"
+      },
+      {
+        "name": "XL330负工件在册",
+        "status": "PASS",
+        "detail": "{'XL330/Dynamixel', '飞特 HD-1910-C001'}"
+      },
+      {
+        "name": "HD1910本鸭工件在册",
+        "status": "PASS",
+        "detail": "{'XL330/Dynamixel', '飞特 HD-1910-C001'}"
+      }
+    ],
+    "n_pass": 17,
+    "n_fail": 0,
+    "anchor_count": 20
+  },
+  "boundary": "offline read-only: no policy load, no board write, no intent/torque, no HOME/0x0B, no training launch",
+  "ship_verdict": "NOT_SHIPPABLE"
+}

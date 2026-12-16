@@ -151,6 +151,8 @@ def selftest() -> int:
     add("find_license_matrix", any(t["id"] == "license-matrix" for t in find_tools(reg, "许可证 矩阵 非商业")))
     add("find_pitfall_docs", any(t["id"] == "pitfall-docs-coverage" for t in find_tools(reg, "踩坑 文档 覆盖 映射")))
     add("find_two_repos_deepdive", any(t["id"] == "two-repos-deepdive-20261216" for t in find_tools(reg, "OpenMicroDuck easyduck")))
+    add("find_model_artifact_lineage", any(t["id"] == "model-artifact-lineage-20261216" for t in find_tools(reg, "模型工件 血缘 一等工件")))
+    add("find_sign_matrix", any(t["id"] == "sign-matrix-portability-20261216" for t in find_tools(reg, "符号矩阵 可移植 J S")))
     add("find_by_id", any(t["id"] == "audit-cli" for t in find_tools(reg, "audit-cli")))
     # 多词 AND 定位（2026-12-14）：AI 自然语言查询不扑空
     add("find_multiword_and", any(t["id"] == "kws-field-calibration-sop" for t in find_tools(reg, "标定 SOP 真人")))

@@ -1,0 +1,114 @@
+{
+  "created": "2026-12-16T10:31:06",
+  "verdict": "SIGN_MATRIX_SCHEMA_BORROWABLE_VALUES_NOT_PORTABLE",
+  "purpose": "按昨晚研究方式深入取长补短：EasyDuck 方向适配矩阵能借schema不能借符号数值",
+  "layers": {
+    "L1": {
+      "verdict": "DIRECTION_CONTRACT_BORROWABLE_AS_SCHEMA",
+      "anchors_present": true
+    },
+    "L2": {
+      "verdict": "SIGN_VALUES_HARDWARE_LINE_BOUND_NOT_PORTABLE",
+      "anchors_present": true
+    },
+    "L3": {
+      "verdict": "EQUIVALENT_GUARD_ALREADY_PRESENT",
+      "anchors_present": true
+    }
+  },
+  "borrowable": [
+    "方向适配作为一等工件字段（shape/float32_le_sha256/分层记录）",
+    "obs/action 两侧同翻的纪律（velocity 与 position 必须同号）",
+    "清单化 upstream_commit + source sha 便于溯源"
+  ],
+  "not_portable": [
+    "J 在 30/31=−1、S=−1 等符号数值：各硬件线标定结果",
+    "模型元数据默认姿态当实物零点",
+    "上游 6.2/6.6V 阈值、RK3566 板级数值"
+  ],
+  "duck_specific": "本鸭参照 fanhao replica 只认 HD-1910-C001；线序 1=Signal 与 XL330 相反、位置计数方向 15 颗全反；joint_signs 须按本鸭零位重校后自身标定",
+  "already_covered": "本项目 audit_robotd_toml.py R18 已拦 joint_signs 长度/+-1/静默截断；不重复造轮子",
+  "boundary": "offline read-only first-hand audit; no policy load, no board write, no intent/torque, no HOME/0x0B, no training launch",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "anchor_count": 13,
+  "anchors": [
+    {
+      "layer": "L1",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\docs\\zh-CN\\models.md",
+      "anchor": "模型已包含输入输出方向适配。",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\docs\\zh-CN\\models.md",
+      "anchor": "`J` 在 30、31 号关节为 −1，其余为 +1；`S` 为驱动使用的标定方向。本组模型按各策略关节的 `S = −1` 适配。",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\docs\\zh-CN\\models.md",
+      "anchor": "模型内部对位置乘 `J`、速度乘 `J*S`、上一次动作乘 `J`、输出乘 `J`。",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\docs\\zh-CN\\models.md",
+      "anchor": "模型元数据中的默认姿态不能直接作为实物编码器零点。其他机器人需先完成自身标定，并核对相同的关节顺序与方向约定。",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\runtime\\duck-control\\src\\obs.rs",
+      "anchor": "the policy was trained on the model's sense, so each joint is flipped by",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
+      "anchor": "\"adapter_matrices\":",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\replica\\踩坑记录.md",
+      "anchor": "飞特脚序跟 Dynamixel 完全相反",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\replica\\踩坑记录.md",
+      "anchor": "飞特 HD-1910：`1=Signal 2=Vcc 3=GND`。Dynamixel XL330：`1=GND 2=Vcc 3=Signal`。",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\replica\\踩坑记录.md",
+      "anchor": "**HD-1910 的位置计数方向跟官方 XL330 相反，15 颗全反**",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\replica\\踩坑记录.md",
+      "anchor": "是全体反，不是个别几颗装反了。",
+      "present": true
+    },
+    {
+      "layer": "L3",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\hd1910\\audit_robotd_toml.py",
+      "anchor": "R18: joint_signs / joint_offsets -- the zero-position lever's length",
+      "present": true
+    },
+    {
+      "layer": "L3",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\hd1910\\audit_robotd_toml.py",
+      "anchor": "joint_signs is +-1",
+      "present": true
+    },
+    {
+      "layer": "L3",
+      "file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\hd1910\\audit_robotd_toml.py",
+      "anchor": "the extra joints fall back to",
+      "present": true
+    }
+  ]
+}
