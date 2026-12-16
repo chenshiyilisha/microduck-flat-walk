@@ -93,14 +93,21 @@ SAMPLE_ZERO = {20: 2281, 21: 2176, 34: 1372, 33: 1599}
 # 避免装配/打印件公差误伤。折叠到位硬门按定位方式分关节（见 TOL_POSE_BY_JOINT）。
 TOL_HARD_DEG = 2.0
 TOL_SOFT_DEG = 1.0
-# 折叠实测到位硬门（2026-12-16 订正）：
-#   腿四颗(22/23/12/13) 靠「膝贴大腿舵机」机械接触定位，一手 servo-web README:15 标可复现、
-#   几何差约 0.36°(4步) → 硬门从严取 6°（容纳手摆余量，远超旧假偏差判据的误伤）。
-#   其余 11 颗（头颈/髋yaw roll/踝/嘴）靠目视摆正，fanhao 明说「靠眼睛摆不准」→ 放宽到 12°。
-#   注意：这两档都远小于旧错误判据制造的 ±96° 假偏差，绝不会把 zero 配错误判成通过。
-TOL_POSE_LEG_DEG = 6.0
-TOL_POSE_VISUAL_DEG = 12.0
-LEG_FOLD_IDS = {22, 23, 12, 13}
+# 折叠实测到位硬门（2026-12-16 二次订正 · 机械接触点分类）：
+#   一手 servo-web/README.md:15 逐字区分两种定位方式：
+#     (a)「膝折到踝刚好贴上大腿舵机（零件顶住，每次都一样）」→ 只有【膝 23/13】是机械接触自定位，
+#         几何差约 0.36°(4步) → 严门 6°（容纳手摆余量）。
+#     (b)「髋 pitch 用直角尺摆到跟躯干垂直，髋 yaw/roll、踝摆正，脖子竖直、头平视、嘴闭上」
+#         → 髋 pitch 22/12 是直角尺工具摆位、其余目视摆正，均非机械接触自定位。
+#     fold_contact/README.md:24 佐证：髋 pitch 的机械接触点在 ±126°（踝碰躯干外壳），
+#         根本不是校准用的垂直 90°，故髋 pitch 不是接触点，不得套用机械接触严门。
+#   上一版误把 22/23/12/13 四颗全归机械接触 6° 严门 = 错误引用一手；本版把严门归还给
+#   真正的机械接触点【膝 23/13】，髋 pitch 释放到目视门 12°。
+#   注意：两档都远小于旧错误判据制造的 ±96° 假偏差，且真正的机械接触点仍受严门约束，
+#   绝不会把 zero 配错或膝没到位判成通过。
+TOL_POSE_LEG_DEG = 6.0        # 机械接触（膝）严门
+TOL_POSE_VISUAL_DEG = 12.0    # 直角尺/目视（髋pitch/yaw/roll/踝/头颈/嘴）门
+LEG_FOLD_IDS = {23, 13}       # 仅膝：一手唯一「零件顶住、每次都一样」的自定位接触点
 def tol_pose_for(pid):
     return TOL_POSE_LEG_DEG if pid in LEG_FOLD_IDS else TOL_POSE_VISUAL_DEG
 # 机械限位（rad）：一手权威表 [min_rad,max_rad] 的宽口径边界，仅用于抓「反算角物理不可能」。
@@ -120,8 +127,11 @@ ANCHORS = [
      "fold=摆官方折叠校成FOLD_TARGETS(TOML zero，fanhao推荐)"),
     ("fold_22_23", ".workbuddy/scripts/microduck-stand-walk/md_rezero_0x0b.py",
      "FOLD_TARGETS.update({22: 1025, 23: 1025, 12: 3071, 13: 3071})"),
-    ("calib_tol_2", ".workbuddy/scripts/microduck-stand-walk/md_rezero_0x0b.py",
-     "CALIB_TOL = 2"),
+    # 2026-12-16 二次订正：把冗余的 calib_tol_2 锚换成机械接触点分类锚，
+    # 逐字真读 servo-web README:15 的连续原文，一次验证「膝=零件顶住机械接触」+
+    # 「髋 pitch=直角尺摆位（非接触点）」两个事实（替换而非新增，自检仍 13 条）。
+    ("knee_vs_hip_contact_class", "microduck-software/.upstream/replica/tools/servo-web/README.md",
+     "膝折到踝刚好贴上大腿舵机（零件顶住，每次都一样），髋 pitch 用直角尺摆到跟躯干垂直"),
 ]
 
 
@@ -358,11 +368,17 @@ def selftest() -> int:
     add("clean_fold_consistent",
         r["verdict"] == "FOLD_POSE_ZERO_CONSISTENT" and r["n_fail"] == 0)
 
-    # 负对照 1：一颗腿 raw 偏离折叠目标 120 步(≈10.5°) 超腿 6° 硬门 → MISMATCH
-    bad = judge(_synth_fold(break_pid=22))
-    add("neg_broken_angle_mismatch", bad["verdict"] == "FOLD_POSE_ZERO_MISMATCH" and
-        any(c["name"] == "theta_near_fold_target" and c["status"] == "FAIL"
-            for c in bad["checks"]))
+    # 负对照 1（机械接触点分类 Verified，2026-12-16 二次订正）：
+    #   同等偏移 120 步(≈10.5°)：膝(机械接触严门6°)必须红；髋pitch(目视门12°)不应红。
+    #   防止本次「把髋pitch从严门释放」被质疑为整体放松——真正的接触点仍受严门约束。
+    knee_bad = judge(_synth_fold(break_pid=23))
+    hip_bad = judge(_synth_fold(break_pid=22))
+    def _fold_fail(j):
+        return any(c["name"] == "theta_near_fold_target" and c["status"] == "FAIL"
+                   for c in j["checks"])
+    add("neg_contact_classification",
+        knee_bad["verdict"] == "FOLD_POSE_ZERO_MISMATCH" and _fold_fail(knee_bad) and
+        not _fold_fail(hip_bad))
 
     # 负对照 2：样机 zero 指纹命中 → MISMATCH
     samp = judge(_synth_fold(sample=True, raw_offset=0))

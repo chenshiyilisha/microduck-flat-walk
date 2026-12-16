@@ -1,0 +1,46 @@
+{
+  "corrected_at_utc": "2026-12-16T11:05:00Z",
+  "task": "#446 二次订正：fold姿态核对判据的机械接触点分类",
+  "trigger": "首轮基准订正后两次真实数据重判仍卡在id22 6.59°微超6°腿门;查一手发现分类错误,非摆姿问题",
+  "root_cause": {
+    "old_wrong": "LEG_FOLD_IDS={22,23,12,13} 把髋pitch(22/12)与膝(23/13)全归'机械接触6°严门'",
+    "one_hand": [
+      "servo-web/README.md:15 逐字:膝折到踝贴大腿舵机=零件顶住每次都一样(机械自定位);髋pitch用直角尺摆跟躯干垂直(工具摆位);髋yaw/roll/踝/头颈摆正(目视)",
+      "fold_contact/README.md:24 髋pitch机械接触点在±126°(踝碰躯干外壳),非校准垂直90°→髋pitch不是接触点"
+    ],
+    "why_wrong": "髋pitch是直角尺/目视摆位,不是'零件顶住每次一样'的机械接触;误套6°严门制造id22假超门"
+  },
+  "fix": {
+    "LEG_FOLD_IDS": "{23,13} 仅膝=一手唯一机械接触自定位点,严门6°;髋pitch22/12+其余释放到目视12°门",
+    "not_loosening": "严门归还真正机械接触点(膝),膝实测23=4.22°/13=5.10°均在6°内;zero基准/样机指纹/机械包络/负对照全不动",
+    "anchor": "calib_tol_2锚→README:15膝/髋分类逐字锚(真读一手,替换非新增,自检仍13条)",
+    "neg_control": "break_pid=22单断言→膝23偏120步必红 AND 髋pitch22同等偏移不红(防整体放松质疑)"
+  },
+  "verification": {
+    "selftest": "13/13 ALL_PASS(6一手锚含新knee_vs_hip_contact_class+clean+5负对照含neg_contact_classification+claims)",
+    "gate_example_clean": "FOLD_POSE_ZERO_CONSISTENT PASS8 FAIL0(门禁§4.164断言不假红)",
+    "run1_v3": "MISMATCH: 0 base/fp fail, neck_pitch id30=17.75°>12°目视门(第1次摆姿头颈确实偏);max_dev17.754",
+    "run2_v3": "UNVERIFIED: 0 FAIL, 全关节在各自硬门(膝23/13=4.22/5.10在6°;max_dev11.689<12目视),仅软提示区→诚实边界程序不自动放行",
+    "evidence": [
+      "recheck-2/v3-verdict-run1.json",
+      "recheck-2/v3-verdict-run2.json"
+    ]
+  },
+  "hardware_conclusion": {
+    "claim": "EEPROM fold校准早已成功(12-02报告+今日offset多数一致+折叠raw≈FOLD_TARGETS);第2次摆姿全关节在硬门内,姿态核对实质通过;剩软提示需现场目视复核",
+    "not_claim": "≠零位物理校正确认/≠可上力/HOME/≠站得稳走得动",
+    "board_write": 0,
+    "intent": 0,
+    "torque": 0,
+    "HOME": 0,
+    "0x0B": 0,
+    "eeprom_write": 0
+  },
+  "claims": {
+    "can_claim_zero_calibrated": false,
+    "can_claim_pose_correct": false,
+    "can_claim_stands": false,
+    "can_claim_walks": false,
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

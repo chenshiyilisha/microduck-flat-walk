@@ -1,0 +1,250 @@
+{
+  "verdict": "FOLD_POSE_ZERO_MISMATCH",
+  "n_pass": 6,
+  "n_fail": 1,
+  "n_unverified": 1,
+  "checks": [
+    {
+      "name": "direction_present",
+      "status": "PASS",
+      "detail": "direction 由现场配置提供"
+    },
+    {
+      "name": "joint_set_complete",
+      "status": "PASS",
+      "detail": "15 关节齐全，无幽灵 ID"
+    },
+    {
+      "name": "basis_fold",
+      "status": "PASS",
+      "detail": "basis=fold（或缺省按 fold 处理）"
+    },
+    {
+      "name": "sample_zero_fingerprint",
+      "status": "PASS",
+      "detail": "未命中样机 zero 指纹（hits=0）"
+    },
+    {
+      "name": "zero_basis_fold_centered",
+      "status": "PASS",
+      "detail": "zero_raw 全 2048（符合 fold 方案 centered-at zero）"
+    },
+    {
+      "name": "theta_within_limit",
+      "status": "PASS",
+      "detail": "全部关节折叠软件角在 ±100° 内"
+    },
+    {
+      "name": "theta_near_fold_target",
+      "status": "FAIL",
+      "detail": "折叠实测偏离官方 FOLD 目标超分关节硬门（腿6°/目视12°）：[{'id': 30, 'deviation_deg': 17.75, 'observed_raw': 1846, 'target_raw': 2048, 'tol_deg': 12.0}]"
+    },
+    {
+      "name": "theta_soft_warn",
+      "status": "UNVERIFIED",
+      "detail": "2.0°~分关节硬门 软提示区（摆姿/装配公差，现场目视复核）：[{'id': 20, 'deviation_deg': 3.43, 'tol_deg': 12.0}, {'id': 21, 'deviation_deg': 2.2, 'tol_deg': 12.0}, {'id': 22, 'deviation_deg': 6.59, 'tol_deg': 12.0}, {'id': 32, 'deviation_deg': 10.2, 'tol_deg': 12.0}, {'id': 10, 'deviation_deg': 4.66, 'tol_deg': 12.0}, {'id': 11, 'deviation_deg': 4.92, 'tol_deg': 12.0}, {'id': 12, 'deviation_deg': 5.89, 'tol_deg': 12.0}, {'id': 13, 'deviation_deg': 4.22, 'tol_deg': 6.0}, {'id': 14, 'deviation_deg': 3.34, 'tol_deg': 12.0}]"
+    }
+  ],
+  "stats": {
+    "n_joints": 15,
+    "tol_hard_deg": 2.0,
+    "tol_pose_leg_deg": 6.0,
+    "tol_pose_visual_deg": 12.0,
+    "limit_deg": 100.0,
+    "fold_zero_basis": 2048,
+    "fold_target_raw": {
+      "20": 2048,
+      "21": 2048,
+      "22": 1025,
+      "23": 1025,
+      "24": 2048,
+      "30": 2048,
+      "31": 2048,
+      "32": 2048,
+      "33": 2048,
+      "34": 2048,
+      "10": 2048,
+      "11": 2048,
+      "12": 3071,
+      "13": 3071,
+      "14": 2048
+    },
+    "max_abs_theta_deg": 96.504,
+    "max_deviation_deg": 17.754,
+    "sample_hits": [],
+    "rows": [
+      {
+        "id": 20,
+        "joint": "left_hip_yaw",
+        "observed_raw": 2087,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": -3.428,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 3.428,
+        "target_raw": 2048
+      },
+      {
+        "id": 21,
+        "joint": "left_hip_roll",
+        "observed_raw": 2073,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": -2.197,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 2.197,
+        "target_raw": 2048
+      },
+      {
+        "id": 22,
+        "joint": "left_hip_pitch",
+        "observed_raw": 950,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": 96.504,
+        "theta_target_deg": 89.912,
+        "deviation_deg": 6.592,
+        "target_raw": 1025
+      },
+      {
+        "id": 23,
+        "joint": "left_knee",
+        "observed_raw": 1031,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": 89.385,
+        "theta_target_deg": 89.912,
+        "deviation_deg": 0.527,
+        "target_raw": 1025
+      },
+      {
+        "id": 24,
+        "joint": "left_ankle",
+        "observed_raw": 2053,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": -0.439,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 0.439,
+        "target_raw": 2048
+      },
+      {
+        "id": 30,
+        "joint": "neck_pitch",
+        "observed_raw": 1846,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": 17.754,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 17.754,
+        "target_raw": 2048
+      },
+      {
+        "id": 31,
+        "joint": "head_pitch",
+        "observed_raw": 2059,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": -0.967,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 0.967,
+        "target_raw": 2048
+      },
+      {
+        "id": 32,
+        "joint": "head_yaw",
+        "observed_raw": 1932,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": 10.195,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 10.195,
+        "target_raw": 2048
+      },
+      {
+        "id": 33,
+        "joint": "head_roll",
+        "observed_raw": 2042,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": 0.527,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 0.527,
+        "target_raw": 2048
+      },
+      {
+        "id": 34,
+        "joint": "mouth",
+        "observed_raw": 2055,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": -0.615,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 0.615,
+        "target_raw": 2048
+      },
+      {
+        "id": 10,
+        "joint": "right_hip_yaw",
+        "observed_raw": 1995,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": 4.658,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 4.658,
+        "target_raw": 2048
+      },
+      {
+        "id": 11,
+        "joint": "right_hip_roll",
+        "observed_raw": 1992,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": 4.922,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 4.922,
+        "target_raw": 2048
+      },
+      {
+        "id": 12,
+        "joint": "right_hip_pitch",
+        "observed_raw": 3138,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": -95.801,
+        "theta_target_deg": -89.912,
+        "deviation_deg": 5.889,
+        "target_raw": 3071
+      },
+      {
+        "id": 13,
+        "joint": "right_knee",
+        "observed_raw": 3119,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": -94.131,
+        "theta_target_deg": -89.912,
+        "deviation_deg": 4.219,
+        "target_raw": 3071
+      },
+      {
+        "id": 14,
+        "joint": "right_ankle",
+        "observed_raw": 2086,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_fold_deg": -3.34,
+        "theta_target_deg": 0.0,
+        "deviation_deg": 3.34,
+        "target_raw": 2048
+      }
+    ]
+  },
+  "can_claim_zero_calibrated": false,
+  "can_claim_stands": false,
+  "can_claim_walks": false,
+  "can_claim_pose_correct": false,
+  "can_claim_can_power_on": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "辅助证据：通过仅表示折叠实测与当前 zero 配置自洽；≠零位已校、≠可上力/HOME、≠站得稳/走得动。现场须目视确认后按执行单操作。"
+}
