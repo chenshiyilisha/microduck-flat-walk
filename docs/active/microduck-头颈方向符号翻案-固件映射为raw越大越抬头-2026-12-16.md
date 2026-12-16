@@ -49,3 +49,34 @@
 - robotd 保持停止，供目测；恢复后 limp 默认会使 head 下垂（一手已知），需注意。
 - 证据：`_state_recheck_2014/adjust-headneck-back40-20261216.json`
   （raw 2293/2280），以及方向翻案一手引文见上。
+
+---
+
+## 【22:28 实测订正】上节"不改 direction"结论作废
+
+上节"决策"段认定"不改 direction、固件下发+20°本就是 raw 2276"——**该结论被 22:08–22:28 的实测证伪，现作废**。
+
+**新的一手证据链**（写 goal 的权威路径，非读数 round-trip）：
+- 真正运行的固件是 `/opt/robot/fanhao/robotd`（不是本仓库 DuckBuddy 源码），启动参数
+  `--params /etc/robot/feetech-ft5/robotd.toml`，其中 `feetech_calibration = .../hd1910-calibration.toml`。
+- fanhao 固件写 goal 的换算：`raw = zero_raw + sign × rad × 4096/(2π)`（对应 DuckBuddy `feetech.rs::rad_to_counts`）。
+- HOME `neck/head_pitch = +0.3491 rad`；`direction(sign) = -1` → `raw = 2048 − 228 = 1820`（**物理前倾**）；
+  `sign = +1` → `raw = 2048 + 228 = 2276`（物理后仰）。
+- 实测：init 后 headneck goal=1820（前倾），用户目测"还是前倾位"——证实 sign=-1 是错的。
+
+**修正动作（22:25，可回滚）**：
+- 只改 `neck_pitch(id30)` / `head_pitch(id31)` 的 `direction: -1 → +1`，其余 13 关节不动。
+- 备份：`hd1910-calibration.toml.pre-headneck-dir-20261216-222508`。
+- 验证：改后 init，headneck goal 从 1820 → **2276**、pos 2281/2285 = 用户目测认可的后仰位。
+- 结论翻转：`direction` 字段就是 fanhao 用来补偿舵机装反的（源码注释：
+  "+1 where a positive encoder step is a positive joint angle, −1 where the servo is mounted the other way round"）。
+  本鸭头颈正是装反，必须改 +1。上节"该字段无消费点"的判断源于查错仓库（DuckBuddy 非运行固件），作废。
+
+**站立结果（22:28，手扶）**：dirfix 后首次 enable，前置门 ALL=True（tilt 1.27°），
+283 帧 policy=walk、fallen=0、max_tilt **2.07°**，**首次通过严格 3° 门**（改前手扶是 2.66–3.36° 超标）。
+判定仍保守为 `HAND_ASSISTED_HELD_30S_NOT_AUTONOMOUS`（用户全程手扶，不升级为自主站立）。策略已收回。
+证据：`_state_recheck_2014/direction-fix-stand-verdict-20261216.json`、
+`enable-stand-directionfix-20261216-222809.json`。
+
+**保留正确的部分**：上节"错误链复盘"里对旧脚本 `(-1)` 符号错误的定性——
+误把 raw 1820 当抬头——依然成立；错的是"不改 direction"的处置结论。
