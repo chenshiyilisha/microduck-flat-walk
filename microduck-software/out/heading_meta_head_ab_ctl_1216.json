@@ -1,0 +1,150 @@
+{
+  "created": "2026-12-16T11:01:15",
+  "run": "head_ab_ctl_1216",
+  "task": "Mjlab-Velocity-Flat-MicroDuck",
+  "variant": {
+    "requested": {
+      "rel_heading_envs": 0.0
+    },
+    "rel_heading_envs": 0.0,
+    "heading_control_stiffness": 0.5,
+    "rel_forward_envs": 0.2,
+    "expected_heading_x_forward_overlap": 0.0,
+    "saturation_heading_error_rad": 1.0,
+    "saturation_heading_error_deg": 57.29577951308232
+  },
+  "command_before": {
+    "command_class": "VelocityCommandCommandOnlyCfg",
+    "heading_command": true,
+    "heading_control_stiffness": 0.5,
+    "rel_heading_envs": 0.0,
+    "rel_forward_envs": 0.2,
+    "rel_standing_envs": 0.02,
+    "rel_turn_in_place_envs": 0.15,
+    "ranges_ang_vel_z": [
+      -1.0,
+      1.0
+    ],
+    "ranges_heading": [
+      -3.141592653589793,
+      3.141592653589793
+    ]
+  },
+  "command_after": {
+    "command_class": "VelocityCommandCommandOnlyCfg",
+    "heading_command": true,
+    "heading_control_stiffness": 0.5,
+    "rel_heading_envs": 0.0,
+    "rel_forward_envs": 0.2,
+    "rel_standing_envs": 0.02,
+    "rel_turn_in_place_envs": 0.15,
+    "ranges_ang_vel_z": [
+      -0.5,
+      0.5
+    ],
+    "ranges_heading": [
+      -3.141592653589793,
+      3.141592653589793
+    ]
+  },
+  "other_rel_heading_writers": null,
+  "heading_rewards": null,
+  "ang_vel_z_clip_without_rewards": {
+    "ranges_ang_vel_z": [
+      -0.5,
+      0.5
+    ],
+    "requested_clip": 0.5
+  },
+  "heading_stage_iters": null,
+  "action_rate_pin": null,
+  "action_rate_effective": null,
+  "plant": {
+    "name": "hd1910_kp8",
+    "source_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Lib\\site-packages\\mjlab_microduck\\robot\\microduck_constants.py",
+    "source_sha256_12": "30768e18ffeb",
+    "kwargs": {
+      "json_path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\bam_params\\hd1910\\official_m6_stslaw.json",
+      "target_names_expr": [
+        "^(?!passive_).*"
+      ],
+      "kp_fw": 8.0,
+      "vin_range": [
+        6.5,
+        8.2
+      ],
+      "vin_drop_gain_range": [
+        0.0,
+        0.2
+      ],
+      "vin_min": 6.0,
+      "delay_min_lag": 3,
+      "delay_max_lag": 6
+    },
+    "json_path_exists": true,
+    "json_sha256_12": "799800a2ea0d",
+    "kp_fw": 8.0,
+    "actuator_class": "FrictionDRBamActuatorCfg",
+    "kp_fw_matches_spec": true
+  },
+  "envs": 1024,
+  "iters": 1500,
+  "resume_offset": 2999,
+  "iters_absolute": 4499,
+  "cfg_sha256_16": "75a0430b814ac749",
+  "mdp_sha256_16": "9f9b77c05d16a1a3",
+  "passthrough_args": [
+    "--env.scene.num-envs",
+    "1024",
+    "--env.seed",
+    "42",
+    "--env.sim.mujoco.iterations",
+    "100",
+    "--env.sim.mujoco.ls-iterations",
+    "50",
+    "--agent.max-iterations",
+    "1500",
+    "--agent.save-interval",
+    "500",
+    "--agent.seed",
+    "42",
+    "--agent.resume",
+    "True",
+    "--agent.load-run",
+    "2026-11-04_08-38-17_p8ctl_030_1104",
+    "--agent.load-checkpoint",
+    "model_2999.pt",
+    "--gpu-ids",
+    "[0]",
+    "--agent.logger",
+    "tensorboard",
+    "--agent.experiment-name",
+    "microduck_velocity_hd1910",
+    "--agent.run-name",
+    "head_ab_ctl_1216"
+  ],
+  "resampling_time_range_effective": [
+    3.0,
+    8.0
+  ],
+  "track_linear_velocity_std_effective": 0.31622776601683794,
+  "provenance": {
+    "captured_at": "2026-12-16T11:01:16",
+    "git_commit": "b336d4ba391f32965508e16ab86fb31f6b594dc9",
+    "git_branch": "main",
+    "git_dirty": true,
+    "git_diff_patch_id": "73f043db0f6ff1d1",
+    "git_diff_stat": ".workbuddy/evidence/heading-ab-20261216/queue.log  |  4 +++\n .workbuddy/memory/2026-12-16.md                    |  6 +++++\n .../scripts/microduck-stand-walk/selftest_all.sh   | 30 +++++++++++++++++++---\n .workbuddy/scripts/microduck-toolbox/mcp_server.py |  2 ++\n .workbuddy/scripts/microduck-toolbox/md_toolbox.py |  1 +\n .../scripts/microduck-toolbox/tool-registry.json   | 26 ++++++++++++++++++-\n ...5\\347\\240\\224\\347\\251\\266backlog-2026-12-04.md\" |  3 +++\n 7 files changed, 67 insertions(+), 5 deletions(-)",
+    "git_toplevel": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15",
+    "seed": 42,
+    "command": "tools/train_heading_variant.py --rel-heading-envs 0.0 --ang-vel-z-clip 0.5 --task Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 1024 --env.seed 42 --env.sim.mujoco.iterations 100 --env.sim.mujoco.ls-iterations 50 --agent.max-iterations 1500 --agent.save-interval 500 --agent.seed 42 --agent.resume True --agent.load-run 2026-11-04_08-38-17_p8ctl_030_1104 --agent.load-checkpoint model_2999.pt --resume-offset 2999 --gpu-ids [0] --agent.logger tensorboard --agent.experiment-name microduck_velocity_hd1910 --agent.run-name head_ab_ctl_1216",
+    "versions": {
+      "torch": "2.9.1+cu128",
+      "rsl_rl": "<absent>",
+      "mjlab": "1.3.0",
+      "onnxruntime": "1.31.0",
+      "onnx": "1.23.2",
+      "numpy": "2.5.4"
+    }
+  }
+}

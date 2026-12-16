@@ -1,0 +1,844 @@
+[
+  {
+    "task": "Mjlab-Velocity-Flat-MicroDuck",
+    "checkpoint": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_ab3s1215/2026-12-16_08-37-49_velocity//model_4500.pt",
+    "num_envs": 24,
+    "seconds": 12.0,
+    "warmup_s": 2.0,
+    "step_dt": 0.02,
+    "device": "cuda:0",
+    "plant": "hd1910_kp8",
+    "plant_info": {
+      "plant": "hd1910_kp8",
+      "spec_fn": "get_walk_spec",
+      "actuators": [
+        "FrictionDRBamActuatorCfg"
+      ],
+      "kp_fw": 8.0,
+      "json": "official_m6_stslaw.json",
+      "json_path": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/tools/bam_params/hd1910/official_m6_stslaw.json",
+      "action_term": "JointPositionActionCfg",
+      "conditioner": {}
+    },
+    "plant_fingerprint": {
+      "name": "hd1910_kp8",
+      "source_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Lib\\site-packages\\mjlab_microduck\\robot\\microduck_constants.py",
+      "source_sha256_12": "30768e18ffeb",
+      "kwargs": {
+        "json_path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\bam_params\\hd1910\\official_m6_stslaw.json",
+        "target_names_expr": [
+          "^(?!passive_).*"
+        ],
+        "kp_fw": 8.0,
+        "vin_range": [
+          6.5,
+          8.2
+        ],
+        "vin_drop_gain_range": [
+          0.0,
+          0.2
+        ],
+        "vin_min": 6.0,
+        "delay_min_lag": 3,
+        "delay_max_lag": 6
+      },
+      "json_path_exists": true,
+      "json_sha256_12": "799800a2ea0d",
+      "kp_fw": 8.0,
+      "actuator_class": "FrictionDRBamActuatorCfg",
+      "kp_fw_matches_spec": true
+    },
+    "solver": {
+      "before": {
+        "iterations": 10,
+        "ls_iterations": 20
+      },
+      "after": {
+        "iterations": 100,
+        "ls_iterations": 50
+      }
+    },
+    "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "seed": 11,
+    "swept_command_knobs": {
+      "init_velocity_prob": 0.0,
+      "rel_forward_envs": 0.2,
+      "rel_heading_envs": 0.0,
+      "rel_standing_envs": 0.02,
+      "rel_turn_in_place_envs": 0.15,
+      "rel_world_envs": 0.0
+    },
+    "dropped_events": [
+      "push_robot"
+    ],
+    "curriculum_counter_before_pin": 108048,
+    "episode_length_s": {
+      "before": 20.0,
+      "after": 14.0
+    },
+    "waveform": "sine",
+    "period_s": 0.0,
+    "amp": {
+      "vx": 0.1,
+      "vy": 0.0,
+      "wz": 0.6
+    },
+    "base": {
+      "vx": 0.3,
+      "vy": 0.0,
+      "wz": 0.0
+    },
+    "max_lag_steps": 20,
+    "command_check": {
+      "uniq_cmd_vx": [
+        0.3
+      ],
+      "n_uniq_cmd_vx": 1,
+      "last_cmd_env0": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "expected_last": [
+        0.3,
+        0.0,
+        0.0
+      ]
+    },
+    "survivors": 23,
+    "terminated_frac": 0.0416666679084301,
+    "upright_mean": 0.9978226543163907,
+    "vx_tracking": {
+      "nrmse_best": {
+        "n": 23,
+        "p10": 0.11398805181022896,
+        "p50": 0.14599922634662754,
+        "p90": 0.19316398326503875,
+        "mean": 0.15151938779373167,
+        "std": 0.04220448697476472,
+        "sem": 0.00880024387212251
+      },
+      "nrmse_lag0": {
+        "n": 23,
+        "p10": 0.11406784180303775,
+        "p50": 0.14618988635829316,
+        "p90": 0.1952248930434419,
+        "mean": 0.15255768461706312,
+        "std": 0.0420132211542142,
+        "sem": 0.008760362191621273
+      },
+      "lag_s_best": {
+        "n": 23,
+        "p10": 0.0,
+        "p50": 0.06,
+        "p90": 0.36,
+        "mean": 0.11913043478260871,
+        "std": 0.14566190752680616,
+        "sem": 0.030372607298387796
+      },
+      "phase_lag_deg": {
+        "n": 0
+      },
+      "gain_best": {
+        "n": 23,
+        "p10": 0.39289983016059443,
+        "p50": 0.5136967409658656,
+        "p90": 0.6084664578192497,
+        "mean": 0.5043996631845723,
+        "std": 0.1241279313804247,
+        "sem": 0.025882462879906042
+      },
+      "gain_lag0": {
+        "n": 23,
+        "p10": 0.3948879828298894,
+        "p50": 0.5126466055652855,
+        "p90": 0.6086394751612555,
+        "mean": 0.5045537233758735,
+        "std": 0.12361731103193402,
+        "sem": 0.025775991177134888
+      },
+      "bias_best": {
+        "n": 23,
+        "p10": -2.8429393871459766e-17,
+        "p50": -7.105427357601002e-18,
+        "p90": 1.2291114104478714e-17,
+        "mean": -9.175736477261768e-18,
+        "std": 1.6007182823257668e-17,
+        "sem": 3.3377283470960444e-18
+      },
+      "lag_explains": {
+        "n": 23,
+        "p10": 0.0,
+        "p50": 0.0007011537955342595,
+        "p90": 0.012355190532889183,
+        "mean": 0.007171507824035089,
+        "std": 0.017521140160984664,
+        "sem": 0.0036534102742795983
+      },
+      "meas_mean": {
+        "n": 23,
+        "p10": 0.1184663995563984,
+        "p50": 0.1537939877808094,
+        "p90": 0.18259184980392457,
+        "mean": 0.15136612302751115,
+        "std": 0.03708519478321339,
+        "sem": 0.007732797660414227
+      }
+    },
+    "wz_tracking": {
+      "nrmse_best": {
+        "n": 23,
+        "p10": 0.6741196379478084,
+        "p50": 0.7723213585493292,
+        "p90": 0.879155216780049,
+        "mean": 0.7806888540876784,
+        "std": 0.09401227380252929,
+        "sem": 0.019602914186107677
+      },
+      "nrmse_lag0": {
+        "n": 23,
+        "p10": 0.6783473908436297,
+        "p50": 0.7805768975054005,
+        "p90": 0.8797791149091274,
+        "mean": 0.7852176420464165,
+        "std": 0.09400960536560732,
+        "sem": 0.019602357778546443
+      },
+      "lag_s_best": {
+        "n": 23,
+        "p10": 0.0,
+        "p50": 0.14,
+        "p90": 0.38400000000000006,
+        "mean": 0.15652173913043477,
+        "std": 0.14392576039725777,
+        "sem": 0.03001059559695314
+      },
+      "gain_best": {
+        "n": 23,
+        "p10": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "mean": 0.0,
+        "std": 0.0,
+        "sem": 0.0
+      },
+      "lag_explains": {
+        "n": 23,
+        "p10": 0.0,
+        "p50": 0.0035874775724120678,
+        "p90": 0.014599494903379884,
+        "mean": 0.005774262362426918,
+        "std": 0.007644018637944228,
+        "sem": 0.0015938880673322996
+      }
+    },
+    "contact_duty_median": 0.514,
+    "metrics_env0": {
+      "mean_action_acc": 0.06933434890738378
+    },
+    "headline": {
+      "nrmse_vx_best": 0.14599922634662754,
+      "nrmse_vx_lag0": 0.14618988635829316,
+      "nrmse_normaliser": "uncentred_rms_cmd (static baseline)",
+      "lag_s": 0.06,
+      "phase_lag_deg": null,
+      "gain": 0.5136967409658656
+    },
+    "gates": {
+      "waveform_injected_ok": true,
+      "cmd_vx_above_deadzone": true,
+      "survivors_enough": true,
+      "no_fall": true,
+      "stays_upright": true,
+      "tracks_period": true,
+      "lag_is_transport_delay": null
+    },
+    "verdict": "usable",
+    "passed": [
+      "waveform_injected_ok",
+      "cmd_vx_above_deadzone",
+      "survivors_enough",
+      "no_fall",
+      "stays_upright",
+      "tracks_period"
+    ],
+    "failed": [],
+    "cost_vs_baseline": {
+      "is_baseline": true
+    }
+  },
+  {
+    "task": "Mjlab-Velocity-Flat-MicroDuck",
+    "checkpoint": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_ab3s1215/2026-12-16_08-37-49_velocity//model_4500.pt",
+    "num_envs": 24,
+    "seconds": 12.0,
+    "warmup_s": 2.0,
+    "step_dt": 0.02,
+    "device": "cuda:0",
+    "plant": "hd1910_kp8",
+    "plant_info": {
+      "plant": "hd1910_kp8",
+      "spec_fn": "get_walk_spec",
+      "actuators": [
+        "FrictionDRBamActuatorCfg"
+      ],
+      "kp_fw": 8.0,
+      "json": "official_m6_stslaw.json",
+      "json_path": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/tools/bam_params/hd1910/official_m6_stslaw.json",
+      "action_term": "JointPositionActionCfg",
+      "conditioner": {}
+    },
+    "plant_fingerprint": {
+      "name": "hd1910_kp8",
+      "source_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Lib\\site-packages\\mjlab_microduck\\robot\\microduck_constants.py",
+      "source_sha256_12": "30768e18ffeb",
+      "kwargs": {
+        "json_path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\bam_params\\hd1910\\official_m6_stslaw.json",
+        "target_names_expr": [
+          "^(?!passive_).*"
+        ],
+        "kp_fw": 8.0,
+        "vin_range": [
+          6.5,
+          8.2
+        ],
+        "vin_drop_gain_range": [
+          0.0,
+          0.2
+        ],
+        "vin_min": 6.0,
+        "delay_min_lag": 3,
+        "delay_max_lag": 6
+      },
+      "json_path_exists": true,
+      "json_sha256_12": "799800a2ea0d",
+      "kp_fw": 8.0,
+      "actuator_class": "FrictionDRBamActuatorCfg",
+      "kp_fw_matches_spec": true
+    },
+    "solver": {
+      "before": {
+        "iterations": 10,
+        "ls_iterations": 20
+      },
+      "after": {
+        "iterations": 100,
+        "ls_iterations": 50
+      }
+    },
+    "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "seed": 11,
+    "swept_command_knobs": {
+      "init_velocity_prob": 0.0,
+      "rel_forward_envs": 0.2,
+      "rel_heading_envs": 0.0,
+      "rel_standing_envs": 0.02,
+      "rel_turn_in_place_envs": 0.15,
+      "rel_world_envs": 0.0
+    },
+    "dropped_events": [
+      "push_robot"
+    ],
+    "curriculum_counter_before_pin": 108048,
+    "episode_length_s": {
+      "before": 20.0,
+      "after": 14.0
+    },
+    "waveform": "sine",
+    "period_s": 1.0,
+    "amp": {
+      "vx": 0.1,
+      "vy": 0.0,
+      "wz": 0.6
+    },
+    "base": {
+      "vx": 0.3,
+      "vy": 0.0,
+      "wz": 0.0
+    },
+    "max_lag_steps": 20,
+    "command_check": {
+      "uniq_cmd_vx": [
+        0.200197,
+        0.201771,
+        0.204894,
+        0.209517,
+        0.215567,
+        0.222949,
+        0.231545,
+        0.241221,
+        0.251825,
+        0.263188,
+        0.275131,
+        0.287467
+      ],
+      "n_uniq_cmd_vx": 25,
+      "last_cmd_env0": [
+        0.287467,
+        0.0,
+        -0.0752
+      ],
+      "expected_last": [
+        0.287467,
+        0.0,
+        -0.0752
+      ]
+    },
+    "survivors": 23,
+    "terminated_frac": 0.0416666679084301,
+    "upright_mean": 0.9978189532393994,
+    "vx_tracking": {
+      "nrmse_best": {
+        "n": 23,
+        "p10": 0.5261093178923659,
+        "p50": 0.6585805547087862,
+        "p90": 0.9009693182610674,
+        "mean": 0.7160519001639889,
+        "std": 0.24067689815964158,
+        "sem": 0.05018460239683192
+      },
+      "nrmse_lag0": {
+        "n": 23,
+        "p10": 0.6190488241283201,
+        "p50": 0.7829246292931199,
+        "p90": 1.0922001468014404,
+        "mean": 0.8591259644150908,
+        "std": 0.2254162707944919,
+        "sem": 0.047002541623644374
+      },
+      "lag_s_best": {
+        "n": 23,
+        "p10": 0.124,
+        "p50": 0.2,
+        "p90": 0.256,
+        "mean": 0.1991304347826087,
+        "std": 0.06563764465043606,
+        "sem": 0.013686395014372164
+      },
+      "phase_lag_deg": {
+        "n": 23,
+        "p10": 44.64,
+        "p50": 72.0,
+        "p90": 92.16000000000001,
+        "mean": 71.68695652173913,
+        "std": 23.629552074156983,
+        "sem": 4.92710220517398
+      },
+      "gain_best": {
+        "n": 23,
+        "p10": 0.3627677447636338,
+        "p50": 0.5163911270590446,
+        "p90": 0.5900582019075501,
+        "mean": 0.47853069264940823,
+        "std": 0.14030756012417991,
+        "sem": 0.029256148687071167
+      },
+      "gain_lag0": {
+        "n": 23,
+        "p10": 0.35825979088140353,
+        "p50": 0.5010808885654802,
+        "p90": 0.5852711555595523,
+        "mean": 0.46861743352817525,
+        "std": 0.13720174068646077,
+        "sem": 0.028608540566848084
+      },
+      "bias_best": {
+        "n": 23,
+        "p10": 0.0003796570015762778,
+        "p50": 0.0020900985635727387,
+        "p90": 0.005805743436253092,
+        "mean": 0.002499343252904465,
+        "std": 0.002101944043077766,
+        "sem": 0.0004382856305231191
+      },
+      "lag_explains": {
+        "n": 23,
+        "p10": 0.05630677057153673,
+        "p50": 0.16910754920733795,
+        "p90": 0.28362468187453793,
+        "mean": 0.17390384432325814,
+        "std": 0.09417382469545313,
+        "sem": 0.019636599875886087
+      },
+      "meas_mean": {
+        "n": 23,
+        "p10": 0.11020207808315755,
+        "p50": 0.15766716858744623,
+        "p90": 0.18352947224080565,
+        "mean": 0.14629705774024857,
+        "std": 0.04394866549157463,
+        "sem": 0.009163930233566066
+      }
+    },
+    "wz_tracking": {
+      "nrmse_best": {
+        "n": 23,
+        "p10": 1.6288826360155169,
+        "p50": 1.9048831097354892,
+        "p90": 2.1485799449976506,
+        "mean": 1.9006950492121266,
+        "std": 0.27082638358038136,
+        "sem": 0.0564712046834598
+      },
+      "nrmse_lag0": {
+        "n": 23,
+        "p10": 1.6373521041062415,
+        "p50": 1.9048831097354892,
+        "p90": 2.149147340724483,
+        "mean": 1.9069487015643285,
+        "std": 0.27174902940977724,
+        "sem": 0.056663589637958485
+      },
+      "lag_s_best": {
+        "n": 23,
+        "p10": 0.0,
+        "p50": 0.04,
+        "p90": 0.24000000000000007,
+        "mean": 0.07913043478260871,
+        "std": 0.11716007090062182,
+        "sem": 0.024429563534728495
+      },
+      "gain_best": {
+        "n": 23,
+        "p10": 0.09100995873706283,
+        "p50": 0.32601074058699514,
+        "p90": 0.459967999383595,
+        "mean": 0.2798484639255812,
+        "std": 0.159713685964615,
+        "sem": 0.033302605645807344
+      },
+      "lag_explains": {
+        "n": 23,
+        "p10": 0.0,
+        "p50": 0.0009033375902848251,
+        "p90": 0.009821625167085646,
+        "mean": 0.0032613401033621176,
+        "std": 0.00515011502364139,
+        "sem": 0.0010738732164811222
+      }
+    },
+    "contact_duty_median": 0.515,
+    "metrics_env0": {
+      "mean_action_acc": 0.07604140831468006
+    },
+    "headline": {
+      "nrmse_vx_best": 0.6585805547087862,
+      "nrmse_vx_lag0": 0.7829246292931199,
+      "nrmse_normaliser": "ac_rms (period>0, mean-removed command swing)",
+      "lag_s": 0.2,
+      "phase_lag_deg": 72.0,
+      "gain": 0.5163911270590446
+    },
+    "gates": {
+      "waveform_injected_ok": true,
+      "cmd_vx_above_deadzone": true,
+      "survivors_enough": true,
+      "no_fall": true,
+      "stays_upright": true,
+      "tracks_period": false,
+      "lag_is_transport_delay": true
+    },
+    "verdict": "marginal",
+    "passed": [
+      "waveform_injected_ok",
+      "cmd_vx_above_deadzone",
+      "survivors_enough",
+      "no_fall",
+      "stays_upright",
+      "lag_is_transport_delay"
+    ],
+    "failed": [
+      "tracks_period"
+    ],
+    "cost_vs_baseline": {
+      "mean_action_acc": 1.0967350168133188
+    }
+  },
+  {
+    "task": "Mjlab-Velocity-Flat-MicroDuck",
+    "checkpoint": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_base_s11_ab3s1215/2026-12-16_08-37-49_velocity//model_4500.pt",
+    "num_envs": 24,
+    "seconds": 12.0,
+    "warmup_s": 2.0,
+    "step_dt": 0.02,
+    "device": "cuda:0",
+    "plant": "hd1910_kp8",
+    "plant_info": {
+      "plant": "hd1910_kp8",
+      "spec_fn": "get_walk_spec",
+      "actuators": [
+        "FrictionDRBamActuatorCfg"
+      ],
+      "kp_fw": 8.0,
+      "json": "official_m6_stslaw.json",
+      "json_path": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/tools/bam_params/hd1910/official_m6_stslaw.json",
+      "action_term": "JointPositionActionCfg",
+      "conditioner": {}
+    },
+    "plant_fingerprint": {
+      "name": "hd1910_kp8",
+      "source_file": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.venv-mjlab\\Lib\\site-packages\\mjlab_microduck\\robot\\microduck_constants.py",
+      "source_sha256_12": "30768e18ffeb",
+      "kwargs": {
+        "json_path": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\tools\\bam_params\\hd1910\\official_m6_stslaw.json",
+        "target_names_expr": [
+          "^(?!passive_).*"
+        ],
+        "kp_fw": 8.0,
+        "vin_range": [
+          6.5,
+          8.2
+        ],
+        "vin_drop_gain_range": [
+          0.0,
+          0.2
+        ],
+        "vin_min": 6.0,
+        "delay_min_lag": 3,
+        "delay_max_lag": 6
+      },
+      "json_path_exists": true,
+      "json_sha256_12": "799800a2ea0d",
+      "kp_fw": 8.0,
+      "actuator_class": "FrictionDRBamActuatorCfg",
+      "kp_fw_matches_spec": true
+    },
+    "solver": {
+      "before": {
+        "iterations": 10,
+        "ls_iterations": 20
+      },
+      "after": {
+        "iterations": 100,
+        "ls_iterations": 50
+      }
+    },
+    "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "seed": 11,
+    "swept_command_knobs": {
+      "init_velocity_prob": 0.0,
+      "rel_forward_envs": 0.2,
+      "rel_heading_envs": 0.0,
+      "rel_standing_envs": 0.02,
+      "rel_turn_in_place_envs": 0.15,
+      "rel_world_envs": 0.0
+    },
+    "dropped_events": [
+      "push_robot"
+    ],
+    "curriculum_counter_before_pin": 108048,
+    "episode_length_s": {
+      "before": 20.0,
+      "after": 14.0
+    },
+    "waveform": "sine",
+    "period_s": 5.0,
+    "amp": {
+      "vx": 0.1,
+      "vy": 0.0,
+      "wz": 0.6
+    },
+    "base": {
+      "vx": 0.3,
+      "vy": 0.0,
+      "wz": 0.0
+    },
+    "max_lag_steps": 20,
+    "command_check": {
+      "uniq_cmd_vx": [
+        0.200008,
+        0.200071,
+        0.200197,
+        0.200387,
+        0.200639,
+        0.200954,
+        0.201331,
+        0.201771,
+        0.202273,
+        0.202837,
+        0.203462,
+        0.204148
+      ],
+      "n_uniq_cmd_vx": 125,
+      "last_cmd_env0": [
+        0.360793,
+        0.0,
+        0.364758
+      ],
+      "expected_last": [
+        0.360793,
+        0.0,
+        0.364758
+      ]
+    },
+    "survivors": 23,
+    "terminated_frac": 0.0416666679084301,
+    "upright_mean": 0.9977521326533262,
+    "vx_tracking": {
+      "nrmse_best": {
+        "n": 23,
+        "p10": 0.48152536399354323,
+        "p50": 0.5815537624586178,
+        "p90": 0.8867873113010074,
+        "mean": 0.6706953976636235,
+        "std": 0.1906146223753023,
+        "sem": 0.039745896295296734
+      },
+      "nrmse_lag0": {
+        "n": 23,
+        "p10": 0.5113211362909651,
+        "p50": 0.601395502039366,
+        "p90": 0.9186038862741619,
+        "mean": 0.6890010936883376,
+        "std": 0.1971277975509151,
+        "sem": 0.04110398720069072
+      },
+      "lag_s_best": {
+        "n": 23,
+        "p10": 0.0040000000000000036,
+        "p50": 0.2,
+        "p90": 0.4,
+        "mean": 0.2121739130434783,
+        "std": 0.14951304357021317,
+        "sem": 0.03117562467393289
+      },
+      "phase_lag_deg": {
+        "n": 23,
+        "p10": 0.28800000000000026,
+        "p50": 14.4,
+        "p90": 28.8,
+        "mean": 15.276521739130432,
+        "std": 10.764939137055347,
+        "sem": 2.2446449765231677
+      },
+      "gain_best": {
+        "n": 23,
+        "p10": 0.3602109964852895,
+        "p50": 0.5341655612308476,
+        "p90": 0.626237672130645,
+        "mean": 0.4982783558068794,
+        "std": 0.10831117770589069,
+        "sem": 0.0225844417551755
+      },
+      "gain_lag0": {
+        "n": 23,
+        "p10": 0.34873060847366594,
+        "p50": 0.5349321785830699,
+        "p90": 0.6197980706995826,
+        "mean": 0.49644154090996767,
+        "std": 0.11029706480118558,
+        "sem": 0.02299852783923442
+      },
+      "bias_best": {
+        "n": 23,
+        "p10": -0.0018327983558698822,
+        "p50": 0.001970505748768033,
+        "p90": 0.004089565719423498,
+        "mean": 0.0016516938798857728,
+        "std": 0.003004974791509615,
+        "sem": 0.0006265805579079078
+      },
+      "lag_explains": {
+        "n": 23,
+        "p10": 8.855624350030408e-05,
+        "p50": 0.018706897799637967,
+        "p90": 0.0578314429887189,
+        "mean": 0.025861742524998288,
+        "std": 0.02352060311338687,
+        "sem": 0.004904384776456872
+      },
+      "meas_mean": {
+        "n": 23,
+        "p10": 0.10812272657193245,
+        "p50": 0.16109787672758102,
+        "p90": 0.18670804313272238,
+        "mean": 0.15069280965233467,
+        "std": 0.03429124727888877,
+        "sem": 0.007150219333643752
+      }
+    },
+    "wz_tracking": {
+      "nrmse_best": {
+        "n": 23,
+        "p10": 1.715327810191455,
+        "p50": 1.8755346221360427,
+        "p90": 2.1246520850780857,
+        "mean": 1.8890957977599665,
+        "std": 0.1812753898705279,
+        "sem": 0.03779853170182092
+      },
+      "nrmse_lag0": {
+        "n": 23,
+        "p10": 1.7236398009051759,
+        "p50": 1.8947586842517565,
+        "p90": 2.1320257314665523,
+        "mean": 1.9059250260112344,
+        "std": 0.1829709318677453,
+        "sem": 0.03815207664787986
+      },
+      "lag_s_best": {
+        "n": 23,
+        "p10": 0.024000000000000004,
+        "p50": 0.16,
+        "p90": 0.37200000000000005,
+        "mean": 0.17565217391304352,
+        "std": 0.1312813109650252,
+        "sem": 0.027374045632516858
+      },
+      "gain_best": {
+        "n": 23,
+        "p10": 0.20572116449490452,
+        "p50": 0.40930727435626063,
+        "p90": 0.6352403972121601,
+        "mean": 0.41715371082924124,
+        "std": 0.18030438312823874,
+        "sem": 0.03759606279990702
+      },
+      "lag_explains": {
+        "n": 23,
+        "p10": 0.00028783092512780773,
+        "p50": 0.005493984649122652,
+        "p90": 0.018003372913135633,
+        "mean": 0.008740988677039086,
+        "std": 0.011469092548254841,
+        "sem": 0.002391471112465721
+      }
+    },
+    "contact_duty_median": 0.516,
+    "metrics_env0": {
+      "mean_action_acc": 0.07376645865850151
+    },
+    "headline": {
+      "nrmse_vx_best": 0.5815537624586178,
+      "nrmse_vx_lag0": 0.601395502039366,
+      "nrmse_normaliser": "ac_rms (period>0, mean-removed command swing)",
+      "lag_s": 0.2,
+      "phase_lag_deg": 14.4,
+      "gain": 0.5341655612308476
+    },
+    "gates": {
+      "waveform_injected_ok": true,
+      "cmd_vx_above_deadzone": true,
+      "survivors_enough": true,
+      "no_fall": true,
+      "stays_upright": true,
+      "tracks_period": false,
+      "lag_is_transport_delay": true
+    },
+    "verdict": "marginal",
+    "passed": [
+      "waveform_injected_ok",
+      "cmd_vx_above_deadzone",
+      "survivors_enough",
+      "no_fall",
+      "stays_upright",
+      "lag_is_transport_delay"
+    ],
+    "failed": [
+      "tracks_period"
+    ],
+    "cost_vs_baseline": {
+      "mean_action_acc": 1.0639237235361956
+    }
+  }
+]

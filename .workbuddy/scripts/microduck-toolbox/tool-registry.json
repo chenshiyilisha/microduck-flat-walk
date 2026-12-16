@@ -3168,12 +3168,36 @@
       },
       "evidence": ".workbuddy/evidence/sign-matrix-portability-20261216.json",
       "note": "2026-12-16用户'按昨晚研究方式深入'取长补短：深挖EasyDuck方向适配矩阵(models.md J在30/31=−1/S=−1/位置乘J速度乘J*S输出乘J/obs.rs sign layer双块同翻/manifest adapter_matrices sha)+replica踩坑(飞特脚序1=Signal与XL330完全相反/HD-1910位置计数方向15颗全反/全体反非个别)+本项目audit_robotd_toml.py R18(joint_signs+-1/长度静默截断护栏)。14逐字锚三层判定:schema可借(方向适配作为一等工件字段+obs/action同翻纪律+清单化溯源)、符号数值禁照搬(J/S符号默认姿态零点/6.2-6.6V/RK3566板级值)、同构护栏已存在(R18拦joint_signs)不重复造轮子。真判SIGN_MATRIX_SCHEMA_BORROWABLE_VALUES_NOT_PORTABLE,自检8/8。★核心:上游S=−1直接套本鸭必红;本鸭线序相反计数全反须自身零位重校后标定。诚实:只读一手源码,未改任何joint_signs/标定;零板写零intent零torque零HOME零0x0B零训练,ship_verdict=NOT_SHIPPABLE."
+    },
+    {
+      "id": "official-layout-heading-20261216",
+      "name": "官方65D/61D布局与heading机制借鉴(稀疏克隆pollen官方源码逐字锚:65D只因嘴非heading/heading缺口是通用设计/本鸭65D派生同构,纯离线零板写)",
+      "triggers": [
+        "官方 65D 61D",
+        "mouth 布局",
+        "heading 缺口",
+        "RelativeHeadingVelocityCommand",
+        "rel_heading_envs",
+        "参考官方源码",
+        "official layout heading"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_official_layout_heading_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_official_layout_heading_20261216.py",
+      "selftest": "--selfcheck  (10/10, 含27逐字锚四层+7负对照抹锚必红)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_official_layout_heading_20261216.py --selfcheck",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_official_layout_heading_20261216.py"
+      },
+      "evidence": ".workbuddy/evidence/official-layout-heading-20261216.json",
+      "note": "2026-12-16用户'深入研究有没有值得借鉴的'+'记得把源码拉下来'。pollen官方4仓稀疏浅克隆到.upstream/official-*-20261216(microduck_rl develop 5cb94acc/microduck 7ada5019/duck_detector f1e65299/gst a9a839f2,全Apache-2.0)。27逐字锚四层判定:L1官方2026-12把61D升级65D只因嘴变真关节(15关节含嘴+mouth command,LAYOUT_NAME=mouth-v1,MOUTH_OWNER默认robot)与heading无关;L2最新65D的COMMAND_DIMS(twist3/head4/body6/mouth1)+obs分组都无heading/yaw误差项——本鸭heading缺口是官方通用设计非本鸭bug,heading作任务变体RelativeHeadingVelocityCommand塞进cmd[2](配置口径heading_command=False+rel_heading_envs=0.0+内部处理+ang_vel_z作clip);L3本鸭mr65d-src的65D布局与官方layout.py完全同构(diff空)正统血统独立确认;L4可借配置口径与heading_tracking_reward语义(exp(-err²/std²)),禁照搬std=0.5/嘴行程-5..+30deg等官方硬件线数值。真判OFFICIAL_LAYOUT_HEADING_BORROW_OK,自检10/10。★踩坑:逐字锚'9     mouth'误写成'[9]     mouth'(关节编号无方括号,obs slice才用)致自检翻红,照抄真源后过——第四次'逐字锚必须照抄真源'教训。诚实:只读拉仓+逐字锚+判断,未改任何plant/obs/训练配置;零板写零intent零torque零HOME零0x0B零训练启动,ship_verdict=NOT_SHIPPABLE."
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4037,
+    "tool_criteria_current": 4074,
     "last_pass": "2026-12-16"
   },
   "common": {}

@@ -1,0 +1,186 @@
+{
+  "verdict": "OFFICIAL_LAYOUT_HEADING_BORROW_OK",
+  "created": "2026-12-16T11:31:02+08:00",
+  "method": "稀疏浅克隆pollen官方4仓(2026-12)+一手逐字锚+分层判定+负对照自检",
+  "anchor_count": 27,
+  "layer_verdicts": {
+    "L1": "OFFICIAL_65D_IS_MOUTH_NOT_HEADING",
+    "L2": "HEADING_GAP_IS_COMMON_DESIGN_NOT_DUCK_BUG",
+    "L3": "DUCK_65D_FORK_IS_LAYOUT_ISOMORPHIC",
+    "L4": "CONTRACT_SCHEMA_BORROWABLE_VALUES_HARDWARE_LINE_BOUND"
+  },
+  "core_findings": [
+    "官方2026-12把61D升级65D只因嘴变真关节(15关节含嘴+mouth command),与heading无关",
+    "最新65D的COMMAND_DIMS(twist3/head4/body6/mouth1)与obs分组都无heading/yaw误差项——缺口是官方通用设计,非本鸭bug",
+    "heading作为任务变体RelativeHeadingVelocityCommand塞进cmd[2]:配置口径heading_command=False+rel_heading_envs=0.0+内部处理+ang_vel_z作clip",
+    "本鸭mr65d-src的65D布局与官方layout.py完全同构(diff空)——正统血统独立确认",
+    "可借配置口径与reward语义;禁照搬std=0.5/嘴行程-5..+30deg等数值(官方硬件线标定)"
+  ],
+  "missing": [],
+  "anchors": [
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "Since the 2026-12 model (final production CAD) the mouth is a real actuated",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "actor observation (65):",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "9     mouth",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "[64]    mouth command (1)",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "i.e. the legacy 61-D layout with the mouth inserted at index 9 of every",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "are 61-D obs -> 14 actions (no mouth); LEGACY_* below describe them, and",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "LAYOUT_NAME = \"mouth-v1\"",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "DEFAULT_MOUTH_OWNER = \"robot\"",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "assert JOINT_NAMES[MOUTH] == \"mouth\" and OBS_LEN == 65 and LEGACY_OBS_LEN == 61",
+      "present": true
+    },
+    {
+      "layer": "L1",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\publish\\manifest.py",
+      "anchor": "#   65 -> 15 (2026-12): 51 proprioception (15 joints incl. the mouth) + 13 command + mouth command;",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "COMMAND_DIMS = ((\"twist\", 3), (\"head_pose\", 4), (\"body_pose\", 6), (\"mouth\", 1))",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "out, i = {}, 0",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\layout.py",
+      "anchor": "for name, dim in ((\"ang_vel\", 3), (\"gravity\", 3), (\"joint_pos\", n_joints), (\"joint_vel\", n_joints),",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\tasks\\mdp.py",
+      "anchor": "class RelativeHeadingVelocityCommand(VelocityCommandCommandOnly):",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\tasks\\mdp.py",
+      "anchor": "cmd[2] = heading_error  (+ = target is to the right/CW, - = to the left/CCW)",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\tasks\\mdp.py",
+      "anchor": "Set heading_command=False and rel_heading_envs=0.0 in the cfg (we handle",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\tasks\\mdp.py",
+      "anchor": "heading internally).  ang_vel_z range in cfg is used as the clip limit for cmd[2].",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\tasks\\mdp.py",
+      "anchor": "def heading_tracking_reward(",
+      "present": true
+    },
+    {
+      "layer": "L2",
+      "file": "microduck-software\\.upstream\\official-microduck_rl-20261216\\src\\mjlab_microduck\\tasks\\mdp.py",
+      "anchor": "Returns exp(-cmd[2]² / std²).",
+      "present": true
+    },
+    {
+      "layer": "L3",
+      "file": "microduck-software\\.upstream\\mr65d-src\\src\\mjlab_microduck\\layout.py",
+      "anchor": "assert JOINT_NAMES[MOUTH] == \"mouth\" and OBS_LEN == 65 and LEGACY_OBS_LEN == 61",
+      "present": true
+    },
+    {
+      "layer": "L3",
+      "file": "microduck-software\\.upstream\\mr65d-src\\src\\mjlab_microduck\\layout.py",
+      "anchor": "LAYOUT_NAME = \"mouth-v1\"",
+      "present": true
+    },
+    {
+      "layer": "L3",
+      "file": "microduck-software\\.upstream\\mr65d-src\\src\\mjlab_microduck\\layout.py",
+      "anchor": "COMMAND_DIMS = ((\"twist\", 3), (\"head_pose\", 4), (\"body_pose\", 6), (\"mouth\", 1))",
+      "present": true
+    },
+    {
+      "layer": "L4",
+      "file": "microduck-software\\tools\\hd1910\\assert_clean_checkout.py",
+      "anchor": "verify_policy_bundle.load_contract() reports obs_len=61 / action_len=14 /",
+      "present": true
+    },
+    {
+      "layer": "L4",
+      "file": "microduck-software\\tools\\train_heading_variant.py",
+      "anchor": "heading_command           = True      (inherited from UniformVelocityCommandCfg)",
+      "present": true
+    },
+    {
+      "layer": "L4",
+      "file": "microduck-software\\tools\\train_heading_variant.py",
+      "anchor": "rel_heading_envs          = 0.0       <-- the only one that is off",
+      "present": true
+    },
+    {
+      "layer": "L4",
+      "file": "microduck-software\\tools\\train_heading_variant.py",
+      "anchor": "The observation/action",
+      "present": true
+    },
+    {
+      "layer": "L4",
+      "file": "microduck-software\\.upstream\\microduck_rl-develop\\src\\mjlab_microduck\\tasks\\mdp.py",
+      "anchor": "class RelativeHeadingVelocityCommand(VelocityCommandCommandOnly):",
+      "present": true
+    }
+  ],
+  "ship_verdict": "NOT_SHIPPABLE",
+  "boundary": "全程只读拉仓+逐字锚+判断;零板写零intent零torque零HOME零0x0B零训练启动;航向A/B仍排队未产结论"
+}

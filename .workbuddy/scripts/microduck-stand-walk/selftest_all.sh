@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 123 tools（2026-12-16：新增 model-artifact-lineage-20261216 + sign-matrix-portability-20261216，121→123）；
+# 真查询：台账 --list 必须含 124 tools（2026-12-16：新增 official-layout-heading-20261216，123→124）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 65/65 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 44/44 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '123 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '124 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3408,6 +3408,28 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
 fi
 rm -f "$HERE"/_selftest_sm.log "$HERE"/_sm_console.log
+
+echo "===== 4.160 官方65D/61D布局与heading机制判据（selftest 10 + 真判 27 = 37）====="
+OL="$HERE/../microduck-stable-motion/md_official_layout_heading_20261216.py"
+OL_EV="$CLI_ROOT/.workbuddy/evidence/official-layout-heading-20261216.json"
+# 2026-12-16 深入研究:稀疏克隆pollen官方源码逐字锚,65D只因嘴非heading/heading缺口是通用设计/本鸭65D派生同构。
+"$PY" -u "$OL" --selfcheck > "$HERE/_selftest_ol.log" 2>&1; ol_self_rc=$?
+"$PY" -u "$OL" --out "$OL_EV" > "$HERE/_ol_console.log" 2>&1; ol_audit_rc=$?
+if [ "$ol_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 PASS' "$HERE/_selftest_ol.log" || \
+   [ "$ol_audit_rc" -ne 0 ] || \
+   ! grep -q 'verdict=OFFICIAL_LAYOUT_HEADING_BORROW_OK' "$HERE/_ol_console.log" || \
+   ! grep -q '"verdict": "OFFICIAL_LAYOUT_HEADING_BORROW_OK"' "$OL_EV" || \
+   ! grep -q '"anchor_count": 27' "$OL_EV" || \
+   ! grep -q 'HEADING_GAP_IS_COMMON_DESIGN_NOT_DUCK_BUG' "$OL_EV" || \
+   ! grep -q 'DUCK_65D_FORK_IS_LAYOUT_ISOMORPHIC' "$OL_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$OL_EV"; then
+  echo "OFFICIAL_LAYOUT_HEADING_GATE_FAIL self=$ol_self_rc audit=$ol_audit_rc"
+  cat "$HERE"/_selftest_ol.log "$HERE"/_ol_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 37))
+fi
+rm -f "$HERE"/_selftest_ol.log "$HERE"/_ol_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

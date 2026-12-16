@@ -259,6 +259,8 @@ def selftest() -> int:
         "params": {"name": "toolbox_find", "arguments": {"kw": "模型工件 血缘 一等工件"}}})["result"]["content"][0]["text"])
     add("find_sign_matrix_via_mcp", "sign-matrix-portability-20261216" in dispatch({"method": "tools/call", "id": 38,
         "params": {"name": "toolbox_find", "arguments": {"kw": "符号矩阵 可移植 J S"}}})["result"]["content"][0]["text"])
+    add("find_official_layout_heading_via_mcp", "official-layout-heading-20261216" in dispatch({"method": "tools/call", "id": 39,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "官方 65D 61D mouth heading"}}})["result"]["content"][0]["text"])
     fetch_ev = dispatch({"method": "tools/call", "id": 14,
         "params": {"name": "toolbox_describe", "arguments": {"id": "official-fetch"}}})
     add("describe_fetch_via_mcp", "official-fetch" in fetch_ev["result"]["content"][0]["text"] and
