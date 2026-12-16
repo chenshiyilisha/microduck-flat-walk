@@ -1,6 +1,6 @@
 {
   "schema": "microduck-tool-registry/v1",
-  "asof": "2026-12-15",
+  "asof": "2026-12-16",
   "purpose": "AI 单一入口台账：一条命令定位任意 MicroDuck 工具的调用方式、证据路径、只读/写板边界。避免翻 209 份文档。",
   "conventions": {
     "PY": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
@@ -3192,12 +3192,37 @@
       },
       "evidence": ".workbuddy/evidence/official-layout-heading-20261216.json",
       "note": "2026-12-16用户'深入研究有没有值得借鉴的'+'记得把源码拉下来'。pollen官方4仓稀疏浅克隆到.upstream/official-*-20261216(microduck_rl develop 5cb94acc/microduck 7ada5019/duck_detector f1e65299/gst a9a839f2,全Apache-2.0)。27逐字锚四层判定:L1官方2026-12把61D升级65D只因嘴变真关节(15关节含嘴+mouth command,LAYOUT_NAME=mouth-v1,MOUTH_OWNER默认robot)与heading无关;L2最新65D的COMMAND_DIMS(twist3/head4/body6/mouth1)+obs分组都无heading/yaw误差项——本鸭heading缺口是官方通用设计非本鸭bug,heading作任务变体RelativeHeadingVelocityCommand塞进cmd[2](配置口径heading_command=False+rel_heading_envs=0.0+内部处理+ang_vel_z作clip);L3本鸭mr65d-src的65D布局与官方layout.py完全同构(diff空)正统血统独立确认;L4可借配置口径与heading_tracking_reward语义(exp(-err²/std²)),禁照搬std=0.5/嘴行程-5..+30deg等官方硬件线数值。真判OFFICIAL_LAYOUT_HEADING_BORROW_OK,自检10/10。★踩坑:逐字锚'9     mouth'误写成'[9]     mouth'(关节编号无方括号,obs slice才用)致自检翻红,照抄真源后过——第四次'逐字锚必须照抄真源'教训。诚实:只读拉仓+逐字锚+判断,未改任何plant/obs/训练配置;零板写零intent零torque零HOME零0x0B零训练启动,ship_verdict=NOT_SHIPPABLE."
+    },
+    {
+      "id": "stand-walk-readiness-20261216",
+      "name": "站立行走准备就绪度判定(离线软件/工具/证据侧就绪,不宣称物理动作;板不可达/人在场仍为现场前置)",
+      "triggers": [
+        "站立行走准备",
+        "站立准备",
+        "就绪度",
+        "能站了吗",
+        "准备就绪",
+        "readiness",
+        "能不能站",
+        "站走准备"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_stand_walk_readiness_20261216.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stand_walk_readiness_20261216.py --board-online false --homed false --policy-enabled false",
+      "selftest": "--selftest  (8/8负对照:空根NOT_READY/can_claim恒false/板未知不冒充READY/新鲜度limit必FAIL)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stand_walk_readiness_20261216.py --selftest",
+        "对照": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_stand_walk_readiness_20261216.py --board-online false --homed false --policy-enabled false"
+      },
+      "evidence": ".workbuddy/evidence/stand-walk-readiness-20261216.json",
+      "note": "2026-12-16用户'接着做站立行走准备'。板当前ping 3/3全丢不可达,物理动作(#273/#331/#332)仍卡在板在线+人在场摆姿/手扶,远程不可做。新增离线就绪度判据回答'软件/工具/证据侧到底准备好没有':R1三项SSOT执行单齐备(4文件)/R2工具链就位(14工具)/R3判据自检自包含重跑(md_stand_walk SELFTEST+calib_forensics selfcheck)/R4状态卡与板可达外部输入一致/R5证据新鲜度/R6零位状态诚实(homed=false强制下一步0x0B)。真判OFFLINE_READY_BOARD_UNREACHABLE(软件就绪但板不可达),自检8/8。★核心诚实:READY_FOR_ON_SITE只说明软件侧就绪可约人,can_claim_physical/zero_calibrated/stands/walks恒false;通过不等于零位已校/站得稳/走得动;强制顺序0x0B→走路→低压仍在。判据R3自包含重跑而非读临时日志(日志会被清理导致假UNVERIFIED)。零板写零intent零torque零HOME零0x0B,ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4074,
+    "tool_criteria_current": 4088,
     "last_pass": "2026-12-16"
   },
   "common": {}

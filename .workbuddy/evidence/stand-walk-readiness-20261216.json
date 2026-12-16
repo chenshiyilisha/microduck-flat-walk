@@ -1,0 +1,54 @@
+{
+  "verdict": "OFFLINE_READY_BOARD_UNREACHABLE",
+  "scope": "offline preparation only (software/tool/evidence)",
+  "can_claim_physical": false,
+  "can_claim_zero_calibrated": false,
+  "can_claim_stands": false,
+  "can_claim_walks": false,
+  "board_online_input": false,
+  "checks": {
+    "R1_ssot_runsheets": {
+      "status": "PASS",
+      "present": 4,
+      "total": 4,
+      "missing": []
+    },
+    "R2_toolchain": {
+      "status": "PASS",
+      "present": 13,
+      "total": 13,
+      "missing": []
+    },
+    "R3_selftest_healthy": {
+      "status": "PASS",
+      "results": {
+        "md_stand_walk SELFTEST": "ALL_PASS",
+        "md_calib_forensics --selfcheck": "ALL_PASS"
+      },
+      "note": "自包含重跑快速自检，用真实退出码+ALL_PASS判定（不读可被清理的临时日志）"
+    },
+    "R4_statecard_consistency": {
+      "status": "PASS",
+      "board_online_input": false,
+      "note": "板可达性取外部只读探针输入，状态卡仅作导航不做当前事实"
+    },
+    "R5_evidence_freshness": {
+      "status": "PASS",
+      "newest_age_days": 1,
+      "limit_days": 30
+    },
+    "R6_zero_state_honesty": {
+      "homed": false,
+      "policy_enabled": false,
+      "sample_fingerprint": null,
+      "status": "PASS",
+      "mandatory_next": "0x0B 零位重校（人摆 fold 姿 + 断电回读）后再走路录帧"
+    }
+  },
+  "mandatory_order": [
+    "3) 0x0B 零位重校",
+    "2) 走路非 limp 录帧",
+    "1) 低压听感(可独立)"
+  ],
+  "honest_boundary": "READY_FOR_ON_SITE 只说明软件/工具/证据侧就绪、可约人按执行单做；零位重校/站立/走路/低压效果全部 UNVERIFIED；物理动作须现场人执行，AI 零写板零 intent 零 torque 零 HOME 零 0x0B；ship_verdict=NOT_SHIPPABLE。"
+}

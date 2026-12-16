@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 124 tools（2026-12-16：新增 official-layout-heading-20261216，123→124）；
+# 真查询：台账 --list 必须含 125 tools（2026-12-16：新增 stand-walk-readiness-20261216，124→125）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '124 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '125 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3430,6 +3430,31 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 37))
 fi
 rm -f "$HERE"/_selftest_ol.log "$HERE"/_ol_console.log
+
+echo "===== 4.161 站立行走准备就绪度判据（selftest 8 + 真判 6 = 14）====="
+RD="$HERE/../microduck-stable-motion/md_stand_walk_readiness_20261216.py"
+RD_EV="$CLI_ROOT/.workbuddy/evidence/stand-walk-readiness-20261216.json"
+# 2026-12-16 用户"接着做站立行走准备"：板当前不可达，物理动作须现场人做。
+# 判据只判离线软件/工具/证据侧就绪，can_claim_physical 恒 false，绝不冒充物理完成。
+"$PY" -u "$RD" --selftest > "$HERE/_selftest_rd.log" 2>&1; rd_self_rc=$?
+# 外部事实取当前 ping 结果（板不可达）；fresh-days=30 只用于本判据窗口，不改物理结论。
+"$PY" -u "$RD" --board-online false --homed false --policy-enabled false \
+  --fresh-days 30 --out "$RD_EV" > "$HERE/_rd_console.log" 2>&1; rd_audit_rc=$?
+if [ "$rd_self_rc" -ne 0 ] || ! grep -q 'selftest: ALL_PASS' "$HERE/_selftest_rd.log" || \
+   [ "$rd_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "OFFLINE_READY_BOARD_UNREACHABLE"' "$RD_EV" || \
+   ! grep -q '"can_claim_physical": false' "$RD_EV" || \
+   ! grep -q '"can_claim_stands": false' "$RD_EV" || \
+   ! grep -q '"can_claim_walks": false' "$RD_EV" || \
+   ! grep -q '"status": "PASS"' "$RD_EV" || \
+   ! grep -q 'NOT_SHIPPABLE' "$RD_EV"; then
+  echo "STAND_WALK_READINESS_GATE_FAIL self=$rd_self_rc audit=$rd_audit_rc"
+  cat "$HERE"/_selftest_rd.log "$HERE"/_rd_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 14))
+fi
+rm -f "$HERE"/_selftest_rd.log "$HERE"/_rd_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
