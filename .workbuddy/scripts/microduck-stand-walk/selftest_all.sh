@@ -1418,14 +1418,14 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 127 tools（2026-12-16：新增 arena-eval-protocol + imu-bus-slave，125→127）；
+# 真查询：台账 --list 必须含 128 tools（2026-12-16：新增 calib-pose-verify，127→128）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '127 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '128 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3499,6 +3499,28 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 23))
 fi
 rm -f "$HERE"/_selftest_ib.log "$HERE"/_ib_console.log
+
+echo "===== 4.164 折叠姿态↔zero_raw人工核对判据化（selftest 13 + 真judge 8 = 21）====="
+CPV="$HERE/../microduck-stable-motion/md_calib_pose_verify_judge.py"
+CPV_DIR="$CLI_ROOT/.workbuddy/evidence/calib-pose-verify-20261216"
+# 2026-12-16 用户"接着做站立行走准备"：把 CHECK_MANUAL_CALIB 的肉眼核对判据化。
+# 折叠实测 raw + 当前 zero/dir → 一手公式反算 θ→ go/no-go。证据标 SYNTHETIC_DEMO_NO_BOARD。
+"$PY" -u "$CPV" --selftest > "$HERE/_selftest_cpv.log" 2>&1; cpv_self_rc=$?
+"$PY" -u "$CPV" --example > "$HERE/_cpv_input.json" 2>&1
+"$PY" -u "$CPV" --input "$HERE/_cpv_input.json" --out "$HERE/_cpv_judge.json" > "$HERE/_cpv_console.log" 2>&1; cpv_audit_rc=$?
+if [ "$cpv_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 13/13 ALL_PASS' "$HERE/_selftest_cpv.log" || \
+   [ "$cpv_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "FOLD_POSE_ZERO_CONSISTENT"' "$HERE/_cpv_judge.json" || \
+   ! grep -q '"can_claim_zero_calibrated": false' "$HERE/_cpv_judge.json" || \
+   ! grep -q '"can_claim_can_power_on": false' "$HERE/_cpv_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_cpv_judge.json"; then
+  echo "CALIB_POSE_VERIFY_GATE_FAIL self=$cpv_self_rc audit=$cpv_audit_rc"
+  cat "$HERE"/_selftest_cpv.log "$HERE"/_cpv_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
+fi
+rm -f "$HERE"/_selftest_cpv.log "$HERE"/_cpv_input.json "$HERE"/_cpv_judge.json "$HERE"/_cpv_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

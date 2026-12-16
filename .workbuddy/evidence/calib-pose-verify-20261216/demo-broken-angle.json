@@ -1,0 +1,182 @@
+{
+  "verdict": "FOLD_POSE_ZERO_MISMATCH",
+  "n_pass": 6,
+  "n_fail": 1,
+  "n_unverified": 0,
+  "checks": [
+    {
+      "name": "direction_present",
+      "status": "PASS",
+      "detail": "direction 由现场配置提供"
+    },
+    {
+      "name": "joint_set_complete",
+      "status": "PASS",
+      "detail": "15 关节齐全，无幽灵 ID"
+    },
+    {
+      "name": "basis_fold",
+      "status": "PASS",
+      "detail": "basis=fold（或缺省按 fold 处理）"
+    },
+    {
+      "name": "sample_zero_fingerprint",
+      "status": "PASS",
+      "detail": "未命中样机 zero 指纹（hits=0）"
+    },
+    {
+      "name": "theta_within_limit",
+      "status": "PASS",
+      "detail": "全部关节反算角在 ±100° 内"
+    },
+    {
+      "name": "theta_near_fold_zero",
+      "status": "FAIL",
+      "detail": "折叠姿态下 |θ|>2.0°（一手 1~2° 容差）：[{'id': 22, 'theta_deg': -3.52}]"
+    },
+    {
+      "name": "theta_soft_warn",
+      "status": "PASS",
+      "detail": "无关节落在 1°~2° 软提示区"
+    }
+  ],
+  "stats": {
+    "n_joints": 15,
+    "tol_hard_deg": 2.0,
+    "tol_soft_deg": 1.0,
+    "limit_deg": 100.0,
+    "max_abs_theta_deg": 3.516,
+    "sample_hits": [],
+    "rows": [
+      {
+        "id": 20,
+        "joint": "left_hip_yaw",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 21,
+        "joint": "left_hip_roll",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 22,
+        "joint": "left_hip_pitch",
+        "observed_raw": 1065,
+        "zero_raw": 1025,
+        "direction": -1,
+        "theta_deg": -3.516
+      },
+      {
+        "id": 23,
+        "joint": "left_knee",
+        "observed_raw": 1025,
+        "zero_raw": 1025,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 24,
+        "joint": "left_ankle",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 30,
+        "joint": "neck_pitch",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 31,
+        "joint": "head_pitch",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 32,
+        "joint": "head_yaw",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 33,
+        "joint": "head_roll",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 34,
+        "joint": "mouth",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 10,
+        "joint": "right_hip_yaw",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 11,
+        "joint": "right_hip_roll",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 12,
+        "joint": "right_hip_pitch",
+        "observed_raw": 3071,
+        "zero_raw": 3071,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 13,
+        "joint": "right_knee",
+        "observed_raw": 3071,
+        "zero_raw": 3071,
+        "direction": -1,
+        "theta_deg": 0.0
+      },
+      {
+        "id": 14,
+        "joint": "right_ankle",
+        "observed_raw": 2048,
+        "zero_raw": 2048,
+        "direction": -1,
+        "theta_deg": 0.0
+      }
+    ]
+  },
+  "can_claim_zero_calibrated": false,
+  "can_claim_stands": false,
+  "can_claim_walks": false,
+  "can_claim_pose_correct": false,
+  "can_claim_can_power_on": false,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "note": "辅助证据：通过仅表示折叠实测与当前 zero 配置自洽；≠零位已校、≠可上力/HOME、≠站得稳/走得动。现场须目视确认后按执行单操作。",
+  "input_source": "SYNTHETIC_DEMO_NO_BOARD",
+  "demo_note": "合成：22号关节折叠实测偏 40 步；板不可达、无人摆折叠姿态，无现场实测 raw，此证据仅验证判据逻辑，不冒充现场核对通过。"
+}

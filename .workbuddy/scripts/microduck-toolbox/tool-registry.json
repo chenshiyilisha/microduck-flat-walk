@@ -3273,12 +3273,39 @@
       },
       "evidence": ".workbuddy/evidence/imu-bus-slave-20261216.json",
       "note": "2026-12-16用户'IMU总线从板实现也往源码里挖一下'。本地三仓一手源码逐字锚。★三条IMU线分层(禁混):avanx-imu=AT32F425+LSM6DSV16X飞特SCS从机(ID200/1Mbps,ft1910官方线,DXL2主机需改SCS SYNC READ);community-kit v1=GD32F303双协议人格(飞特SCS/HLS+DXL2 0x8A fast sync read)并联15颗HD-1910(国产执行器线,本鸭同执行器血缘);本鸭hd1910m本体=BNO08x走I2C+imu_mount_wxyz安装四元数+reference_native参考滤波,不是总线从板。七层:L1 IMU做成总线从站/L2 SCS帧FF FF|ID|LEN|INST|PARAM|CS,CS=~(ID+LEN+INST+PARAM)低8位,INST PING01/READ02/WRITE03(仅addr5ID,6波特率)/SYNC82广播FE+ID表/L3控制表addr3型号0x4955/addr124起20B,主机只读前12B=陀螺i16(±500dps,17.50mdps/LSB)+SFLP四元数xyz binary16(FIFO tag0x13),w主机sqrt重建,后8B加速度0.122mg/LSB仅诊断/L4 SFLP未输出6B全0=沿用上帧(x=y=z=0单位四元数也全0,主机无法区分),ODR120Hz>主机50Hz防姿态卡死;L5 SYNC READ排队:本机在ID表序号k,k>0等前k个完整应答或每槽2ms超时,防撞总线;L6地址白名单(只addr5/6)+越界ID>253/波特率>11忽略+写Flash0x0800FC00掉电保留+代码限前63KB。真判IMU_BUS_SLAVE_DEEPDIVE_OK 50锚11/11。方法可借(从站思路/半精度解码/全0防假绿/排队防撞/白名单持久化),数值禁搬(ID200/1Mbps/addr124/17.50mdps/0x13/Flash地址型号0x4955)。零板写零intent零torque零寄存器写,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "calib-pose-verify-20261216",
+      "name": "折叠姿态↔zero_raw人工核对判据化(CHECK_MANUAL_CALIB的可复核go/no-go;辅助证据不宣称零位已校/可上力)",
+      "triggers": [
+        "人工核对zero",
+        "CHECK_MANUAL_CALIB",
+        "折叠姿态核对",
+        "zero_raw核对",
+        "样机标定未命中",
+        "姿态对不对",
+        "NO_SAMPLE_FINGERPRINT",
+        "核对实物",
+        "零位核对",
+        "fold核对"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_calib_pose_verify_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_calib_pose_verify_judge.py --input FOLD_POSE.json --out $ROOT/.workbuddy/evidence/calib-pose-verify-20261216/field.json",
+      "selftest": "--selftest (13/13含6真读一手文件逐字锚+6负对照:抹一手锚/样机指纹/角度超阈/缺raw/非fold/全2048zero)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_calib_pose_verify_judge.py --selftest",
+        "样例": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_calib_pose_verify_judge.py --example"
+      },
+      "evidence": ".workbuddy/evidence/calib-pose-verify-20261216/demo-clean.json",
+      "note": "2026-12-16用户'接着做站立行走准备'。缺口=状态卡§0c标注 NO_SAMPLE_FINGERPRINT->CHECK_MANUAL_CALIB （板上标定已非样机指纹但预检只打印一行'人工核对zero_raw与实物'）此前纯肉眼无判据，是上一轮就绪度判据R6 sample_fingerprint=null的UNVERIFIED来源。一手依据:fanhao踩坑记录.md:181 角度=(读数−零位)×方向×2π/4096'跟实物对上才上力'、:515 偏差>1~2°重校、:138 方向全−1;md_rezero_0x0b.py:711 fold基准校成FOLD_TARGETS作TOML zero(故正确zero下折叠实测θ≈0)、:58-59 FOLD_TARGETS(22/23=1025,12/13=3071,其余2048)、:52 CALIB_TOL=2。判据:现场折叠实测15关节raw+当前zero/dir→一手公式反算θ;全|θ|≤2°=FOLD_POSE_ZERO_CONSISTENT,超阈/超±100°机械包络/命中样机2281-2176指纹=FOLD_POSE_ZERO_MISMATCH,缺字段/关节不齐/非fold=UNVERIFIED。★6个逐字锚selfcheck真读一手源文件验证(抹源文件即FAIL,非bool常量假自检);13/13全绿。证据3份合成demo明确标 input_source=SYNTHETIC_DEMO_NO_BOARD(板不可达无人摆姿,不冒充现场通过)。★诚实:can_claim_zero_calibrated/stands/walks/pose_correct/can_power_on 恒false;通过仅表折叠实测与zero配置自洽,≠零位已校≠可上力≠站得稳走得动;现场仍须目视+按执行单。零板写零intent零torque零HOME零0x0B,ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4109,
+    "tool_criteria_current": 4122,
     "last_pass": "2026-12-16"
   },
   "common": {}
