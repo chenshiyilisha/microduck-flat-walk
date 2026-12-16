@@ -1,0 +1,17 @@
+{
+  "created": "2026-12-16",
+  "reason": "用户'记得把源码拉下来'+两篇公众号文章借鉴判断。按本地仓优先规矩,先把文章涉及的pollen官方源码拉成可追溯稀疏浅克隆。",
+  "method": "git clone --depth 1 --filter=blob:none --sparse; blob按需展开; microduck仓一次early EOF断连,靠重设sparse规则+checkout补齐",
+  "repos": [
+    {"name":"microduck_rl","remote":"git@github.com:pollen-robotics/microduck_rl.git","branch":"develop","head":"5cb94acc14fdaeca0e0e2b20e076b18761db0aaf","license":"Apache-2.0","worktree_files":267,"dir":"official-microduck_rl-20261216"},
+    {"name":"microduck","remote":"git@github.com:pollen-robotics/microduck.git","branch":"main","head":"7ada5019dd130e936027dfdf7a367f7cc9b6bbac","license":"Apache-2.0","worktree_files":267,"dir":"official-microduck-20261216"},
+    {"name":"duck_detector","remote":"git@github.com:pollen-robotics/duck_detector.git","branch":"main","head":"f1e65299882a8603a9649026299e757d5c6065e9","license":"Apache-2.0","worktree_files":29,"dir":"official-duck_detector-20261216"},
+    {"name":"microduck-gst-plugins","remote":"git@github.com:pollen-robotics/microduck-gst-plugins.git","branch":"main","head":"a9a839f274fb20698d3abc2639a28d75421c5471","license":"Apache-2.0","dir":"official-gst-plugins-20261216"}
+  ],
+  "lineage_finding": "官方develop的mdp.py(7932行)与本地microduck_rl-develop快照(8086行)不同:本地是带本项目实验改动的派生版(含heading_tracking_reward@4877+heading_hold_reward@5117等),官方版更精简。RelativeHeadingVelocityCommand两版都在(官方4942/本地4819),配置口径一致:heading_command=False+rel_heading_envs=0.0+内部处理。据此前'取长补短'判据,对齐上游类字段口径可直接服务排队中的航向A/B。",
+  "articles_reviewed": [
+    {"url":"https://mp.weixin.qq.com/s/EMMfU2pMYP-lLiu8pxDlpg","title":"拆解Microduck背后的技术","author":"Wander熵","date":"2026-10-20","verdict":"二手拆解pollen官方线,全部主张本地一手源码已覆盖;唯一价值=官方写'朝向偏移固定0'佐证今日ratio0.881开环偏航根因;所有XL330/BAM/RK3566数值对HD1910线不可照搬"},
+    {"name":"18个开源机器人项目","author":"GitHubStore","date":"2026-10-27","verdict":"通用机器人清单,18项目本地零快照且与鸭子lineage无关;唯一线索SO-ARM100用Feetech STS3215(与本鸭HD1910同厂),本地666wsp仓setup.log已见STS3215;无直接可落地增量"}
+  ],
+  "boundary": "全程只读拉仓+判断,零板写零intent零torque零训练启动;source clone仅到.upstream快照,不改live plant/代码;ship_verdict=NOT_SHIPPABLE不变"
+}
