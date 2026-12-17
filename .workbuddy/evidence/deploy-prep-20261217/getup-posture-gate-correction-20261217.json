@@ -1,0 +1,65 @@
+{
+  "id": "getup-posture-gate-correction-20261217",
+  "captured_utc": "2026-12-17T13:33:00Z",
+  "trigger": "用户问:为什么只有侧躺LB起身门,没有仰躺起身",
+  "verdict": "PREMISE_FALSE_GATE_IS_POSTURE_AGNOSTIC_EXECUTOR_IS_THE_GAP",
+  "corrections_to_prior_turn": [
+    {
+      "prior_claim": "LB起身门只支持侧躺;仰躺起身没有;现有起身执行器都要求先摆坐姿/正立",
+      "status": "WRONG — 门姿态无关,仰躺能力在walk槽velstand存在",
+      "evidence": "duck-control/src/safety.rs:72 fall_gravity_z=-0.5; fall.rs projected gravity past threshold = fallen; recovery_refusal(main.rs:2974) only checks fallen + sensor fresh + IMU ready, no posture branch"
+    },
+    {
+      "prior_claim": "候选修复:把stand_test指向roller/standup/policy.onnx",
+      "status": "WRONG — 不该指向roller_stand",
+      "evidence": "/opt/robot/feetech-ft5-r5/roller/standup/使用说明.md 原文:需被动轮滑机械组件、普通脚底模型不能只换ONNX运行、不生成自动起身槽、不生成可触发技能或stand槽;training-config face_up_prob=0.0起步(主face_down俯卧);manifest name=roller_stand task=Mjlab-RollerStandUp-Flat"
+    }
+  ],
+  "layer1_fallen_detection": {
+    "criterion": "gravity_z > fall_gravity_z(-0.5) 且持续,约偏离直立60度",
+    "covers": {
+      "side_lying": "gz~=0 -> fallen=true",
+      "prone": "gz>0 -> fallen=true",
+      "supine_仰躺": "gz~=+1 -> fallen=true"
+    },
+    "posture_specific": false,
+    "source": ["duck-control/src/safety.rs:72", "duck-control/src/fall.rs", "robotd/src/main.rs:2415,3045"]
+  },
+  "layer2_getup_effectors": {
+    "LB_gate": {
+      "name": "stand_test",
+      "gate": "recovery_refusal: fallen=true 免 upright/HOME; 需 skill_names[index]=='stand_test' + 传感器新鲜 + IMU ready",
+      "hardcode": "main.rs:2981/2987",
+      "board_status": "本机未配置 stand_test 技能 -> robot.do{stand_test} 会返回'LB起身模型未加载'",
+      "official_config": "feetech_recovery_tests.rs:722 stand_test.path=models/stand/policy.onnx (独立起身网络),duration 0.12测试值"
+    },
+    "walk_slot_velstand": {
+      "path": "/opt/robot/feetech-ft5-r5/models/1cbf.../policy.onnx",
+      "manifest_name": "velstand",
+      "task": "Mjlab-VelStand-Rough-Backlash-MicroDuck",
+      "description": "行走、零速度保持和倒地恢复",
+      "teacher_only": false,
+      "fall_params": {"fallen_tilt_deg": 40.0, "min_fallen_s": 0.5, "fallen_scale": 0.1},
+      "face_up_curriculum": "上游ground_state_mix face_up_prob 0->0.35 (docs/active/对比缺陷清单 已确认含)",
+      "note": "官方宣传flat-on-back-to-standing由这条提供;是continuous policy非one-shot skill"
+    },
+    "roller_stand": {
+      "needs_passive_wheels": true,
+      "applicable_to_this_board": false,
+      "reason": "说明文档明确普通脚底不能只换ONNX运行;face_down为主"
+    },
+    "seed_v5_alpha_stand": {
+      "path": "/opt/robot/policies/releases/seed-v5/alpha_stand.onnx",
+      "size": 793705,
+      "note": "板上有独立stand模型,但无manifest/manual配置,是否=源码models/stand/policy.onnx未证实"
+    }
+  },
+  "why_user_perceived_side_only": "当前机器物理态恰是侧躺(gz~-0.02);前一轮我用'侧躺'描述当前姿态并说执行器要坐姿,误导成门只认侧躺。实为门认所有fallen姿态,缺口在stand_test执行器未配。",
+  "decision": {
+    "autonomous_switch_reset": "SAFE — 直接执行(robot.autonomous{active:false}),回干净idle",
+    "stand_test_config_change": "HOLD — 不再盲配。三种候选(独立stand网络alpha_stand / velstand连续策略 / 不配靠controller内置恢复)各有兼容性与物理风险,需用户重新拍板+现场扶机+回滚副本",
+    "reason_hold": "用户原始授权基于我错误的方案描述(指向roller_stand);方案已实质改变,且涉及固件配置+物理起身,不能沿用旧授权盲配"
+  },
+  "physical_actions_this_turn": "除autonomous状态位复位外零intent/torque/HOME;未改robotd.toml;未触发起身",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
