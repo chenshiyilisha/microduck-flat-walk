@@ -1,0 +1,51 @@
+{
+  "id": "stand-test-source-and-binding-audit-20261217",
+  "captured_utc": "2026-12-17T13:42:00Z",
+  "trigger": "用户'1 2都做' = ①核实独立stand网络 ②源码深挖stand_test双绑定安全性",
+  "scope": "只读,不改板/不重启/不发intent/torque/HOME",
+  "verdict": "STAND_TEST_CONFIG_TECHNICALLY_READY_BUT_PHYSICAL_GATE_BLOCKED",
+  "part1_stand_network": {
+    "found": "/opt/robot/feetech-ft5-r5/... 板外; 本地 firmware/policies/stand/policy.onnx",
+    "sha256": "a481d9f211f31d9476ab1a319fe362a21ef0879d9fa59442a122845af598268c",
+    "sha_consistent_across": [
+      ".workbuddy/evidence/b-v60-patch-20261217/firmware/policies/stand/policy.onnx",
+      "microduck-software/.upstream/kissqy-firmware/microduck-hd1910/firmware/policies/stand/policy.onnx",
+      ".upstream/control48-full/Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/policies/stand/policy.onnx"
+    ],
+    "manifest": {
+      "name": "standup-teacher",
+      "task": "Mjlab-StandUp-Rough-Backlash-MicroDuck",
+      "slot": "stand",
+      "label": "独立起身 / Stand",
+      "entry_pose": "fallen",
+      "kind": "perpetual",
+      "teacher_only": true,
+      "target_firmware": "0.15.1",
+      "obs_len": 61,
+      "action_len": 14,
+      "required_policy_settings": {"head_lowpass": 1.0, "legs_lowpass": 1.0, "action_scale": 1.0},
+      "required_skill_settings": null
+    },
+    "board_firmware": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438 = 0.15.1 同源",
+    "board_has_this_file": false,
+    "usage_warning": "使用说明.md:5 '这是倒地起身老师,供联合训练和仿真评估;不要自动作为stand槽的零速度保持模型' -> 该配为stand_test起身用,不占stand常驻槽",
+    "conclusion": "同源独立起身网络存在且已核实;上轮REJECT alpha_stand(持续站姿保持)的判断正确,但漏了这条独立standup-teacher网络"
+  },
+  "part2_binding_safety": {
+    "net_isolation": "policy.rs:205-217 Net::Skill(usize)独立变体;control.rs:575 active skill期间Net::Skill(index)独立选择,walk不参与 -> 不挤占walk槽",
+    "timed_oneshot": "start_skill(control.rs:425-455)用def.duration设remaining;官方测试feetech_recovery_tests.rs:722给stand_test配独立path+duration0.12;perpetual网络+timed触发=官方标准用法,上轮'continuous不能当one-shot'担心是错的",
+    "fallback_safe": "policy.rs:402 Net::Skill(i) if i>=len => Walk;配错回walk不崩",
+    "per_skill_scale": "robotd-params/src/lib.rs:1002 SkillOverrides.action_scale=Option<f64>;板上roller_stand已用params.action_scale=1.0;stand可独立设1.0不动全局5 -> 解决manifest'两位老师系数需一致'冲突",
+    "unwind_needed": "SkillDef注释1006-1010:perpetual网络无自身结尾,需unwind_s过渡再交回walk/stand,否则交回时姿态不稳",
+    "conclusion": "stand_test用独立网络+timed触发+per-skill scale=1.0在源码层完全安全,无walk槽冲突"
+  },
+  "config_plan_not_applied": {
+    "add_skill": {"name": "stand_test", "path": "<uploaded stand/policy.onnx path>", "duration": "待定(官方测试0.12,实际起身需数秒,需现场定)", "params": {"action_scale": 1.0}, "unwind_s": "待定"},
+    "steps_if_approved": ["备份板上robotd.toml", "上传stand/policy.onnx到板", "加stand_test skill条目(per-skill scale=1.0,不动全局)", "重启robotd", "验证skill list含stand_test+health healthy"],
+    "not_done": ["未上传onnx", "未改robotd.toml", "未重启robotd", "未发robot.do{stand_test}", "未enable/未起身"],
+    "risk": "重启robotd会短暂卸力/重连;当前无人现场扶机;配置写错会导致robotd起不来(需回滚备份)"
+  },
+  "physical_gate": "BLOCKED — 鸭子侧躺gz~-0.02/手柄none paired/无现场扶机;即便配好也不该触发stand_test",
+  "autonomous_switch": "off (21:34复位,当前robot.mode=walk)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
