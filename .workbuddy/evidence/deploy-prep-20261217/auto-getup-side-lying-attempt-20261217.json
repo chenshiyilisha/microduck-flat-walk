@@ -1,0 +1,22 @@
+{
+  "schema": "md-auto-getup-side-lying-attempt/1",
+  "collected_at_local": "2026-12-17T21:27:00+08:00",
+  "board": "192.168.50.216",
+  "authorization": "用户21:21'先做真机'+选'就现在从侧躺试'(确认现场有人扶、愿担摔机风险)→下发 autonomous on 触发 autod 自动起立链路",
+  "tool": "evidence/_ssh_helper/md_rpc_probe.py (上传板 /tmp, robot.autonomous 写方法=B补丁)",
+  "sequence_and_result": [
+    "1) 只读 robot.mode -> {mode:walk} (无 autonomous 字段=false, v60 absent-while-off)",
+    "2) 只读 robot.state -> -32601 unknown method (板上老基线 state 读取方法名不同,不影响写开关)",
+    "3) 写 robot.autonomous{active:true} -> {accepted:true}; robot.mode 回读 -> {autonomous:true, mode:walk} 开关成功打开",
+    "4) autod 检测开关翻转 -> 'autonomous — the duck is on its own' abilities ground_pick:true sit_stand:true head_alpha:false",
+    "5) autod 执行 stand_up(): 'standing up — no pad needed (robot.enable)'",
+    "6) robotd 拒绝 robot.enable: reason='不能进入保持：尚未完成回 HOME，或正在卸力 / 关机；请回 HOME、扶正后重新按键' (即 R17/home_start_guard 门)",
+    "7) autod 未强推,退回 state=Chill, 日志 'the policy is not driving — waiting (Start on the pad turns it on) policy=held'",
+    "8) monitor 连续帧 held/FALLEN/g[-0.85 -0.52 -0.02] 不变 -> 姿态零变化,未摔机,零物理动作"
+  ],
+  "physical_state_unchanged": {"policy": "held", "fallen": true, "limp": true, "gravity": [-0.85, -0.52, -0.02], "intent": 0, "torque": 0, "HOME": 0},
+  "switch_state_after": "robot.autonomous = true (ON, autod autonomous 待命)。用户选'继续研究自动站立',暂不复位。",
+  "key_finding": "自动起立链路在本机是完整的(开关->autod stand_up->robot.enable),但 robotd 的 R17/home_start_guard 在侧躺/卸力态硬性拒绝 enable。这不是能力缺失也不是 autod bug,是防摔安全门按设计工作:'尚未完成回 HOME/正在卸力'。⇒ 从侧躺自动起立被硬件级拦截,必须先摆正回 HOME 才能交 policy。",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "verdict": "AUTO_GETUP_CHAIN_COMPLETE_BUT_R17_GUARD_REFUSES_ENABLE_FROM_SIDE_LYING_NO_PHYSICAL_ACTION_NO_FALL"
+}
