@@ -1,0 +1,20 @@
+{
+  "id": "headneck-rezero-verify-pass-20261217",
+  "captured_at_local": "2026-12-17T22:21-22:22+08:00",
+  "user_authorization": "现场扶机init上力验证 (AskUserQuestion 推荐项)",
+  "pre_init": {"id30_raw": 2048, "id31_raw": 2048, "guard": "tilt5.72 err116.76 ready=False torque=False", "policy": "held"},
+  "init_result": "accepted",
+  "head_lift_trace": [
+    {"t": 1, "id30_raw": 2179, "id30_deg": 11.5, "id31_raw": 2182, "id31_deg": 11.8, "err": 57.1, "ready": false},
+    {"t": 2, "id30_raw": 2217, "id30_deg": 14.8, "id31_raw": 2288, "id31_deg": 21.1, "err": 7.9, "ready": false},
+    {"t": 3, "id30_raw": 2256, "id30_deg": 18.3, "id31_raw": 2288, "id31_deg": 21.1, "err": 7.0, "ready": false},
+    {"t": 4, "id30_raw": 2256, "id30_deg": 18.3, "id31_raw": 2288, "id31_deg": 21.1, "err": 4.4, "ready": false},
+    {"t": 5, "id30_raw": 2268, "id30_deg": 19.3, "id31_raw": 2288, "id31_deg": 21.1, "err": 3.53, "ready": true},
+    {"t": 6, "id30_raw": 2268, "id30_deg": 19.3, "id31_raw": 2288, "id31_deg": 21.1, "err": 3.53, "ready": true}
+  ],
+  "verdict": "HEAD_LIFT_FIXED — head/neck smoothly drove from 0deg (raw2048) to ~+20deg (id30 2268/+19.3, id31 2288/+21.1), matching contract HOME +20deg; no slip/stuck. mje converged 116.76->3.53deg, ready=True. Pose upright g[+0.08,+0.05,-1.00] ok held, torque on. The 'head won't lift' root cause = disordered head/neck zero (offset 878/1678) -> wrong goal; 0x0B re-zero fixed it.",
+  "implication": "Baseline now clean. The earlier getup/walk stall at gz~-0.56 may have been downstream of this head baseline error (policy observed wrong head posture -> couldn't hold upright). Retest getup (robot.do stand_test) and walk (init->enable->move) now warranted on-site.",
+  "persistence_note": "0x0B EEPROM durability not yet power-cycle verified (do 10s power-off then re-read offset). This verify is post-restart (robotd restarted after rezero), so it survived at least a daemon restart.",
+  "safety": "init only (torque-on/HOME ramp), no move/getup intent this turn. On-site holder present. Battery ~7.3V.",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
