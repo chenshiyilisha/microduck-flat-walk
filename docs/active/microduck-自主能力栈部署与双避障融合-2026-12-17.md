@@ -7,7 +7,7 @@
 | 项 | 初判 | 一手查证后 | 本轮动作 |
 |---|---|---|---|
 | ① 自主决策 autod | 已 staged 未 enable | 可安全 enable（board 模式 idle） | **已 enable**（active/enabled，日志 idle，零物理动作） |
-| ② updaterd | 被故意禁用 | 11-30 已做过解锁，可逆 | **已解锁**（flag+start，sock 起）；stand 槽官方本就 none |
+| ② updaterd | 被故意禁用 | 11-30 已做过解锁，可逆 | **按需解锁可用，但非持久化**：21:02 解锁→21:17 回归 inactive（`/run` tmpfs 清 flag，Condition 门拒绝）→21:18 重解锁 T+12 仍 active；stand 槽官方本就 none |
 | ③ 起身 policy | "未部署，需部署 ONNX" | **翻案**：起身是 walk policy 内建能力，已在板 | 不需部署；缺的只是 autonomous 开关（物理拍板） |
 | ④ 双避障（视觉+ToF） | "新工程，要从头写" | 传感器在（ToF 75帧有效）、视觉帧在，但融合链未接；判据 12-13 已有 | **新建运行时融合原型** + 真实帧实操 + 接门禁；不改 autod 固件 |
 
@@ -32,9 +32,11 @@
 - `touch /run/microduck-explicit-official-recovery` → `systemctl start updaterd` → `/run/updaterd.sock` 起。
 - `robotctl policy reset stand` → rc=0 "stand is back to this robot's own policy"。
 - **但** `policy list` 显示 stand 槽 = `(none)`——这台 fanhao 机器的官方 stand 槽本就为空，reset 没有也无需造出 policy。起身执行器实际是 `sitstand`（local policy）+ `roller_stand`（one-shot 5s standup）+ `walk`（velstand 含倒地恢复），都已配置。
-- updaterd 原是镜像故意手动（`ConditionPathExists` 硬锁，11-14/11-18/11-30 记忆均证实），11-30 做过同样解锁——是可逆的已知操作，非禁区。
-- 回滚：`rm /run/microduck-explicit-official-recovery && systemctl stop updaterd`。
-- 证据 `updaterd-unlock-verdict-20261217.json`。
+- updaterd 原是镜像故意手动（drop-in `/etc/systemd/system/updaterd.service.d/zzzz-r17-manual.conf` 的 `ConditionPathExists=/run/microduck-explicit-official-recovery` 硬锁，11-14/11-18/11-30 记忆均证实），11-30 做过同样解锁——是可逆的已知操作，非禁区。
+- **21:17 回归与一手订正**：最终快照发现 `updaterd=inactive`、flag 与 sock 均 absent、`ConditionResult=no`、当前/上一 boot 的 journal 均无 entries。根因：`/run` 是 tmpfs，21:02 的 flag 在系统状态变化后被清 → 条件门 `ConditionResult=no`（表示**条件不满足**，非“无条件”）拒绝启动；`UnitFileState=disabled` 使其不自恢复。这是 R17 手动安全门的**预期设计**，不是 updaterd 故障（二进制/配置完好）。
+- **21:18 重解锁并双复查**：`touch flag` + `start` → T+2 active、sock `srw-rw---- root:robot`；T+12 仍 active、`ConditionResult=yes`、journal 有完整启动日志（`nothing to recover`、`auto_apply=Off`）。全程零 intent/torque/HOME/零位写。
+- 回滚：`rm /run/microduck-explicit-official-recovery && systemctl stop updaterd`；**每次重启后需按需重做**（flag 不持久）。
+- 证据 `updaterd-unlock-verdict-20261217.json`（21:02 瞬时快照，已被部分 supersede）+ `updaterd-unlock-regression-20261217.json`（21:19 订正，以此为准）。
 
 ## 4. 部署③ 起身 policy —— 翻案：已在板，不需部署
 

@@ -1,0 +1,27 @@
+{
+  "schema": "md-updaterd-unlock-standslot-verdict/1",
+  "collected_at_local": "2026-12-17T21:03:00+08:00",
+  "board": "192.168.50.216",
+  "authorization": "用户全选部署范围含'解锁updaterd+恢复stand槽'",
+  "unlock_flag": "/run/microduck-explicit-official-recovery (created, reversible by rm)",
+  "updaterd_active": "active",
+  "updaterd_sock": true,
+  "policy_reset_stand": "rc=0 stand is back to this robot's own policy",
+  "stand_slot_after": "none — this fanhao robot ships the stand slot EMPTY by design; reset did not fabricate a policy",
+  "getup_executors_present": {
+    "sitstand": "local policy.onnx (1c94934c...)",
+    "roller_stand": "one-shot 5s standup policy.onnx",
+    "walk": "local policy.onnx"
+  },
+  "physical_state_unchanged": {"limp": true, "fallen": true, "policy": "held", "hz": 49.97, "errors": 0},
+  "rollback": "rm /run/microduck-explicit-official-recovery && systemctl stop updaterd — returns to image default (disabled)",
+  "verdict": "UPDATERD_UNLOCKED_STAND_SLOT_IS_OFFICIALLY_NONE_GETUP_VIA_SITSTAND_ROLLERSTAND",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "superseded_partial": {
+    "field": "updaterd_active",
+    "captured": "21:02 systemctl start 后 2s 的瞬时快照 active",
+    "regression": "21:17 复查 inactive / flag absent / ConditionResult=no（/run tmpfs 条件门，R17 设计）",
+    "followup_evidence": "updaterd-unlock-regression-20261217.json",
+    "effective_verdict": "UPDATERD_DEMAND_UNLOCK_WORKS_BUT_NOT_PERSISTENT"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "md-updaterd-unlock-regression/1",
+  "collected_at_local": "2026-12-17T21:19:00+08:00",
+  "board": "192.168.50.216",
+  "authorization": "沿用用户全选部署范围中'解锁updaterd+恢复stand槽'的同一授权；本条为软件状态重做，零物理动作",
+  "regression_observed": {
+    "time_local": "2026-12-17T21:17:35+08:00",
+    "updaterd": "inactive",
+    "recovery_flag": "absent",
+    "updaterd_sock": "absent",
+    "systemctl_show": {
+      "Result": "success",
+      "ExecMainCode": "0",
+      "ExecMainStatus": "0",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "UnitFileState": "disabled",
+      "ConditionResult": "no"
+    },
+    "journal_current_boot": "No entries",
+    "journal_previous_boot": "No entries",
+    "boot_id": "d6a73698-c34d-4e74-b1e1-a29ebf5d91e3",
+    "boot_since_local": "2026-12-17T21:00:15+08:00",
+    "uptime_s_local": "2026-12-17T21:13:51+08:00"
+  },
+  "root_cause": {
+    "dropin": "/etc/systemd/system/updaterd.service.d/zzzz-r17-manual.conf",
+    "condition": "ConditionPathExists=/run/microduck-explicit-official-recovery",
+    "mechanism": "/run 是 tmpfs；flag 在系统状态变化/重启后被清，drop-in 条件不满足 => ConditionResult=no => 条件门拒绝启动；UnitFileState=disabled 使其不自恢复。这是 R17 手动安全门的预期设计，不是 updaterd 故障。二进制与配置均完好。",
+    "self_correction": "此前把 ConditionResult=no 误读为'无条件需评估'。一手确证 drop-in 存在：ConditionResult=yes 出现在 flag 重建且服务 active 之后；no 表示条件不满足。文档原'ConditionPathExists 硬锁'说法正确，保留。"
+  },
+  "re_unlock_executed": {
+    "method": "口令经 askpass -> stdin -> 远端 read -r PW -> 每条 sudo -S -p '' 单独提权；口令不落 argv/log",
+    "flag_created": true,
+    "systemctl_start": "START_OK",
+    "t_plus_2s": {"is_active": "active", "sock": "srw-rw---- 1 root robot /run/updaterd.sock"},
+    "t_plus_12s": {
+      "is_active": "active",
+      "ActiveState": "active",
+      "SubState": "running",
+      "Result": "success",
+      "ConditionResult": "yes",
+      "sock": "srw-rw---- 1 root robot /run/updaterd.sock",
+      "flag": "-rw-r--r-- 1 root root /run/microduck-explicit-official-recovery"
+    },
+    "journal_start_lines": [
+      "Starting updaterd.service - Robot update daemon...",
+      "Started updaterd.service - Robot update daemon.",
+      "starting service=\"updaterd\" build=0.15.1 (rev 1fa84386f07884e27866411bc1ba166977bced95)",
+      "robotd socket path=/run/robotd.sock",
+      "nothing to recover",
+      "periodic update checks enabled interval_secs=21600 auto_apply=Off",
+      "serving update IPC path=/run/updaterd.sock mode=\"660\" owner_uid=0 allow_uids=[987, 986]"
+    ]
+  },
+  "physical_state_unchanged": {"intent": 0, "torque": 0, "HOME": 0, "zero_calibration": 0},
+  "rollback": "rm /run/microduck-explicit-official-recovery && systemctl stop updaterd — 回到镜像默认（disabled + 条件门拒绝）",
+  "verdict": "UPDATERD_DEMAND_UNLOCK_WORKS_BUT_NOT_PERSISTENT_R17_FLAG_GATE_RECHECK_AFTER_EVERY_BOOT",
+  "correction_to_prior_evidence": "updaterd-unlock-verdict-20261217.json 中的 updaterd_active=active 是 21:02 起后 2s 的瞬时快照，不能表述为稳定解锁；以本证据为准。",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
