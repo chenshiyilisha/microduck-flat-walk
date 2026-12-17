@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-17T15:36:53",
+  "created": "2026-12-17T16:20:20",
   "verdict": "ARTIFACT_LINEAGE_OK",
   "purpose": "取 EasyDuck 一等工件范式补本项目血缘短板：XL330 工件禁当本鸭飞特 HD1910 验证",
   "reference_manifest": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\.upstream\\jlckfb-easyduck-20261216\\models\\manifest.json",
@@ -239,12 +239,12 @@
       {
         "name": "XL330负工件在册",
         "status": "PASS",
-        "detail": "{'XL330/Dynamixel', '飞特 HD-1910-C001'}"
+        "detail": "{'飞特 HD-1910-C001', 'XL330/Dynamixel'}"
       },
       {
         "name": "HD1910本鸭工件在册",
         "status": "PASS",
-        "detail": "{'XL330/Dynamixel', '飞特 HD-1910-C001'}"
+        "detail": "{'飞特 HD-1910-C001', 'XL330/Dynamixel'}"
       }
     ],
     "n_pass": 17,

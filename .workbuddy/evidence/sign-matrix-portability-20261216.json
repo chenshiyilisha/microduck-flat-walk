@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-17T15:36:56",
+  "created": "2026-12-17T16:20:22",
   "verdict": "SIGN_MATRIX_SCHEMA_BORROWABLE_VALUES_NOT_PORTABLE",
   "purpose": "按昨晚研究方式深入取长补短：EasyDuck 方向适配矩阵能借schema不能借符号数值",
   "layers": {
