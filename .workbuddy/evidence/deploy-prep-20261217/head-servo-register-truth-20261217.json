@@ -1,0 +1,27 @@
+{
+  "id": "head-servo-register-truth-20261217",
+  "captured_at_local": "2026-12-17T22:14-22:16+08:00",
+  "user_request": "给30号舵机校准位往前加20度 -> clarified to 物理把头往前扳20度",
+  "method": "stop robotd (Restart=always 2s, atomic stop->read->start window) then direct serial read of servo registers REG_POS(56)/REG_GOAL(42)/REG_OFFSET(31)/REG_TORQUE(40) via md_rezero_0x0b core; busStatus is NOT reliable for head (showed raw 2310 while servo pos is 1910-1989)",
+  "truth": {
+    "id30_neck_pitch": {"pos_raw": 1989, "pos_deg": -5.2, "goal_raw": 2276, "goal_deg": 20.0, "offset_raw": 878, "torque": 0},
+    "id31_head_pitch": {"pos_raw": 2013, "pos_deg": -3.1, "goal_raw": 2276, "goal_deg": 20.0, "offset_raw": 1678, "torque": 0},
+    "first_read_id30": {"pos_raw": 1910, "offset": 878},
+    "reread_stable": true
+  },
+  "direction_convention": "board direction=+1 (flipped from -1 on 12-16 B2); raw = zero_raw(2048) + dir*angle/360*4096 => angle=(raw-2048)*360/4096. head-up=+20deg=raw2276. head-down(forward)=raw DECREASE. 20deg=228 steps.",
+  "critical_findings": [
+    "1. busStatus reported id30 raw=2310 (+23deg) but DIRECT servo read shows pos_raw=1910-1989 (-12..-5deg) with torque=0 — busStatus head position is NOT the physical servo position (stale/held target). Cannot trust busStatus for head baseline.",
+    "2. goal stays 2276 (+20deg head-up) in BOTH servos but torque=0, so head physically droops to ~-5deg. On torque-on it should pull to +20 but user reports it won't lift -> mechanical resistance / horn slip (matches user's 'servo30 40deg back').",
+    "3. offset_raw is 878 (neck) / 1678 (head), NOT the ~0 expected after a proper 0x0B re-zero. Two non-default offsets = historical zero-point disorder, likely root of head baseline error.",
+    "4. robotd Restart=always RestartUSec=2s — any serial probe while it runs corrupts its bus (saw 'Sync Read checksum error, missing IDs 24/32/33'); exclusive read requires atomic stop->read->start window."
+  ],
+  "why_NO_BLIND_APPLY": "The planned 'pitch forward 20deg' computed target from the WRONG baseline. Script dry-run used卸力 pos=1910 -> target=1682 (-32deg) using direction math, but the meaningful baseline is the goal/head-up pose 2276 -> target 2048 (0deg). Applying the dry-run target would drive head to -32deg (over-down). Also offset disorder means a goal move may not even reach target (mechanical slip). Need to resolve baseline/offset first.",
+  "next_options": [
+    "A. Re-zero id30/31 with 0x0B at the correct physical pose (head physically摆正 to +20deg upright) -> clears offset 878/1678 to 0, restores clean baseline. Requires on-site holding the head at target while re-zero.",
+    "B. First just torque-on id30/31 and observe whether head actually reaches goal 2276 (+20deg) — direct test of 'won't lift' mechanical slip vs software.",
+    "C. If user still wants pure physical forward-20, define baseline explicitly: from +20deg head-up goal 2276 -> target 2048 (0deg), NOT from drooped -12deg pos."
+  ],
+  "safety": "No config/offset/goal written this turn. robotd stopped only in atomic read window then restarted (active, healthy). Earlier live serial probe caused one transient bus checksum error that self-recovered. No physical head motion applied. Battery ~7.3V.",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
