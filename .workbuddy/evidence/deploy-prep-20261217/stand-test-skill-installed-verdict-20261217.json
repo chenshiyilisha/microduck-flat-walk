@@ -1,0 +1,41 @@
+{
+  "id": "stand-test-skill-installed-verdict-20261217",
+  "captured_utc": "2026-12-17T13:47:00Z",
+  "trigger": "用户'1 2都做' — 上传网络+备份配置,再完整写配置+重启验证",
+  "verdict": "STAND_TEST_SKILL_INSTALLED_AND_LOADED_PHYSICAL_GETUP_STILL_BLOCKED",
+  "what_was_done": {
+    "backup": "/etc/robot/feetech-ft5/robotd.toml.bak-standtest-20261217 (2338 bytes, never overwritten)",
+    "onnx_uploaded": "/opt/robot/feetech-ft5-r5/stand/policy.onnx",
+    "onnx_sha256": "a481d9f211f31d9476ab1a319fe362a21ef0879d9fa59442a122845af598268c",
+    "config_entry": {
+      "name": "stand_test",
+      "path": "/opt/robot/feetech-ft5-r5/stand/policy.onnx",
+      "duration": 5.0,
+      "chain": false,
+      "command": [0.0, 0.0, 0.0],
+      "unwind": [0.0, 0.0, 0.0],
+      "unwind_s": 0.5,
+      "params": {"action_scale": 1.0}
+    },
+    "toml_syntax_validated": true,
+    "robotd_restarted": true
+  },
+  "post_restart_verification": {
+    "all_services_active": ["robotd", "autod", "updaterd", "tofd", "padd"],
+    "robotd_health": "healthy, 50.7Hz, 0 missed, bus ok, imu ready, battery 7.80V(75%)",
+    "skill_loaded": "robotctl policy list 显示 stand_test 5s -> /opt/robot/feetech-ft5-r5/stand/policy.onnx",
+    "skills_count": "config 5 from config (was 4: roulade/kick_left/kick_right/roller_stand)",
+    "walk_slot_unchanged": true,
+    "autonomous": "off (robot.mode=walk)",
+    "pose": "held/FALLEN g[-0.85 -0.52 -0.02], req/app all zero, miss=0 — ZERO physical change, no fall"
+  },
+  "gap_closed": "此前 robot.do{stand_test} 返回'LB起身模型未加载'的根因(本机缺stand_test技能)已修复:网络同源+技能已加载验证",
+  "still_blocked": {
+    "physical_getup": "未发 robot.do{stand_test};起身是物理动作,需现场扶机+目测确认+独立拍板",
+    "params_untuned": "duration=5.0/unwind_s=0.5 是工程估算值,官方测试值0.12;侧躺83°与仰躺覆盖需现场实测重调",
+    "deadman": "手柄 none paired",
+    "pose": "鸭子仍真侧躺,未摆位"
+  },
+  "rollback": "PASS=$(askpass); sudo -S cp /etc/robot/feetech-ft5/robotd.toml.bak-standtest-20261217 /etc/robot/feetech-ft5/robotd.toml && sudo -S systemctl restart robotd; 并删除 /opt/robot/feetech-ft5-r5/stand/policy.onnx",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
