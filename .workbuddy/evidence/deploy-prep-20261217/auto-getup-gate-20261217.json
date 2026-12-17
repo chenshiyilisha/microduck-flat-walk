@@ -1,0 +1,47 @@
+{
+  "schema": "md-auto-getup-gate/1",
+  "collected_at_local": "2026-12-17T21:24:00+08:00",
+  "board": "192.168.50.216",
+  "user_intent": "用户21:21'先做真机,训练明天做'→选'自动起立,把能部署的都部署上'",
+  "authorization_note": "用户明确授权自动起立。本轮全程只读体检+证据固化,未发任何 intent/torque/HOME/enable/autonomous 写,零物理动作。",
+  "training_state": "训练未启动。GPU 0MiB/0%,无 train/watch 进程。仅跑只读进度判据 PILOT_IN_PROGRESS_NOT_READY(4/7)。#313/#520 留明天。",
+  "live_health": {
+    "healthy": true,
+    "loop_hz": "50.0/50.0",
+    "bus": "ok",
+    "imu": "ready",
+    "battery": "7.96V (85%) — 较21:00前7.355V上升,电池已充/换",
+    "services": "robotd/autod/updaterd/tofd/padd/mediad/btd/configd 全active"
+  },
+  "live_pose": {
+    "policy": "held",
+    "limp": true,
+    "fallen": true,
+    "gravity": [-0.85, -0.52, -0.02],
+    "deadman": true,
+    "gravity_z_near_zero": "gz≈-0.02 → 重力轴近水平 → 横躺",
+    "monitor_stable": "连续25+帧 g 恒定,非抖动"
+  },
+  "imu_calibration_check": {
+    "imu_mount_verified": true,
+    "imu_mount_quat": [0.617113308, -0.595202723, 0.331710076, -0.393539463],
+    "verdict": "当前 quat 与 12-01 修正后的正确值逐位一致 ⇒ IMU 配准未坏 ⇒ gz≈0 是【真实侧躺】,不是12-01那类'照片直立但传感器判侧躺'的误判"
+  },
+  "camera_crosscheck": {
+    "frame": "1280x720 UYVY rotate90 抓帧成功",
+    "y_mean": 1.03,
+    "y_max": 30,
+    "verdict": "近全黑,躺倒姿态相机看不到前方,无法用板载相机自证姿态(与12-01一致)"
+  },
+  "autod_getup_chain_source": {
+    "source": "evidence/autod-switchsource-20261217/ws-main/autod/src/{getup.rs,main.rs}",
+    "getup_watchdog_start_gate": "main.rs:999 `Recovery::Idle if state.fallen && standing(&state.policy)` — policy 必须先 standing,看门狗才启动",
+    "getup.rs_precondition": "文件头:'From a robot seen down with the policy driving' — 前提 policy 已接管",
+    "auto_stand_trigger": "main.rs:765 switched_on() → stand_up() (:722, 发 robot.enable{on:true}) → policy 接管 → fallen 后 getup 看门狗 cut→settle→re-enable 重试(Timing 5s/2s/1s)",
+    "autod_log": "停在 'the duck on its own is off — idle',等 autonomous 开关;board 模式 autonomous=false"
+  },
+  "blocker": "自动起立的唯一触发=开 autonomous 开关→enable→policy接管。当前 policy=held 未接管,且真实侧躺(gz≈0,IMU正确)。官方 enable 仅支持从坐姿/正立起,速查卡明令禁止从歪姿硬拉(摔机)。⇒ 先现场摆成正立/坐姿,再开开关才能安全自动起立。AI远程无人扶机,不能替用户摆位。",
+  "deployed_inventory": "自动起立相关能力已全部署:autod getup看门狗(编译进板)+velstand倒地恢复(manifest已确认)+autod enable(active/idle)+updaterd(21:18重解锁active)。'能部署的'软件项无遗漏;双避障融合是软件判决原型(未接autod obstacle.rs固件,需单独拍板重编刷机)。",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "verdict": "AUTO_GETUP_CAPABILITY_DEPLOYED_BUT_GATED_BY_REAL_SIDE_LYING_NEEDS_HUMAN_GROUND_POSITION_FIRST"
+}
