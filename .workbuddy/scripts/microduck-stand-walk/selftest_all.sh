@@ -3746,15 +3746,17 @@ else
 fi
 rm -f "$HERE"/_selftest_gp.log "$HERE"/_gp_judge.json "$HERE"/_gp_console.log
 
-echo "===== 4.175 A6 robot.state 硬门方法学复核判据（20自检 + 真判1 = 21）====="
+echo "===== 4.175 A6 robot.state 硬门方法学复核判据（21自检 + 真判1 = 22）====="
 A6="$HERE/../microduck-stable-motion/md_a6_subscribe_contract_judge.py"
 # 2026-12-17 攻A6硬门：autod 走 robot.subscribe 流(板证PRESENT)，不调用 robot.state(板证ABSENT)；
 # 原硬门把两者混为一谈。判据坐实前提错配，字段齐全度仍 UNVERIFIED（不假绿不翻PASS）。
 # 12-17 修复：真实帧三种形态别名识别（state.*/params.*/monitor 顶层），现场抓帧不误判；
 #             自检 17→20（+原始通知帧/ monitor顶层帧/历史真帧不误列 3 条真帧回归）。
+# 12-17 19:1x 真机抓帧(71帧)证实第4种形态=形态B嵌套变体 params.safety.*/params.move.*：
+#             补别名+真帧回归 selftest 20→21；重判真帧 missing 8→5(仅v60+真缺)。
 "$PY" -u "$A6" --selftest > "$HERE/_selftest_a6.log" 2>&1; a6_self_rc=$?
 "$PY" -u "$A6" --out "$HERE/_a6_judge.json" > "$HERE/_a6_console.log" 2>&1; a6_audit_rc=$?
-if [ "$a6_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 20/20 ALL_PASS' "$HERE/_selftest_a6.log" || \
+if [ "$a6_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 21/21 ALL_PASS' "$HERE/_selftest_a6.log" || \
    [ "$a6_audit_rc" -ne 0 ] || \
    ! grep -q '"verdict": "A6_PREMISE_MISMATCH_UNVERIFIED"' "$HERE/_a6_judge.json" || \
    ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_a6_judge.json"; then
@@ -3762,7 +3764,7 @@ if [ "$a6_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 20/20 ALL_PASS' "$HERE/_selfte
   cat "$HERE/_selftest_a6.log" "$HERE/_a6_console.log" 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 22))
 fi
 rm -f "$HERE"/_selftest_a6.log "$HERE"/_a6_judge.json "$HERE"/_a6_console.log
 
