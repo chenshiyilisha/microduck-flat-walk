@@ -1,0 +1,17 @@
+{
+  "id": "walk-attempt-enable-collapse-20261217",
+  "captured_at_local": "2026-12-17T22:00-22:03+08:00",
+  "user_intent": "我手动扶正了，走几步试试",
+  "sequence": [
+    {"step": "pre-check", "result": "user manually righted; pose g[-0.06,-0.02,-1.00] gz=-1 upright, ok, stable 8 frames; policy=held/limp; pad none paired"},
+    {"step": "robot.init", "result": "accepted; homing->held; pose stayed g[-0.06,-0.02,-1.00] ok, no jump. Torque-on/HOME ramp OK, no fall."},
+    {"step": "robot.enable{on:true}", "result": "accepted 'enabled — driving'; policy=walk. BUT within 1s pose jumped gz -1.00 -> +0.78,+0.46,-0.38 then settled gz~-0.55~-0.57 (same ~56deg plateau as getup net)."},
+    {"step": "hold at walk", "result": "walk policy could NOT hold upright. gz oscillated fallen true/false (~-0.55 ok vs -0.07/+0.49 fallen) every ~1s = repeated topple/struggle loop. Battery dropped 7.65V->7.33V (46%)."},
+    {"step": "move", "result": "NOT SENT — robot already FALLEN, sending velocity in fallen state is pointless/risky. User's 'walk a few steps' could not even start."},
+    {"step": "robot.enable{off} + stop", "result": "accepted 'disabled — returning to the home pose'; robot returned to upright HOME g[-0.01,-0.02,-1.00] ok, held, stable. Safe recovery."}
+  ],
+  "root_cause_link": "walk policy (velstand) and getup net (stand/policy.onnx) BOTH converge to the same gz~-0.56 plateau and cannot hold upright. Combined with user's 'head won't lift' observation and the 12-16 change B2 (head/neck id30/31 direction -1 -> +1) plus B1 (0x0B re-zero), this strongly points to a head-neck direction/zero mismatch vs the policy's training joint baseline: policy observes head posture with wrong sign/reference, so it cannot compute the correction to stand upright. NOTE: this is a well-supported HYPOTHESIS, not yet proven — needs a read-only joint-baseline diff (board rad vs contract default_joint_pos for neck/head) to confirm.",
+  "safety": "No crash. enable_off returned robot upright. battery 7.33V low-ish (46%) — recharge advised before further trials. autonomous off throughout. init/enable/move/stop all via RPC; no pad needed.",
+  "next": "1) prove/disprove head-neck baseline mismatch via read-only joint diff; 2) if confirmed, the fix is a config/sign correction (reversible, but physical-motion implications need signoff); 3) B plan (find/train side+prone getup policy) still open; 4) recharge battery.",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
