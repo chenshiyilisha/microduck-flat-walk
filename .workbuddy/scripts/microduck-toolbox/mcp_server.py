@@ -106,23 +106,31 @@ def call_tool(name: str, args: dict) -> dict:
     if name == "toolbox_find":
         # 与 md_toolbox.find_tools 保持同一语义：空格/逗号分词 AND（2026-12-14 修）。
         # 内联而非 import，保持 MCP 单文件只读、无外部依赖；selftest 有 CLI/MCP 一致性对照。
+        # 2026-12-17 补：同时检索 reference_tools（借鉴/参考判据，不进139门禁），标注 reference。
         kw = (args.get("kw") or args.get("query") or "").strip().lower()
         words = [w for w in kw.replace(",", " ").replace("，", " ").split() if w]
         hits = []
         if words:
-            for t in reg["tools"]:
+            pool = [(t, "") for t in reg["tools"]]
+            pool += [(t, " [reference/非门禁]") for t in reg.get("reference_tools", [])]
+            for t, tag in pool:
                 blob = " ".join([t["id"], t["name"], " ".join(t.get("triggers", []))]).lower()
                 if kw in blob or all(w in blob for w in words):
-                    hits.append(t)
-        text = "\n".join("%s | %s" % (t["id"], t["name"]) for t in hits) or "NO_MATCH"
+                    hits.append((t, tag))
+        text = "\n".join("%s | %s%s" % (t["id"], t["name"], tag) for t, tag in hits) or "NO_MATCH"
         return {"content": [{"type": "text", "text": text}]}
     if name == "toolbox_describe":
         tid = args.get("id") or ""
         t = next((x for x in reg["tools"] if x["id"] == tid), None)
+        tag = ""
+        if not t:
+            t = next((x for x in reg.get("reference_tools", []) if x["id"] == tid), None)
+            if t:
+                tag = " [reference/非门禁]"
         if not t:
             return {"content": [{"type": "text", "text": "NOT_FOUND %s" % tid}], "isError": True}
         text = "\n".join([
-            "[%s] %s" % (t["id"], t["name"]),
+            "[%s] %s%s" % (t["id"], t["name"], tag),
             "access : %s" % t["access"],
             "cmd    : %s" % t["cmd"],
             "evidence: %s" % t.get("evidence", "-"),
@@ -267,6 +275,26 @@ def selftest() -> int:
         not fetch_ev["result"].get("isError"))
     add("describe_unknown_is_error", dispatch({"method": "tools/call", "id": 5,
         "params": {"name": "toolbox_describe", "arguments": {"id": "no_such"}}})["result"].get("isError") is True)
+    # 2026-12-17：reference_tools（借鉴/参考判据，不进139门禁）MCP 也可检索 + 负对照
+    reg = load_registry()
+    add("mcp_has_8_reference_tools", len(reg.get("reference_tools", [])) == 8)
+    add("mcp_ref_not_in_gate", not any(
+        t["id"] in {x["id"] for x in reg.get("reference_tools", [])}
+        for t in reg["tools"]))
+    add("mcp_find_ref_command_lease", "mozi-command-lease" in dispatch({"method": "tools/call", "id": 40,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "命令租约"}}})["result"]["content"][0]["text"])
+    add("mcp_find_ref_direction_table", "mozi-direction-table-fault" in dispatch({"method": "tools/call", "id": 41,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "方向表 防呆"}}})["result"]["content"][0]["text"])
+    add("mcp_find_ref_obs_layers", "rhoban-observation-layers" in dispatch({"method": "tools/call", "id": 42,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "三层观测"}}})["result"]["content"][0]["text"])
+    add("mcp_find_ref_verdict_e2e", "verdict-chain-e2e-rehearsal" in dispatch({"method": "tools/call", "id": 43,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "判决链 演练"}}})["result"]["content"][0]["text"])
+    ref_desc = dispatch({"method": "tools/call", "id": 44,
+        "params": {"name": "toolbox_describe", "arguments": {"id": "mozi-golden-onnx"}}})
+    add("mcp_describe_ref", "mozi-golden-onnx" in ref_desc["result"]["content"][0]["text"] and
+        not ref_desc["result"].get("isError"))
+    add("mcp_ref_find_tagged", "[reference/非门禁]" in dispatch({"method": "tools/call", "id": 45,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "三层观测"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

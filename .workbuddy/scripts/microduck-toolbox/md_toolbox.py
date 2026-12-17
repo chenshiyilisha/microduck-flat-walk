@@ -32,11 +32,22 @@ def load_registry(path: Path = REGISTRY) -> dict:
     return data
 
 
-def find_tools(reg: dict, kw: str) -> list[dict]:
+def _tool_blob(t: dict) -> str:
+    return " ".join([
+        t["id"], t["dir"], t["name"], " ".join(t.get("triggers", [])),
+        t.get("entry", ""), t.get("note", ""),
+    ]).lower()
+
+
+def find_tools(reg: dict, kw: str, include_reference: bool = False) -> list[dict]:
     """关键词定位：支持空格分词 AND（每个词都命中才算），兼容原整串子串语义。
 
     2026-12-14 修正：原实现把整个 kw 当单一子串，AI 用自然语言多词查询
     （如 '标定 SOP 真人'）必返回 0。改为分词 AND，空格/中文逗号皆可分。
+
+    2026-12-17 补：include_reference=True 时把 reference_tools（借鉴/参考判据，
+    不进 139 门禁口径）也纳入检索，命中项带 tier=reference 标记。默认 False
+    保持原有门禁查询语义/计数不变。
     """
     raw = kw.strip().lower()
     if not raw:
@@ -45,21 +56,31 @@ def find_tools(reg: dict, kw: str) -> list[dict]:
     if not words:
         return []
     hits = []
-    for t in reg["tools"]:
-        blob = " ".join([
-            t["id"], t["dir"], t["name"], " ".join(t.get("triggers", [])),
-            t.get("entry", ""), t.get("note", ""),
-        ]).lower()
+    pools = list(reg["tools"])
+    if include_reference:
+        # 复制并打标，避免污染台账本体
+        pools += [dict(t, tier="reference") for t in reg.get("reference_tools", [])]
+    for t in pools:
+        blob = _tool_blob(t)
         # 整串命中优先（保留原语义），否则要求每个分词都命中
         if raw in blob or all(w in blob for w in words):
             hits.append(t)
     return hits
 
 
+def find_entry(reg: dict, tid: str) -> dict | None:
+    """按 id 查条目：先门禁 tools，再 reference_tools（借鉴/参考判据）。"""
+    hit = next((t for t in reg["tools"] if t["id"] == tid), None)
+    if hit:
+        return hit
+    return next((t for t in reg.get("reference_tools", []) if t["id"] == tid), None)
+
+
 def describe(t: dict, brief: bool = False) -> str:
     """brief=True 省掉 note 长文本（AI 只需 cmd/selftest/evidence），节省 token。"""
+    tier = " [reference/非门禁]" if t.get("tier") == "reference" else ""
     lines = [
-        "[%s] %s" % (t["id"], t["name"]),
+        "[%s] %s%s" % (t["id"], t["name"], tier),
         "  access : %s" % t["access"],
         "  cmd    : %s" % t["cmd"],
         "  selftest: %s" % t.get("selftest", "-"),
@@ -169,6 +190,32 @@ def selftest() -> int:
     add("describe_has_cmd", "cmd" in describe(reg["tools"][0]))
     add("summary_nonempty", bool(summarize(reg)))
 
+    # 2026-12-17：reference_tools（借鉴/参考判据，不进139门禁）可检索 + 负对照
+    add("has_reference_tools_section", len(reg.get("reference_tools", [])) == 8)
+    add("ref_all_tagged_non_gate", all(
+        t.get("tier") == "reference" and t.get("gated") is False
+        for t in reg.get("reference_tools", [])))
+    add("ref_not_in_gate_tools", not any(
+        t["id"] in {x["id"] for x in reg.get("reference_tools", [])}
+        for t in reg["tools"]))
+    add("find_ref_command_lease", any(
+        t["id"] == "mozi-command-lease" for t in find_tools(reg, "命令租约", include_reference=True)))
+    add("find_ref_maturity", any(
+        t["id"] == "mozi-deployment-maturity" for t in find_tools(reg, "成熟度标签", include_reference=True)))
+    add("find_ref_direction_table", any(
+        t["id"] == "mozi-direction-table-fault" for t in find_tools(reg, "方向表 防呆", include_reference=True)))
+    add("find_ref_obs_layers", any(
+        t["id"] == "rhoban-observation-layers" for t in find_tools(reg, "三层观测", include_reference=True)))
+    add("find_ref_reward_curriculum", any(
+        t["id"] == "rhoban-reward-curriculum" for t in find_tools(reg, "reward 阶段课程", include_reference=True)))
+    add("find_ref_verdict_e2e", any(
+        t["id"] == "verdict-chain-e2e-rehearsal" for t in find_tools(reg, "判决链 演练", include_reference=True)))
+    add("ref_hidden_without_flag", not any(
+        t["id"] == "mozi-command-lease" for t in find_tools(reg, "命令租约")))
+    add("describe_ref_has_cmd", "cmd" in describe(dict(reg["reference_tools"][0], tier="reference")))
+    add("describe_ref_tagged", "[reference/非门禁]" in describe(dict(reg["reference_tools"][0], tier="reference")))
+    add("find_entry_ref", (find_entry(reg, "rhoban-observation-layers") or {}).get("id") == "rhoban-observation-layers")
+
     # 负对照：改坏台账必须变红
     bad = copy.deepcopy(reg)
     bad["tools"][0]["access"] = "__bogus__"
@@ -204,18 +251,19 @@ def main(argv=None) -> int:
     reg = load_registry()
 
     if args.find:
-        hits = find_tools(reg, args.find)
+        hits = find_tools(reg, args.find, include_reference=True)
         if args.json:
             print(json.dumps({"query": args.find, "n": len(hits),
                               "tools": [t["id"] for t in hits]}, ensure_ascii=False))
         else:
             print("[find] %s -> %d hit(s)" % (args.find, len(hits)))
             for t in hits:
-                print("  %-22s %s" % (t["id"], t["name"]))
+                tag = " [reference/非门禁]" if t.get("tier") == "reference" else ""
+                print("  %-32s %s%s" % (t["id"], t["name"], tag))
         return 0 if hits else 2
 
     if args.describe:
-        hit = next((t for t in reg["tools"] if t["id"] == args.describe), None)
+        hit = find_entry(reg, args.describe)
         if not hit:
             print("[describe] NOT_FOUND %s" % args.describe)
             return 2

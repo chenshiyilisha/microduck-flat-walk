@@ -1423,8 +1423,10 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+# 2026-12-17 续：reference_tools 分层（8 个后期借工具入 CLI/MCP 检索），CLI selftest 66→79、MCP 45→53。
+# 标题 47 是该门判据预算（非 selftest check 数，本就与 66/45 不同），保持不变以免污染 4595 判据口径。
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 79/79 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 53/53 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
    [ "$tb_list_rc" -ne 0 ] || ! grep -q '139 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"

@@ -3600,5 +3600,199 @@
     "tool_criteria_current": 4419,
     "last_pass": "2026-12-17"
   },
-  "common": {}
+  "common": {},
+  "reference_tools": [
+    {
+      "id": "mozi-command-lease",
+      "name": "命令租约/看门狗判据 (MOZI借鉴)",
+      "tier": "reference",
+      "gated": false,
+      "triggers": [
+        "命令租约",
+        "看门狗续租",
+        "进程活着但没续租",
+        "command lease",
+        "执令租期"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-mozi-borrow",
+      "entry": "md_command_lease_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-mozi-borrow/md_command_lease_judge.py",
+      "selftest": "--selftest  (13/13)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-mozi-borrow/md_command_lease_judge.py --selftest"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/mozi-command-lease-verdict.json",
+      "note": "2026-12-17 MOZI(ZhibanpandaRobot)借鉴。核心=进程活着≠还在正确续租：lease 20ms续/100ms deadline + MCU watchdog 250ms双层独立，fail-closed。正对本次补训守望会话切换后sleep挂起(进程活/tick停)同型坑。GPL-3.0只借思路独立实现。selftest 13/13。"
+    },
+    {
+      "id": "mozi-deployment-maturity",
+      "name": "成熟度标签/角色门控判据 (MOZI借鉴)",
+      "tier": "reference",
+      "gated": false,
+      "triggers": [
+        "成熟度标签",
+        "deployment maturity",
+        "候选态",
+        "sim2sim_ready",
+        "hardware_validated",
+        "能否跳级",
+        "recovery默认拒绝"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-mozi-borrow",
+      "entry": "md_deployment_maturity_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-mozi-borrow/md_deployment_maturity_judge.py",
+      "selftest": "--selftest  (12/12)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-mozi-borrow/md_deployment_maturity_judge.py --selftest"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/mozi-maturity-verdict.json",
+      "note": "2026-12-17 MOZI借鉴。candidate_not_hardware_validated→sim2sim_ready→hardware_validated不跳级 + role矩阵(recovery默认拒绝除非hardware)；UNVERIFIED/裸文件名/空清单不假升级，ship恒NOT_SHIPPABLE。真判当前态=sim2sim_ready/velocity yes/ship NO。GPL-3.0只借思路。selftest 12/12。"
+    },
+    {
+      "id": "mozi-golden-onnx",
+      "name": "golden ONNX加载即验契约 (MOZI借鉴)",
+      "tier": "reference",
+      "gated": false,
+      "triggers": [
+        "golden自检",
+        "golden onnx",
+        "加载即验",
+        "sha256绑字节",
+        "随bundle走",
+        "篡改字节拒绝"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-mozi-borrow",
+      "entry": "md_golden_onnx_contract.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-mozi-borrow/md_golden_onnx_contract.py",
+      "selftest": "--selftest  (12/12)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-mozi-borrow/md_golden_onnx_contract.py --selftest"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/mozi-golden-contract-walk.json",
+      "note": "2026-12-17 MOZI借鉴。借load-time golden ~32样本+tol1e-4+sha256绑字节，补check_onnx_parity缺的'随bundle走+加载即验'。真ONNX闭环验证walk.onnx→GOLDEN_PASS max_err=0、字节加1→GOLDEN_REFUSE sha不符。GPL-3.0只借思路。selftest 12/12。"
+    },
+    {
+      "id": "mozi-direction-table-fault",
+      "name": "方向表防呆/fault白话诊断判据 (MOZI借鉴)",
+      "tier": "reference",
+      "gated": false,
+      "triggers": [
+        "方向表防呆",
+        "fault白话",
+        "torque-off才准改",
+        "无完整表不arm",
+        "故障码白话",
+        "未知码不臆断"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-mozi-borrow",
+      "entry": "md_direction_table_fault_report_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-mozi-borrow/md_direction_table_fault_report_judge.py",
+      "selftest": "--selftest  (12/12)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-mozi-borrow/md_direction_table_fault_report_judge.py --selftest"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/mozi-direction-table-verdict.json",
+      "note": "2026-12-17 MOZI借鉴。方向表全torque-off才准改/无完整表不arm(对头颈装反坑)+fault码→白话(未知码不臆断)。selftest 12/12。修过默认id集漏30的真实bug。GPL-3.0只借思路。注:evidence为可选真判落点,离线自检不依赖其存在。"
+    },
+    {
+      "id": "rhoban-observation-layers",
+      "name": "三层观测判据 (Rhoban借鉴)",
+      "tier": "reference",
+      "gated": false,
+      "triggers": [
+        "三层观测",
+        "observation layers",
+        "策略obs真值",
+        "subscribe原始帧",
+        "仿真site真值",
+        "有无帧"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_observation_layers_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_observation_layers_judge.py",
+      "selftest": "--selftest  (8/8)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_observation_layers_judge.py --selftest"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/observation-layers-verdict.json",
+      "note": "2026-12-17 Rhoban(microban_sim GPL-3.0)借鉴概念、独立实现不抄码。L1策略obs(已有delay/lag)/L2 subscribe原始帧(A6抓帧)/L3仿真site真值，复用A6 FIELD_ALIASES存在性语义；无帧报OBS_LAYERS_NO_FRAME_UNVERIFIED不假判。selftest 8/8。"
+    },
+    {
+      "id": "rhoban-reward-curriculum",
+      "name": "reward阈值阶段课程 (Rhoban适配)",
+      "tier": "reference",
+      "gated": false,
+      "triggers": [
+        "reward阶段课程",
+        "reward_based_staged_curriculum",
+        "按奖励阈值推进阶段",
+        "阶段课程",
+        "课程加难"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-training",
+      "entry": "md_reward_based_staged_curriculum_selftest.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_reward_based_staged_curriculum_selftest.py",
+      "selftest": "(运行即自检 10/10)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_reward_based_staged_curriculum_selftest.py"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/rhoban-reward-curriculum-selftest.json",
+      "note": "2026-12-17 Rhoban(mjlab_microban Apache-2.0保留版权)适配。mdp.py:7936 reward_based_staged_curriculum：状态存env私有属性、按reward阈值推进阶段+set_weights/set_event_params把阈值达标串到加难推扰，NaN归零/防跨级/终止幂等。未接默认cfg不改补训口径。selftest 10/10(抓到并修first_step初始化bug)。"
+    },
+    {
+      "id": "rhoban-threshold-push-curriculum",
+      "name": "阈值达标加难推扰课程样例 (Rhoban适配)",
+      "tier": "reference",
+      "gated": false,
+      "triggers": [
+        "阈值推扰课程",
+        "velocity_threshold_push_curriculum",
+        "clean-walk轻中强",
+        "四阶段课程样例",
+        "下次开训怎么用",
+        "可选课程cfg"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools",
+      "entry": "velocity_threshold_push_curriculum_example.py",
+      "cmd": "$PY -u $ROOT/microduck-software/tools/velocity_threshold_push_curriculum_example.py --selftest",
+      "selftest": "--selftest  (18/18)",
+      "common": {
+        "自检": "$PY -u $ROOT/microduck-software/tools/velocity_threshold_push_curriculum_example.py --selftest"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/rhoban-threshold-push-curriculum-selftest.json",
+      "note": "2026-12-17 Rhoban借鉴第3项。纯新增/不接默认cfg/不碰补训：把reward阈值课程与push_robot event串成4阶段链(clean-walk→轻±0.15→中±0.30→强±0.45),按track_linear_velocity reward均值0.20/0.28/0.34毕业并收紧action_rate权重。显式attach(cfg)才生效、缺前置抛KeyError快失败。stage语义=当前threshold达标→应用当前overrides→stage+=1(易搞反)。selftest 18/18+真mjlab cfg验证非mock。"
+    },
+    {
+      "id": "verdict-chain-e2e-rehearsal",
+      "name": "判决链目录级端到端演练 (防16h训练白跑)",
+      "tier": "reference",
+      "gated": false,
+      "triggers": [
+        "判决链演练",
+        "端到端演练",
+        "六腿齐了能判吗",
+        "16h训练会白跑吗",
+        "链路连通性",
+        "e2e rehearsal"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-training",
+      "entry": "md_verdict_chain_e2e_rehearsal.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_verdict_chain_e2e_rehearsal.py",
+      "selftest": "运行即自检(16场景, exit 0)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-training/md_verdict_chain_e2e_rehearsal.py"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/verdict-chain-e2e-rehearsal.json",
+      "note": "2026-12-17。用tempdir合成六腿合法数据subprocess调真_audit(守望同款CLI调用),16/16 PASS：六腿齐rc=0出TRAINING_LEVER_ACCEPTED/VARIANCE_REDUCED且--out落盘；缺腿/空summary/summary缺/gains不一致5类失败全正确拒绝不假绿。证明判决链六腿齐时能走通、16h补训不会因链路断白跑。合成数据仅链路连通性验证非真实对称性结论。零板/零GPU/零训练。"
+    }
+  ],
+  "reference_note": "reference_tools=2026-12-17及历史借鉴/参考资料判据(8项,MOZI/Rhoban/判决链演练):gitignored不进139门禁tools数组(门禁criteria 4419/四守卫口径不变),但通过md_toolbox.py --find/--describe 与 MCP toolbox_find/describe 同样可检索,每条带 tier=reference/gated=false 标记。设计:知识/借鉴判据可被AI一键定位(省token),但不污染门禁判据计数。"
 }
