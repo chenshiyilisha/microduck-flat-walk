@@ -1,0 +1,40 @@
+{
+  "id": "stand-test-getup-tune9-attempt-20261217",
+  "captured_at_local": "2026-12-17T21:53-21:56+08:00",
+  "user_authorization": "现场目测反馈'差点站起,差一点'→按选项授权:调大duration再触发一次 (AskUserQuestion 21:52)",
+  "change": {
+    "param": "policy.skill[stand_test].duration",
+    "from": 5.0,
+    "to": 9.0,
+    "unwind_s": 0.5,
+    "unchanged": "path/chain/command/unwind/unwind_s/action_scale/all other skills",
+    "script": "md_tune_stand_duration.py (idempotent, precise stand_test match, backup, TOML validate, rollback-on-fail)",
+    "backup": "/etc/robot/feetech-ft5/robotd.toml.bak-standtest-dur9-20261217 (2568 bytes)",
+    "rollback": "cp bak over conf + restart robotd"
+  },
+  "why_duration_tuned": "attempt#1 (dur5) gz reached -0.62 peak but timed out at 5s; on-site visual 'almost stood, just short' -> give more time",
+  "verification_after_restart": "policy list shows stand_test 9s; 5 services active; healthy 50.7Hz 0 missed; autonomous off; pose still fallen",
+  "attempt2_result": {
+    "rpc": "accepted:true",
+    "start_pose": "held/FALLEN g[+0.85,+0.51,-0.15] (attempt#1 fall-back pose, NOT pure side-lying)",
+    "robotd_log": [
+      "21:54:55.918 torque on=true",
+      "21:54:55.955 LB recovery started return_home=true",
+      "21:54:56.279 fallen=false gz=-0.5006",
+      "21:54:56.538 fallen=true gz=-0.4768 (fell back across threshold)",
+      "21:54:56.658 fallen=false gz=-0.5012 (oscillating at threshold)",
+      "21:55:04.959 manual recovery ended (9s) returning HOME finished=true",
+      "21:55:05.318 fallen=true gz=-0.3240"
+    ],
+    "pose_trace": "gz -0.15 -> -0.54 by 13.56s then FLAT at -0.55 for ~8s (13.56-21.26 uptime s) -> timed out -> fell back to -0.19",
+    "verdict": "NO_IMPROVEMENT — duration was NOT the bottleneck. The getup network reaches a steady-state equilibrium at gz~-0.55 (~56deg tilt), hovering right at the fallen threshold -0.5, and cannot drive further to upright (-1) no matter how long it runs. The 8s plateau at -0.55 is decisive evidence.",
+    "root_cause": "initial pose outside this network's coverage / network output equilibrium insufficient to fully right this duck from these ground poses. Manifest: entry_pose=fallen, face_up curriculum 0->0.35 favors supine; current poses (~g[+0.85,+0.51,*], sideways/prone-ish) appear under-covered."
+  },
+  "safety": "healthy 50.0Hz 1 missed/1714, imu 1 stale/1714 (transient), 27C max, req/app zero after skill (torque released), pose stable g[+0.83,+0.52,-0.19], autonomous off throughout, no crash.",
+  "decision": "Do NOT keep raising duration (proven futile). Do NOT re-trigger without new plan. Next real options: (a) on-site pre-position duck into SUPINE (flat on back, face_up - the trained distribution) then trigger; (b) obtain a different/better getup policy matched to these side/prone poses; (c) accept physical positioning as the getup path and stand down. All need on-site holder + fresh signoff.",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "rollbacks_available": [
+    "/etc/robot/feetech-ft5/robotd.toml.bak-standtest-20261217 (pre-install, no stand_test)",
+    "/etc/robot/feetech-ft5/robotd.toml.bak-standtest-dur9-20261217 (duration=5)"
+  ]
+}
