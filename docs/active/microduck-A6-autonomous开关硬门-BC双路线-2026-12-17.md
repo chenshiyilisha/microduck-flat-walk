@@ -1,6 +1,6 @@
-# A6 autonomous 开关硬门 — B/C 双路线离线实现与产物（2026-12-17）
+# A6 autonomous 开关硬门 — B/C 双路线实现与板上执行（2026-12-17）
 
-> 结论先行：用户"2 授权"（拍板清单第 2 项 A6/autonomous）+ "都做"。一手复查**订正**了 19:24 的机制描述，B/C 两条路都做到**离线产物级 + 编译/单测验证 + 回滚路径齐**，但**都未刷板/未部署**：板上 autod 服务实测全 ABSENT、物理门全 BLOCKED，B 今日收益为零且是核心固件+重启 robotd。刷板/部署/开开关/站立均为现场独立拍板。`ship_verdict=NOT_SHIPPABLE` 不变。
+> 结论先行：用户"2 授权"（拍板清单第 2 项 A6/autonomous）+ "都做"。一手复查**订正**了 19:24 的机制描述。B/C 先做到离线产物级 + 编译/单测验证 + 回滚路径齐；同日用户再次"都做"后，**B 补丁已刷上板并板上验证**（robotd sha `9435cb3a…`，autonomous 三处只读探针全过、零物理动作），**C 产物已持久化到板** `/opt/robot/autod/`（sha `5cdbaf25…`，前台 idle 短跑验证通过，未 enable/未启动）。开 autonomous 开关/站立/走路实测/零位重校仍是现场独立拍板。`ship_verdict=NOT_SHIPPABLE` 不变。详见第 7 节。
 
 ## 1. 机制订正（一手，非推演）
 
@@ -56,3 +56,24 @@
 - 编译过 ≠ 板上行为正确 ≠ autod 自主决策可用 ≠ 已部署。
 - 现场拍板点（按序）：① 是否部署 autod 守护进程（C 产物 + `--head-pitch-sign direct` + 可选 `--autonomous-source local-force`）② 是否刷 B 核心固件 ③ 是否下发 `robot.autonomous` 开开关（触发站立）④ 走路阶段 C 手柄配对 + 实测 ⑤ 零位本机重校。`ship_verdict=NOT_SHIPPABLE` 维持。
 - 证据总账：`.workbuddy/evidence/deploy-prep-20261217/bc-route-verdict-20261217.json`。
+
+## 7. 同日板上实际执行（2026-12-17 20:26–20:36，用户二次"都做"）
+
+> 前 6 节记录的是"产物级、未刷板"。用户再次"都做"后，按刷机授权（2026-12-13 已解除、板在线直接做）推进到板上落地；物理门（站立/开关/走路/零位）仍未动。
+
+**动手前前提（Phase0，全齐，证据 `phase0-preflight-20261217.json`）**：板在线 2/2；运行 robotd sha `db940b6a…` = 本地回滚基线逐字节吻合；服务 active、50Hz/errors0/7.5V；`robot.mode` 无 autonomous、`robot.autonomous` 方法 -32601；当前 limp=True/fallen=True/policy=held（卸力态、零活跃物理动作）；板上无 autod；scp 上传通道可用。板上另存基线新鲜备份 `/home/radxa/robotd-baseline-db940b6a-20261217-202849.bak`（sha 吻合）。注意：板上 audio-share 备份 tar 内 robotd 是刷机前旧版 `17c83802…`，**回滚到当前基线须用本地 `db940b6a…` 产物**，不能用那个 tar。
+
+**B 已刷板 + 板上验证（Phase1，证据 `b-flash-board-verdict-20261217.json`）**：
+- sudo install 原子替换 `/opt/robot/fanhao/robotd` → sha `9435cb3a…`，`systemctl restart robotd`，服务 20:31:46 重启、healthy=true/50Hz/errors0。
+- 三处 autonomous 只读探针**全过**：① `robot.autonomous {active:false}` 返回 accepted（dispatch PRESENT；**注意：此为写 AtomicBool=false + stop twist，非纯只读，已如实记录**）② 置 true → `robot.mode` 出现 `"autonomous":true`、state 帧 `autonomous:true`，且 limp 仍 True/policy 仍 held（零物理动作）③ 立即复位 false → 字段消失、limp True/held（**无 autonomous=true 残留**）。
+- 字段带 `skip_serializing_if="not"`（v60 "absent while off" 设计），false 时不显示字段；autod 侧 `#[serde(default)]` 缺字段即 false，行为等价，非 bug。
+- 为什么 `robot.autonomous` 从 -32601 变 PRESENT：旧固件无此 dispatch，B 补丁补上。全程未经 safety/policy/物理动作消费者（autonomous 仅 2 读点：state 帧 + robot.mode；1 写点：dispatch store only）。
+
+**C 已持久化 + idle 验证（Phase2，证据 `c-autod-board-deploy-20261217.json`）**：
+- 产物 `/opt/robot/autod/autod` sha `5cdbaf25…` + `autod.service.template`（参考模板，**未 cp 到 /etc/systemd/system、未 enable、未 start**）+ `README.md`（安全边界）。
+- 前台 idle 短跑（board 默认模式、6s timeout）rc=124 正常终止、非崩溃；日志：hello 被 v40 固件以 -32602 拒（api=0 降级警告、non-fatal）、停在 "the duck on its own is off — idle"、零 intent；板全程 limp/held/50Hz/errors0；无遗留 autod 进程；临时 state_dir/日志已清理。
+- **关键版本代差（一手）**：autod `API_VERSION=78` vs 板 robotd `API_VERSION=40`；板 `HelloParams` 带 `#[serde(deny_unknown_fields)]` 且只有 api_version，autod 发的 `client` 字段必被 -32602 拒；autod `.ok()` 吞掉后 api=0，仅影响 head_alpha/takeover 可见性，不 fatal、不误动作。
+- 板上**缺 tofd/mapd socket**（`/run/tofd/tof.sock`、`/run/mapd/map.sock` 均 ABSENT）：autod 避障/建图能力残缺，降级为纯里程计。启用常驻会制造"假就绪" ⇒ 按 Phase2 边界只持久化产物+文档化命令，启用与 autonomous-source 选择留现场拍板。
+- 现场启用命令： `sudo cp /opt/robot/autod/autod.service.template /etc/systemd/system/autod.service && sudo systemctl daemon-reload && sudo systemctl enable --now autod`；默认 board 模式跟随 robot.mode.autonomous（当前 false → idle）。`local-force` 绕过板开关，**物理门未满足前禁用**。
+
+**仍 BLOCKED（现场独立拍板）**：下发 robot.autonomous 开开关（触发站立，摔机风险）／手柄配对 + 走路实测／零位本机重校。本次全程零 intent 下发（除 B 探针的 autonomous=false/true→false 状态位写入，均无 torque/policy/HOME 变更）、零寄存器写、零 torque 变更、零 HOME/0x0B。`ship_verdict=NOT_SHIPPABLE` 维持。
