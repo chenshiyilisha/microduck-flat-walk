@@ -1,0 +1,22 @@
+{
+  "id": "walk-success-after-head-rezero-20261217",
+  "captured_at_local": "2026-12-17T22:22-22:23+08:00",
+  "user_authorization": "现场扶机，重测走路 (AskUserQuestion 推荐项)",
+  "context": "After 0x0B head/neck re-zero verified (head lifts to +20deg, mje 116->3.5, ready). Duck upright powered-held, clean baseline. Prior walk attempt (before rezero) collapsed to gz-0.56 within 1s of enable.",
+  "sequence": [
+    {"step": "pre-enable", "state": "policy=held, torque=True, homed=True, tilt9.6, err0.74, ready=True, pose g[-0.05,-0.06,-1.00] ok upright"},
+    {"step": "enable_on", "result": "accepted 'enabled — driving'; policy=walk; STOOD (did NOT collapse). 3s trace g=[+0.01,0.03,-1.00],[-0.00,0.01,-1.00],[-0.01,0.04,-1.00] all ok upright — vs prior collapse to -0.56"},
+    {"step": "move vx=0.15", "result": "req[+0.15,0,0] entered; pose dynamic g +0.06,-0.51,-0.86 then -0.09,-0.27,-0.96 (normal stepping body sway, NOT fallen), ok throughout"},
+    {"step": "stop", "result": "req back to 0; 3s trace g[-0.04,-0.09,-1.00] -> [-0.03,-0.06,-1.00] -> [-0.01,-0.04,-1.00], ok, stable upright"},
+    {"step": "health", "result": "healthy 50Hz 1 missed/7590, bus ok, imu ready, 28C max, battery 7.34V(46%)"}
+  ],
+  "verdict": "WALK_SUCCESS — first successful walk on this machine. enable held upright (no collapse), vx=0.15 drove stepping with normal sway, stop returned to stable upright. No repeated topple loop, no fall. Confirms the earlier gz-0.56 getup/walk stall was DOWNSTREAM of the bad head/neck baseline; re-zero fixed walking.",
+  "caveats": [
+    "One transient fall-verdict flip at 22:22:35 gz=-0.155 during step onset, recovered 22:22:36 gz=-0.523 -> ok; a brief dynamic threshold cross during stepping, not the old sustained struggle loop.",
+    "Distance/visual gait quality NOT measured (no odom read; user on-site to confirm how far it walked). Apparent req/app: app stayed 0 in monitor display even as req=0.15 — display quirk or actual? Needs confirmation but body clearly swayed (walk dynamics present).",
+    "Battery 7.34V (46%) low-ish — recharge advised."
+  ],
+  "next": "Retest getup from fallen (relax -> robot.do stand_test) now that baseline is clean — expect improvement over gz-0.56 plateau. Also power-cycle persistence check of 0x0B offset.",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "milestone": true
+}
