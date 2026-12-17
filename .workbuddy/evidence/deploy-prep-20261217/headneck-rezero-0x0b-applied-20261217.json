@@ -1,0 +1,31 @@
+{
+  "id": "headneck-rezero-0x0b-applied-20261217",
+  "captured_at_local": "2026-12-17T22:17-22:20+08:00",
+  "user_authorization": "用户'直接0x0B重校头颈零位' + '我重新摆了，以现在的位置作为校准点' + clarify '校成2048(=0°中立)'；HOLDING 现场扶机确认通过参数传入",
+  "target": "id30/31 current physical pose -> 2048 (0deg neutral); contract HOME +20deg will be reached on torque-on",
+  "tool": "md_rezero_headneck.py (NEW, only id30/31, reuses md_rezero_0x0b core; does NOT touch other 13 joints)",
+  "safety": [
+    "negative_control PASS (ghost ID99 no answer)",
+    "HOLD_CONFIRM HOLDING via --hold-confirm arg (stdin reserved for sudo password)",
+    "backup /tmp/md-headneck-rezero-backup-20261217.json (before offsets)",
+    "torque-off readback confirmed = 0 before 0x0B",
+    "0x0B calib_err=0, offset_changed=true both joints",
+    "goal written = CURRENT pos (not target 2048) to avoid snap; torque/lock left off (no force during rezero)",
+    "robotd Restart=always/2s; atomic stop->rezero->start window; robotd active after"
+  ],
+  "before": {"id30": {"pos": 1862, "goal": 2276, "offset": 878}, "id31": {"pos": 1830, "goal": 2276, "offset": 1678}},
+  "after_rezero": {"id30": {"pos": 2048, "offset": 692}, "id31": {"pos": 2048, "offset": 1460}},
+  "verdict": "APPLY_PASS (both joints 0x0B ok, offsets changed, head/neck now at 0deg)",
+  "post_restart_busstatus": {
+    "id30_raw": 2048, "id31_raw": 2048,
+    "guard": "tilt=5.76deg, max_joint_error=116.76deg, ready=False, homed=False, torque=False",
+    "interpretation": "EXPECTED intermediate: head/neck re-zeroed to 0deg (was +20 goal), other 13 joints unchanged; HOME target still expects +20deg -> large mje until torque-on + init ramp converges. torque=False (not yet re-enabled)."
+  },
+  "not_yet_done": [
+    "Persistence check: power-cycle 10s then re-read offset (0x0B EEPROM durability)',",
+    "On-site torque-on / init: see if head lifts from 0deg to +20deg HOME and mje converges (tests 'head won't lift' mechanical slip)",
+    "If head reaches +20 and mje clears: re-test getup/walk (baseline now clean)"
+  ],
+  "rollback": "/tmp/md-headneck-rezero-backup-20261217.json via --rollback (restores old offsets 878/1678)",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
