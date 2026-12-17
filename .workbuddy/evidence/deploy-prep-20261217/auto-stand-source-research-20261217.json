@@ -1,0 +1,39 @@
+{
+  "schema": "md-auto-stand-source-research/1",
+  "collected_at_local": "2026-12-17T21:31:00+08:00",
+  "user_intent": "用户'继续研究自动站立'(侧躺试过, R17普通enable门拒绝, 无摔), 要求源码级查清自动起立的真实边界与可落地路径",
+  "authority": "一手源码 kissqy-firmware/.../robotd/src/home_start.rs + main.rs, autod-switchsource-20261217/ws-main/autod/src/{main.rs,brain.rs,getup.rs}, 板上 robotctl policy list + robotd.toml",
+  "two_gates": {
+    "ordinary_enable_gate": {
+      "source": "home_start.rs Report::refusal() + Guard::observe()",
+      "requires": ["home_phase已完成", "所有关节反馈新鲜", "IMU ready", "全部上力torque_confirmed", "max_joint_error<=5deg", "tilt<=10deg", "连续3帧稳定"],
+      "side_lying": "REJECT — 这就是21:26 autod stand_up撞的门, reason='尚未完成回HOME/卸力中,请扶正后按键'",
+      "note": "This never gates a running policy (incl. official fall recovery) — home_start.rs:2"
+    },
+    "LB_getup_gate": {
+      "source": "home_start.rs Report::recovery_refusal() + main.rs:2938-3096 + main.rs:5342",
+      "trigger": "RPC robot.do{skill:'stand_test'} → intents.request_home_skill(index) → main loop recovery_request",
+      "allow_condition": "allow_upright=(bringup==Ready); 若非Ready(limp/中途), 只要 safety.fallen()==true 即放行 — 不要求直立/HOME",
+      "sensor_requires": "关节反馈新鲜完整 + IMU mount_verified & ready + gravity norm 0.25..2.25 (recovery_sensors_ready)",
+      "design_intent": "main.rs:5338 注释: 'A skill on a fallen robot is the human's call, and refusing it is how a robot ends up unable to do the thing that would have righted it'",
+      "timing": "5s timeout→cut→2s settle→re-enable重试, upright 1s hold 算起 (getup.rs Timing) 属 autod 侧; robotd 侧stand_test是one-shot"
+    }
+  },
+  "root_blocker": "LB起身门硬编码要求技能名=='stand_test' (main.rs:2981, 5348)。板上 robotctl policy list 的 SKILL 表只有 roulade/kick_left/kick_right/roller_stand; stand 槽=(none); robotd.toml skill数组无 stand_test。⇒ robot.do{stand_test} 会返回 'LB 起身模型未加载', 本机侧躺一键起身技能未配置。",
+  "available_getup_effectors_on_board": {
+    "sitstand": "local policy 1c94934c... — 坐姿→站, 要求先坐",
+    "roller_stand": "/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx — one-shot 5s standup skill",
+    "walk_velstand": "1cbf8730... manifest 含倒地恢复, 但需 policy 已接管(普通enable门)",
+    "autod_sit_toggle": "brain→skill('sit_toggle') 坐↔站, 要求先处于坐姿(world.sitting)"
+  },
+  "conclusion": "本机从侧躺完全自动起身缺少 stand_test 技能配置; 现有所有起身路径都要求先摆成坐姿/正立或 policy 已接管。绕不开现场摆位。这不是软件未部署, 是固件配置层未配侧躺一键起身技能。",
+  "candidate_fix_NOT_APPLIED": {
+    "idea": "把 robotd.toml 的 skill 数组增配 {name='stand_test', path=/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx, duration=5.0} 使其指向现有 roller_stand 的 standup policy, 从而让 robot.do{stand_test} 的 LB 起身门可用",
+    "risk": "改 robotd.toml 是配置写 + 需重启 robotd; 需先验证该 policy 是否真能从侧躺(非roller姿态)起身; 5s one-shot 对83°侧躺覆盖未知; 可能触发摔机",
+    "status": "仅设计, 未应用 — 需用户独立拍板 + 现场扶机 + 回滚副本, 且属固件配置变更",
+    "rollback": "备份 robotd.toml 后原地还原 + systemctl restart robotd"
+  },
+  "physical_actions_this_turn": "仅 robot.autonomous{active:true} 状态位写(上一证据); 本研究全程只读源码/配置/policy list。侧躺试起时 robotd 拒绝 enable, 姿态零变化未摔。",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "verdict": "AUTO_STAND_HAS_TWO_GATES_LB_RECOVERY_EXISTS_BUT_STAND_TEST_SKILL_NOT_CONFIGURED_ON_THIS_BOARD_NEEDS_GROUND_POSITION_OR_CONFIG_ADD"
+}
