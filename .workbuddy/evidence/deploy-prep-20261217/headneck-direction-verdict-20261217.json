@@ -1,0 +1,27 @@
+{
+  "id": "headneck-direction-verdict-20261217",
+  "captured_at_local": "2026-12-17T22:06-22:08+08:00",
+  "question": "用户'头为什么抬不起来' + 起身/走路都卡 gz~-0.56，怀疑昨晚 B2 把 head/neck direction -1->+1 改反",
+  "method": "只读 robot.busStatus (驼峰) 读 id30/31 position_raw/rad，换算对比契约 runtime_home_rad",
+  "findings": {
+    "busStatus_readable": true,
+    "guard": "tilt=2.87deg, max_joint_error=3.03deg, ready=True, homed=True",
+    "torque": "policy_enabled=False (held), torque_enabled=True",
+    "action_scale": "0.7 (hold/walk/active all 0.7)",
+    "id30_neck_pitch": {"raw": 2310, "rad": 0.4019, "deg": 23.03},
+    "id31_head_pitch": {"raw": 2284, "rad": 0.3620, "deg": 20.74},
+    "id32_head_yaw": {"raw": 2049, "rad": -0.0015},
+    "id33_head_roll": {"raw": 2046, "rad": 0.0031},
+    "conversion": "rad=(raw-2048)*direction*TAU/4096, direction=+1; zero_raw=2048",
+    "contract_home": "neck_pitch=head_pitch=+0.3491rad=+20deg"
+  },
+  "verdict": "DIRECTION_AND_ZERO_CORRECT — board id31=+20.7deg, id30=+23deg both match contract HOME +20deg; direction=+1 gives raw>2048 -> positive rad -> raise, self-consistent. The 'direction flipped wrong' hypothesis is DISPROVED by one-hand busStatus. NO rollback of head/neck needed.",
+  "busstatus_limit": "native joints expose position_raw/rad but NOT goal_raw/goal_rad; cannot read intent-vs-actual directly. To close the command->physical chain requires sending robot.head intent (physical head motion) and reading raw delta — needs on-site holder + signoff.",
+  "remaining_hypotheses_for_head_not_lifting": [
+    "H1: policy-enabled state drives head target down (goal low) even though held-state raw is +20deg; need robot.head or during-enable raw read to confirm",
+    "H2: physical obstruction/cable tension holds head down despite correct goal (12-01 had similar 'resistance with drift' finding)",
+    "H3: user sees head low relative to ground because body is tilted ~56deg, not because head joint failed"
+  ],
+  "next": "On-site controlled test: send robot.head{head_pitch:+0.2} with holder present, read id31 raw delta; raw increase confirms command->raise chain, raw flat/stuck = physical obstruction. Then proceed to B training per user's '先1再2'.",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
