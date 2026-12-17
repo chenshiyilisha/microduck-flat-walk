@@ -64,7 +64,10 @@ T="$ROOT/.workbuddy/scripts/microduck-toolbox/md_toolbox.py"
 
 ## 4. 边界与未闭环
 
-- **物理门全未过**：板 192.168.50.216 ping 无回；A7 走路 BLOCKED（pad none paired）；A6 抓帧未做；A1/A2/A3 待现场；走路/强推未真跑。离线就绪 ≠ 可自主部署。
+- **门0已真跑(19:11)**：板 192.168.50.216 在线、health rc=0、50Hz/7.885V/bus0/imu ready；但 torque off/homed=false/卸力态。**A7 走路 BLOCKED**（`pad none paired`，无 Xbox、PS5 未配）；走路/强推未真跑。
+- **A6 抓帧已做(19:11)**：71 帧 subscribe 流，修判据形态B嵌套变体误报后，真缺 5 字段 `source/hearing/autonomous/laser/soccer` → `A6_FIELDS_INCOMPLETE`。补证证据 `deploy-prep-20261217/a6-frame-verdict.json`。
+- **A1 头向探针(19:24)**：前置审核发现 torque off 下 raw 不随 intent 动、且 intent 目标无读回 ⇒ 当前无法有效验证；写 intent 本身安全（handler 不碰 power），但要坐实物理方向必须上力（物理动作另拍板）。证据 `a1-headprobe-precondition-audit.json`（`A1_PRECONDITION_TORQUE_OFF_DEFER`）。
+- **A6 五字段评估(19:24)**：5 字段在 autod proto 全有 serde default ⇒ 输入降级不崩溃；但 autonomous 开关三处来源（state 帧/robot.autonomous 方法/配置键）全 ABSENT ⇒ autod 不动作，新增硬门。要上线需拍板刷板补字段或改 autod 开关源。证据 `a6-fivefields-degradation-assessment.json`（`A6_FIVEFIELDS_AUTONOMOUS_SWITCH_HARD_BLOCK`）。
 - **补训 #313**：约16h跨会话长任务，seed22/33 补腿在后台；判决仍 `CHAIN_CONTRACT_BAD_SKIP_VERDICT`（两臂各 n<3），方向判决待补训完跑 `md_pilot_verdict_chain_judge --audit --suffix ab3s1215`。守望进程会话切换后 sleep 挂起，兜底=下次会话手动跑。
 - **sim2real 12/12 是版本三元组层非物理门**；arena 14.162s 是 indicative（venv mujoco3.7≠arena pin3.10），不与官方榜横比。
 - 全部 21 项共同的诚实底线：仿真通过 ≠ 真机可用 ≠ 已移植 ≠ 已 autonomous；`ship_verdict=NOT_SHIPPABLE`。
