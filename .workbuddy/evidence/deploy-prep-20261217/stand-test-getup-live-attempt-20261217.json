@@ -1,0 +1,43 @@
+{
+  "id": "stand-test-getup-live-attempt-20261217",
+  "captured_at_local": "2026-12-17T21:50-21:52+08:00",
+  "prerequisite": {
+    "user_authorization": "现场扶机，现在触发 (AskUserQuestion, 21:49) — 用户明确确认现场有人扶稳鸭子、愿担摔机风险",
+    "autonomous": "off (robot.mode=walk) — 确认不会借机自主起立",
+    "stand_test_skill": "loaded: stand_test 5s /opt/robot/feetech-ft5-r5/stand/policy.onnx",
+    "services": "robotd/autod/updaterd/tofd/padd all active",
+    "battery_v": 7.8,
+    "pad": "none paired — no deadman; user confirmed on-site human holder instead",
+    "pre_pose": "held / FALLEN / g[-0.85,-0.52,-0.02] (gz=-0.02 real side-lying, IMU quat verified correct 12-01)"
+  },
+  "command": "robot.do {skill:'stand_test'} via /tmp/md_rpc_probe.py do_stand (UNIX socket /run/robotd.sock)",
+  "result": {
+    "rpc": "accepted:true — LB getup gate PASSED (recovery_refusal: fallen=true bypasses upright/HOME)",
+    "physical_action": "REAL — policy=stand_test engaged ~1.3s and drove the body; NOT a safe no-op like the earlier autonomous-enable refusal",
+    "robotd_log_timeline": [
+      "21:50:25.700 torque on=true",
+      "21:50:25.740 LB recovery started from the current measured pose return_home=true",
+      "21:50:26.580 fall verdict changed fallen=false gravity_z=-0.5358 (briefly left fallen)",
+      "21:50:30.740 manual recovery ended; returning HOME finished=true (~5s skill duration)",
+      "21:50:31.160 fall verdict changed fallen=true gravity_z=-0.2738 (fell back)"
+    ],
+    "pose_trace": {
+      "gz_progression": "-0.02 (side-lying) -> -0.62 (deepest, driven toward upright, policy=stand_test ok/non-fallen) -> fell back to -0.21 after skill end",
+      "granted_window": "policy=stand_test & non-FALLEN held ~235.75-237.08 (uptime s), g[+0.73,+0.29,-0.62]",
+      "final_pose": "held / FALLEN / g[+0.83,+0.51,-0.21] stable over 4s",
+      "verdict": "PARTIAL — getup policy genuinely engaged and moved the duck toward upright (gz -0.02 -> -0.62), but did NOT reach/retain bipedal stand (gz ~ -1). Skill timed out at 5s, unwound to HOME/torque-off, duck fell back to a (different) fallen pose."
+    },
+    "safety": "No fall damage / no anomaly: robot healthy, 50.0Hz, 5 missed (normal), bus ok, imu ready, motors 22C max, cpu normal, req/app all zero (torque released after skill), pose stable. autonomous remained off throughout."
+  },
+  "analysis": {
+    "gap_closed": "The prior hard blocker 'LB getup model not loaded' is now confirmed fixed end-to-end: robot.do{stand_test} was accepted and the getup policy physically drove the robot — first-ever real getup actuation on this machine.",
+    "why_no_full_stand": [
+      "duration=5.0s / unwind_s=0.5 are engineering estimates (official test value only 0.12s); skill may have cut off before stand stabilized (gz peaked -0.62 not -1)",
+      "83deg pure side-lying may be outside the standup-teacher train distribution (manifest entry_pose=fallen, training face_up curriculum 0->0.35 favors supine; pure lateral may be under-covered)",
+      "on-site holder present so no real crash, but visual outcome needs the human's eyes to confirm how close it got"
+    ],
+    "not_done": "Did NOT re-trigger or tune duration without fresh sign-off (physical action). Did NOT relax manually (skill self-ended to torque-off, already safe)."
+  },
+  "ship_verdict": "NOT_SHIPPABLE",
+  "next_gate": "On-site holder visual feedback: how close did it get? Then decide (a) tune duration/unwind and re-try, (b) pre-position closer to sit/supine before triggering, or (c) stand down."
+}
