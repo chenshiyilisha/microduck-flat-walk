@@ -52,6 +52,17 @@
 - 验证：8/8 PASS。selftest 抓到并修正了一个真实 bug：`None`/`False` 合法帧值被误判缺失，已对齐 A6 的存在性语义。
 - 实判证据：`.workbuddy/evidence/deploy-prep-20261217/observation-layers-verdict.json`（无帧→UNVERIFIED）。
 
+### 3. 阈值达标→加难推扰 完整可选课程 cfg 样例（16:25 续做）
+
+- 位置：`microduck-software/tools/velocity_threshold_push_curriculum_example.py`（tools 下独立文件，纯新增）。
+- 目的：把落地项 1 的 `reward_based_staged_curriculum` 与已有 `push_robot` event 串成一条**完整可直接挂载**的链——先干净步态、再按 `track_linear_velocity` reward 均值逐级加推扰，替代纯 step 计时加难。针对长期"轻推恢复只能事后判、不能训练中渐进加难"的缺口。
+- 4 阶段：clean-walk(阈值0.20→装轻推±0.15) → push-light(0.28→中推±0.30) → push-medium(0.34→强推±0.45) → push-strong(终态，阈值9.9e9 不可达即停)。每级同时收紧 `action_rate_l2` 权重（-0.3/-0.5/-0.8）。阈值是示例值，需按自有 reward 曲线调。
+- **stage schema 语义（易搞反）**：该函数比较**当前 stage** 的 threshold，达标时应用**当前 stage** 的 overrides 再 `stage+=1`；故 stage i 的 overrides = 升到 i+1 后的难度，threshold = 本关毕业线。样例注释已写明，避免误配。
+- 挂载：显式 `attach(cfg)` 才生效，缺 `push_robot` event 或 reward term 抛 KeyError 快失败（不静默 no-op）；`cfg.events["push_robot"].params["velocity_range"]` 需调用方先置 (0,0) 才是真·clean-start。**未接默认 velocity cfg**，不改本轮 #313 补训口径。
+- 验证：selftest 18/18 PASS（挂载接线/缺前置快失败/阈值推进/install 推扰/收紧权重/min_hold 拦截/NaN-Inf 不推进/终态幂等）；再在**真 mjlab cfg**（`make_microduck_velocity_env_cfg`）上验证 `attach` 挂出 `CurriculumTermCfg`、func 指向新类、缺前置抛 KeyError——非 mock 假绿。
+- selftest 过程修正 2 处测试自身笔误（stage 语义理解反、`check()` 漏计 ok），实现本身无需改。
+- **依赖与入库边界**：样例文件在 `microduck-software/tools/`（按项目惯例此目录**进版本库**），但它调用的 `reward_based_staged_curriculum` 在训练栈 `tasks/mdp.py`（**被 gitignore**）。干净 checkout 上若 mdp.py 未同步该追加，`attach()` 会抛 RuntimeError 快失败并指向本节 item 1（而非隐晦 AttributeError）。这是整个训练栈 gitignored 的项目惯例，非样例特例；下次开训用前先确认 mdp.py 含该函数。
+
 ## 未采纳项（诚实记录）
 
 - `microban_sim` fast-step API：我们有 mjlab 并行 env eval，功能重叠，不重复造。
@@ -60,7 +71,8 @@
 
 ## 门禁与状态
 
-- 本轮新增的 2 个函数/工具均为纯新增，不改任何默认 cfg、不动判据数口径（139 工具 / 4595 判据锚点不变）。
+- 本轮新增的 3 项均为纯新增，不改任何默认 cfg、不动判据数口径（139 工具 / 4595 判据锚点不变）。
 - 训练栈/脚本/证据按项目惯例 gitignored，不进版本库；本文件进版本库。
-- 两份 selftest 各自 10/10、8/8 PASS；全量门禁回归见本轮提交说明。
-- 零连板；#313 补训与自动判决守望后台继续（tick 报 `PILOT_IN_PROGRESS_NOT_READY` 4/7，未被打断）；`ship_verdict=NOT_SHIPPABLE`。
+- 三份 selftest 各自 10/10、8/8、18/18 PASS；全量门禁回归见本轮提交说明。
+- 零连板；#313 补训后台继续（GPU 90%，base s22 resume 中）；`ship_verdict=NOT_SHIPPABLE`。
+- **自动判决守望的诚实限制**：守望 PID 存活但会话切换后 `sleep` 计时挂起（tick 停 15:57，已第二次出现）。训练剩余约 15h，注定跨多次会话，会话内守望等不到判决时刻——**不再反复重启**（重启只是心理安慰）。真正兜底：下次会话回来手动跑 `md_pilot_verdict_chain_judge --audit --evidence-dir ... --suffix ab3s1215`（SKILL 已登记），工具幂等、fail-safe、样本不足时仍 `CHAIN_CONTRACT_BAD_SKIP_VERDICT` 不假绿。本轮复核：FLAG/OUT 均未产生、进度 4/7、训练在跑，无半程误判风险。
