@@ -21,7 +21,7 @@ bash .workbuddy/evidence/_ssh_helper/mdssh.sh 'date "+%F %T"; systemctl is-activ
 - **health 退出码即门（12-17 借鉴固化 G3）**：`robotctl health --json` **退出码非 0 直接 BLOCKED**，
   不看 JSON 内容、不做二次解释（官方 `robotctl health` 契约：不健康/不可达即非零，专门用来 gate 脚本）。
 - **电压 ≥7.2V**（12-16 实测 7.66V，掉得快）——**<7.2V 先充电**，别用余量硬上大电流动作。
-- **手柄链路（12-17 万无一失总检新增硬门）**：`robotctl pad status` 必须出现 `pad <name> paired` 且 `padd active`。12-13 板证是 `pad none paired`（padd active 但无任何手柄配对，`/dev/input` 只有 hdmi/power 系统节点）⇒ 走路阶段 C 无速度来源，直接 BLOCKED；先按 `docs/active/microduck-PS5遥控可行性-…2026-12-05.md` §4 配对一个手柄（PS5 DualSense 或现有兼容手柄）再进门 1 的 1d/1e。
+- **手柄链路（12-17 万无一失总检新增硬门）**：`robotctl pad status` 必须出现 `pad <name> paired` 且 `padd active`。12-13 板证是 `pad none paired`（padd active 但无任何手柄配对，`/dev/input` 只有 hdmi/power 系统节点）⇒ 走路阶段 C 无速度来源，直接 BLOCKED；先按 `docs/active/microduck-PS5遥控可行性-栈支持但板未配对-padd离线plan-only网关-2026-12-05.md` §4 配对一个手柄（PS5 DualSense 或现有兼容手柄）再进门 1 的 1d/1e。
   - **配对路径（12-17 借鉴固化 G1）**：优先用 **Xbox 兼容手柄**（官方教程飞智沙漠狐/Xbox 兼容），
     别赌 PS5 原生（本地 `CONFIG_HID_PLAYSTATION` 未编译）。Xbox BLE 需 **xpadneo** 驱动，否则
     「`Connected: yes` 但无 `/dev/input/event*`、padd 无输入」；配对后双验 `pad status` + `ls /dev/input/event*` 新增节点。
@@ -59,20 +59,32 @@ PY=".workbuddy/.venv-paramiko/Scripts/python.exe"
 
 ---
 
-## 门 2 · A6 契约探针 + A1 头向复核 + A2/A3（决定 autod 能否移植）
+## 门 2 · A6 subscribe 帧字段核对 + A1 头向复核 + A2/A3（决定 autod 能否移植）
 
-### 2a · A6：`robot.state` 板上是否真有（**决定性硬门**）
+### 2a · A6：`robot.subscribe` 推送帧字段齐全度（**唯一真门，只读**）
+
+> **重要订正（2026-12-17 A6 方法学复核，优先于旧口径）**：旧版本段把 `robot.state` 方法缺失
+> 当"决定性硬门"是**前提错配**——一手复核证实 autod **根本不调用 `robot.state` 方法**，它订阅
+> `robot.subscribe` 长连接流、在通知帧里用 `as_state()` 解析 state；`robot.subscribe` 板上**实证
+> PRESENT**（12-06 `-32602 expected hz`）。`robot.state` 方法 ABSENT 只是少了一个没人用的主动查询
+> 入口，**不构成阻塞，也不要去补它的 dispatch**。详见 `microduck-A6硬门方法学复核-…2026-12-17.md`。
+
+真正待验的是 **subscribe 推送帧的字段齐全度**（从未抓帧），按现场抓帧操作卡三步：
 
 ```bash
-PY=".workbuddy/.venv-paramiko/Scripts/python.exe"
-# 板级能力面探测（robot.state 已列入清单，区分 unknown method=真没有 vs 其他错误）
-"$PY" .workbuddy/scripts/microduck-rpc-capability/md_board_runner.py \
-  .workbuddy/scripts/microduck-rpc-capability/md_rpc_capability_board.py --out .workbuddy/evidence/recheck-robot-state-20261217.json
+PY="microduck-software/.venv-mjlab/Scripts/python.exe"
+# 步骤1 抓帧（只读，8s）：timeout 8 robotctl monitor --json 落盘 ndjson
+python .workbuddy/scripts/microduck-live-monitor/md_record_robotd.py record --name a6-subscribe --seconds 8
+# 步骤2 取第一帧喂判据（state.*/params.*/monitor顶层 三种实证形态都能识别）
+head -1 .workbuddy/evidence/a6-subscribe/a6-subscribe.ndjson > /tmp/a6_frame.json
+"$PY" -u .workbuddy/scripts/microduck-stable-motion/md_a6_subscribe_contract_judge.py --frame /tmp/a6_frame.json
 ```
 
-**判据**：
-- `robot.state` 返回 `unknown method` / code -32601 → **板上确无**，autod 跑不起来。二选一：① 在 fanhao 固件补 `robot.state` dispatch；② 改 autod 输入源走板上已有的等价读状态通道。
-- 若板上**有** `robot.state` → 核对字段是否覆盖 autod tick 依赖（autonomous/policy/fallen/move.source/deadman/hearing/laser，见 `autod/src/main.rs:4-9,152,346-354`）。
+**判据**（详见 `microduck-A6现场抓帧操作卡-…2026-12-17.md`）：
+- `A6_FIELDS_COMPLETE` → A6 门过（autod 输入契约齐全）。
+- `A6_FIELDS_INCOMPLETE` → 看 `field_completeness.missing`，真缺字段才需补固件；注意三种帧形态别名，别把"帧形态未识别"误判成真缺。
+- `A6_PREMISE_MISMATCH_UNVERIFIED` → 没抓到帧，回步骤1。
+- 离线真判当前 = `A6_PREMISE_MISMATCH_UNVERIFIED`（未抓帧），**ship_verdict 仍 NOT_SHIPPABLE**。抓帧前不得宣称 A6 通过。
 
 ### 2b · A1：头向物理复核（held 态，只回看 raw 不写 EEPROM）
 
