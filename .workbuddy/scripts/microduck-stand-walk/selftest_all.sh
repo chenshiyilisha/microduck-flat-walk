@@ -1418,7 +1418,8 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-17 攻A6硬门：新增 a6-subscribe-contract（robot.state方法学复核），台账 138→139。
-# 真查询：台账 --list 必须含 139 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139）；
+# 2026-12-17 续：新增 dual-fusion-runtime（视觉+ToF双避障融合运行时），台账 139→140。
+# 真查询：台账 --list 必须含 140 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139、dual-fusion-runtime 139→140）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
@@ -1427,7 +1428,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
 # 标题 47 是该门判据预算（非 selftest check 数，本就与 66/45 不同），保持不变以免污染 4595 判据口径。
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 79/79 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 53/53 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '139 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '140 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3767,6 +3768,22 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 22))
 fi
 rm -f "$HERE"/_selftest_a6.log "$HERE"/_a6_judge.json "$HERE"/_a6_console.log
+
+echo "===== 4.176 视觉+ToF双避障融合运行时判据（11自检 + 负对照）====="
+DF="$HERE/../microduck-stable-motion/md_dual_sensor_fusion_runtime.py"
+# 2026-12-17 用户"双避=视觉结合传感器避障/把没部署的全都部署上"。一手实测 tof.frame
+# 5s 75帧 8x8全有效(推翻12-13"0帧静默")+media.frame 1280x720可用; 但duck-detector
+# inactive + autod无视觉消费 ⇒ 融合链未接。本判据是软件判决层运行时原型(零intent/零物理),
+# 吃真实tof帧做近障碍置信度+stale门控+避障优先仲裁,视觉一路只做存在性/新鲜度门控不假绿。
+"$PY" -u "$DF" --selftest > "$HERE/_selftest_df.log" 2>&1; df_self_rc=$?
+if [ "$df_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 ALL_PASS' "$HERE/_selftest_df.log"; then
+  echo "DUAL_FUSION_GATE_FAIL self=$df_self_rc"
+  cat "$HERE/_selftest_df.log" 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
+fi
+rm -f "$HERE"/_selftest_df.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

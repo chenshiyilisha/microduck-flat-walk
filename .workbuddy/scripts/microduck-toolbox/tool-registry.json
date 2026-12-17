@@ -3592,12 +3592,36 @@
       },
       "evidence": ".workbuddy/evidence/deploy-prep-20261217/a6-subscribe-contract-verdict.json",
       "note": "2026-12-17用户'攻A6硬门'。一手坐实方法学错配:autod的state输入走robot.subscribe订阅流(main.rs:322/5146,通知里as_state解析method==robot.state帧),全程不调用robot.state方法(Call全集无RobotState);板证subscribe PRESENT(blackbox-20261206 -32602 expected hz,假方法对照-32601),state方法ABSENT(rpc-v3 -32601)属实但只是一次性快照方法,与流是两条通道。A6原判据把state方法缺失当autod输入契约不满足=错配。真正待验=流推送字段齐全度(autod Latest+Sample 13类字段),从未抓帧。verdict=A6_PREMISE_MISMATCH_UNVERIFIED(当前离线真判)/A6_STREAM_ABSENT_HARD_BLOCK/A6_FIELDS_INCOMPLETE/A6_FIELDS_COMPLETE;无帧或稀疏帧一律UNVERIFIED/INCOMPLETE不假翻PASS。字段齐全度最终须现场抓一帧robot.subscribe推送再判;autod部署仍须--head-pitch-sign direct(A1独立);ship=NOT_SHIPPABLE。 2026-12-17补修：用历史ndjson实证真实帧三种形态(state.*契约/{jsonrpc,method,params}的params.*扁平/robotctl monitor顶层safety.*+move.*嵌套)，原按state.*单一路径会把存在的limited_by误判缺失→现场抓帧误判；FIELD_ALIASES跨形态识别，历史真帧重验missing从8项修正为7项(source/hearing/autonomous/laser/soccer/odom/t_ns,policy/fallen/gravity/limited_by/joints/t不再误列)。门禁§4.175 18→21判据。"
+    },
+    {
+      "id": "dual-fusion-runtime",
+      "dir": "microduck-stable-motion",
+      "name": "视觉+ToF双避障融合运行时原型",
+      "triggers": [
+        "双避障",
+        "视觉避障",
+        "传感器融合",
+        "视觉+ToF",
+        "避障融合",
+        "dualsense",
+        "融合判决"
+      ],
+      "access": "offline",
+      "entry": "md_dual_sensor_fusion_runtime.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_dual_sensor_fusion_runtime.py",
+      "selftest": "--selftest  (11/11)",
+      "common": {
+        "吃真实帧": "--frames <tof帧json> --vision-fresh true",
+        "落判定": "--out FILE"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/dualsense-fusion-live-probe-20261217.json",
+      "note": "12-17实测tof.frame 5s75帧8x8全有效(推翻12-13零帧静默)+media.frame可用;融合链未接(duck-detector inactive/autod无视觉消费)。软件判决层零物理,视觉只做存在性门控不假绿,避障物理执行需现场拍板"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4419,
+    "tool_criteria_current": 4430,
     "last_pass": "2026-12-17"
   },
   "common": {},
