@@ -1,6 +1,6 @@
 {
   "schema": "microduck-tool-registry/v1",
-  "asof": "2026-12-16",
+  "asof": "2026-12-17",
   "purpose": "AI 单一入口台账：一条命令定位任意 MicroDuck 工具的调用方式、证据路径、只读/写板边界。避免翻 209 份文档。",
   "conventions": {
     "PY": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
@@ -3511,13 +3511,94 @@
       },
       "evidence": ".workbuddy/evidence/autod-build-20261216/autod-port-build-verdict.json",
       "note": "2026-12-16用户'继续推进'选autod移植前置。两卡点:①从官方main用GitHub trees API精确拉同源依赖树(kinematics/duck-ipc-proto/robotd-params 全v0.24.2),完整cargo build -p autod含main.rs成功(此前v0.15.1旧依赖28处API错),零shim官方源码未改,cargo test -p autod 42 passed/0 failed,产物sha256 ed95adf9。②起身policy官方velstand.onnx用onnxruntime1.31 CPU真实推理:obs[1,61]->actions[1,14]全有限,多组obs稳定,selftest15/15。编译+推理通过!=已移植!=已落地。verdict=AUTOD_PORT_BUILD_READY,can_claim全false,ship=NOT_SHIPPABLE,零板写intent/torque/HOME。"
+    },
+    {
+      "id": "directional-push-judge",
+      "name": "定向前后/左右推+强推抗扰判据(离线判据内核+真判,不连板不下速度)",
+      "triggers": [
+        "定向推",
+        "前后推",
+        "左右推",
+        "强推",
+        "抗扰",
+        "推一下稳不稳",
+        "轻推",
+        "被推回正",
+        "directional push",
+        "disturbance",
+        "恢复基线",
+        "推哪个轴"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stand-walk",
+      "entry": "md_push_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_push_judge.py --audit $ROOT/.workbuddy/evidence/_state_recheck_2014/light-push-20261216-223518.json --axis pitch --out $ROOT/.workbuddy/evidence/consolidation-20261217/directional-push-audit.json",
+      "selftest": "--selftest (16/16含负对照:无扰动不假判PASS/被推不恢复/fallen/limp/超急停角缺gravity/fallen/limp/轴不符/强推不足/parse坏行)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_push_judge.py --selftest",
+        "真判轻推": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_push_judge.py --audit $ROOT/.workbuddy/evidence/_state_recheck_2014/light-push-20261216-223518.json --axis pitch",
+        "板侧执行器(不进门禁)": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_directional_push.py --plan --direction front --strength light (仅dry-run;真跑连板需现场拍板)"
+      },
+      "evidence": ".workbuddy/evidence/consolidation-20261217/directional-push-audit.json",
+      "note": "2026-12-17用户'训练任务续训'+'没整理的固化'。12-16晚轻推抗扰实测(40s/376帧/基线约2°/峰值10.53°/fallen=limp=false/回到基线2.5-5.6s;收回瞬间约50°暂态后自回2.1°)的判据内核。parse口径同md_state_parse(pitch=asin(g[0])前后/roll=asin(g[1])左右,一手lib.rs:3928-3935),limp为抗扰急停额外取不改共用源码。verdict=RECOVERY_PASS/FAIL/NO_DISTURBANCE/STRENGTH_INSUFFICIENT/EMERGENCY/UNVERIFIED;缺gravity/fallen/limp帧一律UNVERIFIED不假判PASS;符号(peak_sign)只记录不断言前正后负(待现场标定)。阈值 fallen/limp+gravity轴=一手;spike3°/tol1.5°/hold2s/baseline4s/急停25°/强推12°=工程初值待现场标定(沿用12-16实测脚本)。--audit真判读真实证据timeline喂判据,与证据结论交叉核对(AGREE)。板侧执行器md_directional_push.py(enable->monitor->自动off,四方向+强弱)按现场工具先例不进台账/门禁,只在Skill补入口。全程离线,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "gamepad-link-judge",
+      "name": "走路速度手柄链路就绪判据(离线只读,识别pad none paired硬门)",
+      "triggers": [
+        "手柄没配对",
+        "走路没速度",
+        "手柄链路",
+        "pad status",
+        "gamepad readiness",
+        "左摇杆给速度",
+        "能不能走路"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stand-walk",
+      "entry": "md_gamepad_link_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_gamepad_link_judge.py --evidence $ROOT/.workbuddy/evidence/ps5-stack-sweep-20261213.json --out $ROOT/.workbuddy/evidence/deploy-prep-20261217/gamepad-link-verdict.json",
+      "selftest": "--selftest (9/9含8负对照:none paired/padd失败/padd未知/无手柄输入节点/缺pad.status/大写none/无配对行/通用手柄名)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_gamepad_link_judge.py --selftest",
+        "真判12-13板证": "$PY -u $ROOT/.workbuddy/scripts/microduck-stand-walk/md_gamepad_link_judge.py --evidence $ROOT/.workbuddy/evidence/ps5-stack-sweep-20261213.json",
+        "上线现场复验": "robotctl pad status（必须出现 pad <name> paired 且 padd active，阶段C才允许给速度）"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/gamepad-link-verdict.json",
+      "note": "2026-12-17用户'万无一失'总检暴露的硬前置：md_stand_walk.py 阶段C的位移只能由手柄左摇杆给速度，脚本不发车；12-13板级证据 pad.status='pad none paired'、padd active但无手柄、/dev/input仅hdmi/power系统节点 => GAMEPAD_NONE_PAIRED、can_give_walk_velocity=false，阶段C BLOCKED。PS5 DualSense 栈原生支持但板未配对；padd早期FAILED根因是舵机总线Sync Read超时，12-13已恢复active，配对仍未证实。verdict=GAMEPAD_READY/GAMEPAD_NONE_PAIRED/PADD_NOT_ACTIVE/NO_INPUT_NODE/UNVERIFIED；真机是否仍无手柄须上线后重跑 robotctl pad status，本判据纯离线零板写零intent零速度，ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "a6-subscribe-contract",
+      "name": "A6 robot.state硬门方法学复核判据(autod走subscribe流非state方法;前提错配不假绿)",
+      "triggers": [
+        "A6",
+        "robot.state",
+        "subscribe",
+        "自主输入契约",
+        "autod状态流",
+        "硬门复核",
+        "自主大脑门",
+        "能不能上自主"
+      ],
+      "access": "offline",
+      "dir": ".workbuddy/scripts/microduck-stable-motion",
+      "entry": "md_a6_subscribe_contract_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_a6_subscribe_contract_judge.py --out $ROOT/.workbuddy/evidence/deploy-prep-20261217/a6-subscribe-contract-verdict.json",
+      "selftest": "--selftest (20/20含7负对照+3真实帧形态回归:autod若调state方法判假/流absent硬门/稀疏帧INCOMPLETE/无帧UNVERIFIED不假绿/原始通知帧params.*齐全/monitor顶层safety.*+move.*齐全/历史真帧已有字段不误列)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_a6_subscribe_contract_judge.py --selftest",
+        "真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_a6_subscribe_contract_judge.py",
+        "现场抓帧后复核": "$PY -u $ROOT/.workbuddy/scripts/microduck-stable-motion/md_a6_subscribe_contract_judge.py --frame <抓到的robot.subscribe state帧.json>"
+      },
+      "evidence": ".workbuddy/evidence/deploy-prep-20261217/a6-subscribe-contract-verdict.json",
+      "note": "2026-12-17用户'攻A6硬门'。一手坐实方法学错配:autod的state输入走robot.subscribe订阅流(main.rs:322/5146,通知里as_state解析method==robot.state帧),全程不调用robot.state方法(Call全集无RobotState);板证subscribe PRESENT(blackbox-20261206 -32602 expected hz,假方法对照-32601),state方法ABSENT(rpc-v3 -32601)属实但只是一次性快照方法,与流是两条通道。A6原判据把state方法缺失当autod输入契约不满足=错配。真正待验=流推送字段齐全度(autod Latest+Sample 13类字段),从未抓帧。verdict=A6_PREMISE_MISMATCH_UNVERIFIED(当前离线真判)/A6_STREAM_ABSENT_HARD_BLOCK/A6_FIELDS_INCOMPLETE/A6_FIELDS_COMPLETE;无帧或稀疏帧一律UNVERIFIED/INCOMPLETE不假翻PASS。字段齐全度最终须现场抓一帧robot.subscribe推送再判;autod部署仍须--head-pitch-sign direct(A1独立);ship=NOT_SHIPPABLE。 2026-12-17补修：用历史ndjson实证真实帧三种形态(state.*契约/{jsonrpc,method,params}的params.*扁平/robotctl monitor顶层safety.*+move.*嵌套)，原按state.*单一路径会把存在的limited_by误判缺失→现场抓帧误判；FIELD_ALIASES跨形态识别，历史真帧重验missing从8项修正为7项(source/hearing/autonomous/laser/soccer/odom/t_ns,policy/fallen/gravity/limited_by/joints/t不再误列)。门禁§4.175 18→21判据。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4361,
-    "last_pass": "2026-12-16"
+    "tool_criteria_current": 4419,
+    "last_pass": "2026-12-17"
   },
   "common": {}
 }

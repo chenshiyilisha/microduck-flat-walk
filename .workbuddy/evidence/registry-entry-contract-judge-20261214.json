@@ -5,8 +5,8 @@
   "total": 6,
   "all_pass": true,
   "info": {
-    "tools": 136,
-    "full_path_dir_format": 51,
+    "tools": 139,
+    "full_path_dir_format": 54,
     "full_path_dir_ids": [
       "official-fetch",
       "onnx-loadgate",
@@ -58,7 +58,10 @@
       "autod-port-spec-20261216",
       "landing-prep-20261216",
       "tof-downstream-20261216",
-      "autod-port-build-20261216"
+      "autod-port-build-20261216",
+      "directional-push-judge",
+      "gamepad-link-judge",
+      "a6-subscribe-contract"
     ],
     "descriptive_entry": 3,
     "descriptive_ids": [
@@ -69,16 +72,16 @@
     "selftest_form": {
       "selftest_flag": 37,
       "selfcheck_flag": 24,
-      "external": 72,
+      "external": 75,
       "none": 0
     },
-    "flags_checked": 128
+    "flags_checked": 131
   },
   "checks": [
     {
       "name": "tools_nonempty",
       "status": "PASS",
-      "detail": "136"
+      "detail": "139"
     },
     {
       "name": "all_have_entry",
@@ -103,7 +106,7 @@
     {
       "name": "flag_checked_positive",
       "status": "PASS",
-      "detail": "128"
+      "detail": "131"
     }
   ],
   "honesty": "只查台账entry文件可达性与selftest flag契约；不证判据逻辑正确/负对照充分/证据为真；格式多样性(full-path dir/描述性entry/外部自检)显式豁免不判红；与evidence-integrity(证据JSON自洽)和registry-gate-consistency(工具数/硬编码锚)维度错开。"

@@ -18,8 +18,8 @@
         "exp": "sympilot_base_s11_ab3s1215",
         "result_file": "result_ab3s1215_base_s11.json",
         "result_exists": true,
-        "run_dirs": 2,
-        "n_ckpt": 12,
+        "run_dirs": 3,
+        "n_ckpt": 13,
         "best_iter": 4999,
         "best_ckpt_bytes": 4843445,
         "result": {
@@ -36,10 +36,10 @@
         "exp": "sympilot_base_s22_ab3s1215",
         "result_file": "result_ab3s1215_base_s22.json",
         "result_exists": false,
-        "run_dirs": 0,
-        "n_ckpt": 0,
-        "best_iter": null,
-        "best_ckpt_bytes": null
+        "run_dirs": 1,
+        "n_ckpt": 9,
+        "best_iter": 4000,
+        "best_ckpt_bytes": 4843445
       },
       "base_s33": {
         "exp": "sympilot_base_s33_ab3s1215",
@@ -53,11 +53,20 @@
       "sym_s11": {
         "exp": "sympilot_sym_s11_ab3s1215",
         "result_file": "result_ab3s1215_sym_s11.json",
-        "result_exists": false,
-        "run_dirs": 1,
-        "n_ckpt": 10,
-        "best_iter": 4500,
-        "best_ckpt_bytes": 4843445
+        "result_exists": true,
+        "run_dirs": 2,
+        "n_ckpt": 12,
+        "best_iter": 4999,
+        "best_ckpt_bytes": 4843445,
+        "result": {
+          "arm": "sym",
+          "seed": 11,
+          "best_checkpoint": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/logs/rsl_rl/sympilot_sym_s11_ab3s1215/2026-12-17_08-41-00_velocity//model_4500.pt",
+          "gain": 0.527972,
+          "nrmse": 0.146079,
+          "best_period": 0.0,
+          "formed": true
+        }
       },
       "sym_s22": {
         "exp": "sympilot_sym_s22_ab3s1215",
@@ -95,8 +104,8 @@
     "passed": 4,
     "total": 7,
     "n_legs": 6,
-    "n_results": 1,
-    "n_ckpt_legs": 2,
+    "n_results": 2,
+    "n_ckpt_legs": 3,
     "boundary": "就绪≠提升; gainΔ/seed方差结论交 leverage+verdict_chain 判; 本工具不产出可上线结论",
     "ship_verdict": "NOT_SHIPPABLE"
   },

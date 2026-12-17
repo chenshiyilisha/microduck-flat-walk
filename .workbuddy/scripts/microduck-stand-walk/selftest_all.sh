@@ -1417,15 +1417,15 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-15 续23：新增 flat-stand-sop 工具（fanhao一手平地放手站稳SOP；台账 101→102）。
 "$PY" -u "$TB" --selftest > "$HERE/_selftest_toolbox.log" 2>&1; tb_self_rc=$?
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
-# 2026-12-14 续19：新增 training-resume-plan 工具（断点续训计划CLI+源码契约判据），台账 97→98。
-# 真查询：台账 --list 必须含 136 tools（2026-12-16：新增 autod-port-build，135→136）；
+# 2026-12-17 攻A6硬门：新增 a6-subscribe-contract（robot.state方法学复核），台账 138→139。
+# 真查询：台账 --list 必须含 139 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 66/66 PASS' "$HERE/_selftest_toolbox.log" || \
    [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 45/45 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '136 tools' "$HERE/_tb_list.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '139 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3702,6 +3702,67 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 27))
 fi
 rm -f "$HERE"/_selftest_ap.log "$HERE"/_ap_judge.json "$HERE"/_ap_console.log
+
+echo "===== 4.173 定向推/强推抗扰判据（16负对照自检 + 真判8 = 24）====="
+DP="$HERE/md_push_judge.py"
+DP_EV="E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/_state_recheck_2014/light-push-20261216-223518.json"
+# 2026-12-17 用户"没整理的固化"。判据内核离线，真判读12-16轻推实测证据(376帧)。
+"$PY" -u "$DP" --selftest > "$HERE/_selftest_dp.log" 2>&1; dp_self_rc=$?
+"$PY" -u "$DP" --audit "$DP_EV" --axis pitch --out "$HERE/_dp_audit.json" > "$HERE/_dp_console.log" 2>&1; dp_audit_rc=$?
+if [ "$dp_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 16/16 ALL_PASS' "$HERE/_selftest_dp.log" || \
+   [ "$dp_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "RECOVERY_PASS"' "$HERE/_dp_audit.json" || \
+   ! grep -q '"frames": 376' "$HERE/_dp_audit.json" || \
+   ! grep -q '"axis_matches": true' "$HERE/_dp_audit.json" || \
+   ! grep -q '"evidence_crosscheck": "AGREE"' "$HERE/_dp_audit.json" || \
+   ! grep -q '"zero_board_actions": true' "$HERE/_dp_audit.json"; then
+  echo "DIRECTIONAL_PUSH_GATE_FAIL self=$dp_self_rc audit=$dp_audit_rc"
+  cat "$HERE"/_selftest_dp.log "$HERE"/_dp_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 24))
+fi
+rm -f "$HERE"/_selftest_dp.log "$HERE"/_dp_audit.json "$HERE"/_dp_console.log
+
+echo "===== 4.174 走路速度手柄链路就绪判据（9自检 + 真判4 = 13）====="
+GP="$HERE/md_gamepad_link_judge.py"
+GP_EV="E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/ps5-stack-sweep-20261213.json"
+# 2026-12-17 万无一失总检：阶段C速度只能手柄左摇杆给；12-13板证 pad none paired => 阶段C硬阻断。
+"$PY" -u "$GP" --selftest > "$HERE/_selftest_gp.log" 2>&1; gp_self_rc=$?
+"$PY" -u "$GP" --evidence "$GP_EV" --out "$HERE/_gp_judge.json" > "$HERE/_gp_console.log" 2>&1; gp_audit_rc=$?
+if [ "$gp_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 ALL_PASS' "$HERE/_selftest_gp.log" || \
+   [ "$gp_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "GAMEPAD_NONE_PAIRED"' "$HERE/_gp_judge.json" || \
+   ! grep -q '"can_give_walk_velocity": false' "$HERE/_gp_judge.json" || \
+   ! grep -q '"zero_board_actions": true' "$HERE/_gp_judge.json" || \
+   ! grep -q 'ps5-stack-sweep-20261213.json' "$HERE/_gp_judge.json"; then
+  echo "GAMEPAD_LINK_GATE_FAIL self=$gp_self_rc audit=$gp_audit_rc"
+  cat "$HERE"/_selftest_gp.log "$HERE"/_gp_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 13))
+fi
+rm -f "$HERE"/_selftest_gp.log "$HERE"/_gp_judge.json "$HERE"/_gp_console.log
+
+echo "===== 4.175 A6 robot.state 硬门方法学复核判据（20自检 + 真判1 = 21）====="
+A6="$HERE/../microduck-stable-motion/md_a6_subscribe_contract_judge.py"
+# 2026-12-17 攻A6硬门：autod 走 robot.subscribe 流(板证PRESENT)，不调用 robot.state(板证ABSENT)；
+# 原硬门把两者混为一谈。判据坐实前提错配，字段齐全度仍 UNVERIFIED（不假绿不翻PASS）。
+# 12-17 修复：真实帧三种形态别名识别（state.*/params.*/monitor 顶层），现场抓帧不误判；
+#             自检 17→20（+原始通知帧/ monitor顶层帧/历史真帧不误列 3 条真帧回归）。
+"$PY" -u "$A6" --selftest > "$HERE/_selftest_a6.log" 2>&1; a6_self_rc=$?
+"$PY" -u "$A6" --out "$HERE/_a6_judge.json" > "$HERE/_a6_console.log" 2>&1; a6_audit_rc=$?
+if [ "$a6_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 20/20 ALL_PASS' "$HERE/_selftest_a6.log" || \
+   [ "$a6_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "A6_PREMISE_MISMATCH_UNVERIFIED"' "$HERE/_a6_judge.json" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$HERE/_a6_judge.json"; then
+  echo "A6_SUBSCRIBE_CONTRACT_GATE_FAIL self=$a6_self_rc audit=$a6_audit_rc"
+  cat "$HERE/_selftest_a6.log" "$HERE/_a6_console.log" 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 21))
+fi
+rm -f "$HERE"/_selftest_a6.log "$HERE"/_a6_judge.json "$HERE"/_a6_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"
