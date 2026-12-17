@@ -1,0 +1,34 @@
+{
+  "id": "getup-policy-b-plan-audit-20261217",
+  "captured_at_local": "2026-12-17T21:57-22:05+08:00",
+  "user_request": "B｜换起身策略：找/训一个覆盖侧躺、俯姿的起身 policy（离线可做，但要时间）。也要做",
+  "part1_find_existing": {
+    "candidates_obs61_act14_compatible": [
+      ".upstream/DuckBuddy/training/policies/hd1910_standup_clearance_13995.onnx",
+      ".upstream/DuckBuddy/training/policies/hl2915_standup_v4bl_5999.onnx",
+      ".upstream/xgoduck_runtime_arduino_ssh/python/xgoduck_getup.onnx",
+      ".workbuddy/evidence/community-scan-20261215/microduck-hd1910m-.../reference_runtime_20261005/hd1910_getup.onnx"
+    ],
+    "all_obs61_act14": true,
+    "posture_coverage_findings": [
+      "DuckBuddy hl2915_tasks.py MAIN standup uses set_lie_or_stand_state with kneeling LIE pose (LIE_G gz~-0.897, face_down_prob=0) — does NOT cover side/prone.",
+      "STAND_HEAD_GROUND_MIX {standing .35, sitting .25, face_down .20, face_up .20} and _runtime_stand {face_down .15, face_up .15} belong to stand-head/velocity curricula, NOT the main standup env — must not conflate.",
+      "★DuckBuddy r16_skills/recovery_clearance.py IS the side/prone-covering getup: mix standing .1, sitting .1, face_down .4, face_up .4, plus recovery_reset adds bent-leg fall starts (foot-head clearance).",
+      "★r16_skills/standup_and_roll_v2.py stages: face_up 100%, side-roll 100%, face_down .72 — full posture coverage.",
+      "r16_skills/hl2915_d0_skills.py: face_down .3, face_up .5.",
+      "These match memory's official 7-ability 'recovery_clearance' (fallen foot-head distance)."
+    ],
+    "blocker": "r16_skills have only training specs (hd1910_m6.json / hl2915_m4_d0.json), NO produced onnx in repo. The compatible onnx found (standup_clearance_13995 etc.) come from the MAIN standup task (kneeling lie), not proven to be the r16 face_down/face_up-covering recovery net. Cannot claim a ready flashable side/prone getup exists."
+  },
+  "part2_train": {
+    "pipeline": "mjlab + microduck_rl (DuckBuddy/training/r16_skills), GPU on this machine idle; recipes exist; hd1910_m6.json is chassis-matched (2S HD1910).",
+    "what_to_train": "recovery_clearance / standup_and_roll_v2 for HD1910 with face_down .4 + face_up .4 mix, fine-tuned from existing HD1910 standup model (hd1910_standup_clearance_13995).",
+    "cost": "Needs training-run time (hours-scale), sim eval (lie_eval / standup sweep), ONNX export, contract check (obs61/act14/home). User previously said training tomorrow — this B was explicitly approved now, but no training started this turn pending the decisive head-baseline issue below."
+  },
+  "part3_decisive_confound": {
+    "finding": "Walk attempt (walk-attempt-enable-collapse): init OK -> enable OK -> within 1s gz -1.00 -> -0.56 and repeated topple. Getup net ALSO plateaus gz~-0.56. User reports 'head won't lift'. Contract home for neck/head_pitch = +20deg; board direction flipped -1->+1 on 12-16 (B2). Strong unproven hypothesis: head/neck physical direction vs policy joint baseline mismatch makes policy unable to hold upright — ANY getup policy (including B's new one) would likely ALSO fail if this baseline is wrong.",
+    "implication": "Fixing the getup policy (B) without resolving the head/neck baseline may waste training time. Recommend verifying head/neck direction physically FIRST (cheap, on-site), then decide B scope."
+  },
+  "decision": "B audited: no ready flashable side/prone getup onnx proven; trainable via r16_skills but gated by the head-baseline confound. Did NOT start training, did NOT flash anything. Next: verify head/neck baseline on-site; then either train r16 recovery_clearance for HD1910 or reconsider.",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
