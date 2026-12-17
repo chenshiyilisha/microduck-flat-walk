@@ -1,0 +1,54 @@
+{
+  "id": "stand-test-target-offline-audit-20261217",
+  "captured_utc": "2026-12-17T13:38:00Z",
+  "trigger": "用户'先做1再做2' — 先离线核实stand_test目标模型,再配置",
+  "scope": "只读,不改板,不发intent/torque/HOME",
+  "verdict": "NO_VALID_STAND_TEST_TARGET_ON_THIS_BOARD_DEFER_CONFIG",
+  "board_manifest_seed_v5": {
+    "path": "/opt/robot/policies/releases/seed-v5/manifest.json",
+    "source": "pollen-robotics/microduck-policies v5, fetched 2026-10-03",
+    "obs_len": 61,
+    "action_len": 14,
+    "control_hz": 50,
+    "policies": {
+      "velstand.onnx": "kind=perpetual, slot=walk, entry_pose=standing, 内含倒地恢复(独立manifest fallen_tilt40/min_fallen_s0.5/face_up课程), 无独立standing网络(v5起)",
+      "alpha_stand.onnx": "kind=perpetual, 无独立manifest, 无倒地恢复描述 → 持续站姿保持网络,非起身网络",
+      "alpha_sitstand.onnx": "kind=scripted, posture_flag命令, 需先坐姿",
+      "roller.onnx": "kind=perpetual, mode=roller, 需被动轮",
+      "其余": "ground_pick/roulade/kick/crouch 均episodic one-shot,与起身无关"
+    }
+  },
+  "candidate_evaluation": [
+    {
+      "target": "alpha_stand.onnx",
+      "verdict": "REJECT",
+      "reason": "manifest标kind=perpetual(持续保持非起身),且v5描述明写'no separate standing network';独立manifest无fallen/face_up恢复字段。当stand_test one-shot目标缺乏起身语义依据"
+    },
+    {
+      "target": "roller/standup/policy.onnx",
+      "verdict": "REJECT",
+      "reason": "需被动轮机械组件,普通脚底不能只换ONNX;face_up_prob=0起步;使用说明明写不生成自动起身槽"
+    },
+    {
+      "target": "velstand.onnx (walk槽同一模型)",
+      "verdict": "UNCERTAIN_NOT_SAFE_TO_BLIND_CONFIG",
+      "reason": "含倒地恢复(唯一有起身语义),但kind=perpetual continuous policy,而stand_test是one-shot skill需skill_has_time()=active.remaining>0;把continuous模型当timed one-shot需源码确认robotd是否支持同模型双绑定,未证实。配错可能挤占/冲突walk槽或启动失败"
+    }
+  ],
+  "source_facts": {
+    "official_stand_test_net": "feetech_recovery_tests.rs:722 stand_test.path=models/stand/policy.onnx (独立起身网络),duration测试值0.12,action_scale=0.63",
+    "LB_gate": "main.rs:2981/2987 要求 skill_names[index]=='stand_test' 且 skill_has_time('stand_test')=start_skill后active.remaining>0(control.rs:381)",
+    "this_board_gap": "robotd.toml skill表仅roulade/kick_right/kick_left/roller_stand,stand槽none,无stand_test;upstream的models/stand/policy.onnx在本机不存在(本地树与板上均无独立stand目录)"
+  },
+  "decision": {
+    "config_stand_test_now": "DEFER — 三个候选全部REJECT或UNCERTAIN,无安全目标可配。盲配风险:启动失败/挤占walk槽/起身无效,且物理门全BLOCKED(侧躺/手柄none paired/无现场扶机)配好也无法验证",
+    "autonomous_switch": "已在21:34复位off(用户'都做'),当前robot.mode=walk,autod idle",
+    "what_would_unblock": [
+      "拿到与本机固件同源的独立stand起身网络(upstream models/stand/policy.onnx的等价物)并核实contract",
+      "或源码确认velstand continuous模型可被robotd安全绑定为timed stand_test skill无walk槽冲突",
+      "或现场扶机+明确物理验证条件后再决定配置"
+    ]
+  },
+  "physical_actions": "零 — 全程只读核查,未改配置/未重启robotd/未发intent/torque/HOME",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
