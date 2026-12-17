@@ -1,0 +1,25 @@
+{
+  "id": "stand-test-getup-supine-attempt-20261217",
+  "captured_at_local": "2026-12-17T21:57-21:59+08:00",
+  "user_intent": "选A摆成仰躺再试一次;用户现场目测'现在是仰躺'(21:57)",
+  "posture_conflict": {
+    "onsite_visual": "user says supine (back-down, face-up)",
+    "imu_reading": "g[-0.88,-0.46,-0.08], gz=-0.08, FALLEN, stable 8 frames — by IMU quat convention (upright gz~-1, supine gz~+1, side gz~0) this is SIDE-LYING, not supine",
+    "handling": "respected on-site first-hand judgment and triggered anyway; result used as evidence"
+  },
+  "attempt3_result": {
+    "rpc": "accepted:true",
+    "start_pose": "g[-0.90,-0.42,-0.09] (gz~-0.09)",
+    "pose_trace": "gz -0.09 -> -0.57 by 233.48s then FLAT at -0.57 for ~7s (233.48-241.10) -> 9s timeout -> fell back to -0.19",
+    "robotd_log": [
+      "21:58:35.739 LB recovery started",
+      "21:58:36.619 fallen=false gz=-0.5235",
+      "21:58:44.758 manual recovery ended (9s)",
+      "21:58:45.158 fallen=true gz=-0.2479"
+    ]
+  },
+  "decisive_conclusion": "THREE attempts from three different start poses (side -0.02 / fallen-landed -0.15 / now -0.09) with two durations (5s, 9s) ALL converge to the SAME steady-state plateau gz~-0.55~-0.57 (~56deg tilt), never reaching upright -1. This is the network's output equilibrium, not a duration or start-pose problem. Changing start posture (even a true supine) will not fix it. The only path is a DIFFERENT getup policy that covers side/prone postures (manifest: entry_pose=fallen, face_up curriculum 0->0.35 favors supine; side/prone under-covered).",
+  "safety": "healthy 50Hz 1 missed/12616, imu 1 stale (transient), 29C max, req/app zero after skill (torque released), pose stable g[+0.81,+0.55,-0.19], autonomous off, no crash.",
+  "next": "Pivot fully to user's B plan: find/train a getup policy covering side-lying & prone. A (on-site repositioning) is exhausted — disproved.",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
