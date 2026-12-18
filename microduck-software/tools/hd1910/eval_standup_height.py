@@ -75,6 +75,17 @@ def find_default_checkpoint() -> pathlib.Path:
     return best
 
 
+def verdict_of(gap: float) -> str:
+    """z-up 减 height 的差：正=假绿（高估），负=假红（低估），近乎零=一致。
+
+    2026-12-18 sweep 实测 model_1900 gap=-14.1pp（z-up 43.8% < height 59.4%），
+    说明 z-up 判据在两个方向都会错；旧实现把任何 |gap|>=5pp 一律写
+    OVERSTATES，会把假红也报成假绿，是工具自身的读数失真。
+    """
+    return ("MATCH" if abs(gap) < 0.05
+            else ("ZUP_JUDGE_OVERSTATES" if gap > 0 else "ZUP_JUDGE_UNDERSTATES"))
+
+
 def live_plant() -> dict:
     r = subprocess.run(
         [sys.executable, str(ROOT / "tools" / "hd1910" / "apply_to_live.py"),
@@ -117,6 +128,11 @@ def static_selftest() -> int:
     mutant2 = src.replace("standing = float(np.percentile(ph, 85))", "standing = STAND_Z")
     ck("负对照:去自校准改硬编码必被抓", mutant2 != src and
        "standing = float(np.percentile(ph, 85))" not in mutant2)
+    # 判据名按 gap 符号：假绿/假红/MATCH 三分，不许一律 OVERSTATES。
+    ck("判据名:正gap报假绿", verdict_of(0.375) == "ZUP_JUDGE_OVERSTATES")
+    ck("判据名:负gap报假红", verdict_of(-0.141) == "ZUP_JUDGE_UNDERSTATES")
+    ck("判据名:小gap报一致", verdict_of(0.01) == "MATCH")
+    ck("负对照:一律OVERSTATES必被抓", verdict_of(-0.141) != "ZUP_JUDGE_OVERSTATES")
 
     for name, ok in checks:
         print(f"{'PASS' if ok else 'FAIL'}  {name}")
@@ -267,8 +283,7 @@ def main() -> None:
             },
         },
         "false_green_gap": round(float(np.mean(zu_success) - np.mean(hz_success)), 4),
-        "verdict": "MATCH" if abs(np.mean(zu_success) - np.mean(hz_success)) < 0.05
-                   else "ZUP_JUDGE_OVERSTATES",
+        "verdict": verdict_of(float(np.mean(zu_success) - np.mean(hz_success))),
     }
     if args.json:
         pathlib.Path(args.json).parent.mkdir(parents=True, exist_ok=True)

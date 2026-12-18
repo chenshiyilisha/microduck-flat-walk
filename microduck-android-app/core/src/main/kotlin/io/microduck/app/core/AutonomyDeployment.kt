@@ -19,6 +19,10 @@ package io.microduck.app.core
  *   制动区公式 d=v·tr+v²/(2a)+dm + VelocityPolygon 的 stopped 兜底 + fail-safe 变换失效不移除点 +
  *   source_timeout；双足不能照搬「停车即安全」（GuideWalk 速度级引导+步态策略分层）；
  *   NavRL++(arXiv:2605.15559) 感知失效是 sim2real 成功率下降最大单因素。
+ * - 航向硬门（2026-12-18 补）：HD1910 cmd0.4 彩排 yawΔ=-149°（`yaw-diagnosis.json`），
+ *   官方 61D/65D obs 无 yaw 误差项、heading 只在任务变体 cmd[2]（2026-12-16 一手布局），
+ *   12-16 A/B 外部闭环 heading_error_final=149.5° 且未收敛 ⇒ 开环随机游走。
+ *   避障的「转向绕行」必须以航向受控为前提；只认 closed_loop 标志不算证明，必须见误差收敛。
  *
  * 与既有 [BorrowedMechanisms]（摔倒预测/时序归因/低电断链/NaN）、[GetUpMechanisms]
  * （跨plant口径/up-for-a-while/看门狗/蒸馏门控）、[FullStackBorrows]（遥操作/OTA/终端/配网/选点）
@@ -31,7 +35,8 @@ object AutonomyDeployment {
     const val SOURCE =
         "UniReLo arXiv:2606.08922 / Juxi self-righting wiki §7 / H1-2 arXiv:2611.15928 / " +
         "Nav2 BtActionServer+collision_monitor / PX4 commander / BehaviorTree.CPP / " +
-        "GuideWalk arXiv:2606.10449 / NavRL++ arXiv:2605.15559 / autod getup.rs(2026-12-17)；" +
+        "GuideWalk arXiv:2606.10449 / NavRL++ arXiv:2605.15559 / autod getup.rs(2026-12-17) / " +
+        "HD1910 yaw-diagnosis.json(2026-12-16) / 官方61D-65D布局 heading 机制(2026-12-16)；" +
         "外部阈值 REF_ 前缀，现场标定，SOURCE_ONLY"
 
     // REF_ = 外部机型工程值，调用方覆盖；绝不写成「本板应当如此」。
@@ -44,6 +49,9 @@ object AutonomyDeployment {
     const val REF_RC_BUFFER_S = 15.0          // PX4 COM_RCL_ACT_T（飞行器默认，地面须重设）
     const val REF_REACTION_S = 0.15           // Collision Monitor tr：真机实测
     const val REF_SENSOR_MARGIN_M = 0.02      // Collision Monitor dm：噪声余量
+    // REF_ = 航向门外部工程值，现场标定，绝不冒充本板已证明的门限。
+    const val REF_HEADING_ERR_DEG = 15.0       // 12-16 A/B 实测最终误差 149.5° 远大于此
+    const val REF_YAW_DRIFT_DEG_S = 30.0       // 12-16 实测 yaw_drift≈144.5°/s
 
     // ─────────────────────────── 起身部署 ───────────────────────────
 
@@ -224,6 +232,54 @@ object AutonomyDeployment {
         }
     }
 
+    /**
+     * 航向可控性门（2026-12-18 yawΔ=-149° 硬伤）：
+     * 避障的「转向绕行」只有在航向受控时才有意义。closed_loop 标志不是证明——
+     * 12-16 A/B 开了外部闭环仍 heading_error_final=149.5° 未收敛 ⇒ 只看标志会假绿。
+     * 三道拒绝：① obs 无 yaw 误差项（结构上无法闭环）② 未开环控制 ③ 误差/漂移超界。
+     * 缺测量或非法阈值 → null 不可判定（UNVERIFIED ≠ PASS）。
+     */
+    fun headingControllable(
+        obsHasHeadingError: Boolean,
+        closedLoop: Boolean,
+        headingErrorDeg: Double?,
+        yawDriftDegPerS: Double?,
+        refErrDeg: Double = REF_HEADING_ERR_DEG,
+        refDriftDegPerS: Double = REF_YAW_DRIFT_DEG_S
+    ): Boolean? {
+        if (!obsHasHeadingError) return false   // 61D/65D obs 无 yaw 误差项 = 感知不到偏航
+        if (!closedLoop) return false           // 开环随机游走（12-16 实测）
+        if (headingErrorDeg == null || yawDriftDegPerS == null) return null
+        if (!headingErrorDeg.isFinite() || !yawDriftDegPerS.isFinite()) return null
+        if (refErrDeg <= 0.0 || refDriftDegPerS <= 0.0) return null
+        return kotlin.math.abs(headingErrorDeg) <= refErrDeg &&
+            kotlin.math.abs(yawDriftDegPerS) <= refDriftDegPerS
+    }
+
+    /**
+     * 把航向门接到避障动作上：非转向动作原样放行；转向动作必须证明航向受控。
+     * 不可控 → 减速但不转向（ steer 交给受控后再启用）；不可判定 → null，不放行。
+     */
+    fun steerOrDegrade(obstacleAction: String?, headingOk: Boolean?): String? {
+        if (obstacleAction == null) return null
+        if (obstacleAction != "SLOW_AND_STEER") return obstacleAction
+        return when (headingOk) {
+            true -> "SLOW_AND_STEER"
+            false -> "SLOW_NO_STEER_HEADING_OPEN_LOOP"
+            null -> null
+        }
+    }
+
+    /** 合成：避障状态机 + 航向硬门。任一步不可判定则整体不可判定。 */
+    fun bipedObstacleWithHeading(
+        aheadM: Double, reactM: Double, stopM: Double, canStand: Boolean,
+        obsHasHeadingError: Boolean, closedLoop: Boolean,
+        headingErrorDeg: Double?, yawDriftDegPerS: Double?
+    ): String? = steerOrDegrade(
+        bipedObstacleState(aheadM, reactM, stopM, canStand),
+        headingControllable(obsHasHeadingError, closedLoop, headingErrorDeg, yawDriftDegPerS)
+    )
+
     /** sim2real：感知失效是成功率下降最大单因素（NavRL++）；训练必须注入随机隐藏/噪声。 */
     fun sim2realNecessaryPerturbations(): List<String> = listOf(
         "sensor_gaussian_noise", "dynamic_obstacle_random_occlusion",
@@ -307,6 +363,40 @@ object AutonomyDeployment {
         ck("避障:远距可前进", bipedObstacleState(0.8, 0.45, 0.15, true) == "CLEAR_ADVANCE")
         ck("避障:阈值倒挂拒绝判定", bipedObstacleState(0.3, 0.1, 0.2, true) == null)
         ck("避障:sim2real须注入感知失效", sim2realNecessaryPerturbations().contains("dynamic_obstacle_random_occlusion"))
+
+        // ── 航向硬门（yawΔ=-149° 硬伤）──
+        // obs 无 yaw 误差项：结构上感知不到偏航，即使标志说闭环也不放行。
+        ck("航向:obs无yaw误差项拒绝转向",
+            headingControllable(false, true, 1.0, 1.0) == false)
+        // 开环：未开闭环控制，随机游走，不放行。
+        ck("航向:开环拒绝转向",
+            headingControllable(true, false, 1.0, 1.0) == false)
+        // 负对照：12-16 A/B 开了闭环但最终误差 149.5° 未收敛——只认标志会假绿，必须被抓。
+        ck("航向负对照:标志闭环但误差149度未收敛必红",
+            headingControllable(true, true, 149.5, 0.0) == false)
+        // 漂移超界（12-16 实测 144.5°/s）也拒绝。
+        ck("航向:yaw漂移超界拒绝",
+            headingControllable(true, true, 1.0, 144.5) == false)
+        ck("航向:误差与漂移都在界内才放行",
+            headingControllable(true, true, 2.0, 5.0) == true)
+        ck("航向:缺误差读数不可判定",
+            headingControllable(true, true, null, 5.0) == null)
+        ck("航向:非法阈值拒绝判定",
+            headingControllable(true, true, 1.0, 1.0, -1.0) == null)
+        // 转向降级：非转向动作不受影响；转向在不可控时降为不转；不可判定时 null。
+        ck("避障航向:非转向动作原样放行",
+            steerOrDegrade("DECEL_TO_STAND", false) == "DECEL_TO_STAND")
+        ck("避障航向:不可控时转向降级为不转",
+            steerOrDegrade("SLOW_AND_STEER", false) == "SLOW_NO_STEER_HEADING_OPEN_LOOP")
+        ck("避障航向:不可判定时转向不放行",
+            steerOrDegrade("SLOW_AND_STEER", null) == null)
+        // 合成：react 区本要转向，但航向开环 → 降级。
+        ck("避障航向:合成-近距本要转向但开环降级",
+            bipedObstacleWithHeading(0.3, 0.45, 0.15, true, false, false, null, null) ==
+                "SLOW_NO_STEER_HEADING_OPEN_LOOP")
+        ck("避障航向:合成-远距前进不受航向门影响",
+            bipedObstacleWithHeading(0.8, 0.45, 0.15, true, false, false, null, null) ==
+                "CLEAR_ADVANCE")
 
         // ── 通用：数据来源标注 ──
         ck("通用:来源标注含现场标定", SOURCE.contains("现场标定"))

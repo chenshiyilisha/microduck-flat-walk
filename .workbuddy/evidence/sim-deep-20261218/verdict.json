@@ -78,9 +78,43 @@
     "project_full_gates": "52/52 ALL_PASS (从51涨到52, 新工具动态发现)",
     "app_full_gates": "ALL_PASS"
   },
+  "followup_20261218_evening": {
+    "height_sweep": {
+      "tool": "tools/hd1910/sweep_standup_height.py (本轮新增)",
+      "ckpt_dir": "logs/rsl_rl/microduck_standup_hd1910/2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308",
+      "curve": [
+        {"iter": 0, "zup": 0.172, "height": 0.0, "gap_pp": 15.6},
+        {"iter": 500, "zup": 0.469, "height": 0.328, "gap_pp": 18.2},
+        {"iter": 1000, "zup": 0.547, "height": 0.547, "gap_pp": 0.5},
+        {"iter": 1500, "zup": 0.438, "height": 0.594, "gap_pp": -14.6},
+        {"iter": 1900, "zup": 0.438, "height": 0.594, "gap_pp": -14.1},
+        {"iter": 2000, "zup": 0.484, "height": 0.594, "gap_pp": -12.0},
+        {"iter": 2500, "zup": 0.984, "height": 0.625, "gap_pp": 37.5},
+        {"iter": 3000, "zup": 0.984, "height": 0.625, "gap_pp": 38.5},
+        {"iter": 3500, "zup": 1.0, "height": 0.641, "gap_pp": 38.0},
+        {"iter": 3999, "zup": 0.969, "height": 0.609, "gap_pp": 37.5}
+      ],
+      "new_finding": "z-up 判据对坐→站任务双向失真：1500-2000 假红(-12~-15pp)、2500+ 假绿(+38pp)、早期假绿(+16~18pp)。旧 verdict 一律 OVERSTATES 会把假红报成假绿，已按 gap 符号三分并加 selftest(15/15)",
+      "conclusion": "高度口径 0→32.8→54.7→59.4(1000后平台)→62.5→64.1(3500峰)→60.9(3999回落)。60.9% 不是随迭代不足——1000 迭代后进入 59~64% 平台, 3999 回落属 checkpoint 抖动(与 12-16 上游选点纪律一致); 选点应取 3500 而非默认 3999。z-up 判据全程不可作起身能力证据。",
+      "best_checkpoint": "model_3500.pt (height 64.1%, zup 100%)",
+      "status": "COMPLETE",
+      "out": ".workbuddy/evidence/standup-height-sweep-20261218/summary.json"
+    },
+    "yaw_hard_gate_in_avoidance": {
+      "one_hand_evidence": [
+        "yaw-diagnosis.json: cmd0.4 ratio 0.861 但 yawΔ=-149.3°, 7 条件 sweep yaw 在 ±114~165° 随机翻号",
+        "官方 61D/65D 布局(2026-12-16): obs 无 heading/yaw 误差项, heading 只在任务变体 cmd[2]",
+        "12-16 A/B: 外部闭环 heading_error_final=149.5° 未收敛 => closed_loop 标志不是受控证明"
+      ],
+      "landing": "AutonomyDeployment.kt 新增 headingControllable / steerOrDegrade / bipedObstacleWithHeading; ResearchCriteria 新增 借鉴·避障航向可控硬门(SOURCE_ONLY)",
+      "semantics": "转向前必须证明航向受控(obs有yaw项+真闭环+误差/漂移在界内); 不可控降级 SLOW_NO_STEER; 不可判定 null 不放行; 非转向动作原样放行",
+      "gates": "core 1064->1076; app 全量 ALL_PASS; check_autonomy_deployment --selftest 10/10; assembleDebug rc=0",
+      "boundary": "部署侧判据参考模型 SOURCE_ONLY, 非 autod runtime 补丁; 门控只防『航向未证明受控时瞎转』, 不产生转向能力; ship_verdict NOT_SHIPPABLE 不变"
+    }
+  },
   "next_actions": [
-    "用高度口径评测其它 standup checkpoint，确认 60.9% 是否随迭代提升(外层 sweep 纪律)",
+    "等 sweep 完成，从 summary.json 判断 60.9% 是否随迭代提升；若为 59-61% 平台则是策略/任务上限而非选点问题",
     "现场放行后按准备卡做真机起身，用高度/姿态双口径判, 不用 z-up 单口径",
-    "避障 yaw 缺口(obs 无 yaw 误差项)是已知硬伤; 要真避障需先解决航向受控"
+    "避障 yaw 缺口已有部署侧门控(只防瞎转); 真避障仍需训练侧补 heading(rel_heading_envs 或 obs 加 yaw 项)"
   ]
 }

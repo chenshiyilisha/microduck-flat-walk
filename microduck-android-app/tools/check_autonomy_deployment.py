@@ -49,7 +49,7 @@ def check(srcs: dict[str, str] | None = None) -> list[str]:
 
     # 1) 来源标注：一手出处 + 现场标定 + SOURCE_ONLY。
     for tok in ("UniReLo", "collision_monitor", "PX4", "GuideWalk",
-                "NavRL++", "现场标定", "SOURCE_ONLY"):
+                "NavRL++", "现场标定", "SOURCE_ONLY", "yaw-diagnosis.json"):
         if tok not in m:
             errs.append(f"来源标注缺 {tok}（防外部工程值被当本机定值）")
 
@@ -65,7 +65,10 @@ def check(srcs: dict[str, str] | None = None) -> list[str]:
         "C-自动避障": ("enum class CollisionAction", "fun mostAggressive",
                     "fun brakeDistanceM", "fun velocityPolygonCovered",
                     "fun exclusionFailSafe", "fun sourceExpired",
-                    "fun bipedObstacleState", "fun sim2realNecessaryPerturbations"),
+                    "fun bipedObstacleState", "fun sim2realNecessaryPerturbations",
+                    # 2026-12-18 yawΔ=-149° 硬门：转向前必须证明航向受控。
+                    "fun headingControllable", "fun steerOrDegrade",
+                    "fun bipedObstacleWithHeading"),
     }
     for name, toks in structures.items():
         for tok in toks:
@@ -136,6 +139,10 @@ def selftest() -> int:
        bool(check(variant("model", "fun ttsSuccessfulOnly", "fun ttsAll"))))
     ck("负对照:避障制动区结构被删必红",
        bool(check(variant("model", "fun brakeDistanceM", "fun brakeFixed"))))
+    ck("负对照:航向硬门被删必红",
+       bool(check(variant("model", "fun headingControllable", "fun headingIgnored"))))
+    ck("负对照:转向降级被删必红",
+       bool(check(variant("model", "fun steerOrDegrade", "fun steerAlways"))))
     ck("负对照:自主决策失联分段被删必红",
        bool(check(variant("model", "fun lostLinkStage", "fun lostLinkNow"))))
     ck("负对照:部署判据升格 ON_DEVICE 必红",

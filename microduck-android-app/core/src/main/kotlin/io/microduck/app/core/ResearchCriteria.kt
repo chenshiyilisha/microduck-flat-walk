@@ -101,6 +101,9 @@ object ResearchCriteria {
         Criterion("借鉴·自动避障部署安全层",
             "Nav2 Collision Monitor四动作取最激进+制动区d=v·tr+v²/(2a)+dm+VelocityPolygon stopped兜底+fail-safe；双足减速到站姿非急停；感知失效是sim2real最大单因素",
             Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·避障航向可控硬门",
+            "HD1910 cmd0.4 彩排 yawΔ=-149°：obs无yaw误差项致开环随机游走；closed_loop标志不算证明，须见误差收敛+漂移在界内才允许转向绕行，否则降级不转；缺证据不可判定",
+            Verifiability.SOURCE_ONLY),
     )
 
     /** 状态汇总：按可验证性分组计数（UI 可显示"X 项需 50Hz / Y 项需板"）。 */

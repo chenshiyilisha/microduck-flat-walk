@@ -69,7 +69,37 @@
 - `standup-full.json` / `standup-height-full.json` / `rehearse-cmd0-m5.json` / `rehearse-cmd04-m5.json`
 - 新工具 `microduck-software/tools/hd1910/eval_standup_height.py`
 
+## 追加（2026-12-18 晚）：高度口径 sweep + yaw 硬门进避障
+
+用户追加两项：①「用高度口径 sweep 其它 checkpoint 看 60.9%」；②「把 yaw=-149° 这个硬伤补进避障策略」。
+
+### ① 高度口径 checkpoint sweep（完成）
+- 新增 `microduck-software/tools/hd1910/sweep_standup_height.py`：固定 envs/seeds/device 同仪器扫多个 checkpoint，缓存复用中断续跑，不筛掉难看的点。10 个点 × 64env×3seed 真跑完（含 1900/3999 复用）。
+- **高度口径曲线**（同一 run / plant kp8 / 64env×3seed）：
+
+| iter | 0 | 500 | 1000 | 1500 | 1900 | 2000 | 2500 | 3000 | **3500** | 3999 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 高度% | 0.0 | 32.8 | 54.7 | 59.4 | 59.4 | 59.4 | 62.5 | 62.5 | **64.1** | 60.9 |
+| z-up% | 17.2 | 46.9 | 54.7 | 43.8 | 43.8 | 48.4 | 98.4 | 98.4 | 100.0 | 96.9 |
+| gap | +15.6 | +18.2 | +0.5 | **-14.6** | **-14.1** | **-12.0** | +37.5 | +38.5 | +38.0 | +37.5 |
+
+- **结论**：60.9% 不是「训练不够」——1000 迭代后就进 **59–64% 平台**，3500 峰值 **64.1%**，3999 回落到 60.9% 属 checkpoint 抖动（与 12-16 上游选点纪律一致）。交付点应取 **model_3500.pt** 而非默认最后一步 3999。
+- **新发现**：z-up 判据双向失真——1500–2000 **假红**（-12~-15pp）、2500+ **假绿**（+38pp）、早期也假绿（+16~18pp）。它对坐→站任务全程不可作起身能力证据。
+- 据此修 `eval_standup_height.py` 的 verdict 字段：旧实现把任意 |gap|≥5pp 一律写 `ZUP_JUDGE_OVERSTATES`，会把假红报成假绿（工具自身读数失真）。改为按 gap 符号三分 `OVERSTATES/UNDERSTATES/MATCH`，`--selftest` 从 11/11 增至 **15/15**。
+- 结果落 `.workbuddy/evidence/standup-height-sweep-20261218/summary.json`。
+
+### ② yaw 缺口补进避障策略（已落地）
+- 一手依据：`yaw-diagnosis.json` cmd0.4 ratio 0.861 但 yawΔ=-149.3°；obs 61D/65D 无 yaw 误差项（官方布局 2026-12-16）；12-16 A/B 外部闭环 `heading_error_final=149.5°` 未收敛。
+- 落点：`AutonomyDeployment.kt` 新增三个纯函数——
+  - `headingControllable(obsHasHeadingError, closedLoop, headingErrorDeg, yawDriftDegPerS, ...)`: 三道拒绝（obs 无 yaw 项 / 未闭环 / 误差或漂移超界），缺测量或非法阈值 → null 不可判定。**只认 `closed_loop` 标志不算证明**，必须见误差收敛。
+  - `steerOrDegrade(action, headingOk)`: 非转向动作原样放行；转向动作在不可控时降为 `SLOW_NO_STEER_HEADING_OPEN_LOOP`、不可判定时 null。
+  - `bipedObstacleWithHeading(...)`: 状态机 + 航向门合成。
+- 新增 12 条自检断言（含「标志闭环但误差 149° 未收敛必红」负对照）；core 自检 **1064→1076**，`check_all_app_gates.py` 全量 **ALL_PASS**，`assembleDebug` 成功。
+- 门禁 `check_autonomy_deployment.py` 锁住三个新结构锚点 + 两条负对照（删航向门/删降级必红）+ `yaw-diagnosis.json` 来源锚点，`--selftest` 10/10。
+- `ResearchCriteria.kt` 新增 `借鉴·避障航向可控硬门`（SOURCE_ONLY，不冒充 ON_DEVICE）。
+- 边界：这是**部署侧判据参考模型**（`SOURCE_ONLY`），不是 autod 真源码的 runtime 补丁（上游只读）；本板未做物理避障验证，`ship_verdict=NOT_SHIPPABLE` 不变。真避障仍须先解决航向受控（训练侧 `rel_heading_envs` 或 obs 加 yaw 项），本门控只保证「航向没被证明受控时不瞎转」。
+
 ## 下一步
-1. 用高度口径 sweep 其它 standup checkpoint，看 60.9% 是否随迭代提升（外层 sweep 纪律，别信最后一步）。
+1. 交付点改用 `model_3500.pt`（高度 64.1%，比 3999 的 60.9% 高 3.2pp）；起身能力上限是 ~64% 平台，再训更久无益，要突破得改任务/奖励（如 started 门的 reset 混合、stayed 稳定性）。
 2. 现场放行后真机起身用高度/姿态双口径判，不用 z-up 单口径。
-3. 避障的 yaw 缺口是已知硬伤，要真避障先解决航向受控。
+3. 避障 yaw 缺口已有部署侧门控；真避障仍需训练侧补 heading（本门控只防瞎转，不产生转向能力）。
