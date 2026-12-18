@@ -1,6 +1,6 @@
 {
   "schema": "microduck-tool-registry/v1",
-  "asof": "2026-12-17",
+  "asof": "2026-12-18",
   "purpose": "AI 单一入口台账：一条命令定位任意 MicroDuck 工具的调用方式、证据路径、只读/写板边界。避免翻 209 份文档。",
   "conventions": {
     "PY": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
@@ -3616,12 +3616,41 @@
       },
       "evidence": ".workbuddy/evidence/deploy-prep-20261217/dualsense-fusion-live-probe-20261217.json",
       "note": "12-17实测tof.frame 5s75帧8x8全有效(推翻12-13零帧静默)+media.frame可用;融合链未接(duck-detector inactive/autod无视觉消费)。软件判决层零物理,视觉只做存在性门控不假绿,避障物理执行需现场拍板"
+    },
+    {
+      "id": "headneck-walk-milestone",
+      "dir": "microduck-toolbox",
+      "name": "头颈零位重校→首次走路成功 证据链一致性判据（离线只读）",
+      "triggers": [
+        "头抬不起来",
+        "30号舵机",
+        "头颈零位",
+        "0x0B重校头颈",
+        "走路为什么摔倒",
+        "走几步试试",
+        "走成功了吗",
+        "能走多远",
+        "头颈重校",
+        "走路成功",
+        "headneck walk",
+        "走起来了"
+      ],
+      "access": "offline",
+      "entry": "md_headneck_walk_milestone_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_headneck_walk_milestone_judge.py --out $ROOT/.workbuddy/evidence/headneck-walk-milestone-20261218.json",
+      "selftest": "--selftest (9/9, 含7改坏负对照:walk失败/offset清白/抬头缺失/顺序颠倒/ship_pass/caveats丢/文件缺)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_headneck_walk_milestone_judge.py --selftest",
+        "证据链审计": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_headneck_walk_milestone_judge.py --out $ROOT/.workbuddy/evidence/headneck-walk-milestone-20261218.json"
+      },
+      "evidence": ".workbuddy/evidence/headneck-walk-milestone-20261218.json",
+      "note": "2026-12-18固化12-17晚里程碑:四份一手JSON(register-truth曝光offset878/1678+busStatus头位置不可信→rezero-applied只校id30/31到2048/off692+1460→verify-pass头抬+20°mje116.76→3.53→walk-success首次走路vx0.15)交叉核对链完整/数值自洽/时间递增/诚实边界(NOT_SHIPPABLE+caveats)。C1-C6六维,真判HEADNECK_WALK_MILESTONE_OK。方向改反假设已证伪,真因=零位offset乱。只证证据链自洽不证走了多远(odom未测/现场目测待确认),零板写零intent。SSOT=docs/active/microduck-头颈重校与首次走路成功-证据链归纳-2026-12-18.md。ship_verdict=NOT_SHIPPABLE(断电持久性/起身重测/手柄/走路位移未闭环)。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4430,
+    "tool_criteria_current": 4440,
     "last_pass": "2026-12-17"
   },
   "common": {},

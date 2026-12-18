@@ -295,6 +295,9 @@ def selftest() -> int:
         not ref_desc["result"].get("isError"))
     add("mcp_ref_find_tagged", "[reference/非门禁]" in dispatch({"method": "tools/call", "id": 45,
         "params": {"name": "toolbox_find", "arguments": {"kw": "三层观测"}}})["result"]["content"][0]["text"])
+    # 2026-12-18：头颈重校→走路里程碑一键查（MCP 只读）
+    add("mcp_find_headneck_walk", "headneck-walk-milestone" in dispatch({"method": "tools/call", "id": 46,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "头颈 重校 走路"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

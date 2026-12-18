@@ -1419,16 +1419,18 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 "$PY" -u "$MCP" --selftest > "$HERE/_selftest_toolbox_mcp.log" 2>&1; tb_mcp_rc=$?
 # 2026-12-17 攻A6硬门：新增 a6-subscribe-contract（robot.state方法学复核），台账 138→139。
 # 2026-12-17 续：新增 dual-fusion-runtime（视觉+ToF双避障融合运行时），台账 139→140。
-# 真查询：台账 --list 必须含 140 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139、dual-fusion-runtime 139→140）；
+# 2026-12-18：新增 headneck-walk-milestone（头颈重校→走路成功证据链），台账 140→141；CLI selftest 79→82、MCP 53→54。
+# 真查询：台账 --list 必须含 141 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139、dual-fusion-runtime 139→140、headneck-walk-milestone 140→141）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 # 2026-12-17 续：reference_tools 分层（8 个后期借工具入 CLI/MCP 检索），CLI selftest 66→79、MCP 45→53。
-# 标题 47 是该门判据预算（非 selftest check 数，本就与 66/45 不同），保持不变以免污染 4595 判据口径。
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 79/79 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 53/53 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '140 tools' "$HERE/_tb_list.log" || \
+# 2026-12-18 加 headneck-walk 3 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 82、MCP 54。
+# 标题 47 是该门判据预算（非 selftest check 数，本就与 66/45 不同），保持不变以免污染判据口径。
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 82/82 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 54/54 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '141 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3784,6 +3786,25 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
 fi
 rm -f "$HERE"/_selftest_df.log
+
+echo "===== 4.177 头颈重校→走路成功证据链判据（9自检 + 真判1 = 10）====="
+HN="$HERE/../microduck-toolbox/md_headneck_walk_milestone_judge.py"
+# 2026-12-18 固化 12-17 晚里程碑：四份一手JSON交叉核对（register-truth曝光offset乱→
+# rezero-applied校到2048→verify-pass头抬+20°mje116→3.53→walk-success首次走路vx0.15）。
+# C1-C6六维+7改坏负对照，真判HEADNECK_WALK_MILESTONE_OK。只读，不证走了多远。
+"$PY" -u "$HN" --selftest > "$HERE/_selftest_hn.log" 2>&1; hn_self_rc=$?
+"$PY" -u "$HN" --out "$HERE/_hn_judge.json" > "$HERE/_hn_console.log" 2>&1; hn_audit_rc=$?
+if [ "$hn_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 ALL_PASS' "$HERE/_selftest_hn.log" || \
+   [ "$hn_audit_rc" -ne 0 ] || \
+   ! grep -q '"verdict": "HEADNECK_WALK_MILESTONE_OK"' "$HERE/_hn_judge.json" || \
+   ! grep -q '"n_findings": 0' "$HERE/_hn_judge.json"; then
+  echo "HEADNECK_WALK_GATE_FAIL self=$hn_self_rc audit=$hn_audit_rc"
+  cat "$HERE"/_selftest_hn.log "$HERE"/_hn_console.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 10))
+fi
+rm -f "$HERE"/_selftest_hn.log "$HERE"/_hn_judge.json "$HERE"/_hn_console.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

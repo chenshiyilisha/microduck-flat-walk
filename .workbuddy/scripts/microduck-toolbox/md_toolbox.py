@@ -216,6 +216,11 @@ def selftest() -> int:
     add("describe_ref_tagged", "[reference/非门禁]" in describe(dict(reg["reference_tools"][0], tier="reference")))
     add("find_entry_ref", (find_entry(reg, "rhoban-observation-layers") or {}).get("id") == "rhoban-observation-layers")
 
+    # 2026-12-18：头颈重校→首次走路成功证据链（12-17晚里程碑，省token一键查）
+    add("find_headneck_walk", any(t["id"] == "headneck-walk-milestone" for t in find_tools(reg, "头颈 重校 走路")))
+    add("find_headneck_lift", any(t["id"] == "headneck-walk-milestone" for t in find_tools(reg, "头抬不起来 30号舵机")))
+    add("find_walk_success", any(t["id"] == "headneck-walk-milestone" for t in find_tools(reg, "走成功了吗 能走多远")))
+
     # 负对照：改坏台账必须变红
     bad = copy.deepcopy(reg)
     bad["tools"][0]["access"] = "__bogus__"

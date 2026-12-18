@@ -1,0 +1,38 @@
+{
+  "verdict": "HEADNECK_WALK_MILESTONE_OK",
+  "mode": "real",
+  "n_findings": 0,
+  "findings": [],
+  "chain": [
+    "register-truth",
+    "rezero-applied",
+    "verify-pass",
+    "walk-success"
+  ],
+  "anchors": {
+    "before_offset": [
+      878,
+      1678
+    ],
+    "after_offset": [
+      692,
+      1460
+    ],
+    "head_lift_raw": [
+      2268,
+      2288
+    ],
+    "mje": [
+      116.76,
+      3.53
+    ],
+    "walk_vx": 0.15
+  },
+  "scope_note": "证据链自洽 only; timestamps compared as same-day HH:MM",
+  "boundary": {
+    "board_access": false,
+    "files_modified": false,
+    "claim": "chain self-consistency only; NOT physical distance proof",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}
