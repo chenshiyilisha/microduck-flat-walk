@@ -1,0 +1,59 @@
+{
+  "id": "dual-avoidance-maturity-refresh-20261218",
+  "date": "2026-12-18",
+  "kind": "offline-cross-evidence-maturity-refresh",
+  "trigger": "用户选'做纯离线研究'；不碰GPU不碰板",
+  "question": "双避障(视觉+ToF)接autod的真机验证链，当前物理前置门到底是什么状态",
+  "verdict": "DUAL_AVOIDANCE_MATURITY_REFRESHED",
+  "first_hand_sources": [
+    {
+      "file": ".workbuddy/evidence/visual-sensor-fusion-20261213.json",
+      "date": "2026-12-13",
+      "claim": "历史快照:bbox只在WebRTC/local_ipc=false/tof sensor_ranging=false(抓0帧)/walking available=false(零位未校)/behavior_brain缺失; ship=NOT_SHIPPABLE",
+      "status": "HISTORICAL_SNAPSHOT — 自带date字段, 不声称当前状态"
+    },
+    {
+      "file": ".workbuddy/evidence/deploy-prep-20261217/dualsense-fusion-live-probe-20261217.json",
+      "date": "2026-12-17",
+      "claim": "verdict=TOF_LIVE_VISION_FRAME_AVAILABLE_FUSION_NOT_WIRED; tof=75帧/5s/64格有效/最远1481mm/LIVE_VALID; media.frame 1280x720 UYVY可用",
+      "status": "CURRENT — 推翻12-13的ToF静默结论(12-16换线恢复)"
+    },
+    {
+      "file": ".workbuddy/evidence/deploy-prep-20261217/walk-success-after-head-rezero-20261217.json",
+      "date": "2026-12-17晚",
+      "claim": "verdict=WALK_SUCCESS; 头颈0x0B重校后enable不倒/vx=0.15迈步/stop回正/无fall",
+      "status": "CURRENT — 推翻12-17文档的'零位未本机校=>行走BLOCKED'"
+    },
+    {
+      "file": ".workbuddy/scripts/microduck-toolbox/md_headneck_walk_milestone_judge.py",
+      "date": "2026-12-18",
+      "claim": "四证据链交叉核对真判 HEADNECK_WALK_MILESTONE_OK (9/9自检)",
+      "status": "CURRENT"
+    }
+  ],
+  "maturity_now": {
+    "tof_depth_stream": "LIVE_VALID (75帧/5s, 推翻旧0帧)",
+    "vision_frame": "AVAILABLE (1280x720 UYVY), 但duck-detector inactive + bbox无本地IPC",
+    "vision_role": "只做存在性/新鲜度门控, 不识别障碍 — 诚实边界, 不假绿",
+    "fusion_wired_into_autod": false,
+    "autod_obstacle_rs": "只吃 kinematics::tof 深度帧(observe(&TofFrame,&Sample)), 零视觉消费; 纯函数有9个#[test]",
+    "physical_walk_gate": "NOW_VERIFIABLE (12-17晚走路成功, 推翻旧BLOCKED)",
+    "fusion_output_implies_walkable": false
+  },
+  "refreshed_conclusion": "双避障接autod->真机避障验证的物理行走前置门已从BLOCKED变为可现场验证; 但①融合仍是独立运行时原型未接autod固件②视觉只门控不识别障碍③刷板重编需独立拍板. 走路可用≠双避障可跑, 是两个不同的门.",
+  "actions_taken": [
+    "更新 docs/active/microduck-自主能力栈部署与双避障融合-2026-12-17.md §5.2 boundary (append时效订正, 不覆盖历史)",
+    "更新用户级 SKILL.md 双避障段 (加★12-18时效订正 + 走路可用≠双避障可跑)"
+  ],
+  "not_done": [
+    "未新建判据工具 — 已有visual-sensor-fusion/dual-fusion-runtime/duck-detector-npu等判据, 新建会成僵尸工具(用户规范反对)",
+    "未接autod obstacle.rs / 未重编 / 未刷板 / 未发intent / 未连板",
+    "未抢训练GPU"
+  ],
+  "boundary": {
+    "board_access": false,
+    "gpu_used": false,
+    "files_modified": ["docs/active 1篇(append)", "SKILL.md 1段(append)"],
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

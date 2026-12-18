@@ -62,7 +62,8 @@
 - 自检 11/11 ALL_PASS（含负对照：全近/全远/混合、两路融合各分支、stale 窗口边界）；实吃 30 帧真实 tof → mean_conf=0.000 → CLEAR（鸭子躺倒头朝下看不到前方障碍，符合实际）。
 - 接门禁 §4.176（+11 判据）、台账 `dual-fusion-runtime`（tools 139→140、criteria 4419→4430）、CLI 79/79、MCP 53/53、一致性判据 8/8（tools=140/criteria=4430/gate_anchor=140）。
 - 证据 `dual-sensor-fusion-runtime-verdict-20261217.json`。
-- **边界**：这是软件判决层原型，不改 autod 固件、不发 intent、零物理；接入 obstacle.rs 重编刷机需单独拍板；融合输出不构成"可走路"结论（torque off/零位未本机校/侧躺 ⇒ 行走 BLOCKED）。
+- **边界**：这是软件判决层原型，不改 autod 固件、不发 intent、零物理；接入 obstacle.rs 重编刷机需单独拍板；融合输出本身不构成"可走路"结论。
+- **★时效订正（2026-12-18，据此前 walk 成功里程碑）**：上面括号里"零位未本机校/侧躺 ⇒ 行走 BLOCKED"已过时——12-17 晚头颈 id30/31 做 0x0B 重校后走路已首次成功（`walk-success-after-head-rezero-20261217.json`，vx=0.15 迈步无 fall；头颈重校+走路成功链见 `docs/active/microduck-头颈重校与首次走路成功-证据链归纳-2026-12-18.md`，判据 `headneck-walk-milestone`）。因此"双避障接 autod → 真机避障验证"的**物理行走前置门已从 BLOCKED 变为可现场验证**。但三条仍未变：①融合仍是独立运行时原型、未接进 autod `obstacle.rs`（只吃 ToF、零视觉消费）；②视觉一路只做存在性/新鲜度门控、不识别障碍（duck-detector inactive、bbox 无本地 IPC）；③刷板重编仍需独立拍板。走路可用 ≠ 双避障可跑，两者是不同的门。
 
 ## 6. "不能自动爬起来"的一手回答
 
