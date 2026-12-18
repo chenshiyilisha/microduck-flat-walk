@@ -2594,6 +2594,7 @@ object CoreSelfTest {
         testSkeletonBind()
         testTofDisplay()
         testResearchCriteria()
+        testBorrowedMechanisms()
         testRestController()
         testRobotRepository()
         testDiagnostics()
@@ -3553,6 +3554,23 @@ object CoreSelfTest {
             AiWriteGovernance.CATALOG.keys.all { k ->
                 Method::class.java.fields.any { f -> f.get(null) == k }
             })
+    }
+
+    /**
+     * 外部借鉴机制参考模型（2026-12-18）：只验证机制骨架理解正确，不验证阈值适合本机。
+     * 一手来源见 BorrowedMechanisms 头注释 + evidence/seven-repos-review-20261218.json。
+     */
+    private fun testBorrowedMechanisms() {
+        println("\n[BORROWED] 外部机制参考模型（wonderduck/lerobot，仅结构/零拷贝/阈值非本机定值）")
+        val checks = BorrowedMechanisms.selftest()
+        check("借鉴机制自检非空", checks.isNotEmpty())
+        checks.forEach { (name, passed) -> check(name, passed) }
+        // 跨链：来源标注必须明示"外部机型/现场标定"，防止误当本项目定值。
+        check("借鉴模型标注来源与外部阈值",
+            BorrowedMechanisms.SOURCE.contains("wonderduck") &&
+                BorrowedMechanisms.SOURCE.contains("现场标定"))
+        // 负对照：恒真占位断言不允许出现在自检里（防假绿回归）。
+        check("借鉴自检无恒真占位", checks.none { it.second && it.first.contains("占位") })
     }
 
     private operator fun String.times(n: Int) = repeat(n)

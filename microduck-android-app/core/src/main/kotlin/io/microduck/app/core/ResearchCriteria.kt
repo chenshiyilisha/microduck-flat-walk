@@ -34,6 +34,26 @@ object ResearchCriteria {
         Criterion("0x0B 零位重校", "(after−(pre−target)) mod 4096==0", Verifiability.NEED_BOARD_WRITE),
         Criterion("deadman 物理矛盾", "applied=0 不等于静止，须看 odom", Verifiability.NEED_50HZ),
         Criterion("站立五项", "fallen/gz/gain/非零增益/关节误差≤0.07rad", Verifiability.NEED_BOARD_WRITE),
+
+        // ── 外部参照判据（2026-12-18）：从 7 仓调研借鉴的机制骨架，非本项目真机判据 ──
+        // 一律 SOURCE_ONLY：只证明"理解了对手机型的结构"，阈值是它机型的工程值，
+        // 换机须现场标定；不得因"参考模型自检全绿"就暗示本项目已验收。
+        // 一手来源 + file:line 见 .workbuddy/evidence/seven-repos-review-20261218.json。
+        Criterion("借鉴·摔倒预测门控",
+            "wonderduck fall.rs: 先安静直立1s才arm+ġz=−(ωxgy−ωygx)外推+60ms debounce；起点起身不算摔（仅结构/阈值非本机）",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·执行延迟归因",
+            "wonderduck execution_timing.rs: getrusage 分 user/system/非自愿切换/缺页，区分计算慢与被调度（本项目无此计数）",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·低电断连续性",
+            "wonderduck low_voltage.rs: 非有限/≤0过滤+采样间隔>250ms断链+warning1s先于protection（对照本项目F02）",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·NaN拒绝与相对限位",
+            "wonderduck safety.rs NaN拒绝不clamp + lerobot max_relative_target 相对限位（与绝对限位两道独立闸门）",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·契约显式化",
+            "gr00t embodiment tag / openpi server metadata 握手：与本项目 61D/14D manifest schema 措辞对照，不引入代码",
+            Verifiability.SOURCE_ONLY),
     )
 
     /** 状态汇总：按可验证性分组计数（UI 可显示"X 项需 50Hz / Y 项需板"）。 */

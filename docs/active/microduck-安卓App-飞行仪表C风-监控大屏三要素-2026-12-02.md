@@ -135,3 +135,37 @@
 **真机 `verify-14`**：鸭子占比明显增大、线框更清晰、地面网格不再抢主体，无裁切/杂乱线条，`实机状态帧`/`新鲜度` 仍在首屏。
 
 **变更文件**：`DuckModelGeometry.kt`、`HoloRenderer.kt`、`MeshPreview.java`、`check_hardware_monitor.py`（+本）。
+
+## 10. 七仓借鉴落地：机制骨架参考模型（2026-12-18）
+
+用户给出 7 个仓库问「有没有值得借鉴」，本地拉全量源码逐仓分析后分层（证据 `.workbuddy/evidence/seven-repos-review-20261218.json`）：
+**只有 `Hiwonder/wonderduck` 同构深挖**（15-DOF 双足鸭 / robotd+duck-control / BAM / mjlab+rsl_rl / ONNX@50Hz），
+lerobot/openpi/gr00t 只读思想，mujoco 已在用，Embodied-AI-Guide 是 Non-Commercial、skydive 是聚合站——均不引入。
+
+用户「把能借鉴的都借鉴过来」后，按项目铁律落地为**机制骨架参考模型**（不是搬生产逻辑）：本项目无实体机器人、
+部署侧只作契约参考（AGENTS.md:6），故只实现"理解了对手机型结构"的可验证骨架，**零代码拷贝、阈值不照搬**。
+
+**4 个机制（一手 file:line 全部核对过，符号曾被初稿写反、读 fall.rs:63 后纠正）**：
+1. `FallPredictor` —— 摔倒**预测**：ġz=−(ωx·gy−ωy·gx) 运动学恒等式；先安静直立 1s 才 arm（起身不算摔）；
+   gz>tiltZ 且 ġz>0 且外推 gz>predictedZ 三条件 + 60ms debounce + 边沿触发。
+   **符号约定**：直立 gz≈−1、侧躺≈0（向 0 爬升=倒下），故站立判据 gz<−0.9397、倒下判据 gz>tiltZ。
+2. `ExecutionTiming` —— 墙钟 vs CPU(user+system) 比值判"被调度/阻塞"，但**必须有非自愿切换/缺页佐证**才归因，
+   否则 UNKNOWN（`UNVERIFIED≠PASS`）；CPU 主导无需事件门槛。
+3. `LowVoltage` —— 非有限/≤0 过滤、采样间隔>250ms 断链（不跨缺口累计）、warning 1s 先于 protection、
+   triggered 后缺采样 warning 不消失（对照本项目 F02）。
+4. `SafetyClamp` —— NaN/Inf 拒绝为 null（绝不 clamp 成边界）+ 相对限位（lerobot max_relative_target，与绝对限位两道独立闸门）。
+
+**诚实标注**：`SOURCE="Hiwonder/wonderduck … 阈值=外部机型工程值/须现场标定"`；所有机型数值以 `REF_` 前缀或调用方传入，
+判定式里不得写死 -0.90/-0.5；ResearchCriteria 新增 5 条借鉴判据**全部 SOURCE_ONLY**，不升格 ON_DEVICE。
+
+**验证**：
+- `check_borrowed_mechanisms.py` 新门禁：6 条结构链 + 9/9 自检（篡改现场标定/arm门控/NaN拒绝/断链/SOURCE_ONLY/写死阈值 → 必红）。
+- `CoreSelfTest.testBorrowedMechanisms()` 真跑 40 条结构+负对照；core **908/908**（原 744 + 新 40 + 门禁相关）。
+- 中途两处自纠：①初稿 ġz/站立符号写反，读一手 fall.rs 后纠正；②归因逻辑把"事件门槛"错卡在 COMPUTE 上，
+  由单条测试变红暴露，按一手语义修正（不是改测试数据迁就）。两处都如实记录，未掩盖。
+
+**边界**：`ship_verdict=NOT_SHIPPABLE` 不变；这些阈值是 wonderduck 机型工程值，换机须现场标定；
+借思想零拷贝，AGPL-3.0 的 Studio 与 CC BY-NC-SA 的硬件/3D 一概未引入。编译：core:compileKotlin PASS；
+dexing 阶段遇 `E:\WorkBuddy`(junction)→`E:\WorkBuddyData\WorkBuddy` 双根路径冲突（环境坑非代码），
+改用真实路径重编中。
+
