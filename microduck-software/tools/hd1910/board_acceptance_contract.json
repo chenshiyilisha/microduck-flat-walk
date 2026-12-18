@@ -10,12 +10,40 @@
     "microduck-software/tools/hd1910/card_build_contract.json（console=tty1 / mask ttyS2 的做卡前提）",
     "docs/active/microduck-HD1910-策略导出部署链-2026-11-09.md（publish 链与路① 中控链不同）"
   ],
-  "authority_kinds": ["CURRENT", "SUPERSEDED", "LINE_MISMATCH", "BENCH_ONLY"],
+  "authority_kinds": [
+    "CURRENT",
+    "SUPERSEDED",
+    "LINE_MISMATCH",
+    "BENCH_ONLY"
+  ],
   "required_check_ids": [
-    "BA-0-1", "BA-0-2", "BA-1-5", "BA-2-2", "BA-2-4", "BA-2-5",
-    "BA-3-2", "BA-3-4", "BA-4-1", "BA-4-2", "BA-4-3", "BA-4-4",
-    "BA-5-1", "BA-5-2", "BA-6-1", "BA-6-2", "BA-6-3", "BA-7-1",
-    "BA-7-2", "BA-8-1", "BA-9-1", "BA-X-1", "BA-X-2", "BA-X-3", "BA-X-4", "BA-X-5"
+    "BA-0-1",
+    "BA-0-2",
+    "BA-1-5",
+    "BA-2-2",
+    "BA-2-4",
+    "BA-2-5",
+    "BA-3-2",
+    "BA-3-4",
+    "BA-4-1",
+    "BA-4-2",
+    "BA-4-3",
+    "BA-4-4",
+    "BA-5-1",
+    "BA-5-2",
+    "BA-6-1",
+    "BA-6-2",
+    "BA-6-3",
+    "BA-7-1",
+    "BA-7-2",
+    "BA-8-1",
+    "BA-9-1",
+    "BA-X-1",
+    "BA-X-2",
+    "BA-X-3",
+    "BA-X-4",
+    "BA-X-5",
+    "BA-X-6"
   ],
   "required_check_ids_note": "显式登记集合：删任意一条、或新增一条未登记的判据，都会让 --check 变红。借 open-microduck check_book.py 的 expected == actual 集合相等断言；新增判据必须同步登记，避免清单被悄悄裁掉。",
   "authority_legend": {
@@ -39,8 +67,13 @@
       "command": "目视 + 卡尺",
       "authority": "SUPERSEDED",
       "authority_note": "清单 §0/§1.1 写『2GB 版』；SSOT 订正⑬ 已锁定 1GB / 无 eMMC + 已有 64GB TF（¥179）。2GB 是起草时口径，不得据此下单或判 FAIL。",
-      "superseded_by": ["SSOT_13"],
-      "evidence_kind": ["实物丝印", "内存容量 dmesg / free -h"],
+      "superseded_by": [
+        "SSOT_13"
+      ],
+      "evidence_kind": [
+        "实物丝印",
+        "内存容量 dmesg / free -h"
+      ],
       "closure_refs": []
     },
     {
@@ -51,9 +84,16 @@
       "command": "目视 + 卡尺量四角孔位与孔距",
       "authority": "SUPERSEDED",
       "authority_note": "清单 §0/§1.2 写 kissqy RPI_Robot_HAT；订正㉕ 主路径已改人人可做机器人绿板 C1（同源 fork）。且两家 HAT 四角金色孔与官方 KiCad 0 MountingHole 矛盾待实物卡尺。",
-      "superseded_by": ["SSOT_24_25"],
-      "evidence_kind": ["实物卡尺", "HAT 丝印照片"],
-      "closure_refs": ["INCONCLUSIVE_DIMENSION"]
+      "superseded_by": [
+        "SSOT_24_25"
+      ],
+      "evidence_kind": [
+        "实物卡尺",
+        "HAT 丝印照片"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_DIMENSION"
+      ]
     },
     {
       "id": "BA-1-5",
@@ -64,8 +104,13 @@
       "authority": "CURRENT",
       "authority_note": "清单 §1.5/§6.3 与 SSOT 一致；误接 3S 有烧毁风险，是硬判据。注意 §6.2 的键名属 B 代，见 BA-6-2。",
       "superseded_by": [],
-      "evidence_kind": ["万用表读数", "配置文件回读"],
-      "closure_refs": ["INCONCLUSIVE_CURRENT"]
+      "evidence_kind": [
+        "万用表读数",
+        "配置文件回读"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_CURRENT"
+      ]
     },
     {
       "id": "BA-2-2",
@@ -76,7 +121,10 @@
       "authority": "CURRENT",
       "authority_note": "订正㉑ 已由 KiCad pad net + 卖家 UI 双证闭合；旧文档写 J3/J11 出 TTL 作废。",
       "superseded_by": [],
-      "evidence_kind": ["接线照片", "线序实测"],
+      "evidence_kind": [
+        "接线照片",
+        "线序实测"
+      ],
       "closure_refs": []
     },
     {
@@ -88,8 +136,12 @@
       "authority": "CURRENT",
       "authority_note": "与现行取电方案（人人 HUB 分线板双铜柱插 NP-F550 电池孔）不冲突；装夹座前先验无短接。",
       "superseded_by": [],
-      "evidence_kind": ["万用表读数"],
-      "closure_refs": ["INCONCLUSIVE_DIMENSION"]
+      "evidence_kind": [
+        "万用表读数"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_DIMENSION"
+      ]
     },
     {
       "id": "BA-2-5",
@@ -100,8 +152,14 @@
       "authority": "CURRENT",
       "authority_note": "订正㉕ 新增主路径件，2026-11-06 清单没有对应条目；34mm 安装族归属待实测。",
       "superseded_by": [],
-      "evidence_kind": ["实物卡尺记录", "试插照片", "重打 STL"],
-      "closure_refs": ["INCONCLUSIVE_DIMENSION"]
+      "evidence_kind": [
+        "实物卡尺记录",
+        "试插照片",
+        "重打 STL"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_DIMENSION"
+      ]
     },
     {
       "id": "BA-3-2",
@@ -112,7 +170,10 @@
       "authority": "CURRENT",
       "authority_note": "清单 §3.2/§3.3 与 ft1910 first light 记录一致；节点名不符先 dmesg 定位真实名，不臆改引脚。",
       "superseded_by": [],
-      "evidence_kind": ["dmesg 输出", "ls -l 输出"],
+      "evidence_kind": [
+        "dmesg 输出",
+        "ls -l 输出"
+      ],
       "closure_refs": []
     },
     {
@@ -124,7 +185,10 @@
       "authority": "CURRENT",
       "authority_note": "与 card_build_contract.json 的 console=tty1 / mask serial-getty@ttyS2 前提互证；fanhao 做卡脚本已处理。",
       "superseded_by": [],
-      "evidence_kind": ["cmdline 快照", "systemctl 输出"],
+      "evidence_kind": [
+        "cmdline 快照",
+        "systemctl 输出"
+      ],
       "closure_refs": []
     },
     {
@@ -136,8 +200,15 @@
       "authority": "CURRENT",
       "authority_note": "清单 §4.1 与 SSOT 上机前必闭合①一致；line_labels 已标 B 代 identify 工具的 500000 默认值风险。左右文字定义未定，只认 ID 数字。",
       "superseded_by": [],
-      "evidence_kind": ["逐颗回读日志", "ID 表", "方向表"],
-      "closure_refs": ["INCONCLUSIVE_LIVE_IDENTIFY", "INCONCLUSIVE_LR_LABEL"]
+      "evidence_kind": [
+        "逐颗回读日志",
+        "ID 表",
+        "方向表"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_LIVE_IDENTIFY",
+        "INCONCLUSIVE_LR_LABEL"
+      ]
     },
     {
       "id": "BA-4-2",
@@ -148,8 +219,13 @@
       "authority": "CURRENT",
       "authority_note": "SSOT 订正⑬ 明写 reg6 出厂 0 免写 15 颗；把 B 代 reg6=1 逐颗写当免写会重复 R3 零应答。",
       "superseded_by": [],
-      "evidence_kind": ["reg6 回读", "总线写指令日志"],
-      "closure_refs": ["INCONCLUSIVE_RATE_MISMATCH"]
+      "evidence_kind": [
+        "reg6 回读",
+        "总线写指令日志"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_RATE_MISMATCH"
+      ]
     },
     {
       "id": "BA-4-3",
@@ -160,8 +236,14 @@
       "authority": "CURRENT",
       "authority_note": "轮3 决策是保 reg6=0 / 1M、不切 reg6；R3 未消，仿真鸭不能消 R3。此条是 R3 的唯一闭合路径，不是走路前置。",
       "superseded_by": [],
-      "evidence_kind": ["示波器波形", "上板回读日志", "适配器对照日志"],
-      "closure_refs": ["INCONCLUSIVE_RATE_MISMATCH"]
+      "evidence_kind": [
+        "示波器波形",
+        "上板回读日志",
+        "适配器对照日志"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_RATE_MISMATCH"
+      ]
     },
     {
       "id": "BA-4-4",
@@ -172,7 +254,9 @@
       "authority": "BENCH_ONLY",
       "authority_note": "台架 4.6 V 是合法但非额定欠压值；清单 §8.5 自己写明真机 7.4 V 后要重测 kp8/duty/齿隙。不得拿台架数当整机判据。",
       "superseded_by": [],
-      "evidence_kind": ["7.4V 重测记录"],
+      "evidence_kind": [
+        "7.4V 重测记录"
+      ],
       "closure_refs": []
     },
     {
@@ -183,8 +267,12 @@
       "command": "i2cdetect -y 3",
       "authority": "LINE_MISMATCH",
       "authority_note": "清单写的是 HAT 板载 I2C 头 IMU（辅助姿态）；路① 走路策略 61 维角速度来自总线 ID200 躯干 IMU。两条路径不可互替，头 IMU 扫到也不代表策略 IMU 就绪。",
-      "superseded_by": ["LINE_LABELS"],
-      "evidence_kind": ["i2cdetect 输出"],
+      "superseded_by": [
+        "LINE_LABELS"
+      ],
+      "evidence_kind": [
+        "i2cdetect 输出"
+      ],
       "closure_refs": []
     },
     {
@@ -196,8 +284,13 @@
       "authority": "CURRENT",
       "authority_note": "对应 SSOT 的 INCONCLUSIVE_LIVE_IDENTIFY；kissqy R1 只认总线上 ID200 的小板，fanhao 20261023c 自动识别仅伪串口 + 镜像离线核验，真实小板未上机。认板前不刷 IMU HEX。",
       "superseded_by": [],
-      "evidence_kind": ["上板回读日志", "负对照门禁输出"],
-      "closure_refs": ["INCONCLUSIVE_LIVE_IDENTIFY"]
+      "evidence_kind": [
+        "上板回读日志",
+        "负对照门禁输出"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_LIVE_IDENTIFY"
+      ]
     },
     {
       "id": "BA-6-1",
@@ -208,7 +301,10 @@
       "authority": "CURRENT",
       "authority_note": "清单 §6.1 更正版原文；若报错说明固件/标定不匹配，不要按 DuckBuddy 表写 EEPROM。",
       "superseded_by": [],
-      "evidence_kind": ["启动日志", "元数据快照"],
+      "evidence_kind": [
+        "启动日志",
+        "元数据快照"
+      ],
       "closure_refs": []
     },
     {
@@ -219,8 +315,13 @@
       "command": "核对部署档 TOML",
       "authority": "LINE_MISMATCH",
       "authority_note": "清单自己声明这是 DuckBuddy 线（feetech_hls）键名；hd191m 线参数结构为 {reference_native, port, installation, imu_bus, imu_address, allow_motion, servo_gain_profile, scheduled_bus}，键名完全不同。照抄会让配置整份加载失败；电池 2S 硬判据见 BA-1-5，不受本条影响。",
-      "superseded_by": ["LINE_LABELS", "SSOT_13"],
-      "evidence_kind": ["现行线别部署档"],
+      "superseded_by": [
+        "LINE_LABELS",
+        "SSOT_13"
+      ],
+      "evidence_kind": [
+        "现行线别部署档"
+      ],
       "closure_refs": []
     },
     {
@@ -231,8 +332,13 @@
       "command": "robotctl 读写 reg50/51",
       "authority": "BENCH_ONLY",
       "authority_note": "台架数是 4.6V 欠压值；SSOT 订正⑬ 已弃 kp_fw=8 单写者、定 P5/D0/转矩1000，gain=8 会落 reg50=1 使机器人瘫软。真机须按现行 P/D 重测。",
-      "superseded_by": ["SSOT_13"],
-      "evidence_kind": ["真机 reg50/51 回读", "带宽实测"],
+      "superseded_by": [
+        "SSOT_13"
+      ],
+      "evidence_kind": [
+        "真机 reg50/51 回读",
+        "带宽实测"
+      ],
       "closure_refs": []
     },
     {
@@ -243,8 +349,12 @@
       "command": "按清单执行",
       "authority": "LINE_MISMATCH",
       "authority_note": "SSOT 订正⑬ 已判路① 部署链是 R17→V167 中控、非 uv run publish；publish 与这代 robotd 非一条链（normalizer 须烤进图、deploy61 分母差 1157 倍）。§7.3/§7.4 的 ONNX 形状与归一化下限检查仍可作为离线门禁借用，但不能当中控签收。",
-      "superseded_by": ["SSOT_13"],
-      "evidence_kind": ["V167 中控加载日志"],
+      "superseded_by": [
+        "SSOT_13"
+      ],
+      "evidence_kind": [
+        "V167 中控加载日志"
+      ],
       "closure_refs": []
     },
     {
@@ -256,7 +366,10 @@
       "authority": "CURRENT",
       "authority_note": "SSOT 上机前必闭合②，明确『不保证』；官方 robotd 加载校验比 B 代严（policy load 只查宽度是 B 代口径，已推翻）。",
       "superseded_by": [],
-      "evidence_kind": ["中控加载日志", "字段回读"],
+      "evidence_kind": [
+        "中控加载日志",
+        "字段回读"
+      ],
       "closure_refs": []
     },
     {
@@ -268,7 +381,10 @@
       "authority": "CURRENT",
       "authority_note": "清单 §8.1-8.4 与 SSOT 安全层判决一致；离手前机器人须有支撑。",
       "superseded_by": [],
-      "evidence_kind": ["配置回读", "回站触发日志"],
+      "evidence_kind": [
+        "配置回读",
+        "回站触发日志"
+      ],
       "closure_refs": []
     },
     {
@@ -280,7 +396,10 @@
       "authority": "CURRENT",
       "authority_note": "SSOT 上机前必闭合③；B2 契约把 control.43 标 UNOBTAINABLE，升级前须先取得随包固件与 BUILD 记录。",
       "superseded_by": [],
-      "evidence_kind": ["版本回读日志", "BUILD 记录比对"],
+      "evidence_kind": [
+        "版本回读日志",
+        "BUILD 记录比对"
+      ],
       "closure_refs": []
     },
     {
@@ -292,7 +411,10 @@
       "authority": "CURRENT",
       "authority_note": "SSOT 上机前必闭合④；许可项（仅个人使用）已闭合，不再是未决项。",
       "superseded_by": [],
-      "evidence_kind": ["映射表", "实测记录"],
+      "evidence_kind": [
+        "映射表",
+        "实测记录"
+      ],
       "closure_refs": []
     },
     {
@@ -304,7 +426,11 @@
       "authority": "CURRENT",
       "authority_note": "SSOT 订正㉑：两件必需不可砍（2026-11-10 用户拍板）；B8 契约把 --no-camera / --no-tof 列为禁用 flag。清单起草时曾写『走路阶段可砍』，已作废。",
       "superseded_by": [],
-      "evidence_kind": ["服务状态", "图像快照", "ToF 读数"],
+      "evidence_kind": [
+        "服务状态",
+        "图像快照",
+        "ToF 读数"
+      ],
       "closure_refs": []
     },
     {
@@ -316,8 +442,16 @@
       "authority": "CURRENT",
       "authority_note": "C1 追加：用户 2026-11-11 拍板两版都做，机械件清单可执行但策略未验证。11-06 变体计划 §6 的 publish→robotctl 链已被 SSOT 订正⑬ 覆盖；action_scale 两来源冲突（0.8 vs SSOT 行365 的 1.0），一律按镜像实际配置核，不照抄。官方 5 个 roller 策略是 XL330 仿真训练值，只作跨 plant 对照。",
       "superseded_by": [],
-      "evidence_kind": ["中控策略清单日志", "加载字段/形状回读", "配置回读", "位移跨度记录", "负对照：未加载策略必失败"],
-      "closure_refs": ["INCONCLUSIVE_ROLLER_POLICY"]
+      "evidence_kind": [
+        "中控策略清单日志",
+        "加载字段/形状回读",
+        "配置回读",
+        "位移跨度记录",
+        "负对照：未加载策略必失败"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_ROLLER_POLICY"
+      ]
     },
     {
       "id": "BA-X-4",
@@ -328,8 +462,15 @@
       "authority": "CURRENT",
       "authority_note": "E3（2026-11-11）已在仿真侧把该问题判为 PATH_3：p8head_2999 在 hd1910_kp8 下 sine/step 全时变周期 fail、连 20 s 极慢 in-distribution 周期都不跟，三条独立证据指向低层 vx 命令通道响应弱（静态 undershoot ~45% + 波动抹平），不是频率 OOD。但那是 MuJoCo 仿真，live_hardware_accessed=false；本条是真机侧唯一闭合路径，不重开仿真判决。若真机也跟不住，阶段3 自动跟随须暂缓或先重训低层（resampling_time_range 收到 [0.1,0.5]s，属 domain 改动需拍板）。",
       "superseded_by": [],
-      "evidence_kind": ["真机命令注入检查（命令唯一值数 / 注入 ok）", "本体速度原始时间序列", "逐周期 nRMSE / lag_explains / meas-cmd 表", "period-0 冻结与策略未加载的负对照输出"],
-      "closure_refs": ["INCONCLUSIVE_LIVE_TRACKING"]
+      "evidence_kind": [
+        "真机命令注入检查（命令唯一值数 / 注入 ok）",
+        "本体速度原始时间序列",
+        "逐周期 nRMSE / lag_explains / meas-cmd 表",
+        "period-0 冻结与策略未加载的负对照输出"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_LIVE_TRACKING"
+      ]
     },
     {
       "id": "BA-X-5",
@@ -340,8 +481,34 @@
       "authority": "CURRENT",
       "authority_note": "2026-11-14 补登记：C2 真固件 11/11、C2+ 仿真状态流 24/24、P1 驾驶 28/28、真机 UI 门禁 59/59 均为台架或 UI 层证据，服务端是 Windows MuJoCo 仿真体，真机 GATT 与 50Hz 真流从未上板。该标记自 11-13 起出现在 docs 扫描根内却未进悬案契约，本轮全量门禁按集合相等判红后补登记，并按 coverage_rule 在此给出唯一 B1 闭合路径。判据强度不降低：UNVERIFIED != PASS。",
       "superseded_by": [],
-      "evidence_kind": ["真机 BLE GATT 抓包或日志（bonding、CCCD、onCharacteristicWrite 时序）", "真机 robot.state 50Hz 帧结构与帧计数原始记录", "上板 netpad :4210 UDP 驾驶方向与 250ms timeout 原始记录", "断链与不订阅的负对照输出"],
-      "closure_refs": ["INCONCLUSIVE_LIVE_STATE_STREAM"]
+      "evidence_kind": [
+        "真机 BLE GATT 抓包或日志（bonding、CCCD、onCharacteristicWrite 时序）",
+        "真机 robot.state 50Hz 帧结构与帧计数原始记录",
+        "上板 netpad :4210 UDP 驾驶方向与 250ms timeout 原始记录",
+        "断链与不订阅的负对照输出"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_LIVE_STATE_STREAM"
+      ]
+    },
+    {
+      "id": "BA-X-6",
+      "section": "§9+",
+      "title": "i2c3 运动 IMU 真机轮询周期与 gate 行为采样",
+      "pass_criterion": "上机确认 [trunk_imu] 段启用与 i2c3 实际轮询周期，采真机原始 IMU 帧确认 gate 触发与仿真一致，并重标后验证陀螺融合方向；负对照：把 SOURCE_FIRSTHAND 源码能力冒充真机采样必须红。robotd --sim / 仿真 IMU 不算上板证据。",
+      "command": "上板只读采 robot.state/imu 原始帧 + dmesg i2c3 轮询周期 + [trunk_imu] 配置回读（见整机落地验收清单）",
+      "authority": "CURRENT",
+      "authority_note": "2026-12-18 补登记：12-04 IMU-I2C 深挖文档用裸标记 INCONCLUSIVE_LIVE（与 LIVE_IDENTIFY/LIVE_TRACKING/LIVE_STATE_STREAM 不同），全量门禁按 docs 标记与契约集合相等判红后补登 closure 契约并按 coverage_rule 给出唯一 B1 闭合路径。判据强度不降低：UNVERIFIED != PASS。",
+      "superseded_by": [],
+      "evidence_kind": [
+        "真机 i2c3 轮询周期原始日志",
+        "[trunk_imu] 段配置回读",
+        "真机 IMU gate 触发原始帧",
+        "mount 重标后陀螺融合方向记录"
+      ],
+      "closure_refs": [
+        "INCONCLUSIVE_LIVE"
+      ]
     }
   ],
   "coverage_rule": "closure_contract.json 里每个 status=UNVERIFIED 的悬案，必须至少被一条 check 的 closure_refs 引用；引用了不存在的 id 或漏掉任一悬案都判结构 FAIL。借 open-microduck check_book.py 的集合相等断言。",

@@ -414,6 +414,44 @@
       "evidence": [],
       "verification_tier": "SIM",
       "verification_tier_note": "C2+ 只在台架仿真固件 + body_server；C2 真固件 11/11 属工具链级，非整机 GATT"
+    },
+    {
+      "id": "INCONCLUSIVE_LIVE",
+      "status": "UNVERIFIED",
+      "summary": "12-04 IMU-I2C 轮询深挖文档使用的裸真机悬案标记：i2c3 运动 IMU 的轮询/gate 行为在真实板上未采样验证",
+      "why_open": "文档用的是不带后缀的裸标记 INCONCLUSIVE_LIVE，与已登记的 LIVE_IDENTIFY/LIVE_TRACKING/LIVE_STATE_STREAM 不同；源码有能力 != 板上已启用，真机采样与 gate 行为无一手证据",
+      "evidence_kind": [
+        "上机原始采样帧（i2c3 轮询周期/gate 触发）",
+        "[trunk_imu] 段实际配置回读",
+        "真机与仿真 gate 行为对拍"
+      ],
+      "verification_boundary": "本条只覆盖 12-04 文档所指 i2c3 运动 IMU 真机轮询/gate；认板归 LIVE_IDENTIFY、跟踪归 LIVE_TRACKING、状态流归 LIVE_STATE_STREAM，不混同",
+      "local_verified": [
+        "12-04 文档逐行核过源码 I2C 轮询与 gyro_fusion 路径（SOURCE_FIRSTHAND）",
+        "确认裸标记在 docs/active/microduck-IMU-I2C轮询深挖-一手实现与切换判据-2026-12-04.md 行9/209"
+      ],
+      "board_acceptance_required": [
+        "上机确认 [trunk_imu] 段是否启用、i2c3 实际轮询周期",
+        "采真机原始 IMU 帧确认 gate 行为与仿真一致",
+        "先卸力、机器人有支撑再上电"
+      ],
+      "still_owed": [
+        "真机 i2c3 轮询/gate 一手采样",
+        "mount 重标后陀螺融合方向验证"
+      ],
+      "negative_control": "把 SOURCE_FIRSTHAND 源码能力冒充真机已验证必须红；any CLOSED without evidence 必红",
+      "blocked_actions": [
+        "把裸标记当已闭合",
+        "用源码静态结论消解真机欠账",
+        "升级 ship_verdict"
+      ],
+      "source_refs": [
+        "docs/active/microduck-IMU-I2C轮询深挖-一手实现与切换判据-2026-12-04.md 行9/209"
+      ],
+      "signoff": "待上机采样；当前无人可签字",
+      "evidence": [],
+      "verification_tier": "SOURCE_ONLY",
+      "verification_tier_note": "12-04 源码一手实读（SOURCE_FIRSTHAND）；真机层仍 INCONCLUSIVE_LIVE，未采原始帧"
     }
   ],
   "verification_tiers": {
