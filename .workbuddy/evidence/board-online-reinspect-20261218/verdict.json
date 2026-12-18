@@ -1,0 +1,63 @@
+{
+  "captured_at": "2026-12-18T19:0x+08:00",
+  "task": "board_online_reinspect_and_physical_prep",
+  "board": {
+    "address": "192.168.50.216",
+    "host_network": "192.168.50.106/24",
+    "hostkey_fingerprint": "SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s",
+    "hostkey_anchor_match": true,
+    "name": "duck-6a07",
+    "serial": "c72927d8ba6070f9",
+    "network_change": "BLE net.status reads ssid=我家的WiFi ip4=192.168.50.216; old .254/10.42.0.100 unreachable"
+  },
+  "health": {
+    "rc": 0,
+    "healthy": true,
+    "volts": 8.016,
+    "percent": 88.5,
+    "control_hz": 50.03,
+    "bus_consecutive_errors": 0,
+    "imu_ready": true,
+    "body_attached": true,
+    "note": "15 servos report temperature; contrasts with 12-18 morning no-body window (15 missing IDs, IMU not ready)"
+  },
+  "services": {
+    "robotd": "active", "configd": "active", "btd": "active",
+    "padd": "active", "tofd": "active", "mediad": "active",
+    "updaterd": "inactive (image intentional manual; socket absent by design)"
+  },
+  "policies": {
+    "slots": ["walk", "sitstand", "ground_pick", "kick_left", "kick_right", "roulade"],
+    "skills": ["roulade", "kick_left", "kick_right", "roller_stand(5s)", "stand_test(9s)", "ground_pick", "sit_toggle"]
+  },
+  "gamepad": {
+    "status": "pad none paired",
+    "blocks": "walk stage C (velocity only from pad stick; CLI has no speed command)"
+  },
+  "current_pose": {
+    "policy": "held", "fallen": true, "limp": true,
+    "gravity": [-0.878, -0.478, 0.009],
+    "interpretation": "side-lying unpowered; start point for stand_test"
+  },
+  "version_warning": "robotd API v40 vs robotctl v37 mismatch (known; reads still work)",
+  "toolchain_selftest": {
+    "md_upright_walk_judge.py": "16/16 ALL_PASS",
+    "md_lowbat_trigger_probe_board.py": "21/21 PASS",
+    "md_stand_walk.py (SELFTEST positional)": "30/30 ALL_PASS"
+  },
+  "readiness_judge": {
+    "R5_evidence_freshness": "FAIL (newest 3 days > 2 day limit)",
+    "R6_zero_state": "UNVERIFIED",
+    "note": "expected; on-site re-capture refreshes evidence"
+  },
+  "physical_actions_executed": 0,
+  "zero_intent": true,
+  "zero_torque": true,
+  "zero_home": true,
+  "zero_0x0b": true,
+  "zero_board_write": true,
+  "prep_card": "docs/active/microduck-带身体上线四项物理闭环准备卡-2026-12-18.md",
+  "verdict": "BOARD_ONLINE_BODY_ATTACHED_PREP_READY_PHYSICS_PENDING_USER_GO",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "next": "user on-site confirms扶机+手柄; release per-action (A起身 -> B 0x0B断电持久 -> C走路 -> D低压)"
+}

@@ -73,6 +73,22 @@ object ResearchCriteria {
         Criterion("借鉴·训练选点证据纪律",
             "rsl_rl 强制写 final / robomimic 验证损失与成功率反向(差 57-100%) / rliable IQM+bootstrap CI：选点必须外层闭环 sweep，最后一步≠最优",
             Verifiability.SOURCE_ONLY),
+
+        // ── 自动起身深研（2026-12-18）：GetUpMechanisms 四条，仍一律 SOURCE_ONLY ──
+        // 一手证据见 .workbuddy/evidence/autonomous-getup-deep-dive-20261218.json。
+        // 官方 92% 是 xl330 仿真数，本板 hd1910；跨 plant 不得互认，须现场自采。
+        Criterion("借鉴·起身跨plant诚实口径",
+            "官方 velstand 恢复率 92% 是 xl330+rough+backlash 仿真；本板 hd1910 不得跨 plant 宣称，缺证据即不可判定",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·起身up-for-a-while判据",
+            "autod getup.rs hold=1s：fallen=false 连续≥1s 才算起身；单帧 upright 是回弹。现场起身判定统一走此口径",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·起身自愈看门狗",
+            "autod getup.rs timeout5s→cut2s→归位再试→GAVE_UP latch：恢复失败兜底，须现场标定阈值，非本机定值",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·起身蒸馏门控与课程",
+            "TurinTech PR#54(未合并/仿真)低角速度才克隆stand expert + 官方standup四姿态reset/face-up课程后期引入：是训练时机非加奖励",
+            Verifiability.SOURCE_ONLY),
     )
 
     /** 状态汇总：按可验证性分组计数（UI 可显示"X 项需 50Hz / Y 项需板"）。 */

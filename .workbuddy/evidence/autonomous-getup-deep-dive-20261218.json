@@ -1,0 +1,125 @@
+{
+  "captured_at": "2026-12-18T19:1x+08:00",
+  "task": "autonomous_getup_deep_dive",
+  "question": "机器人如何自动站起来？本项目板上的起身到底靠什么、能怎么增强",
+  "board_facts": {
+    "address": "192.168.50.216",
+    "walk_slot": {
+      "name": "velstand",
+      "kind": "perpetual",
+      "servos": "hd1910",
+      "description": "行走、零速度保持和倒地恢复三合一",
+      "obs_len": 61, "action_len": 14, "control_hz": 50, "action_scale": 1.0
+    },
+    "stand_slot": "none",
+    "skills": ["stand_test(9s)", "roller_stand(5s)", "sitstand", "ground_pick", "kick_*", "roulade"],
+    "current_pose": "policy=held fallen=true limp=true gravity=[-0.878,-0.478,0.009] (side-lying unpowered)"
+  },
+  "key_findings": [
+    {
+      "id": "F1",
+      "claim": "官方没有'摔倒→触发起身技能'的硬编码链路；起身是 RL 策略自身能力",
+      "evidence": "safety.rs:22-23 'fall verdict is a report, not a rule ... preempts nothing'; policy.rs:will_stand 靠 twist 幅值≤0.05 选 stand 网络",
+      "source": "local: .upstream/firmware-deep-dive-20261202/pollen-v0.15.1-full/duck-control/src/{safety.rs,policy.rs}",
+      "verified": "first_hand_source"
+    },
+    {
+      "id": "F2",
+      "claim": "velstand 一个网络同时做走路+零速站立+倒地起身（板上已确认加载）",
+      "evidence": "board manifest description='行走、零速度保持和倒地恢复'; microduck_rl README task Mjlab-VelStand; obs contract 61D 共用",
+      "source": "board read + pollen-robotics/microduck_rl README + youduck.ai observation-contract",
+      "verified": "first_hand_board_plus_official"
+    },
+    {
+      "id": "F3",
+      "claim": "fall 判定两层独立：Safety.fallen(报告,-0.5/200ms) 与 FallPredictor(预测边沿,ġz=-(ωx·gy-ωy·gx),26°/300ms/60ms)",
+      "evidence": "safety.rs:72-73 fall_gravity_z=-0.5 fall_debounce=200ms; fall.rs:73-76 tilt_z=-0.90 predicted_z=-0.5 lookahead=300ms debounce=60ms, :110-111 公式",
+      "source": "local official v0.15.1 fall.rs/safety.rs",
+      "verified": "first_hand_source"
+    },
+    {
+      "id": "F4",
+      "claim": "standup 环境从四种姿态各25%起步，face-up 概率由课程后期引入；起身靠课程 curriculum 不是硬编码轨迹",
+      "evidence": "microduck_standup_env_cfg.py:708-718 set_random_ground_state face_down 0.20 face_up 0.00(introduced late) sitting standing; ground_state_mix curriculum",
+      "source": "local: microduck-software/.upstream/official-microduck_rl-20261216/.../microduck_standup_env_cfg.py",
+      "verified": "first_hand_source"
+    },
+    {
+      "id": "F5",
+      "claim": "distill.py 用 fallen-gated 行为克隆（tilt>35° 由 stand expert 教，tilt<25° 由 walk anchor 教）；本地官方 commit 5cb94ac 未含角速度门控",
+      "evidence": "distill.py:79 gate_tilt_deg=35.0, :96 anchor_tilt_deg=25.0, :147-152 fallen_mask_from_obs; git log -1 = 5cb94ac",
+      "source": "local official-microduck_rl-20261216",
+      "verified": "first_hand_source"
+    },
+    {
+      "id": "F6",
+      "claim": "TurinTech PR#54：倒地帧只在角速度<3rad/s 时才克隆 stand expert，侧摔恢复 78%→92%、起身 2.5s→1.6s；仿真、同种子、未合并、未真机",
+      "evidence": "turintech.ai/blog/microduck-gets-up-faster-after-a-fall: 4096env×4000iter×3seed 0.78-0.79→0.92-0.94; 600iter×10seed 0.77-0.79→0.88-0.92; rough+backlash 0.74-0.76→0.85-0.86; walking speed within noise",
+      "source": "third_party_PR_unmerged",
+      "verified": "third_party_sim_only_not_merged"
+    },
+    {
+      "id": "F7",
+      "claim": "autod getup.rs 是本项目移植的自愈看门狗：5s 超时→cut 2s→再给一次→仍倒则 GaveUp；'up' 需 fallen=false 持续 1s 防回弹误判",
+      "evidence": "getup.rs Timing{timeout:5.0,reset:2.0,hold:1.0}; Verdict{Waiting/GotUp/Reset/GaveUp}; 'up means up for a while'",
+      "source": "local: .workbuddy/evidence/autod-switchsource-20261217/ws-main/autod/src/getup.rs",
+      "verified": "first_hand_local"
+    },
+    {
+      "id": "F8",
+      "claim": "官方起身的机制共性：分层架构(策略自身恢复 + 可选 LimpFall 搬运回奖励域)、边沿触发+去抖、共享61D观测契约使恢复策略可即时接管、deadman松杆即停",
+      "evidence": "robotd-design.md §1.4 优先级链; observation-contract 'fall recovery does not wait for a handover'; youduck gamepad 'no stop button by design'",
+      "source": "official docs + youduck.ai",
+      "verified": "first_hand_official_docs"
+    }
+  ],
+  "rejection_of_common_myths": [
+    "误解:摔倒检测触发一个起身轨迹动画 → 实际: fallen 默认仅上报，起身是 velstand RL 网络能力",
+    "误解:加起身奖励就能改善 → 实际: TurinTech 案例证明是蒸馏时机问题(翻滚中克隆专家会覆盖PPO学到的恢复)，加奖励无效",
+    "误解:stand_test 是官方技能名 → 搜索未找到官方一手出处，板上有但可能是移植线命名，标 UNVERIFIED"
+  ],
+  "actionable_for_this_project": [
+    {
+      "id": "A1",
+      "tier": "P0",
+      "item": "先确认 velstand 侧摔/背摔恢复在哪一档配方生效：板上 config 是 hd1910+FT5，官方 velstand 是 xl330；跨 plant 不可直接宣称同等恢复率",
+      "why": "F2+F6，恢复率是官方 xl330/rough+backlash 仿真数字"
+    },
+    {
+      "id": "A2",
+      "tier": "P0",
+      "item": "现场起身测试必须记录 fallen 从 true→false 的持续时间≥1s（F7 up-for-a-while），单次 upright 不算起身成功",
+      "why": "原地回弹会被单帧判 upright 误判成功"
+    },
+    {
+      "id": "A3",
+      "tier": "P1",
+      "item": "把 autod getup 看门狗(5s/2s/1s)作为恢复失败的兜底策略接入现场流程，但阈值需现场标定",
+      "why": "F7，官方 stress-test 验证过的 cut-reset-resume 模式"
+    },
+    {
+      "id": "A4",
+      "tier": "P1",
+      "item": "若自训起身策略，采用 face_down/face_up/sit/stand 四种 reset + 课程渐进；蒸馏只在角速度低时启用(需自行验证阈值，3rad/s 是第三方值)",
+      "why": "F4+F5+F6"
+    }
+  ],
+  "honest_boundary": {
+    "can_claim": "机制理解、一手源码核对、板上策略身份确认",
+    "cannot_claim": ["真机起身成功率", "autod 自主起身已部署", "TurinTech 数字适用于本板", "stand_test 官方出处"],
+    "ship_verdict": "NOT_SHIPPABLE",
+    "physical_actions_this_round": 0
+  },
+  "sources": [
+    ".upstream/firmware-deep-dive-20261202/pollen-v0.15.1-full/duck-control/src/{safety.rs,fall.rs,policy.rs}",
+    "microduck-software/.upstream/official-microduck_rl-20261216/src/mjlab_microduck/tasks/{distill.py,microduck_standup_env_cfg.py,microduck_velocity_env_cfg.py} (git 5cb94ac)",
+    ".workbuddy/evidence/autod-switchsource-20261217/ws-main/autod/src/getup.rs",
+    ".workbuddy/evidence/autod-build-20261216/getup-policy-infer-verdict.json",
+    "board SSH read 192.168.50.216 manifest (2026-12-18 19:1x)",
+    "pollen-robotics/microduck docs/design/robotd-design.md + docs/robot/cheatsheet.md + docs/policy-manifest.md",
+    "youduck.ai/start/gamepad-controls + en/reference/concepts/observation-contract",
+    "turintech.ai/blog/microduck-gets-up-faster-after-a-fall (third-party unmerged PR)",
+    "Shanghai AI Lab HoST (multi-critic + assisted-force curriculum + L2C2), Science Robotics ANYmal DOI:10.1126/scirobotics.aau5872",
+    "Hiwonder/wonderduck_rl README.zh-CN task table"
+  ]
+}

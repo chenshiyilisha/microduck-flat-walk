@@ -1,0 +1,169 @@
+--ts--
+2026-12-18 19:41:37
+--health--
+{
+  "robot": {
+    "healthy": true,
+    "battery": {
+      "volts": 7.767961257866735,
+      "percent": 72.99757861667095
+    },
+    "motors": {
+      "hottest": "mouth",
+      "max_c": 21.0,
+      "mean_c": 16.2
+    },
+    "cpu_temp_c": 78.75,
+    "cpu_throttle": {
+      "level": 0,
+      "max_level": 6,
+      "khz": 1800000,
+      "max_khz": 1800000
+    },
+    "control_loop": {
+      "target_hz": 50.0,
+      "achieved_hz": 49.993595722361306,
+      "ticks": 123493,
+      "missed": 13,
+      "last_tick_age_ms": 15
+    },
+    "bus": {
+      "consecutive_errors": 0,
+      "startup_failures": 0
+    },
+    "imu": {
+      "ready": true,
+      "stale_blocks": 0,
+      "consecutive_stale_blocks": 0
+    }
+  },
+  "software": {
+    "robotctl": "0.15.1",
+    "robotctl_revision": "1fa84386f07884e27866411bc1ba166977bced95",
+    "services": [
+      {
+        "name": "updaterd",
+        "version": null,
+        "revision": null,
+        "error": "cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd"
+      },
+      {
+        "name": "robotd",
+        "version": "0.15.1",
+        "revision": null
+      },
+      {
+        "name": "configd",
+        "version": "0.15.1",
+        "revision": "1fa84386f07884e27866411bc1ba166977bced95"
+      }
+    ],
+    "units": [
+      {
+        "unit": "updaterd.service",
+        "state": "inactive"
+      },
+      {
+        "unit": "robotd.service",
+        "state": "active",
+        "identity": {
+          "service": "robotd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/fanhao/robotd",
+          "pid": 1059
+        }
+      },
+      {
+        "unit": "configd.service",
+        "state": "active",
+        "identity": {
+          "service": "configd",
+          "version": "0.15.1",
+          "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/configd",
+          "pid": 1004
+        }
+      },
+      {
+        "unit": "btd.service",
+        "state": "active",
+        "identity": {
+          "service": "btd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/btd",
+          "pid": 888
+        }
+      },
+      {
+        "unit": "padd.service",
+        "state": "active",
+        "identity": {
+          "service": "padd",
+          "version": "0.15.1",
+          "exe": "/opt/robot/feetech-ft5-r5/padd",
+          "pid": 1106
+        }
+      },
+      {
+        "unit": "mediad.service",
+        "state": "active",
+        "identity": {
+          "service": "mediad",
+          "version": "0.15.1",
+          "revision": "1fa8438-feetech-media-demand.1",
+          "exe": "/opt/robot/feetech-ft5-r5/mediad",
+          "pid": 9459
+        }
+      },
+      {
+        "unit": "tofd.service",
+        "state": "active",
+        "identity": {
+          "service": "tofd",
+          "version": "0.15.1",
+          "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+          "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/tofd",
+          "pid": 759
+        }
+      }
+    ],
+    "components": [],
+    "warnings": [
+      "updaterd could not be asked what it is running: cannot reach updaterd at /run/updaterd.sock: No such file or directory (os error 2)\nNothing is listening at that path. Is the service running, and is this the socket it was told to use?  systemctl status updaterd"
+    ]
+  },
+  "remote": {
+    "service": "https://pollen-robotics-reachy-mini-central.hf.space",
+    "since": 1797594095,
+    "state": "signed_out"
+  }
+}
+--monitor--
+{"jsonrpc":"2.0","method":"robot.state","params":{"frames":{"camera":{"pos":[0.04937782522926483,0.002242789721375603,0.1381878712378929],"quat":[0.5970047782240582,-0.4242210857229527,0.4228283838648681,-0.5337020919988091]},"head_imu":{"pos":[0.028138925138778987,0.0012357281449507616,0.1316590736452686],"quat":[0.5989544239460164,0.044761758697197895,-0.7995304954688071,0.000984788928022711]},"tof":{"pos":[0.04703062975025199,0.024473070811222068,0.14180142572754934],"quat":[0.988878169905344,0.03095499218358222,-0.14182870031752326,0.03234769404166682]}},"head":[0.0,0.0,0.0,0.0],"imu":{"gyro":[0.005071869410831709,0.007633458659893712,-0.0009020043250037892],"quat":[0.6895730868597497,0.4561219242963394,-0.5450578363703992,0.13911758719205708]},"joints":[-0.20248546400090464,-0.12732040539450823,-0.6473398924877406,-0.6534758156392831,1.3575729972787924,0.3512816004258118,0.06442719309119693,0.05522330836388308,-0.07056311624273949,0.007669903939428206,0.3144660615165564,-0.10737865515199488,0.8406214717613314,0.7240389318820226,-1.4296700943094176],"loop":{"hz":49.993595722361306,"missed":13},"move":{"applied":[0.0,0.0,0.0],"limited_by":["deadman"],"requested":[0.0,0.0,0.0]},"odom":{"position":[0.023577436602382693,0.031155790932133706,0.06254585289577799],"yaw":-0.6938240818610514},"policy":"held","proximity":{"action":"hold","fresh":false,"zones":0},"safety":{"fallen":true,"gain":null,"gravity":[-0.8786235926330749,-0.4774045444909258,0.010270509625152748],"limp":true},"skeleton":[{"pos":[0.0,0.0,0.0],"quat":[1.0,0.0,0.0,0.0]},{"pos":[0.006,0.0175,-0.005],"quat":[0.0,-0.632018735939809,-0.7749531065948737,0.0]},{"pos":[0.02216290113380976,0.02081822647489452,-0.01749999999999999],"quat":[-0.4808600885788086,-0.4111388553403056,-0.5752954385613213,-0.518433771288079]},{"pos":[-0.000946060373443039,0.04138881159413744,-0.020674417412422146],"quat":[-0.5587280979661539,0.7024105450838759,-0.2647787272486499,-0.3526110666083536]},{"pos":[-0.014108665653340466,0.02956457069757043,-0.058974992262880534],"quat":[-0.07357741028209902,0.06879215188337962,-0.6570991489804341,0.7470439832731552]},{"pos":[-0.018475030364550796,0.04955143825509396,-0.10393564155141627
+--policy--
+mode: walk
+
+   SLOT         ORIGIN     POLICY
+ * walk         local      /opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx
+   stand        -          (none)
+ * sitstand     local      /opt/robot/feetech-ft5-r5/models/1c94934c6421ec72ed48079cea749668/policy.onnx
+ * ground_pick  local      /opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx
+ * kick_left    local      /opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx
+ * kick_right   local      /opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx
+ * roulade      local      /opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx
+
+* 6 slots set by config rather than this robot's own — `sudo robotctl policy reset` returns them all.
+
+   SKILL         RUNS FOR  POLICY
+ * roulade            1 s  /opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx
+ * kick_left        0.5 s  /opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx
+ * kick_right       0.5 s  /opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx
+ * roller_stand       5 s  /opt/robot/feetech-ft5-r5/roller/standup/policy.onnx
+ * stand_test         9 s  /opt/robot/feetech-ft5-r5/stand/policy.onnx
+   ground_pick          —  driven by the robot itself
+   sit_toggle           —  driven by the robot itself
+
+* 5 from config. `robotctl policy remove <skill>` puts one back.
+--pad--
+pad     none paired — run:  sudo robotctl pad pair
+padd    active — driving whatever pad connects

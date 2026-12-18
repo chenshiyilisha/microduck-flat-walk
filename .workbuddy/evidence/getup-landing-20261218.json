@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "getup-landing-20261218",
+  "created": "2026-12-18T19:35:00+08:00",
+  "scope": "把自动起身深研的 P0/P1 建议落地成可验证参考模型+门禁；纯离线，零物理动作",
+  "source_report": "docs/active/microduck-自动站起来深研-一手机制与本项目落地-2026-12-18.md",
+  "source_evidence": ".workbuddy/evidence/autonomous-getup-deep-dive-20261218.json",
+  "landed": [
+    {
+      "id": "A1",
+      "name": "跨 plant 诚实口径",
+      "file": "microduck-android-app/core/src/main/kotlin/io/microduck/app/core/GetUpMechanisms.kt",
+      "symbol": "GetUpMechanisms.claimRate / enum Plant",
+      "mechanism": "仅当来源 plant == 目标 plant 且恢复率有效(0..1)才放行；xl330 仿真 92% 不得冒充 hd1910 真板",
+      "source_anchor": "深研 §1/§4：官方 velstand 恢复率是 xl330+rough+backlash 仿真；本板 hd1910",
+      "verifiability": "SOURCE_ONLY"
+    },
+    {
+      "id": "A2",
+      "name": "up-for-a-while 起身判据",
+      "file": "microduck-android-app/core/src/main/kotlin/io/microduck/app/core/GetUpMechanisms.kt",
+      "symbol": "GetUpMechanisms.upForAWhile / uprightSeconds",
+      "mechanism": "fallen=false 连续覆盖 >= holdMs(REF=1000ms) 才算起身成功；单帧 upright/中间 fallen/乱序/空样本一律不算",
+      "source_anchor": "深研 §6-A2：autod getup.rs hold=1s； fallen 一帧清零不可信",
+      "verifiability": "SOURCE_ONLY"
+    },
+    {
+      "id": "A3",
+      "name": "自愈看门狗",
+      "file": "microduck-android-app/core/src/main/kotlin/io/microduck/app/core/GetUpMechanisms.kt",
+      "symbol": "GetUpMechanisms.advance / canAutoRetry / enum Verdict",
+      "mechanism": "WAITING 超时→RESET(归位再试)→upright 成功 GOT_UP / 次数用尽 GAVE_UP latch，不再自动重试",
+      "source_anchor": "深研 §6-A3：autod getup.rs Timing{timeout5s,cut2s,hold1s}+Verdict 四态",
+      "verifiability": "SOURCE_ONLY"
+    },
+    {
+      "id": "A4",
+      "name": "蒸馏门控与四姿态课程",
+      "file": "microduck-android-app/core/src/main/kotlin/io/microduck/app/core/GetUpMechanisms.kt",
+      "symbol": "GetUpMechanisms.cloneExpertAllowed / poseWeights / RESET_POSES",
+      "mechanism": "倒地帧只在 tilt>=gate 且 |omega|<ceiling(REF=3rad/s) 才克隆 stand expert；四姿态 reset，face-up 课程后期引入",
+      "source_anchor": "深研 §2.3/§4：TurinTech PR#54(未合并/仿真) + 官方 standup_env_cfg:704-718",
+      "verifiability": "SOURCE_ONLY"
+    }
+  ],
+  "criteria_added": [
+    "借鉴·起身跨plant诚实口径",
+    "借鉴·起身up-for-a-while判据",
+    "借鉴·起身自愈看门狗",
+    "借鉴·起身蒸馏门控与课程"
+  ],
+  "gates": {
+    "check_getup_mechanisms.py": {
+      "normal": "FULL GETUP LINK / check() 无错",
+      "selftest": "9/9 passed（1 正对照 + 8 篡改负对照：现场标定/跨plant/1s/latch/蒸馏门控/ON_DEVICE升格/自检注册/恒真占位）"
+    },
+    "core_selftest": "RESULT: 1003 passed, 0 failed（上轮 971，+32）",
+    "all_app_gates": "VERDICT = ALL_PASS；check_getup_mechanisms.py 已被动态发现",
+    "apk_assembleDebug": "BUILD SUCCESSFUL（显式 JAVA_HOME=E:/软件工具/OpenJdk17；默认 JAVA_HOME 指向 JRE 无 javac 是环境坑非代码问题）"
+  },
+  "board_reinspect": {
+    "host": "192.168.50.216",
+    "time": "2026-12-18T19:28:30+08:00",
+    "healthy": true,
+    "volts": 7.854,
+    "voltage_gate": ">=7.2V 仍满足，但较早上 8.016V 下降，物理动作前须复测",
+    "posture": "policy=held fallen=true limp=true（侧躺未上力，起身测试起点）",
+    "pad": "none paired（走路阶段 C 硬阻塞）",
+    "evidence_file": ".workbuddy/evidence/board-online-reinspect-20261218/reinspect-1928.txt",
+    "hostkey_anchor": "SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s（逐字匹配，同一块板）"
+  },
+  "boundaries": {
+    "physical_actions": 0,
+    "intent": 0,
+    "torque": 0,
+    "board_write": 0,
+    "ship_verdict": "NOT_SHIPPABLE",
+    "notes": [
+      "参考模型只验证机制骨架理解，不验证阈值适合本板",
+      "REF_ 阈值(1000ms/5000ms/2000ms/3rad/s/2次/35deg)均为他机工程值，须现场标定",
+      "TurinTech PR#54 未合并、仅仿真；本地官方代码 5cb94ac 仍是老 35deg tilt gate",
+      "起身/0x0B/走路三项物理闭环仍卡用户现场扶机放行，未执行"
+    ]
+  }
+}

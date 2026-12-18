@@ -2596,6 +2596,7 @@ object CoreSelfTest {
         testResearchCriteria()
         testBorrowedMechanisms()
         testFullStackBorrows()
+        testGetUpMechanisms()
         testRestController()
         testRobotRepository()
         testDiagnostics()
@@ -3592,6 +3593,28 @@ object CoreSelfTest {
         val names = checks.map { it.first }.joinToString(" ")
         listOf("单一权限", "OTA:", "生物识别", "握手:", "选点:").forEach { anchor ->
             check("全栈机制类存在:$anchor", names.contains(anchor))
+        }
+    }
+
+    /**
+     * 自动起身深研落地（2026-12-18）：跨 plant 诚实口径 / up-for-a-while /
+     * 自愈看门狗 / 蒸馏门控与课程。一手证据见
+     * docs/active/microduck-自动站起来深研-一手机制与本项目落地-2026-12-18.md。
+     */
+    private fun testGetUpMechanisms() {
+        println("\n[GETUP] 自动起身机制参考模型（跨plant诚实/1s判据/看门狗/蒸馏门控）")
+        val checks = GetUpMechanisms.selftest()
+        check("起身机制自检非空", checks.isNotEmpty())
+        checks.forEach { (name, passed) -> check(name, passed) }
+        check("起身机制标注来源与现场标定",
+            GetUpMechanisms.SOURCE.contains("safety.rs") &&
+                GetUpMechanisms.SOURCE.contains("现场标定") &&
+                GetUpMechanisms.SOURCE.contains("未合并"))
+        // 负对照：恒真占位不允许出现；四类机制都要有具名断言。
+        check("起身机制自检无恒真占位", checks.none { it.second && it.first.contains("占位") })
+        val names = checks.map { it.first }.joinToString(" ")
+        listOf("跨plant:", "起身:", "看门狗:", "蒸馏:", "课程:").forEach { anchor ->
+            check("起身机制类存在:$anchor", names.contains(anchor))
         }
     }
 
