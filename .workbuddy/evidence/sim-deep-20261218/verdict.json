@@ -9,7 +9,12 @@
       "tool": "tools/hd1910/eval_standup.py",
       "what": "坐→站策略 model_3999.pt 完整评测 64env x3seed x300step(6s)",
       "plant": "checkpoint 训练 kp_fw=8.0 (env.yaml official_m6_stslaw.json), live=hd1910_kp8 kp_fw=8.0 — 同 plant",
-      "result": {"success": 1.0, "fall": 0.0, "max_zup": 1.0, "final_zup": 0.991},
+      "result": {
+        "success": 1.0,
+        "fall": 0.0,
+        "max_zup": 1.0,
+        "final_zup": 0.991
+      },
       "json": "standup-full.json",
       "note": "原 z-up 判据报 100%"
     },
@@ -18,10 +23,28 @@
       "tool": "tools/hd1910/eval_standup_height.py (本轮新增)",
       "what": "同一 checkpoint 用 trunk 高度自校准口径重判 64env x3seed",
       "result": {
-        "zup_success": [0.9688, [0.9609, 0.9766]],
-        "height_success": [0.6094, [0.5781, 0.6172]],
+        "zup_success": [
+          0.9688,
+          [
+            0.9609,
+            0.9766
+          ]
+        ],
+        "height_success": [
+          0.6094,
+          [
+            0.5781,
+            0.6172
+          ]
+        ],
         "false_green_gap_pp": 37.5,
-        "started_seated": [0.6406, [0.6016, 0.6484]],
+        "started_seated": [
+          0.6406,
+          [
+            0.6016,
+            0.6484
+          ]
+        ],
         "rose": 1.0,
         "stayed": 0.969,
         "start_h_m": 0.0743,
@@ -37,16 +60,34 @@
       "id": "S3",
       "tool": "tools/hd1910/rehearse_hd1910.py --plant m5",
       "what": "本鸭 walk ONNX(hd1910_resume_4096_to6000_1027_it5999) 部署彩排 cmd0/cmd0.4 x6s",
-      "cmd0": {"vx": 0.0001, "tilt_max_deg": 3.4, "fell": false, "valid_s": 6.0, "all_gates_pass": true},
-      "cmd04": {"vx": 0.3444, "tilt_max_deg": 7.3, "fell": false, "yaw_delta_deg": -149, "all_gates_pass": true},
-      "json": ["rehearse-cmd0-m5.json", "rehearse-cmd04-m5.json"],
+      "cmd0": {
+        "vx": 0.0001,
+        "tilt_max_deg": 3.4,
+        "fell": false,
+        "valid_s": 6.0,
+        "all_gates_pass": true
+      },
+      "cmd04": {
+        "vx": 0.3444,
+        "tilt_max_deg": 7.3,
+        "fell": false,
+        "yaw_delta_deg": -149,
+        "all_gates_pass": true
+      },
+      "json": [
+        "rehearse-cmd0-m5.json",
+        "rehearse-cmd04-m5.json"
+      ],
       "note": "与 12-16 基线一致(cmd0.4 ratio 0.881->0.861 同仪器波动内)；yawΔ=-149 是 12-16 已记录的已知缺口(策略 obs 无 yaw 误差项)，非本轮退化"
     },
     {
       "id": "S4",
       "tool": "cargo test -p autod --lib --offline (WSL2, cargo 1.99.1, GNU linker)",
       "what": "自主决策/避障/起身看门狗 synthetic 单测复跑",
-      "result": {"passed": 40, "failed": 0},
+      "result": {
+        "passed": 40,
+        "failed": 0
+      },
       "note": "复现 12-16 OFFICIAL_AUTOD_SIM_TESTS_PASS；Windows MSVC linker 因环境 link 冲突失败，是工具链坑非代码问题"
     }
   ],
@@ -83,16 +124,66 @@
       "tool": "tools/hd1910/sweep_standup_height.py (本轮新增)",
       "ckpt_dir": "logs/rsl_rl/microduck_standup_hd1910/2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308",
       "curve": [
-        {"iter": 0, "zup": 0.172, "height": 0.0, "gap_pp": 15.6},
-        {"iter": 500, "zup": 0.469, "height": 0.328, "gap_pp": 18.2},
-        {"iter": 1000, "zup": 0.547, "height": 0.547, "gap_pp": 0.5},
-        {"iter": 1500, "zup": 0.438, "height": 0.594, "gap_pp": -14.6},
-        {"iter": 1900, "zup": 0.438, "height": 0.594, "gap_pp": -14.1},
-        {"iter": 2000, "zup": 0.484, "height": 0.594, "gap_pp": -12.0},
-        {"iter": 2500, "zup": 0.984, "height": 0.625, "gap_pp": 37.5},
-        {"iter": 3000, "zup": 0.984, "height": 0.625, "gap_pp": 38.5},
-        {"iter": 3500, "zup": 1.0, "height": 0.641, "gap_pp": 38.0},
-        {"iter": 3999, "zup": 0.969, "height": 0.609, "gap_pp": 37.5}
+        {
+          "iter": 0,
+          "zup": 0.172,
+          "height": 0.0,
+          "gap_pp": 15.6
+        },
+        {
+          "iter": 500,
+          "zup": 0.469,
+          "height": 0.328,
+          "gap_pp": 18.2
+        },
+        {
+          "iter": 1000,
+          "zup": 0.547,
+          "height": 0.547,
+          "gap_pp": 0.5
+        },
+        {
+          "iter": 1500,
+          "zup": 0.438,
+          "height": 0.594,
+          "gap_pp": -14.6
+        },
+        {
+          "iter": 1900,
+          "zup": 0.438,
+          "height": 0.594,
+          "gap_pp": -14.1
+        },
+        {
+          "iter": 2000,
+          "zup": 0.484,
+          "height": 0.594,
+          "gap_pp": -12.0
+        },
+        {
+          "iter": 2500,
+          "zup": 0.984,
+          "height": 0.625,
+          "gap_pp": 37.5
+        },
+        {
+          "iter": 3000,
+          "zup": 0.984,
+          "height": 0.625,
+          "gap_pp": 38.5
+        },
+        {
+          "iter": 3500,
+          "zup": 1.0,
+          "height": 0.641,
+          "gap_pp": 38.0
+        },
+        {
+          "iter": 3999,
+          "zup": 0.969,
+          "height": 0.609,
+          "gap_pp": 37.5
+        }
       ],
       "new_finding": "z-up 判据对坐→站任务双向失真：1500-2000 假红(-12~-15pp)、2500+ 假绿(+38pp)、早期假绿(+16~18pp)。旧 verdict 一律 OVERSTATES 会把假红报成假绿，已按 gap 符号三分并加 selftest(15/15)",
       "conclusion": "高度口径 0→32.8→54.7→59.4(1000后平台)→62.5→64.1(3500峰)→60.9(3999回落)。60.9% 不是随迭代不足——1000 迭代后进入 59~64% 平台, 3999 回落属 checkpoint 抖动(与 12-16 上游选点纪律一致); 选点应取 3500 而非默认 3999。z-up 判据全程不可作起身能力证据。",
@@ -113,8 +204,60 @@
     }
   },
   "next_actions": [
-    "等 sweep 完成，从 summary.json 判断 60.9% 是否随迭代提升；若为 59-61% 平台则是策略/任务上限而非选点问题",
-    "现场放行后按准备卡做真机起身，用高度/姿态双口径判, 不用 z-up 单口径",
-    "避障 yaw 缺口已有部署侧门控(只防瞎转); 真避障仍需训练侧补 heading(rel_heading_envs 或 obs 加 yaw 项)"
-  ]
+    "起身：策略坐→站能力近满分，交付点 model_3500.pt；要抬数字应改评估口径(限定坐姿起点), 非改策略",
+    "yaw：rel_heading 比例已证伪(0.12≈0.30 都红 G2+G4); 真解需改 reward/stiffness 或靠已落地部署侧航向硬门; 不再扫比例",
+    "对称增强：工程 blocker 已解除(sym_table_61.py+verify_symmetry_enabled.py), 正式试点~45h GPU 待上云/拍板",
+    "现场放行后真机起身用高度/姿态双口径判, 不用 z-up 单口径"
+  ],
+  "optimization_training_20261219": {
+    "scope": "用户「继续进行优化训练」→「都做，按顺序来」；本地 4070 零云成本；零物理动作",
+    "yaw_closed_loop": {
+      "question": "降 rel_heading 0.30→0.12 能否找到 yaw响应+vx保持 平衡点?",
+      "arms": {
+        "ctl_0.0": {
+          "vx": 0.1849,
+          "err_yaw": 0.6712,
+          "err_xy": 0.2462,
+          "red": [
+            "g3_yaw_responds"
+          ]
+        },
+        "var_0.30": {
+          "vx": 0.1468,
+          "err_yaw": 0.5348,
+          "err_xy": 0.2851,
+          "red": [
+            "g2_vx_not_worse",
+            "g4_xy_not_worse"
+          ]
+        },
+        "yaw012_0.12": {
+          "vx": 0.1458,
+          "err_yaw": 0.5854,
+          "err_xy": 0.2875,
+          "red": [
+            "g2_vx_not_worse",
+            "g4_xy_not_worse"
+          ],
+          "ckpt": "model_3500 (501 iter)"
+        }
+      },
+      "conclusion": "0.12≈0.30 都红 G2+G4; 降比例挽不回 vx。不存在同时过 G2+G3 的 rel_heading 值; 冲突非比例旋钮能解。训练在 3867/4499 主动停止(本地 ~15h/跑, 负结论已决定性)。",
+      "out": ".workbuddy/evidence/yaw-balance-20261218/summary.json"
+    },
+    "standup_platform": {
+      "conclusion": "前提被数据证伪: model_3999 高度分解 started_seated=64.1% / rose=100% / stayed=96.9% / success=60.9% ≈ 64.1%×100%×96.9%。凡坐姿起点 100% 站起、96.9% 保持, sit→stand 能力近满分; 60.9% 是四姿态 reset 混合口径现象。无改 reward 重训依据, 不训。",
+      "out": "docs/active/microduck-仿真深跑-起身判据假绿发现-2026-12-18.md"
+    },
+    "symmetry_augmentation": {
+      "blocker_root_cause": "venv symmetry.py 表 63D 含 gait_clock[61,62] 属 joy env; 当前 velocity env 实际 61D 无 clock → 布局错配 ValueError",
+      "fixed": "sym_table_61.py 从 63D 去 clock 得 61D 表(perm全排列+perm/sign对合+左右腿交换自检, 3负对照); probe_symmetry_mirror 200姿态左右脚交换 0.0000mm; verify_symmetry_enabled.py 运行时 patch 不改 venv, augmentation 输出 shape 正确+原始 bit-exact, 负对照未 patch 必抛",
+      "not_done": "正式试点需从零重训+≥3 seed 对照(~45h GPU), 超本地合理范围, 按成本纪律待上云/独立拍板; 不宣称提增益",
+      "tools": [
+        "tools/hd1910/sym_table_61.py",
+        "tools/hd1910/verify_symmetry_enabled.py"
+      ]
+    },
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
 }

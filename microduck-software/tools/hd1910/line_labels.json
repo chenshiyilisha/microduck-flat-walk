@@ -1,491 +1,503 @@
 {
-  "schema_version": 1,
-  "owner": "line_labels.json 是线别判据的唯一主人。line_contract.py / run_all_gates.py / 文档一律从这里派生，不得复制常量（借官方 contract.py『is a DESCRIPTION, not a second source of truth』与官方 AGENTS『每个机制一页主人』）。",
-  "authoritative_sources": [
-    "docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md 订正⑬(行21-24)、订正㉔/㉕",
-    ".upstream/hd1910m/microduck/duck-control/src/feetech.rs:592 (Radxa/FT-SCS 原生 1M)",
-    ".upstream/DuckBuddy-main/duck-control/src/feetech.rs:34-35 (B代 500k)",
-    ".upstream/ft1910/docs/design/scs-bus.md:14-37 (自写分支 scs 后端)",
-    ".upstream/kissqy/README.md (R17 V167 / control.43 / 镜像 R1 配对)"
-  ],
-  "lines": {
-    "L1_RADXA_MIRROR": {
-      "role": "当前整机主路径（SSOT 订正⑬/㉔/㉕ 拍板）",
-      "board": "Radxa Zero 3W 1GB / 无 eMMC + 已有 64GB TF",
-      "baud": 1000000,
-      "reg6": 0,
-      "joint_ids": [
-        20,
-        21,
-        22,
-        23,
-        24,
-        30,
-        31,
-        32,
-        33,
-        34,
-        10,
-        11,
-        12,
-        13,
-        14
-      ],
-      "imu_path": "总线 ID200；FT6 身份字节 06 00 00 00 F2；人人可做机器人 ¥80 IMU（技术名 imu_to_dxl）",
-      "deploy_chain": "官方 0.15.1 → kissqy R1 一键完整镜像 / fanhao 复刻镜像；R17→V167 中控；非 uv run publish",
-      "release_pair": "镜像 R1(预装 control.40) ↔ 升级 control.43 / API40 ↔ R17 V167(1.0.167) 中控 ↔ 训练中控 R1.5.27",
-      "licence": "仅个人非商业（kissqy 原创部分 + 10 个动作模型）",
-      "evidence_kind": "SSOT 拍板 + 上游源码 + 商品一手；非上板实测",
-      "breaks_if_wrong": "拿 B 代 500k/reg6=1/ID1-15 去判路① 配置，会静默判错；拿官方 publish manifest 判中控链，同 deploy61 分母差 1157x 事故"
-    },
-    "L2_BGEN": {
-      "role": "台架 / 训练 / 仿真资产线，不上这台整机（订正⑬）",
-      "board": "Orange Pi Zero 3W (A733) / 台架 PC + URT-2",
-      "baud": 500000,
-      "reg6": 1,
-      "joint_ids": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15
-      ],
-      "imu_path": "BNO08x I²C4 / 总线板 IMU200（DuckBuddy 2S 版）；开机硬校验 reg33=0 / reg9=0 / reg11=4095",
-      "deploy_chain": "DuckBuddy-main robotd 自编译；uv run publish；model_7999 / hd1910_kp8 plant",
-      "release_pair": "无一键镜像，固件与中控自行编译配对",
-      "licence": "仅作本地资产",
-      "evidence_kind": "上游 Rust 源码 + 台架实测；非整机线",
-      "breaks_if_wrong": "把 500k 当板子属性、把 reg6 逐颗写当免写，会重复 R3 零应答；kp_fw8 与 kp200 混用会让策略落地失效"
-    },
-    "L3_SELFWRITTEN_SCS": {
-      "role": "软件自写分支（商用才切；p8head_2999 8 契约 PASS），非当前整机线",
-      "board": "Radxa Zero 3W (RK3566) / /dev/ttyS2",
-      "baud": 1000000,
-      "reg6": null,
-      "joint_ids": "由 scs_config 定义：15 个实测 zero_ticks + direction，wire order；不写死数字",
-      "imu_path": "imu_id=200；node 与舵机共用 addr 56 的 15 字节块；sample counter 判新帧",
-      "deploy_chain": "官方 Apache-2.0 workspace + scs 后端；scs=true 且 scs_config 存在，Params::validate 两键不一致即拒；robotctl policy load",
-      "release_pair": "scs_config 是独立文件（校准值，不是偏好）；EEPROM 写入永不自动",
-      "licence": "Apache-2.0（官方运行时）",
-      "evidence_kind": "ft1910/docs/design/scs-bus.md 一手设计文档 + first light 记录；明确『nothing has been commanded to move』",
-      "breaks_if_wrong": "scs=true 无文件或文件存在但开关关 ⇒ Dynamixel 与 SCS 后端抢同一串口；误把 scs_config 的标定值当可编辑偏好会掰坏机器人"
-    }
+ "schema_version": 1,
+ "owner": "line_labels.json 是线别判据的唯一主人。line_contract.py / run_all_gates.py / 文档一律从这里派生，不得复制常量（借官方 contract.py『is a DESCRIPTION, not a second source of truth』与官方 AGENTS『每个机制一页主人』）。",
+ "authoritative_sources": [
+  "docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md 订正⑬(行21-24)、订正㉔/㉕",
+  ".upstream/hd1910m/microduck/duck-control/src/feetech.rs:592 (Radxa/FT-SCS 原生 1M)",
+  ".upstream/DuckBuddy-main/duck-control/src/feetech.rs:34-35 (B代 500k)",
+  ".upstream/ft1910/docs/design/scs-bus.md:14-37 (自写分支 scs 后端)",
+  ".upstream/kissqy/README.md (R17 V167 / control.43 / 镜像 R1 配对)"
+ ],
+ "lines": {
+  "L1_RADXA_MIRROR": {
+   "role": "当前整机主路径（SSOT 订正⑬/㉔/㉕ 拍板）",
+   "board": "Radxa Zero 3W 1GB / 无 eMMC + 已有 64GB TF",
+   "baud": 1000000,
+   "reg6": 0,
+   "joint_ids": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    30,
+    31,
+    32,
+    33,
+    34,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "imu_path": "总线 ID200；FT6 身份字节 06 00 00 00 F2；人人可做机器人 ¥80 IMU（技术名 imu_to_dxl）",
+   "deploy_chain": "官方 0.15.1 → kissqy R1 一键完整镜像 / fanhao 复刻镜像；R17→V167 中控；非 uv run publish",
+   "release_pair": "镜像 R1(预装 control.40) ↔ 升级 control.43 / API40 ↔ R17 V167(1.0.167) 中控 ↔ 训练中控 R1.5.27",
+   "licence": "仅个人非商业（kissqy 原创部分 + 10 个动作模型）",
+   "evidence_kind": "SSOT 拍板 + 上游源码 + 商品一手；非上板实测",
+   "breaks_if_wrong": "拿 B 代 500k/reg6=1/ID1-15 去判路① 配置，会静默判错；拿官方 publish manifest 判中控链，同 deploy61 分母差 1157x 事故"
   },
-  "discriminators": [
-    "baud",
-    "reg6",
-    "joint_ids",
-    "imu_path",
-    "deploy_chain",
-    "board"
-  ],
-  "shared_not_discriminators": [
-    {
-      "fact": "policy.gain = 200",
-      "why": "XL330 参考值 / KP_REFERENCE=200，不是寄存器 P，也不是线别判据。reg50 = clamp(round(gain × position_kp / 200), 1, 254)；gain=8 会落 reg50=1 使机器人瘫软（SSOT 行366/431 已作废）。三处一手互证：SSOT、microduck-HD1910软件方案.md 行1055-1056、ft1910/docs/design/scs-bus.md 行116。"
-    },
-    {
-      "fact": "obs61 / act14 / 50Hz / normalizer 烤进图",
-      "why": "跨线共享的策略契约。官方 AGENTS Invariants、mdlab contract.py、luwu README 与我们的部署链判决四方一致。"
-    },
-    {
-      "fact": "deadman_ms = 500 / 跌倒 60° / FallPredictor 26°",
-      "why": "安全层语义，跨线共享；microduck-twin 与上板清单均有同值。"
-    }
-  ],
-  "policy": {
-    "current_line": "L1_RADXA_MIRROR",
-    "refuse_for_signoff": [
-      "L2_BGEN",
-      "L3_SELFWRITTEN_SCS"
-    ],
-    "unlabelled": "REPORT_ONLY",
-    "note": "跨线拒绝只作用于『整机签收』上下文：B 代工具仍可在 line=L2_BGEN 下自检，不得用来给路① 出 pass。借官方 policy-manifest『refused if it disagrees with the robot』与 ft1910 scs-bus 两键拒绝语义。"
+  "L2_BGEN": {
+   "role": "台架 / 训练 / 仿真资产线，不上这台整机（订正⑬）",
+   "board": "Orange Pi Zero 3W (A733) / 台架 PC + URT-2",
+   "baud": 500000,
+   "reg6": 1,
+   "joint_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "imu_path": "BNO08x I²C4 / 总线板 IMU200（DuckBuddy 2S 版）；开机硬校验 reg33=0 / reg9=0 / reg11=4095",
+   "deploy_chain": "DuckBuddy-main robotd 自编译；uv run publish；model_7999 / hd1910_kp8 plant",
+   "release_pair": "无一键镜像，固件与中控自行编译配对",
+   "licence": "仅作本地资产",
+   "evidence_kind": "上游 Rust 源码 + 台架实测；非整机线",
+   "breaks_if_wrong": "把 500k 当板子属性、把 reg6 逐颗写当免写，会重复 R3 零应答；kp_fw8 与 kp200 混用会让策略落地失效"
   },
-  "non_line_labels": {
-    "BENCH": "台架通用（单舵机 + URT-2），两线都可跑，但不作整机签收依据",
-    "META_GUARD": "本轮新增的护栏工具，不属于任何硬件线；且必须是 stdlib-only（lean CI 名单由 ci_meta_targets.py 按本标签派生）",
-    "TRAINING": "训练 / 仿真 / 策略产物评测工具（含 ONNX 数值闸门），不属于任何硬件线；允许重依赖，故刻意不标 META_GUARD 以免被派生成 lean CI 门禁；可自检但不得作整机签收依据"
+  "L3_SELFWRITTEN_SCS": {
+   "role": "软件自写分支（商用才切；p8head_2999 8 契约 PASS），非当前整机线",
+   "board": "Radxa Zero 3W (RK3566) / /dev/ttyS2",
+   "baud": 1000000,
+   "reg6": null,
+   "joint_ids": "由 scs_config 定义：15 个实测 zero_ticks + direction，wire order；不写死数字",
+   "imu_path": "imu_id=200；node 与舵机共用 addr 56 的 15 字节块；sample counter 判新帧",
+   "deploy_chain": "官方 Apache-2.0 workspace + scs 后端；scs=true 且 scs_config 存在，Params::validate 两键不一致即拒；robotctl policy load",
+   "release_pair": "scs_config 是独立文件（校准值，不是偏好）；EEPROM 写入永不自动",
+   "licence": "Apache-2.0（官方运行时）",
+   "evidence_kind": "ft1910/docs/design/scs-bus.md 一手设计文档 + first light 记录；明确『nothing has been commanded to move』",
+   "breaks_if_wrong": "scs=true 无文件或文件存在但开关关 ⇒ Dynamixel 与 SCS 后端抢同一串口；误把 scs_config 的标定值当可编辑偏好会掰坏机器人"
+  }
+ },
+ "discriminators": [
+  "baud",
+  "reg6",
+  "joint_ids",
+  "imu_path",
+  "deploy_chain",
+  "board"
+ ],
+ "shared_not_discriminators": [
+  {
+   "fact": "policy.gain = 200",
+   "why": "XL330 参考值 / KP_REFERENCE=200，不是寄存器 P，也不是线别判据。reg50 = clamp(round(gain × position_kp / 200), 1, 254)；gain=8 会落 reg50=1 使机器人瘫软（SSOT 行366/431 已作废）。三处一手互证：SSOT、microduck-HD1910软件方案.md 行1055-1056、ft1910/docs/design/scs-bus.md 行116。"
   },
-  "tools": [
-    {
-      "path": "tools/hd1910/audit_robotd_toml.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "BAUD_RATE = 500_000",
-        "reg6 = 1"
-      ],
-      "evidence": "audit_robotd_toml.py:493-495 的 hint 写死 B 代编译期常量；:29 的 policy.gain=200 是共享非判据，不因它判线"
-    },
-    {
-      "path": "tools/hd1910/verify_policy_bundle.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "DuckBuddy",
-        "HL-2915",
-        "check_width"
-      ],
-      "evidence": "B 代读侧；verify_official_loader.py 头部明写二者是不同 reader"
-    },
-    {
-      "path": "tools/hd1910/hardware_endtoend_check.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "DuckBuddy / Orange Pi line",
-        "1-15 system"
-      ],
-      "evidence": ":22 自标 DuckBuddy / Orange Pi line；:85 写 1-15 system"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/probe_bus_budget.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "Orange Pi Zero 3W (A733)",
-        "500_000"
-      ],
-      "evidence": ":378-383 明写 500k 是 A733 方案自己的硬约束"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/hd1910_ident.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "BAUD_RATE: u32 = 500_000"
-      ],
-      "evidence": ":113 引用 B 代编译期常量"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/identify_joints.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "robotd 部署档是 500000"
-      ],
-      "evidence": ":171/:200 把 500000 当部署档默认；只读 identify 可借，但路① 必须显式 --baud 1000000"
-    },
-    {
-      "path": "tools/hd1910/sim_port/apply_sim_port.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "DuckBuddy-main"
-      ],
-      "evidence": ":2/:38 把 robotd --sim 移植缝到 DuckBuddy-main checkout"
-    },
-    {
-      "path": "tools/hd1910/sim_e2e_check.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "DuckBuddy-main"
-      ],
-      "evidence": ":22/:46 以 DuckBuddy-main 为 CRATE_DIR"
-    },
-    {
-      "path": "tools/hd1910/rehearse_hd1910.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "XL330",
-        "kp_fw=200"
-      ],
-      "evidence": ":5 上游 infer_policy 写死 XL330/m6/kp_fw=200；SSOT 判『勿用 HD1910 重训前的彩排』"
-    },
-    {
-      "path": "tools/hd1910/pre_deploy_check.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "B-gen Rust source",
-        "--selftest-allow-skip"
-      ],
-      "evidence": ":217 的 --upstream 默认 B 代 Rust 源；5 守卫围绕 hd1910_kp8 bundle"
-    },
-    {
-      "path": "tools/hd1910/assert_clean_checkout.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        ".upstream/DuckBuddy-main/duck-control/src/policy.rs"
-      ],
-      "evidence": ":89-95 检查 DuckBuddy-main 源码清洁"
-    },
-    {
-      "path": "tools/hd1910/ci_gate_targets.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "out/hd1910_kp8_deploy_bundle.json"
-      ],
-      "evidence": "DEFAULT_BUNDLE 指向 B 代部署 bundle；只读该 bundle，不硬编码 onnx 路径"
-    },
-    {
-      "path": "tools/hd1910/verify_official_loader.py",
-      "line": "L3_SELFWRITTEN_SCS",
-      "risk_tokens": [
-        "pollen-robotics/microduck",
-        "check_matrix"
-      ],
-      "evidence": "官方 Apache-2.0 workspace 读侧静态门禁（30/30 selftest）；可作 ONNX 形状门禁，但不代替镜像内 loader"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/set_protection.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "只读/台架 reg19 保护位；两线可用，不作签收"
-    },
-    {
-      "path": "tools/hd1910/set_gains_all.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "台架 RAM50/51 与 EEPROM21/22；项目铁律『回读 PASS ≠ 持久 PASS』"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/calibrate_offsets.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "零位标定，joint_offsets = raw_at_joint_zero - 2048"
-    },
-    {
-      "path": "tools/hd1910/line_contract.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "本轮新增：线别护栏"
-    },
-    {
-      "path": "tools/hd1910/check_closure.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "本轮新增：悬案闭合契约校验器"
-    },
-    {
-      "path": "tools/hd1910/run_all_gates.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "本轮新增：统一门禁入口"
-    },
-    {
-      "path": "tools/hd1910/check_image_pairing.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "B2 新增：镜像/固件/中控/IMU 四元组版本配对契约校验器，不属任何硬件线"
-    },
-    {
-      "path": "tools/hd1910/reproducible_card.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "B8 新增：可复现做卡配方与禁用 flag 审计，不执行 dd/写卡，不属任何硬件线"
-    },
-    {
-      "path": "tools/hd1910/board_acceptance.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "B1 新增：上板验收清单与证据采集骨架，只写 COLLECTED 不判 PASS，不属任何硬件线"
-    },
-    {
-      "path": "tools/hd1910/check_deploy_chain.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "B5 新增：部署链线别契约与跨线拒绝护栏，current_line 从本文件读取（不复制常量），不属任何硬件线"
-    },
-    {
-      "path": "tools/hd1910/check_roller_policy.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "P0-2 新增：轮滑策略离线结构契约与上游目录实算（--verify-sources），恒 UNVERIFIED，不属任何硬件线"
-    },
-    {
-      "path": "tools/hd1910/link_evidence.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "C3 新增：B1 COLLECTED → A2 四列表只读证据桥接，链接只从 board_acceptance_contract.json#closure_refs 派生，COLLECTED != PASS，不属任何硬件线"
-    },
-    {
-      "path": "tools/hd1910/ci_meta_targets.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "B3 新增：从本文件派生 lean CI 可跑的 stdlib-only 护栏名单（AST 依赖探测 + 负对照），排除 run_all_gates.py --check，不属任何硬件线"
-    },
-    {
-      "path": "tools/gate_p3_yaw.py",
-      "line": "TRAINING",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：P3 偏航评测闸门，判据来自 eval JSON 与 hd1910_kp8 / kp_fw 训练 plant 指纹；不读 robotd 部署档，不作整机签收"
-    },
-    {
-      "path": "tools/hd1910/assert_ci_verdict.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：断言 conductor --json 是真跑结果而非 silent skip；stdlib-only（本地模块 deploy_stages），系统解释器 --selftest rc=0，随 B3 派生名单进 lean CI"
-    },
-    {
-      "path": "tools/hd1910/bundle_bindings.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：部署 bundle 内部绑定校验（Pass21 / R5），plant id 与 kp_fw 从 plant_spec.py 单一权威派生；stdlib-only，系统解释器 --selftest rc=0"
-    },
-    {
-      "path": "tools/hd1910/check_backlash_task.py",
-      "line": "TRAINING",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：backlash 训练任务契约（hd1910 plant + 2° 游隙），依赖 mjlab/torch 属重依赖；源码 XL330 只出现在 argparse help 的上游默认值，不是 B 代部署档判据"
-    },
-    {
-      "path": "tools/hd1910/check_control_arm.py",
-      "line": "TRAINING",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：reward-free 控制臂训练产物校验，依赖 PyYAML，不读任何硬件线部署档"
-    },
-    {
-      "path": "tools/hd1910/check_imu_bridge.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：imu_to_dxl v2（ID 200）在 USB-TTL 台架上的验收脚本；--baud 默认 1_000_000 是共享速率、非线别判据；依赖 pyserial，不作整机签收"
-    },
-    {
-      "path": "tools/hd1910/diff_run_recipes.py",
-      "line": "TRAINING",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：两次训练 run 的 recipe 逐叶对比，依赖 PyYAML，属训练线"
-    },
-    {
-      "path": "tools/hd1910/policy_numeric_gate.py",
-      "line": "TRAINING",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：ONNX 动作幅值数值闸门（借 esp-duck 结构、换成 rad 量），依赖 numpy/onnxruntime；源码 20:34 是 obs 的 joint_vel 切片，不是官方关节 ID 20-34，按裸子串反噬准则不得据此判线"
-    },
-    {
-      "path": "tools/hd1910/server_pack/verify_pack.py",
-      "line": "TRAINING",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：训练迁移包打包前校验，纯 stdlib 但属训练打包线，刻意不进 lean CI 护栏名单"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/imu_jitter_bench.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：H6 IMU 落脚乱跳台架实测；DuckBuddy 2S 版只是描述 IMU 板来源，全文无 reg6 / 500k 部署常量，不作 B 代判据；依赖 numpy/scipy/pyserial"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/probe_bandwidth.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：mode 0 与 mode 4 正弦跟踪带宽台架 A/B，无 reg6 / 500k 线别判据"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/probe_ch343_baud.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "TARGET_BAUD = 500_000",
-        "robotd 部署"
-      ],
-      "evidence": "B4 补登记：R3 台架探针明写『台架 reg6=0(1M)、部署目标 500 kbps』，reg6→速率映射来自 probe_bus_budget.py（B 代 500k 部署档）；与 probe_bus_budget / hd1910_ident 同线，不得给 L1 签收"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/probe_mode_ab.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：mode 0 vs 4 阶跃响应台架 A/B，依赖本地 hd1910_ident / hd1910_readonly，两线都可跑、不作签收"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/probe_speed_scale.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：速度寄存器单位标定；XL330 0.229 rpm/count 是被比较的官方标度、不是 B 代部署档常量，按裸子串不匹配准则不判 L2_BGEN"
-    },
-    {
-      "path": "tools/hd1910/servo_probe/probe_sync_read.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：fast_sync_read 台架判定，--baud 默认 1000000 是共享速率而非线别判据，不作整机签收"
-    },
-    {
-      "path": "tools/hd1910/sts_bench.py",
-      "line": "BENCH",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：Stage-0 台架 G0 闸门；kp_fw 目标虽取 hd1910_kp8 部署档，但只判台架寄存器读数，两线都可跑、不作签收"
-    },
-    {
-      "path": "tools/hd1910/summarize_heading_ab.py",
-      "line": "TRAINING",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：heading A/B 在配对 checkpoint 上的选点判决，plant_fingerprint hd1910_kp8 属训练 plant"
-    },
-    {
-      "path": "tools/hd1910/verify_imu_chain.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "DuckBuddy-main"
-      ],
-      "evidence": "B4 补登记：obs 前六维链路证明的权威源是 .upstream/DuckBuddy-main（B 代 robotd）；与 sim_port/apply_sim_port.py、sim_e2e_check.py 同线，不得给 L1 签收；依赖 mjlab/numpy/scipy"
-    },
-    {
-      "path": "tools/hd1910/verify_policy_contract.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "DuckBuddy-main"
-      ],
-      "evidence": "B4 补登记：策略契约两个独立来源之一为 .upstream/DuckBuddy-main（B 代 robotd policy.rs）；依赖 numpy/onnxruntime/tomli，不得给 L1 签收"
-    },
-    {
-      "path": "tools/hd1910/verify_policy_inference.py",
-      "line": "L2_BGEN",
-      "risk_tokens": [
-        "B-gen robotd",
-        "check_width"
-      ],
-      "evidence": "B4 补登记：源码自述输入名 obs 由 B 代 robotd 硬编码、并引用 policy.rs 的 check_width(inputs[-1]==61)；与 verify_policy_bundle.py 同线；依赖 numpy/onnxruntime，CI 已有独立 step 跑其 --selftest，故不重复列入 META_GUARD 派生名单"
-    },
-    {
-      "path": "tools/hd1910/check_contract_status.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "P2 新增：从 line_labels.json + tools/ + deploy-gate.yml 实算派生契约状态（coverage gap / CI 护栏名单 / meta step），拒绝任何写死的状态快照；stdlib-only，带删标签/删 step/写回旧数字的负对照，不属任何硬件线"
-    },
-    {
-      "path": "tools/hd1910/board_capture.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "B7 新增：上机当天只读采集骨架，采集项全从 board_acceptance_contract.json#checks 派生、五项必闭合从 deploy_chain_contract.json#still_owed 派生；从不执行命令/碰串口、live_hardware_accessed=false、绝不判 PASS；负对照含拔 IMU 与伪造 PASS；stdlib-only"
-    },
-    {
-      "path": "tools/hd1910/check_stream_parity.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "C4 新增：SCS v1 流解析双实现离线逐字节 parity（陆吾 mosaico test_parity 手法，只补查全确认的正交缺口 row7）。A=stdlib ast 从 check_imu_bridge.py 真提取生产 parse_scs（不 import、不复制、不漂移），B=独立字节状态机；共享 driver 对 12 个混合脏流用例逐字节同解。不碰串口、不消 R3、verdict 恒 OFFLINE_PARITY_ONLY / NOT_SHIPPABLE；含篡改 LEN+4 / B 注入 bug / 删用例 / 伪造 PASS 负对照；stdlib-only（check_imu_bridge 经 AST 文本提取而非 import，规避其 lazy serial），随 B3 派生名单进 lean CI"
-    },
-    {
-      "path": "tools/hd1910/check_decisions.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "D1 新增：工程决议唯一主人台账，管理『主动决议不做/暂缓/撤销/否决』（DEFERRED/REJECTED/WITHDRAWN≠PENDING），与 A2 closure_contract 的 INCONCLUSIVE 悬案语义正交。起因=21组开源查全时 reasoning 子代理把 11-09 已判『❌不搬』的 HostImuGate 重挖成 top1 新缺口，且两份文档口径相反。机制=DECISION_* 标记集合相等 + 每条必须有可执行 reopen_when/rationale + watch_terms×stale_terms 缺指针必红（准则10 只用具体复合词）+ owner doc 标记（路径归一化，防 Windows 反斜杠静默失效）。首条真实决议即 HostImuGate，另含 USB 主总线/ xgoduck 任务两条已闭合决议。verdict 恒 LOCAL_RESOLUTION_ONLY / NOT_SHIPPABLE、live_hardware_accessed=false；不验硬件、不消任何 A2 悬案。stdlib-only，随 B3 派生名单进 lean CI"
-    },
-    {
-      "path": "tools/hd1910/check_procurement_baseline.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "E2 新增：采购域未跟踪工作副本（两份手改 xlsx / 两份 build.py / p25.tmp / 价格 SSOT）相对 baseline 时点的字节+语义一致性门禁，把『采购域零改动』从 stat 人工声明升级为机器断言。与 A2（INCONCLUSIVE 悬案）、D1（主动决议）正交：本契约管工作副本是否被静默改动。四态 verdict：BASELINE_MATCH / DRIFT_UNCONFIRMED（字节变但锚点在=疑似合法手改，不冒绿）/ COVERAGE_SUSPECT（语义锚点破=疑似 build.py 覆盖事故，判红）/ UNVERIFIED（文件缺失=CI 干净 checkout，不 PASS）。两层判据：sha256+size + 从 xlsx 用纯 stdlib(zipfile+xml.etree, 全 inlineStr)实抽的语义锚点（19 物料行/手删 3 项未作为独立物料复活/订正㉕ SKU/预算/5 sheet/SSOT 订正表）。🔴 准则10 实证：手删『转接线』复活判据用『D 列物料主体以禁词开头』而非整行裸子串——真实表第17行合法『扬声器+配套转接线』不得误红，旧裸子串规则负对照必误红。工具永不写采购文件，只在本机显式 --rebaseline --confirm --reason 时更新契约 JSON 且旧值进 history；CI 上 --check 因文件缺失报 UNVERIFIED（不误绿），--selftest（注入临时 xlsx + 11 条负对照）随 B3 派生名单进 lean CI。仅证明相对 recorded_at 时点未变、不追溯历史、不验硬件、ship_verdict 恒 NOT_SHIPPABLE"
-    },
-    {
-      "path": "tools/hd1910/check_v112_image_baseline.py",
-      "line": "META_GUARD",
-      "risk_tokens": [],
-      "evidence": "候选 9 新增（2026-11-14）：V112 镜像 rootfs 内容基线，只读比对 16 个关键配置文件 sha256+size 与 23 条语义锚点，把审查报告里的人工笔记升级为机器断言。沿用 E2 采购域 baseline 的四态 verdict（BASELINE_MATCH / DRIFT_UNCONFIRMED / COVERAGE_SUSPECT / UNVERIFIED），判据在外部契约 v112_image_baseline.json 且镜像 pin 另有源码内 EXPECTED_IMAGE_SHA256 独立锚，不从被测量派生；锚点用字段解析/集合包含/整行正则，禁裸子串；不复写热点密码明文。--selftest 用语义等价但文本不同的合成 rootfs + 12 条注入式负对照（含『同步重登记 hash 仍被语义锚点判红』）；真机/挂载缺失一律 UNVERIFIED 不冒绿；--rebaseline 须 --confirm --reason 且旧值进 history。与 A2 悬案 / D1 决议 / E2 采购域正交：本契约只管镜像内容相对 recorded_at 时点是否变更，不证明配置正确、不证明能启动、不消任何 UNVERIFIED_hardware、ship_verdict 恒 NOT_SHIPPABLE。纯 stdlib、不写镜像不写 rootfs，随 B3 派生名单进 lean CI"
-    },
-    {
-      "path": "tools/hd1910/eval_standup_height.py",
-      "line": "TRAINING",
-      "risk_tokens": [],
-      "evidence": "B4 补登记：坐->站高度判据假绿检测器，依赖 mjlab/torch 属训练/仿真评测线；读 body_link_pos_w 高度并自校准，不读 robotd 部署档，不作整机签收"
-    }
+  {
+   "fact": "obs61 / act14 / 50Hz / normalizer 烤进图",
+   "why": "跨线共享的策略契约。官方 AGENTS Invariants、mdlab contract.py、luwu README 与我们的部署链判决四方一致。"
+  },
+  {
+   "fact": "deadman_ms = 500 / 跌倒 60° / FallPredictor 26°",
+   "why": "安全层语义，跨线共享；microduck-twin 与上板清单均有同值。"
+  }
+ ],
+ "policy": {
+  "current_line": "L1_RADXA_MIRROR",
+  "refuse_for_signoff": [
+   "L2_BGEN",
+   "L3_SELFWRITTEN_SCS"
   ],
-  "known_gaps": [
-    "B4 已逐条定线；当前未登记数由 check_contract_status.py 从本文件 + tools/ 实算派生，不在本文件写死计数。policy.unlabelled 仍为 REPORT_ONLY：以后新增 --selftest 工具只报告、不自动判红，需靠 CI/本地门禁复核",
-    "BENCH / META_GUARD / TRAINING 属于非硬件线，assert_for_line 跨线自检返回 *_OK_NOT_SIGNOFF 而不抛 LineMismatch；调用方必须读返回值前缀，本契约不替调用方做签收决策",
-    "未登记工具以 REPORT_ONLY 输出覆盖差集，不假装全覆盖（借 mdlab CI 显式列 Windows 已知 gap）",
-    "risk_tokens 是正向断言，只防标签腐化；不从源码反推线别（docstring 里出现 DuckBuddy 作为负对照说明不得误判）",
-    "本契约不验证硬件、不消 INCONCLUSIVE_RATE_MISMATCH、不作实机签收"
-  ]
+  "unlabelled": "REPORT_ONLY",
+  "note": "跨线拒绝只作用于『整机签收』上下文：B 代工具仍可在 line=L2_BGEN 下自检，不得用来给路① 出 pass。借官方 policy-manifest『refused if it disagrees with the robot』与 ft1910 scs-bus 两键拒绝语义。"
+ },
+ "non_line_labels": {
+  "BENCH": "台架通用（单舵机 + URT-2），两线都可跑，但不作整机签收依据",
+  "META_GUARD": "本轮新增的护栏工具，不属于任何硬件线；且必须是 stdlib-only（lean CI 名单由 ci_meta_targets.py 按本标签派生）",
+  "TRAINING": "训练 / 仿真 / 策略产物评测工具（含 ONNX 数值闸门），不属于任何硬件线；允许重依赖，故刻意不标 META_GUARD 以免被派生成 lean CI 门禁；可自检但不得作整机签收依据"
+ },
+ "tools": [
+  {
+   "path": "tools/hd1910/audit_robotd_toml.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "BAUD_RATE = 500_000",
+    "reg6 = 1"
+   ],
+   "evidence": "audit_robotd_toml.py:493-495 的 hint 写死 B 代编译期常量；:29 的 policy.gain=200 是共享非判据，不因它判线"
+  },
+  {
+   "path": "tools/hd1910/verify_policy_bundle.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "DuckBuddy",
+    "HL-2915",
+    "check_width"
+   ],
+   "evidence": "B 代读侧；verify_official_loader.py 头部明写二者是不同 reader"
+  },
+  {
+   "path": "tools/hd1910/hardware_endtoend_check.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "DuckBuddy / Orange Pi line",
+    "1-15 system"
+   ],
+   "evidence": ":22 自标 DuckBuddy / Orange Pi line；:85 写 1-15 system"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/probe_bus_budget.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "Orange Pi Zero 3W (A733)",
+    "500_000"
+   ],
+   "evidence": ":378-383 明写 500k 是 A733 方案自己的硬约束"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/hd1910_ident.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "BAUD_RATE: u32 = 500_000"
+   ],
+   "evidence": ":113 引用 B 代编译期常量"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/identify_joints.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "robotd 部署档是 500000"
+   ],
+   "evidence": ":171/:200 把 500000 当部署档默认；只读 identify 可借，但路① 必须显式 --baud 1000000"
+  },
+  {
+   "path": "tools/hd1910/sim_port/apply_sim_port.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "DuckBuddy-main"
+   ],
+   "evidence": ":2/:38 把 robotd --sim 移植缝到 DuckBuddy-main checkout"
+  },
+  {
+   "path": "tools/hd1910/sim_e2e_check.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "DuckBuddy-main"
+   ],
+   "evidence": ":22/:46 以 DuckBuddy-main 为 CRATE_DIR"
+  },
+  {
+   "path": "tools/hd1910/rehearse_hd1910.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "XL330",
+    "kp_fw=200"
+   ],
+   "evidence": ":5 上游 infer_policy 写死 XL330/m6/kp_fw=200；SSOT 判『勿用 HD1910 重训前的彩排』"
+  },
+  {
+   "path": "tools/hd1910/pre_deploy_check.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "B-gen Rust source",
+    "--selftest-allow-skip"
+   ],
+   "evidence": ":217 的 --upstream 默认 B 代 Rust 源；5 守卫围绕 hd1910_kp8 bundle"
+  },
+  {
+   "path": "tools/hd1910/assert_clean_checkout.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    ".upstream/DuckBuddy-main/duck-control/src/policy.rs"
+   ],
+   "evidence": ":89-95 检查 DuckBuddy-main 源码清洁"
+  },
+  {
+   "path": "tools/hd1910/ci_gate_targets.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "out/hd1910_kp8_deploy_bundle.json"
+   ],
+   "evidence": "DEFAULT_BUNDLE 指向 B 代部署 bundle；只读该 bundle，不硬编码 onnx 路径"
+  },
+  {
+   "path": "tools/hd1910/verify_official_loader.py",
+   "line": "L3_SELFWRITTEN_SCS",
+   "risk_tokens": [
+    "pollen-robotics/microduck",
+    "check_matrix"
+   ],
+   "evidence": "官方 Apache-2.0 workspace 读侧静态门禁（30/30 selftest）；可作 ONNX 形状门禁，但不代替镜像内 loader"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/set_protection.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "只读/台架 reg19 保护位；两线可用，不作签收"
+  },
+  {
+   "path": "tools/hd1910/set_gains_all.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "台架 RAM50/51 与 EEPROM21/22；项目铁律『回读 PASS ≠ 持久 PASS』"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/calibrate_offsets.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "零位标定，joint_offsets = raw_at_joint_zero - 2048"
+  },
+  {
+   "path": "tools/hd1910/line_contract.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "本轮新增：线别护栏"
+  },
+  {
+   "path": "tools/hd1910/check_closure.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "本轮新增：悬案闭合契约校验器"
+  },
+  {
+   "path": "tools/hd1910/run_all_gates.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "本轮新增：统一门禁入口"
+  },
+  {
+   "path": "tools/hd1910/check_image_pairing.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "B2 新增：镜像/固件/中控/IMU 四元组版本配对契约校验器，不属任何硬件线"
+  },
+  {
+   "path": "tools/hd1910/reproducible_card.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "B8 新增：可复现做卡配方与禁用 flag 审计，不执行 dd/写卡，不属任何硬件线"
+  },
+  {
+   "path": "tools/hd1910/board_acceptance.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "B1 新增：上板验收清单与证据采集骨架，只写 COLLECTED 不判 PASS，不属任何硬件线"
+  },
+  {
+   "path": "tools/hd1910/check_deploy_chain.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "B5 新增：部署链线别契约与跨线拒绝护栏，current_line 从本文件读取（不复制常量），不属任何硬件线"
+  },
+  {
+   "path": "tools/hd1910/check_roller_policy.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "P0-2 新增：轮滑策略离线结构契约与上游目录实算（--verify-sources），恒 UNVERIFIED，不属任何硬件线"
+  },
+  {
+   "path": "tools/hd1910/link_evidence.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "C3 新增：B1 COLLECTED → A2 四列表只读证据桥接，链接只从 board_acceptance_contract.json#closure_refs 派生，COLLECTED != PASS，不属任何硬件线"
+  },
+  {
+   "path": "tools/hd1910/ci_meta_targets.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "B3 新增：从本文件派生 lean CI 可跑的 stdlib-only 护栏名单（AST 依赖探测 + 负对照），排除 run_all_gates.py --check，不属任何硬件线"
+  },
+  {
+   "path": "tools/gate_p3_yaw.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：P3 偏航评测闸门，判据来自 eval JSON 与 hd1910_kp8 / kp_fw 训练 plant 指纹；不读 robotd 部署档，不作整机签收"
+  },
+  {
+   "path": "tools/hd1910/assert_ci_verdict.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：断言 conductor --json 是真跑结果而非 silent skip；stdlib-only（本地模块 deploy_stages），系统解释器 --selftest rc=0，随 B3 派生名单进 lean CI"
+  },
+  {
+   "path": "tools/hd1910/bundle_bindings.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：部署 bundle 内部绑定校验（Pass21 / R5），plant id 与 kp_fw 从 plant_spec.py 单一权威派生；stdlib-only，系统解释器 --selftest rc=0"
+  },
+  {
+   "path": "tools/hd1910/check_backlash_task.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：backlash 训练任务契约（hd1910 plant + 2° 游隙），依赖 mjlab/torch 属重依赖；源码 XL330 只出现在 argparse help 的上游默认值，不是 B 代部署档判据"
+  },
+  {
+   "path": "tools/hd1910/check_control_arm.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：reward-free 控制臂训练产物校验，依赖 PyYAML，不读任何硬件线部署档"
+  },
+  {
+   "path": "tools/hd1910/check_imu_bridge.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：imu_to_dxl v2（ID 200）在 USB-TTL 台架上的验收脚本；--baud 默认 1_000_000 是共享速率、非线别判据；依赖 pyserial，不作整机签收"
+  },
+  {
+   "path": "tools/hd1910/diff_run_recipes.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：两次训练 run 的 recipe 逐叶对比，依赖 PyYAML，属训练线"
+  },
+  {
+   "path": "tools/hd1910/policy_numeric_gate.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：ONNX 动作幅值数值闸门（借 esp-duck 结构、换成 rad 量），依赖 numpy/onnxruntime；源码 20:34 是 obs 的 joint_vel 切片，不是官方关节 ID 20-34，按裸子串反噬准则不得据此判线"
+  },
+  {
+   "path": "tools/hd1910/server_pack/verify_pack.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：训练迁移包打包前校验，纯 stdlib 但属训练打包线，刻意不进 lean CI 护栏名单"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/imu_jitter_bench.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：H6 IMU 落脚乱跳台架实测；DuckBuddy 2S 版只是描述 IMU 板来源，全文无 reg6 / 500k 部署常量，不作 B 代判据；依赖 numpy/scipy/pyserial"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/probe_bandwidth.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：mode 0 与 mode 4 正弦跟踪带宽台架 A/B，无 reg6 / 500k 线别判据"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/probe_ch343_baud.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "TARGET_BAUD = 500_000",
+    "robotd 部署"
+   ],
+   "evidence": "B4 补登记：R3 台架探针明写『台架 reg6=0(1M)、部署目标 500 kbps』，reg6→速率映射来自 probe_bus_budget.py（B 代 500k 部署档）；与 probe_bus_budget / hd1910_ident 同线，不得给 L1 签收"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/probe_mode_ab.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：mode 0 vs 4 阶跃响应台架 A/B，依赖本地 hd1910_ident / hd1910_readonly，两线都可跑、不作签收"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/probe_speed_scale.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：速度寄存器单位标定；XL330 0.229 rpm/count 是被比较的官方标度、不是 B 代部署档常量，按裸子串不匹配准则不判 L2_BGEN"
+  },
+  {
+   "path": "tools/hd1910/servo_probe/probe_sync_read.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：fast_sync_read 台架判定，--baud 默认 1000000 是共享速率而非线别判据，不作整机签收"
+  },
+  {
+   "path": "tools/hd1910/sts_bench.py",
+   "line": "BENCH",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：Stage-0 台架 G0 闸门；kp_fw 目标虽取 hd1910_kp8 部署档，但只判台架寄存器读数，两线都可跑、不作签收"
+  },
+  {
+   "path": "tools/hd1910/summarize_heading_ab.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：heading A/B 在配对 checkpoint 上的选点判决，plant_fingerprint hd1910_kp8 属训练 plant"
+  },
+  {
+   "path": "tools/hd1910/verify_imu_chain.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "DuckBuddy-main"
+   ],
+   "evidence": "B4 补登记：obs 前六维链路证明的权威源是 .upstream/DuckBuddy-main（B 代 robotd）；与 sim_port/apply_sim_port.py、sim_e2e_check.py 同线，不得给 L1 签收；依赖 mjlab/numpy/scipy"
+  },
+  {
+   "path": "tools/hd1910/verify_policy_contract.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "DuckBuddy-main"
+   ],
+   "evidence": "B4 补登记：策略契约两个独立来源之一为 .upstream/DuckBuddy-main（B 代 robotd policy.rs）；依赖 numpy/onnxruntime/tomli，不得给 L1 签收"
+  },
+  {
+   "path": "tools/hd1910/verify_policy_inference.py",
+   "line": "L2_BGEN",
+   "risk_tokens": [
+    "B-gen robotd",
+    "check_width"
+   ],
+   "evidence": "B4 补登记：源码自述输入名 obs 由 B 代 robotd 硬编码、并引用 policy.rs 的 check_width(inputs[-1]==61)；与 verify_policy_bundle.py 同线；依赖 numpy/onnxruntime，CI 已有独立 step 跑其 --selftest，故不重复列入 META_GUARD 派生名单"
+  },
+  {
+   "path": "tools/hd1910/check_contract_status.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "P2 新增：从 line_labels.json + tools/ + deploy-gate.yml 实算派生契约状态（coverage gap / CI 护栏名单 / meta step），拒绝任何写死的状态快照；stdlib-only，带删标签/删 step/写回旧数字的负对照，不属任何硬件线"
+  },
+  {
+   "path": "tools/hd1910/board_capture.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "B7 新增：上机当天只读采集骨架，采集项全从 board_acceptance_contract.json#checks 派生、五项必闭合从 deploy_chain_contract.json#still_owed 派生；从不执行命令/碰串口、live_hardware_accessed=false、绝不判 PASS；负对照含拔 IMU 与伪造 PASS；stdlib-only"
+  },
+  {
+   "path": "tools/hd1910/check_stream_parity.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "C4 新增：SCS v1 流解析双实现离线逐字节 parity（陆吾 mosaico test_parity 手法，只补查全确认的正交缺口 row7）。A=stdlib ast 从 check_imu_bridge.py 真提取生产 parse_scs（不 import、不复制、不漂移），B=独立字节状态机；共享 driver 对 12 个混合脏流用例逐字节同解。不碰串口、不消 R3、verdict 恒 OFFLINE_PARITY_ONLY / NOT_SHIPPABLE；含篡改 LEN+4 / B 注入 bug / 删用例 / 伪造 PASS 负对照；stdlib-only（check_imu_bridge 经 AST 文本提取而非 import，规避其 lazy serial），随 B3 派生名单进 lean CI"
+  },
+  {
+   "path": "tools/hd1910/check_decisions.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "D1 新增：工程决议唯一主人台账，管理『主动决议不做/暂缓/撤销/否决』（DEFERRED/REJECTED/WITHDRAWN≠PENDING），与 A2 closure_contract 的 INCONCLUSIVE 悬案语义正交。起因=21组开源查全时 reasoning 子代理把 11-09 已判『❌不搬』的 HostImuGate 重挖成 top1 新缺口，且两份文档口径相反。机制=DECISION_* 标记集合相等 + 每条必须有可执行 reopen_when/rationale + watch_terms×stale_terms 缺指针必红（准则10 只用具体复合词）+ owner doc 标记（路径归一化，防 Windows 反斜杠静默失效）。首条真实决议即 HostImuGate，另含 USB 主总线/ xgoduck 任务两条已闭合决议。verdict 恒 LOCAL_RESOLUTION_ONLY / NOT_SHIPPABLE、live_hardware_accessed=false；不验硬件、不消任何 A2 悬案。stdlib-only，随 B3 派生名单进 lean CI"
+  },
+  {
+   "path": "tools/hd1910/check_procurement_baseline.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "E2 新增：采购域未跟踪工作副本（两份手改 xlsx / 两份 build.py / p25.tmp / 价格 SSOT）相对 baseline 时点的字节+语义一致性门禁，把『采购域零改动』从 stat 人工声明升级为机器断言。与 A2（INCONCLUSIVE 悬案）、D1（主动决议）正交：本契约管工作副本是否被静默改动。四态 verdict：BASELINE_MATCH / DRIFT_UNCONFIRMED（字节变但锚点在=疑似合法手改，不冒绿）/ COVERAGE_SUSPECT（语义锚点破=疑似 build.py 覆盖事故，判红）/ UNVERIFIED（文件缺失=CI 干净 checkout，不 PASS）。两层判据：sha256+size + 从 xlsx 用纯 stdlib(zipfile+xml.etree, 全 inlineStr)实抽的语义锚点（19 物料行/手删 3 项未作为独立物料复活/订正㉕ SKU/预算/5 sheet/SSOT 订正表）。🔴 准则10 实证：手删『转接线』复活判据用『D 列物料主体以禁词开头』而非整行裸子串——真实表第17行合法『扬声器+配套转接线』不得误红，旧裸子串规则负对照必误红。工具永不写采购文件，只在本机显式 --rebaseline --confirm --reason 时更新契约 JSON 且旧值进 history；CI 上 --check 因文件缺失报 UNVERIFIED（不误绿），--selftest（注入临时 xlsx + 11 条负对照）随 B3 派生名单进 lean CI。仅证明相对 recorded_at 时点未变、不追溯历史、不验硬件、ship_verdict 恒 NOT_SHIPPABLE"
+  },
+  {
+   "path": "tools/hd1910/check_v112_image_baseline.py",
+   "line": "META_GUARD",
+   "risk_tokens": [],
+   "evidence": "候选 9 新增（2026-11-14）：V112 镜像 rootfs 内容基线，只读比对 16 个关键配置文件 sha256+size 与 23 条语义锚点，把审查报告里的人工笔记升级为机器断言。沿用 E2 采购域 baseline 的四态 verdict（BASELINE_MATCH / DRIFT_UNCONFIRMED / COVERAGE_SUSPECT / UNVERIFIED），判据在外部契约 v112_image_baseline.json 且镜像 pin 另有源码内 EXPECTED_IMAGE_SHA256 独立锚，不从被测量派生；锚点用字段解析/集合包含/整行正则，禁裸子串；不复写热点密码明文。--selftest 用语义等价但文本不同的合成 rootfs + 12 条注入式负对照（含『同步重登记 hash 仍被语义锚点判红』）；真机/挂载缺失一律 UNVERIFIED 不冒绿；--rebaseline 须 --confirm --reason 且旧值进 history。与 A2 悬案 / D1 决议 / E2 采购域正交：本契约只管镜像内容相对 recorded_at 时点是否变更，不证明配置正确、不证明能启动、不消任何 UNVERIFIED_hardware、ship_verdict 恒 NOT_SHIPPABLE。纯 stdlib、不写镜像不写 rootfs，随 B3 派生名单进 lean CI"
+  },
+  {
+   "path": "tools/hd1910/eval_standup_height.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：坐->站高度判据假绿检测器，依赖 mjlab/torch 属训练/仿真评测线；读 body_link_pos_w 高度并自校准，不读 robotd 部署档，不作整机签收"
+  },
+  {
+   "path": "tools/hd1910/sym_table_61.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：61D 双侧对称表（从 shipped 63D 去掉不存在的 gait_clock 两项），perm/sign 对合 + 左右腿交换自检 + 物理左右脚交换 0mm；属训练线，不读 robotd 部署档，不作整机签收"
+  },
+  {
+   "path": "tools/hd1910/verify_symmetry_enabled.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：对称增强启用前 blocker 验证——patch 61D 表后 microduck_vel_symmetry 不再对 61D obs 抛 ValueError，输出 shape 与原始 bit-exact 保留；负对照未 patch 必抛；属训练线"
+  }
+ ],
+ "known_gaps": [
+  "B4 已逐条定线；当前未登记数由 check_contract_status.py 从本文件 + tools/ 实算派生，不在本文件写死计数。policy.unlabelled 仍为 REPORT_ONLY：以后新增 --selftest 工具只报告、不自动判红，需靠 CI/本地门禁复核",
+  "BENCH / META_GUARD / TRAINING 属于非硬件线，assert_for_line 跨线自检返回 *_OK_NOT_SIGNOFF 而不抛 LineMismatch；调用方必须读返回值前缀，本契约不替调用方做签收决策",
+  "未登记工具以 REPORT_ONLY 输出覆盖差集，不假装全覆盖（借 mdlab CI 显式列 Windows 已知 gap）",
+  "risk_tokens 是正向断言，只防标签腐化；不从源码反推线别（docstring 里出现 DuckBuddy 作为负对照说明不得误判）",
+  "本契约不验证硬件、不消 INCONCLUSIVE_RATE_MISMATCH、不作实机签收"
+ ]
 }

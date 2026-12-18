@@ -1,0 +1,47 @@
+{
+  "verdict": "FAIL",
+  "n": 3,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "baseline_label": "kp8 model_2999（3000 iter，带 heading 奖励）—— 部署候选，非 heading 对照",
+  "baseline_ckpt": "2026-11-03_08-33-18_p8head_030_4096x3000/model_2999.pt",
+  "gates": {
+    "g1_no_fall": true,
+    "g2_vx_not_worse": false,
+    "g3_yaw_responds": true,
+    "g4_xy_not_worse": false
+  },
+  "goal": {
+    "g3_yaw_goal": false
+  },
+  "diagnostic": {
+    "abs_dy_median": 0.5941955248514811,
+    "abs_dy_values": [
+      0.6102126240730286,
+      0.5935943722724915,
+      0.5787795782089233
+    ],
+    "dx_over_expected_median": 0.22996957103411356,
+    "straight_improved_resolvable": false
+  },
+  "thresholds": {
+    "g1_fall_max": 0.02,
+    "g2_vx_min": 0.15798972,
+    "g3_yaw_gate_max": 0.6555204,
+    "g3_yaw_goal_max": 0.364178,
+    "g4_xy_max": 0.2836974,
+    "d1_absdy_resolvable": 0.2380705
+  },
+  "factors": {
+    "g1_fall_max": 0.02,
+    "g2_vx": 0.97,
+    "g3_yaw_gate": 0.9,
+    "g3_yaw_goal": 0.5,
+    "g4_xy": 1.05,
+    "d1_absdy": 0.5
+  },
+  "integrity_problems": []
+}

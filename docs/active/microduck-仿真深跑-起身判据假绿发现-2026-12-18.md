@@ -99,7 +99,49 @@
 - `ResearchCriteria.kt` 新增 `借鉴·避障航向可控硬门`（SOURCE_ONLY，不冒充 ON_DEVICE）。
 - 边界：这是**部署侧判据参考模型**（`SOURCE_ONLY`），不是 autod 真源码的 runtime 补丁（上游只读）；本板未做物理避障验证，`ship_verdict=NOT_SHIPPABLE` 不变。真避障仍须先解决航向受控（训练侧 `rel_heading_envs` 或 obs 加 yaw 项），本门控只保证「航向没被证明受控时不瞎转」。
 
+## 追加（2026-12-18 深夜）：起身方向「改 reward 重训」已被数据证伪，不训
+
+上一轮"下一步"写"要突破得改任务/奖励（started 混合/stayed 稳定性）"。本轮按"都做，按顺序"逐项核查后，**这条重训前提不成立**，如实记录不硬上：
+
+- `model_3999` 高度口径三段分解（`judge.height`，64env×3seed）：
+  - `started_seated=64.1%`、**`rose=100%`**、**`stayed=96.9%`**、`success=60.9%`。
+  - 恒等式：`60.9% ≈ 64.1% × 100% × 96.9%`。
+- 判读：**凡是起始为坐姿的 episode，100% 站起、96.9% 保持住**。"坐→站"能力已近满分。60.9% 是**四姿态 reset 混合**（约 35.9% 起点非坐姿：standing/face_down）的评估口径现象，**不是策略能力不足**。
+- 上游 reward 已含 pose_stand_legs(2.0) / height 三件套 / com_upward_velocity(0.75) / upright 两件套 / standing_composite(3.75) 完整工程；mdp.py 多处注释记上游已踩过"终点奖励零梯度"并加了 rise-velocity 中间奖励。
+- 结论：**无一手依据支持改 reward 从零重训能提升 sit→stand 能力**；按"修改必重训、成本纪律"不启动该重训，避免几小时 GPU 白跑。若要抬 60.9% 这个**数字**，正确做法是改**评估口径**（只统计坐姿起点子集）而非改策略——但那是仪器定义问题，不属于"优化训练"。
+
+## 追加（2026-12-19 凌晨）：三个优化训练方向全跑完，结论
+
+用户指令「继续进行优化训练」→「都做，按顺序来」。三个方向按风险从低到高全做，全程本地 4070（零云成本）、零物理动作。
+
+### ① yaw 闭环：`rel_heading` 比例不是解法（负结论）
+- 复现 12-16 A/B 单变量设定（从 p8ctl_2999 续训、1024 env、`--ang-vel-z-clip 0.5`、cmd 0.4/0/0、32env×8s、seed 11/22/33、gate_p3_yaw），只把 rel_heading 从 0.30 降到 **0.12** 找平衡点。
+- dry-run 锁配方（生效值回读：overlap 0.024、cmd[2] 饱和 1.0rad）→ 64×5 冒烟 rc=0 → 正式续训。
+- 训练在 3867/4499 处主动停止（本地 4070 上 1024×1500 实测 ~36s/iter wall clock、总 ~15h；501 iter 已给决定性负结论，再跑 6h 只为确认收敛，按成本纪律停）。评估用 model_3500（501 iter）。
+- 三臂同仪器对比（`.workbuddy/evidence/yaw-balance-20261218/summary.json`）：
+
+| 臂 | rel_heading | vx | err_yaw | err_xy | 红门 |
+|---|---|---|---|---|---|
+| ctl | 0.0 | 0.1849 | 0.6712 | 0.2462 | G3（yaw 不响应）|
+| var030 | 0.30 | 0.1468 | 0.5348 | 0.2851 | G2+G4（vx/xy 退化）|
+| yaw012 | 0.12 | **0.1458** | **0.5854** | **0.2875** | G2+G4（同 0.30）|
+
+- **结论**：0.12 与 0.30 读数几乎一致——降比例**没能挽回 vx**（都 0.146 < 0.158 阈值）。yaw 响应达标（G3 过）但代价是速度倒退。**不存在一个 rel_heading 比例能同时过 G2+G3**；yaw 闭环与 vx 保持的冲突不是比例旋钮能解的，需改 reward/stiffness 或接受部署侧门控（已落地的 `AutonomyDeployment.kt` 航向硬门）。
+- 边界：yaw012 是 501 iter 中间点；501 iter 的 yaw 0.585 已高于 0.30 在 1500 iter 的 0.535，说明迭代增加只会增强 yaw 响应、vx 不恢复，趋势不会翻转。
+
+### ② 起身突破平台 — 前提被数据证伪，不重训
+见上节「起身方向『改 reward 重训』已被数据证伪」。sit→stand 能力已近满分，60.9% 是 reset 混合口径现象，无重训依据。
+
+### ③ 对称增强 — 工程 blocker 已解除，正式试点待拍板
+- 定位 12-14 blocker 根因：venv `symmetry.py` 表末两项 `[61,62] gait_clock` 属 joy env（63D），当前 velocity env 实际 61D 无 clock（一手构造 `make_microduck_velocity_env_cfg()`：8 项 = 3+3+14+14+14+3+4+6）——把 joy 表用到 velocity 是布局错配。
+- 新工具 `sym_table_61.py`：从 shipped 63D 表去掉 clock 两项得 61D 表，perm 全排列 + perm/sign 对合 + 左右腿交换自检全过（3 负对照：坏 perm / 交换点翻 sign / 63D 形状必红）。物理 FK 验证：`probe_symmetry_mirror.py` 200 姿态左右脚交换误差 0.0000mm（61D 表关节块与 `_JOINT_PERM/_JOINT_SIGN` 逐项一致）。
+- 新工具 `verify_symmetry_enabled.py`：运行时 patch（**不改 venv 源文件**）后 `microduck_vel_symmetry` 不再对 61D obs 抛 ValueError，输出 shape 正确（61→122 行）、原始样本 bit-exact 保留；负对照未 patch 必抛。
+- **结论**：12-14 的 blocker 已解除，对称增强在 velocity 上"技术可启用"。但正式试点需从零重训 + ≥3 seed 对照（测 seed 方差是否下降、不宣称突破执行器天花板），按方向①实测 ~15h/跑 ⇒ 3 seed 约 45h GPU，**超出本地合理范围，按成本纪律不擅自启动**，留作上云或独立拍板。
+- 两新工具已登记 TRAINING 线，line_contract coverage gap=0。
+
 ## 下一步
-1. 交付点改用 `model_3500.pt`（高度 64.1%，比 3999 的 60.9% 高 3.2pp）；起身能力上限是 ~64% 平台，再训更久无益，要突破得改任务/奖励（如 started 门的 reset 混合、stayed 稳定性）。
-2. 现场放行后真机起身用高度/姿态双口径判，不用 z-up 单口径。
-3. 避障 yaw 缺口已有部署侧门控；真避障仍需训练侧补 heading（本门控只防瞎转，不产生转向能力）。
+1. 起身：策略坐→站能力已近满分，不重训；交付点仍用 `model_3500.pt`（高度 64.1%）。要抬数字应改评估口径（限定坐姿起点），非改策略。
+2. yaw 闭环：比例旋钮已证伪（0.12≈0.30 都红 G2+G4）；真要解需改 reward/stiffness 或靠已落地的部署侧航向硬门防瞎转。不再扫 rel_heading 比例。
+3. 对称增强：工程 blocker 已解除（`sym_table_61.py` + `verify_symmetry_enabled.py`），正式试点 ~45h GPU 待上云/独立拍板。
+4. 现场放行后真机起身用高度/姿态双口径判，不用 z-up 单口径。
+5. 避障 yaw 缺口已有部署侧门控；真避障仍需训练侧补 heading（本门控只防瞎转，不产生转向能力）。

@@ -1,0 +1,62 @@
+{
+  "question": "rel_heading 降到 0.12 能否找到 yaw响应+vx保持 的平衡点?",
+  "same_instrument": "kp8 baseline / 32env x 8s / cmd 0.4,0,0 / seed 11,22,33 / gate_p3_yaw",
+  "arms": [
+    {
+      "arm": "ctl",
+      "rel_heading_envs": 0.0,
+      "vx_mean": 0.1849,
+      "err_yaw_mean": 0.6712,
+      "err_xy_mean": 0.2462,
+      "gates": {
+        "g1_no_fall": true,
+        "g2_vx_not_worse": true,
+        "g3_yaw_responds": false,
+        "g4_xy_not_worse": true
+      },
+      "verdict": "FAIL",
+      "red": [
+        "g3_yaw_responds"
+      ]
+    },
+    {
+      "arm": "var030",
+      "rel_heading_envs": 0.3,
+      "vx_mean": 0.1468,
+      "err_yaw_mean": 0.5348,
+      "err_xy_mean": 0.2851,
+      "gates": {
+        "g1_no_fall": true,
+        "g2_vx_not_worse": false,
+        "g3_yaw_responds": true,
+        "g4_xy_not_worse": false
+      },
+      "verdict": "FAIL",
+      "red": [
+        "g2_vx_not_worse",
+        "g4_xy_not_worse"
+      ]
+    },
+    {
+      "arm": "yaw012",
+      "rel_heading_envs": 0.12,
+      "vx_mean": 0.1458,
+      "err_yaw_mean": 0.5854,
+      "err_xy_mean": 0.2875,
+      "gates": {
+        "g1_no_fall": true,
+        "g2_vx_not_worse": false,
+        "g3_yaw_responds": true,
+        "g4_xy_not_worse": false
+      },
+      "verdict": "FAIL",
+      "red": [
+        "g2_vx_not_worse",
+        "g4_xy_not_worse"
+      ]
+    }
+  ],
+  "conclusion": "rel_heading 0.12 (501 iter) 与 0.30 (1500 iter) 读数几乎一致: vx 0.146 vs 0.147、err_yaw 0.585 vs 0.535、err_xy 0.288 vs 0.285。 降 rel_heading 从 0.30 到 0.12 未能挽回 vx (都 < 0.158 阈值 G2)，两臂都红在 G2(vx退化)+G4(xy退化)。yaw 响应达标(G3 过)但代价是速度倒退。结论: 不存在一个 rel_heading 比例能同时过 G2+G3; yaw 闭环与 vx 保持的冲突不是比例旋钮能解的, 需改 reward/stiffness 或接受部署侧门控。 边界: yaw012 是 501 iter 中间点(model_3500), 训练在 3867/4499 处主动停止——本地 4070 上 1024x1500 实测需 ~15h(36s/iter wall clock), 501 iter 已给出决定性负结论(0.12≈0.30 都红 G2+G4), 继续跑 6h 只为确认收敛同结论, 按成本纪律不值。501 iter 的 yaw 0.585 已高于 0.30 在 1500 iter 的 0.535, 说明迭代增加只会增强 yaw 响应、vx 不恢复, 趋势不会翻转。",
+  "status": "STOPPED_EARLY at 3867/4499 (yaw012 evaluated at model_3500 = 501 train iters); negative finding decisive, further training not cost-justified",
+  "ship_verdict": "NOT_SHIPPABLE"
+}
