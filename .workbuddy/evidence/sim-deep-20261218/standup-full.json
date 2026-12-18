@@ -1,0 +1,44 @@
+{
+  "checkpoint": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\logs\\rsl_rl\\microduck_standup_hd1910\\2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308\\model_3999.pt",
+  "task": "Mjlab-StandUp-Flat-MicroDuck",
+  "policy_format": "pt",
+  "envs": 64,
+  "seeds": 3,
+  "max_steps": 300,
+  "upright_ok_threshold": 0.9,
+  "stay_ok_threshold": 0.85,
+  "live_plant": {
+    "detected": "hd1910_kp8",
+    "kp_fw": 8.0
+  },
+  "trunk_max_zup_median": 1.0,
+  "trunk_final_zup_median": 0.991,
+  "success_rate": [
+    1.0,
+    [
+      0.9922,
+      1.0
+    ]
+  ],
+  "fall_rate": [
+    0.0,
+    [
+      0.0,
+      0.0
+    ]
+  ],
+  "reached_upright_rate": [
+    1.0,
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "stayed_upright_rate": [
+    1.0,
+    [
+      0.9922,
+      1.0
+    ]
+  ]
+}

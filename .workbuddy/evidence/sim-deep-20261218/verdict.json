@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-18",
+  "question": "继续研究起身/决策/避障，并在仿真真跑一遍看有没有问题",
+  "scope": "纯离线仿真：mjlab MuJoCo 起身评测 + HD1910 部署彩排 + autod Rust 单测；零物理动作、零板写、零 intent/torque/HOME/0x0B",
+  "verdict": "SIM_RAN_FOUND_JUDGE_FALSE_GREEN",
+  "simulations_run": [
+    {
+      "id": "S1",
+      "tool": "tools/hd1910/eval_standup.py",
+      "what": "坐→站策略 model_3999.pt 完整评测 64env x3seed x300step(6s)",
+      "plant": "checkpoint 训练 kp_fw=8.0 (env.yaml official_m6_stslaw.json), live=hd1910_kp8 kp_fw=8.0 — 同 plant",
+      "result": {"success": 1.0, "fall": 0.0, "max_zup": 1.0, "final_zup": 0.991},
+      "json": "standup-full.json",
+      "note": "原 z-up 判据报 100%"
+    },
+    {
+      "id": "S2",
+      "tool": "tools/hd1910/eval_standup_height.py (本轮新增)",
+      "what": "同一 checkpoint 用 trunk 高度自校准口径重判 64env x3seed",
+      "result": {
+        "zup_success": [0.9688, [0.9609, 0.9766]],
+        "height_success": [0.6094, [0.5781, 0.6172]],
+        "false_green_gap_pp": 37.5,
+        "started_seated": [0.6406, [0.6016, 0.6484]],
+        "rose": 1.0,
+        "stayed": 0.969,
+        "start_h_m": 0.0743,
+        "peak_h_m": 0.1209,
+        "final_h_m": 0.1157,
+        "calibrated_stand_h_m": 0.1181,
+        "verdict": "ZUP_JUDGE_OVERSTATES"
+      },
+      "json": "standup-height-full.json",
+      "note": "高度口径只 60.9% —— z-up 判据假绿"
+    },
+    {
+      "id": "S3",
+      "tool": "tools/hd1910/rehearse_hd1910.py --plant m5",
+      "what": "本鸭 walk ONNX(hd1910_resume_4096_to6000_1027_it5999) 部署彩排 cmd0/cmd0.4 x6s",
+      "cmd0": {"vx": 0.0001, "tilt_max_deg": 3.4, "fell": false, "valid_s": 6.0, "all_gates_pass": true},
+      "cmd04": {"vx": 0.3444, "tilt_max_deg": 7.3, "fell": false, "yaw_delta_deg": -149, "all_gates_pass": true},
+      "json": ["rehearse-cmd0-m5.json", "rehearse-cmd04-m5.json"],
+      "note": "与 12-16 基线一致(cmd0.4 ratio 0.881->0.861 同仪器波动内)；yawΔ=-149 是 12-16 已记录的已知缺口(策略 obs 无 yaw 误差项)，非本轮退化"
+    },
+    {
+      "id": "S4",
+      "tool": "cargo test -p autod --lib --offline (WSL2, cargo 1.99.1, GNU linker)",
+      "what": "自主决策/避障/起身看门狗 synthetic 单测复跑",
+      "result": {"passed": 40, "failed": 0},
+      "note": "复现 12-16 OFFICIAL_AUTOD_SIM_TESTS_PASS；Windows MSVC linker 因环境 link 冲突失败，是工具链坑非代码问题"
+    }
+  ],
+  "key_finding": {
+    "id": "F1",
+    "title": "eval_standup.py 的 z-up 判据与坐→站任务定义错位，报假绿",
+    "evidence": [
+      "microduck_standup_env_cfg.py:1-8 任务定义 = sitting→standing, 起坐 trunk z≈0.06->0.115",
+      "microduck_standup_env_cfg.py:88/92 SIT_Z=0.060 STAND_Z=0.115 (SOURCE_FIRSTHAND)",
+      "microduck_standup_env_cfg.py:701-737 reset 四姿态混合: face_down20/face_up0/sitting40/standing40",
+      "eval_standup.py:174-205 只读 body_link_quat_w 的 z_up，全程不读 body_link_pos_w 高度",
+      "eval_standup.py:13-19 成功定义 = reached(max zup>0.9) + stayed(final zup>0.85) + no fall",
+      "实测: 坐姿 trunk 竖直 z_up≈1.0 -> 100% '成功' 但高度口径仅 60.9%"
+    ],
+    "why_false_green": "坐姿和站姿 trunk 都竖直，z_up 判据无法区分坐/站；它测的是'朝向没倒'，不是'站起来了'",
+    "impact": "此前任何以 eval_standup.py success≈100% 支撑的'起身能力'结论都不能采信；必须用高度口径重判",
+    "corrected_judge": "eval_standup_height.py: 读 body_link_pos_w 高度 + 85 分位自校准 + started/rose/stayed 三门；排除 standing 起点(本就站着不算起身)"
+  },
+  "boundary": {
+    "height_judge_applicability": "started 门只对 sitting/face-down 起点成立；standing 起点(40%)按设计排除，不算起身失败；started_seated=64% 是 reset 混合的正常结果，非判据缺陷",
+    "cross_plant": "S1/S2 同 plant(kp8)，S3 按训练 plant m5 彩排；三者读数不可跨仪器纵比",
+    "instrument_not_proof": "仿真通过 != 真机起身/避障可用；ship_verdict NOT_SHIPPABLE 不变",
+    "no_physical": "零物理动作；板仍在线但起身/0x0B/走路/低压四项现场闭环未放行"
+  },
+  "gates": {
+    "eval_standup_height_selftest": "11/11 ALL_PASS (含2条篡改负对照)",
+    "line_contract": "23/23 (新工具已登记 TRAINING 线, coverage gap=0)",
+    "check_contract_status": "12/12",
+    "project_full_gates": "52/52 ALL_PASS (从51涨到52, 新工具动态发现)",
+    "app_full_gates": "ALL_PASS"
+  },
+  "next_actions": [
+    "用高度口径评测其它 standup checkpoint，确认 60.9% 是否随迭代提升(外层 sweep 纪律)",
+    "现场放行后按准备卡做真机起身，用高度/姿态双口径判, 不用 z-up 单口径",
+    "避障 yaw 缺口(obs 无 yaw 误差项)是已知硬伤; 要真避障需先解决航向受控"
+  ]
+}

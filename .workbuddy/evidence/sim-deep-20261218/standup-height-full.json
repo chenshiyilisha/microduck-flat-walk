@@ -1,0 +1,65 @@
+{
+  "checkpoint": "E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\microduck-software\\logs\\rsl_rl\\microduck_standup_hd1910\\2026-11-08_03-08-50_p8_standup_4096x4000_1108_0308\\model_3999.pt",
+  "task": "Mjlab-StandUp-Flat-MicroDuck",
+  "envs": 64,
+  "seeds": 3,
+  "max_steps": 300,
+  "live_plant": {
+    "detected": "hd1910_kp8",
+    "kp_fw": 8.0
+  },
+  "judge": {
+    "height": {
+      "sit_z_source": 0.06,
+      "stand_z_source": 0.115,
+      "start_tol": 0.02,
+      "rise_frac": 0.9,
+      "stay_frac": 0.9,
+      "standing_height_calibrated_m": 0.1181,
+      "start_height_median_m": 0.0743,
+      "peak_height_median_m": 0.1209,
+      "final_height_median_m": 0.1157,
+      "started_seated_rate": [
+        0.6406,
+        [
+          0.6016,
+          0.6484
+        ]
+      ],
+      "rose_rate": [
+        1.0,
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "stayed_rate": [
+        0.9688,
+        [
+          0.9609,
+          0.9766
+        ]
+      ],
+      "success_rate": [
+        0.6094,
+        [
+          0.5781,
+          0.6172
+        ]
+      ]
+    },
+    "zup_original": {
+      "upright_ok": 0.9,
+      "stay_ok": 0.85,
+      "success_rate": [
+        0.9688,
+        [
+          0.9609,
+          0.9766
+        ]
+      ]
+    }
+  },
+  "false_green_gap": 0.375,
+  "verdict": "ZUP_JUDGE_OVERSTATES"
+}
