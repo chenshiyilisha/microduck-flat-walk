@@ -1,0 +1,13 @@
+{
+  "verdict": "HANDSHAKE_OK_NOT_AUTH_NOT_CONFIGURED",
+  "started_at_utc": "2026-12-18T02:29:22.130776+00:00",
+  "psk_sha256_prefix": "beff0dee2a9e3fab",
+  "board_name": "duck-6a07",
+  "mode": "handshake-only",
+  "zero_board_physical": true,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "api_version": 40,
+  "noise_handshake": "OK",
+  "handshake_ready_no_auth": true,
+  "finished_at_utc": "2026-12-18T02:29:27.613288+00:00"
+}
