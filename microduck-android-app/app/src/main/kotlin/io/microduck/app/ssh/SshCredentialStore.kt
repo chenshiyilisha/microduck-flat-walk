@@ -13,8 +13,14 @@ import androidx.security.crypto.MasterKeys
  * EncryptedSharedPreferences —— 底层由 Android Keystore 主密钥加密，落盘内容仍是密文，
  * 不违反「明文不落盘」原则（明文仅在内存中短暂存在）。
  *
- * 默认主机/用户/端口按本机板子真实环境预填（192.168.50.216 / radxa / 22），
- * 用户可在设置页修改；密码默认空（首次需输入）。
+ * 默认主机**刻意留空**（2026-12-18 真机纠错）：板 IP 不是固定值——历史上
+ * `192.168.1.102` 经 ARP/MAC 证伪（MAC 38:d5:47… 非板），真 IP 随所连 Wi-Fi
+ * DHCP 变化（如 `192.168.1.254`），还可能是 USB NCM 的 `10.42.0.100`。写死任何
+ * 单一 IP 都会让首次连接必然失败且误导用户。真实 IP 走 [SshPanel.applyProvisionedIp]
+ * 从 BLE `net.status` 回执回填；用户也可手填。空 host 在 UI/Repository 双层校验，
+ * 不会误连（见 SshPanel.connect / SshRepository.connect）。
+ *
+ * 默认用户 radxa / 端口 22（板上 OpenSSH 实测），密码默认空（首次需输入）。
  */
 object SshCredentialStore {
 
@@ -24,7 +30,8 @@ object SshCredentialStore {
     private const val K_USER = "user"
     private const val K_PASS = "password"
 
-    private const val DEFAULT_HOST = "192.168.50.216"
+    /** 空 = 不预设假 IP；真值从 BLE net.status 回填或用户手填。见类注释 2026-12-18 纠错。 */
+    private const val DEFAULT_HOST = ""
     private const val DEFAULT_PORT = 22
     private const val DEFAULT_USER = "radxa"
 

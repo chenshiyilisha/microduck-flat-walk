@@ -136,7 +136,13 @@ class DriveActivity : AppCompatActivity() {
     private var webRtc: WebRtcVideoClient? = null
     private var videoPlaceholder: PreviewPlaceholderView? = null
     private lateinit var videoButton: MaterialButton
-    private var lastVideoHost = "192.168.1.102"
+    /**
+     * 2026-12-18 纠错：默认不再写死 `192.168.1.102`——真机 ARP/MAC 证伪它不是板
+     * （MAC 38:d5:47… 非板），真 IP 随 Wi-Fi DHCP 变化（如 `192.168.1.254`）或走
+     * USB NCM（`10.42.0.100`）。留空 ⇒ 对话框提示先经 BLE `net.status` 读真 IP；
+     * 用户成功后填入并记住本次会话值。
+     */
+    private var lastVideoHost = ""
 
     private lateinit var hudStack: LinearLayout
     private lateinit var rightTop: LinearLayout
@@ -462,13 +468,15 @@ class DriveActivity : AppCompatActivity() {
         val input = EditText(this).apply {
             setText(lastVideoHost)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            hint = "板子 IP（如 192.168.1.102）"
+            // 2026-12-18：不再举例写死的假 IP（历史 .102 经 ARP/MAC 证伪非板）。
+            hint = "板子 IP（先在配网卡片读 net.status 真值）"
         }
         AlertDialog.Builder(this)
             .setTitle("接入板子视频 · 只读")
             .setMessage(
                 WebRtcSignalling.SECURITY_NOTICE + "\n\n" +
                     "本 App 只接收画面，不通过视频通道驾驶；驾驶仍走已配对的 BLE。\n" +
+                    "板 IP 不固定：请在配网卡片点「刷新」读 net.status 的 IPv4 真值后填入，勿用记忆中的旧地址。\n" +
                     "若板子已刷新版固件（信令改 loopback-only），LAN 直连会失败，这是预期行为。"
             )
             .setView(input)

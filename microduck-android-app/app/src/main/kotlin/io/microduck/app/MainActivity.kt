@@ -678,7 +678,12 @@ class MainActivity : AppCompatActivity() {
         AppDialogs.confirm(
             context = this,
             title = "恢复站立",
-            message = "将向板端发送 robot.init（无参）：重新上电并回到 home 站立姿态，结束休息。",
+            // 借鉴 kissqy 中控「第二下要写出后果」+ servo_gui STOP 门控：确认框把物理后果讲清，
+            // 不静默执行。恢复站立会上力并回 home（物理动作），须现场确认周围无人无物；
+            // accepted 只代表请求被接受，物理结果以状态帧 robot.state.limp 回读为准。
+            message = "将向板端发送 robot.init（无参）：重新上电并回到 home 站立姿态，结束休息。\n" +
+                "⚠ 这会物理上力并回 home：确认周围无人无物、手离机体后再确认；" +
+                "请求被接受（accepted）不等于物理完成，结果以状态帧回读为准。",
             positiveLabel = "确认恢复",
             onPositive = { viewModel.onWake() },
         )

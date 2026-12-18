@@ -166,7 +166,9 @@ class SshPanel(
 
         // ── 凭据区（2×2）──
         val saved = try { SshCredentialStore.load(context) } catch (_: Exception) {
-            SshCredentialStore.Creds("192.168.50.216", 22, "radxa", "")
+            // 2026-12-18 纠错：不再回退到写死的假 IP（历史 .50.216/.102 均非板当前真值）。
+            // 读 prefs 失败时 host 留空，真值由 net.status 回填或用户手填；空 host 有连接校验。
+            SshCredentialStore.Creds("", 22, "radxa", "")
         }
         val row1 = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         hostEdit = credEdit(saved.host, "主机地址", InputType.TYPE_CLASS_TEXT or

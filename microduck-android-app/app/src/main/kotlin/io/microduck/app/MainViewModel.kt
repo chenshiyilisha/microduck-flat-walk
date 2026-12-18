@@ -325,7 +325,9 @@ class MainViewModel(
             val r = RestController(s).requestRest()
             val text = when {
                 r.isFailure -> "⚠ 休息失败：${r.exceptionOrNull()?.message ?: "未知错误"}"
-                r.getOrNull()?.accepted == true -> "✓ 休息已被板端接受"
+                // 借鉴 studio-baseline 卸力状态机（ready→pending→confirmed）：accepted 只表示
+                // 板端收下请求，不等于物理已卸力；物理结果须以状态帧 robot.state.safety.limp 回读确认。
+                r.getOrNull()?.accepted == true -> "✓ 休息请求已被板端接受（accepted）·物理卸力以状态帧 robot.state.limp 回读为准，未确认前视为未生效"
                 else -> "⚠ 休息未确认接受（accepted≠true）：${r.getOrNull()?.reason ?: "无 reason"}"
             }
             _uiState.update { it.copy(restResultText = text) }
@@ -345,7 +347,9 @@ class MainViewModel(
             val r = RestController(s).requestInit()
             val text = when {
                 r.isFailure -> "⚠ 恢复失败：${r.exceptionOrNull()?.message ?: "未知错误"}"
-                r.getOrNull()?.accepted == true -> "✓ 恢复已被板端接受"
+                // 同上：accepted≠物理站立。robot.init 会上电+回 home（物理动作），
+                // 请求被接受不代表已站起；以状态帧回读为准，未确认前不显示成功。
+                r.getOrNull()?.accepted == true -> "✓ 恢复请求已被板端接受（accepted）·该操作会上力并回 home，物理结果以状态帧回读为准"
                 else -> "⚠ 恢复未确认接受（accepted≠true）：${r.getOrNull()?.reason ?: "无 reason"}"
             }
             _uiState.update { it.copy(restResultText = text) }
