@@ -1420,17 +1420,19 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-17 攻A6硬门：新增 a6-subscribe-contract（robot.state方法学复核），台账 138→139。
 # 2026-12-17 续：新增 dual-fusion-runtime（视觉+ToF双避障融合运行时），台账 139→140。
 # 2026-12-18：新增 headneck-walk-milestone（头颈重校→走路成功证据链），台账 140→141；CLI selftest 79→82、MCP 53→54。
-# 真查询：台账 --list 必须含 141 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139、dual-fusion-runtime 139→140、headneck-walk-milestone 140→141）；
+# 2026-12-18 续：新增 ble-noise-offline + ble-noise-client（本机BLE配网），台账 141→143；CLI 82→84、MCP 54→55。
+# 真查询：台账 --list 必须含 143 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139、dual-fusion-runtime 139→140、headneck-walk-milestone 140→141、ble-noise-offline 141→142、ble-noise-client 142→143）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   | "$PY" -u "$MCP" > "$HERE/_tb_mcp_hs.log" 2>&1; tb_hs_rc=$?
 # 2026-12-17 续：reference_tools 分层（8 个后期借工具入 CLI/MCP 检索），CLI selftest 66→79、MCP 45→53。
 # 2026-12-18 加 headneck-walk 3 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 82、MCP 54。
+# 2026-12-18 续：加 ble-noise 2 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 84、MCP 55。
 # 标题 47 是该门判据预算（非 selftest check 数，本就与 66/45 不同），保持不变以免污染判据口径。
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 82/82 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 54/54 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '141 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 84/84 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 55/55 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '143 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3805,6 +3807,28 @@ else
   TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 10))
 fi
 rm -f "$HERE"/_selftest_hn.log "$HERE"/_hn_judge.json "$HERE"/_hn_console.log
+
+echo "===== 4.178 本机BLE配网客户端+Noise协议栈判据（7+9自检 + 证据结构2 = 18）====="
+# 2026-12-18 固化本机BLE配网能力：Noise_NNpsk0移植(7/7) + GATT客户端(9/9)。
+# 真机握手已过(ble-handshake-probe-20261218.json)，但门禁离线只读，不重连板、不验PIN。
+BP="$HERE/../microduck-ble-provision"
+"$PY" -u "$BP/md_noise_nnpsk0.py" --selftest > "$HERE/_selftest_noise.log" 2>&1; noise_rc=$?
+"$PY" -u "$BP/md_ble_provision.py" --selftest > "$HERE/_selftest_ble.log" 2>&1; ble_rc=$?
+# 证据结构：真机握手verdict + 零物理 + NOT_SHIPPABLE（只读检查，不重连板）
+EVID="E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/ble-handshake-probe-20261218.json"
+if [ "$noise_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 PASS' "$HERE/_selftest_noise.log" || \
+   [ "$ble_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 PASS' "$HERE/_selftest_ble.log" || \
+   [ ! -f "$EVID" ] || \
+   ! grep -q '"verdict": "HANDSHAKE_OK_NOT_AUTH_NOT_CONFIGURED"' "$EVID" || \
+   ! grep -q '"zero_board_physical": true' "$EVID" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$EVID"; then
+  echo "BLE_PROVISION_GATE_FAIL noise=$noise_rc ble=$ble_rc"
+  cat "$HERE"/_selftest_noise.log "$HERE"/_selftest_ble.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 18))
+fi
+rm -f "$HERE"/_selftest_noise.log "$HERE"/_selftest_ble.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

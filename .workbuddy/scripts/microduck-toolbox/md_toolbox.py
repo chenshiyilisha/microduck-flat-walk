@@ -221,6 +221,10 @@ def selftest() -> int:
     add("find_headneck_lift", any(t["id"] == "headneck-walk-milestone" for t in find_tools(reg, "头抬不起来 30号舵机")))
     add("find_walk_success", any(t["id"] == "headneck-walk-milestone" for t in find_tools(reg, "走成功了吗 能走多远")))
 
+    # 2026-12-18：本机 BLE 配网客户端 + Noise 协议栈（省token一键查）
+    add("find_ble_provision", any(t["id"] == "ble-noise-client" for t in find_tools(reg, "蓝牙配网 BLE连板 duck-6a07")))
+    add("find_noise_stack", any(t["id"] == "ble-noise-offline" for t in find_tools(reg, "Noise协议 NNpsk0 BLE加密握手")))
+
     # 负对照：改坏台账必须变红
     bad = copy.deepcopy(reg)
     bad["tools"][0]["access"] = "__bogus__"

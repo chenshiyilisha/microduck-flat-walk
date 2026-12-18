@@ -298,6 +298,9 @@ def selftest() -> int:
     # 2026-12-18：头颈重校→走路里程碑一键查（MCP 只读）
     add("mcp_find_headneck_walk", "headneck-walk-milestone" in dispatch({"method": "tools/call", "id": 46,
         "params": {"name": "toolbox_find", "arguments": {"kw": "头颈 重校 走路"}}})["result"]["content"][0]["text"])
+    # 2026-12-18：本机 BLE 配网客户端一键查
+    add("mcp_find_ble_provision", "ble-noise-client" in dispatch({"method": "tools/call", "id": 47,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "蓝牙配网 BLE连板 duck-6a07"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

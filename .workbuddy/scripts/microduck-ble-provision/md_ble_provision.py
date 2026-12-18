@@ -304,8 +304,20 @@ async def run(args):
         result["noise_handshake"] = "OK"
         result["handshake_ready_no_auth"] = True
 
-        if args.probe_rpc:
-            # 只读：hello 后才可 net.*；authenticate 需要 PIN（单独拍板）
+        # ★ 一手: btd link.rs:47 "first write is always system.authenticate";
+        #   session.rs:42 "Nothing but hello and system.authenticate is served until the client proves the PIN."
+        #   ⇒ 握手后第一帧必须先 authenticate（PIN 证明），之后 hello/net.* 才会被应答。
+        authenticated = False
+        if args.pin:
+            au = await client.rpc("system.authenticate", {"pin": args.pin})
+            result["auth_raw"] = au.get("result") if "result" in au else au.get("error")
+            if au.get("error") or not (au.get("result") or {}).get("authenticated"):
+                result["verdict"] = "AUTH_FAILED"
+                result["attempts_remaining"] = (au.get("result") or {}).get("attempts_remaining")
+            else:
+                authenticated = True
+
+        if authenticated and args.probe_rpc:
             h = await client.rpc("hello", {"api_version": API_VERSION})
             result["hello"] = h.get("result") if "result" in h else h.get("error")
             if args.status:
@@ -315,25 +327,23 @@ async def run(args):
                 sc = await client.rpc("net.scan", {})
                 result["net_scan"] = sc.get("result") if "result" in sc else sc.get("error")
 
-        if args.connect_wifi:
-            # ★ 写配置：需显式 PIN + ssid + psk，用户已拍板
-            if not args.pin or not args.ssid:
-                raise RuntimeError("CONNECT_WIFI_NEEDS_PIN_AND_SSID")
-            h = await client.rpc("hello", {"api_version": API_VERSION})
-            au = await client.rpc("system.authenticate", {"pin": args.pin})
-            if au.get("error") or not (au.get("result") or {}).get("authenticated"):
-                result["verdict"] = "AUTH_FAILED"
-                result["auth_result"] = au.get("result") or au.get("error")
-            else:
-                params = {"ssid": args.ssid}
-                if args.wifi_psk:
-                    params["psk"] = args.wifi_psk
-                conn = await client.rpc("net.connect", params)
-                result["connect_result"] = conn.get("result") or conn.get("error")
-                outcome = (result["connect_result"] or {}).get("outcome")
-                result["verdict"] = "WIFI_CONNECT_OK" if outcome == "connected" else "WIFI_CONNECT_FAILED"
-        else:
+        if authenticated and args.connect_wifi:
+            # ★ 写配置：需显式 ssid（+可选 psk），用户已拍板
+            if not args.ssid:
+                raise RuntimeError("CONNECT_WIFI_NEEDS_SSID")
+            params = {"ssid": args.ssid}
+            if args.wifi_psk:
+                params["psk"] = args.wifi_psk
+            conn = await client.rpc("net.connect", params)
+            result["connect_result"] = conn.get("result") or conn.get("error")
+            outcome = (result["connect_result"] or {}).get("outcome")
+            result["verdict"] = "WIFI_CONNECT_OK" if outcome == "connected" else "WIFI_CONNECT_FAILED"
+        elif not args.connect_wifi and not args.probe_rpc:
             result["verdict"] = "HANDSHAKE_OK_NOT_AUTH_NOT_CONFIGURED"
+        elif args.pin and not authenticated:
+            pass  # verdict 已设为 AUTH_FAILED
+        elif not args.pin:
+            result["verdict"] = "HANDSHAKE_OK_PIN_REQUIRED"
 
         if client.notifications:
             result["notices"] = client.notifications[:5]

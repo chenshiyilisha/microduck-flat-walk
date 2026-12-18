@@ -3645,12 +3645,61 @@
       },
       "evidence": ".workbuddy/evidence/headneck-walk-milestone-20261218.json",
       "note": "2026-12-18固化12-17晚里程碑:四份一手JSON(register-truth曝光offset878/1678+busStatus头位置不可信→rezero-applied只校id30/31到2048/off692+1460→verify-pass头抬+20°mje116.76→3.53→walk-success首次走路vx0.15)交叉核对链完整/数值自洽/时间递增/诚实边界(NOT_SHIPPABLE+caveats)。C1-C6六维,真判HEADNECK_WALK_MILESTONE_OK。方向改反假设已证伪,真因=零位offset乱。只证证据链自洽不证走了多远(odom未测/现场目测待确认),零板写零intent。SSOT=docs/active/microduck-头颈重校与首次走路成功-证据链归纳-2026-12-18.md。ship_verdict=NOT_SHIPPABLE(断电持久性/起身重测/手柄/走路位移未闭环)。"
+    },
+    {
+      "id": "ble-noise-offline",
+      "dir": "microduck-ble-provision",
+      "name": "Noise_NNpsk0 协议栈 Python 移植（离线 KAT 自检，一比一对应 App Kotlin）",
+      "triggers": [
+        "Noise协议",
+        "NNpsk0",
+        "BLE加密握手",
+        "Noise自检",
+        "配对码PSK",
+        "microduck蓝牙协议"
+      ],
+      "access": "offline",
+      "entry": "md_noise_nnpsk0.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_noise_nnpsk0.py --selftest",
+      "selftest": "--selftest (7/7, 含错误PSK/篡改REPLY/PSK长度负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_noise_nnpsk0.py --selftest"
+      },
+      "evidence": ".workbuddy/evidence/ble-handshake-probe-20261218.json",
+      "note": "2026-12-18移植App侧NoiseNnPsk0Session.kt为Python(cryptography原语:X25519/ChaCha20Poly1305/HKDF,均一手RFC向量验证)。协议Noise_NNpsk0_25519_ChaChaPoly_SHA256,prologue=microduck-ble-v1,32B PSK,nonce=8x0||u32le counter。真机握手通过(见ble-noise-client)。纯离线KAT,不连板。Kotlin源码逐字对齐:mixHash/mixKey/mixKeyAndHash/encryptAndHash/split。"
+    },
+    {
+      "id": "ble-noise-client",
+      "dir": "microduck-ble-provision",
+      "name": "本机 BLE 配网客户端：Noise 握手 + GATT 只读探针 + (需拍板)net.connect 写配置",
+      "triggers": [
+        "蓝牙配网",
+        "BLE连板",
+        "通过蓝牙配网",
+        "duck-6a07",
+        "板子连不上WiFi",
+        "换网络环境蓝牙",
+        "BLE握手",
+        "配网PIN"
+      ],
+      "access": "board-write",
+      "entry": "md_ble_provision.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_ble_provision.py --handshake-only --timeout 20 --out $ROOT/.workbuddy/evidence/ble-handshake-probe-20261218.json",
+      "selftest": "--selftest (9/9, 含坏帧/非法类型/超长重组负对照)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_ble_provision.py --selftest",
+        "只读握手探针": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_ble_provision.py --handshake-only --timeout 20",
+        "只读状态(需PIN)": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_ble_provision.py --probe-rpc --status --scan --pin <PIN>",
+        "写配网(需拍板)": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_ble_provision.py --connect-wifi --pin <PIN> --ssid <SSID> --wifi-psk <PSK>"
+      },
+      "evidence": ".workbuddy/evidence/ble-handshake-probe-20261218.json",
+      "note": "2026-12-18真机首连握手成功:命中duck-6a07@CC:C8:37:E3:7C:90,RPC_UUID read api_version=40,Noise INIT 48B/111B/6chunks写出,收到REPLY 48B握手完成(verdict HANDSHAKE_OK_NOT_AUTH_NOT_CONFIGURED)。翻案:ping/USB/SSH全不通但BLE通,板一直活着btd在广播。协议一手:service6f5d2a10/RPC6f5d2a11/CCCD2902;帧JSON{_microduck_noise:1,type:init|reply|data,data:b64};20B分块;明文单行无换行;握手后首帧必须system.authenticate(btd link.rs:47/session.rs:42),再hello/net.*。硬前置:PIN 12-04改成每机唯一不落盘,未知⇒无法过auth门。PSK从二维码sha256前缀beff0dee2a9e3fab运行时解出不落盘;WiFi密码只在argv不进证据。默认--handshake-only只读零写;--connect-wifi为配置写需用户独立拍板。ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {
     "unified": "bash $ROOT/.workbuddy/scripts/microduck-stand-walk/selftest_all.sh",
     "expect": "ALL_SELFTESTS_PASS rc=0",
-    "tool_criteria_current": 4440,
+    "tool_criteria_current": 4456,
     "last_pass": "2026-12-17"
   },
   "common": {},
