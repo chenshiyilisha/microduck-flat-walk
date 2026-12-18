@@ -54,6 +54,25 @@ object ResearchCriteria {
         Criterion("借鉴·契约显式化",
             "gr00t embodiment tag / openpi server metadata 握手：与本项目 61D/14D manifest schema 措辞对照，不引入代码",
             Verifiability.SOURCE_ONLY),
+
+        // ── 全方位二轮（2026-12-18）：FullStackBorrows 五类机制，仍一律 SOURCE_ONLY ──
+        // 证据见 .workbuddy/evidence/full-stack-borrows-20261218.json。
+        // 这些是外部工程的一手判据骨架；本项目无实体机器人/无板端写，只验证结构理解。
+        Criterion("借鉴·遥操作单一权限与急停",
+            "ROS teleop deadman+timeout 停 / 4ws_robot 单一权限+latch ESTOP+模式切换零速锁：非 owner 命令丢弃，ESTOP 须显式 reset",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·OTA 已安装≠已确认",
+            "Android SDV READY→PREPARE→ACTIVATE→COMMIT + RAUC 兼容闸门 + Mender 授权超时默认 fail：未 commit 按启动次数回退",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·终端凭证分级",
+            "Android Keystore 私钥不可导出 / ConnectBot passphrase≠Keystore / xterm 主屏有回滚备屏无 / OSC52 长度上限：软件密钥不得冒充硬件保护",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·配网握手状态机",
+            "Nordic 双回执(Response+异步 Result) / ESP-IDF 失败原因+reprov / Noise rev34 握手失败即销毁+临时密钥不复用+显式 nonce 拒重放",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·训练选点证据纪律",
+            "rsl_rl 强制写 final / robomimic 验证损失与成功率反向(差 57-100%) / rliable IQM+bootstrap CI：选点必须外层闭环 sweep，最后一步≠最优",
+            Verifiability.SOURCE_ONLY),
     )
 
     /** 状态汇总：按可验证性分组计数（UI 可显示"X 项需 50Hz / Y 项需板"）。 */

@@ -2595,6 +2595,7 @@ object CoreSelfTest {
         testTofDisplay()
         testResearchCriteria()
         testBorrowedMechanisms()
+        testFullStackBorrows()
         testRestController()
         testRobotRepository()
         testDiagnostics()
@@ -3571,6 +3572,27 @@ object CoreSelfTest {
                 BorrowedMechanisms.SOURCE.contains("现场标定"))
         // 负对照：恒真占位断言不允许出现在自检里（防假绿回归）。
         check("借鉴自检无恒真占位", checks.none { it.second && it.first.contains("占位") })
+    }
+
+    /**
+     * 全方位二轮借鉴（2026-12-18）：遥操作/OTA/终端/配网/训练证据五类机制骨架。
+     * 一手来源见 FullStackBorrows 头注释 + evidence/full-stack-borrows-20261218.json。
+     */
+    private fun testFullStackBorrows() {
+        println("\n[FULLSTACK] 全项目机制参考模型（五类/零拷贝/阈值非本机定值）")
+        val checks = FullStackBorrows.selftest()
+        check("全栈借鉴自检非空", checks.isNotEmpty())
+        checks.forEach { (name, passed) -> check(name, passed) }
+        // 跨链：来源标注必须明示"须现场标定"，防把外部工程值当本项目定值。
+        check("全栈借鉴标注来源与现场标定",
+            FullStackBorrows.SOURCE.contains("rsl_rl") &&
+                FullStackBorrows.SOURCE.contains("现场标定"))
+        // 负对照：恒真占位断言不允许出现；且五类机制都要有具名断言（防整类被删仍绿）。
+        check("全栈借鉴自检无恒真占位", checks.none { it.second && it.first.contains("占位") })
+        val names = checks.map { it.first }.joinToString(" ")
+        listOf("单一权限", "OTA:", "生物识别", "握手:", "选点:").forEach { anchor ->
+            check("全栈机制类存在:$anchor", names.contains(anchor))
+        }
     }
 
     private operator fun String.times(n: Int) = repeat(n)
