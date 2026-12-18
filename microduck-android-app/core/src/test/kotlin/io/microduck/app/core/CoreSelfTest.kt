@@ -2597,6 +2597,7 @@ object CoreSelfTest {
         testBorrowedMechanisms()
         testFullStackBorrows()
         testGetUpMechanisms()
+        testAutonomyDeployment()
         testRestController()
         testRobotRepository()
         testDiagnostics()
@@ -3615,6 +3616,23 @@ object CoreSelfTest {
         val names = checks.map { it.first }.joinToString(" ")
         listOf("跨plant:", "起身:", "看门狗:", "蒸馏:", "课程:").forEach { anchor ->
             check("起身机制类存在:$anchor", names.contains(anchor))
+        }
+    }
+
+    private fun testAutonomyDeployment() {
+        println("\n[DEPLOY] 真机部署三项能力（起身统计口径/自主决策分级/避障安全层）")
+        val checks = AutonomyDeployment.selftest()
+        check("部署机制自检非空", checks.isNotEmpty())
+        checks.forEach { (name, passed) -> check(name, passed) }
+        check("部署机制标注来源与标定",
+            AutonomyDeployment.SOURCE.contains("UniReLo") &&
+                AutonomyDeployment.SOURCE.contains("collision_monitor") &&
+                AutonomyDeployment.SOURCE.contains("现场标定") &&
+                AutonomyDeployment.SOURCE.contains("SOURCE_ONLY"))
+        check("部署机制自检无恒真占位", checks.none { it.second && it.first.contains("占位") })
+        val names = checks.map { it.first }.joinToString(" ")
+        listOf("起身:", "决策:", "避障:", "通用:").forEach { anchor ->
+            check("部署机制类存在:$anchor", names.contains(anchor))
         }
     }
 

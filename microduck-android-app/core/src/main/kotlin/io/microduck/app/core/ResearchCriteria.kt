@@ -89,6 +89,18 @@ object ResearchCriteria {
         Criterion("借鉴·起身蒸馏门控与课程",
             "TurinTech PR#54(未合并/仿真)低角速度才克隆stand expert + 官方standup四姿态reset/face-up课程后期引入：是训练时机非加奖励",
             Verifiability.SOURCE_ONLY),
+
+        // ── 真机部署三项能力（2026-12-18）：AutonomyDeployment 部署侧判据，仍一律 SOURCE_ONLY ──
+        // 一手证据见 .workbuddy/evidence/autonomy-deployment-research-20261218.json。
+        Criterion("借鉴·起身部署统计口径",
+            "UniReLo SR/TTS/TTF：TTS只统计成功样本、TTF只统计二倒样本、连续直立判据；急停移除平衡控制可能比跌倒更危险——缺证据即不可判定",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·自主决策部署分级",
+            "Nav2换BT不算抢占须cancel+新goal、PX4电量三级与失联三段取最严、bond心跳0.25/4s、抢占后重置黑板：模式权限FSM/任务编排BT分层",
+            Verifiability.SOURCE_ONLY),
+        Criterion("借鉴·自动避障部署安全层",
+            "Nav2 Collision Monitor四动作取最激进+制动区d=v·tr+v²/(2a)+dm+VelocityPolygon stopped兜底+fail-safe；双足减速到站姿非急停；感知失效是sim2real最大单因素",
+            Verifiability.SOURCE_ONLY),
     )
 
     /** 状态汇总：按可验证性分组计数（UI 可显示"X 项需 50Hz / Y 项需板"）。 */

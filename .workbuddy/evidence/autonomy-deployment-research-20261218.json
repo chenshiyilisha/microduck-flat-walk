@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-18T20:0x+08:00",
+  "task": "三个任务深度研究：自动起身 / 真机部署自主决策 / 真机部署自动避障",
+  "user_directive": "有问题查资料——一律一手源码/论文优先，零代码拷贝，外部阈值 REF_ 前缀，未验证不冒充",
+  "board_live_check": {
+    "host": "192.168.50.216",
+    "checked_at": "2026-12-18 19:58:27",
+    "ssh_banner": "SSH-2.0-OpenSSH_10.0p2 Debian-7",
+    "health": {"healthy": true, "volts": 7.643, "percent": 65.2},
+    "autod": {
+      "is_active": true, "is_enabled": true,
+      "process": "/opt/robot/autod/autod --autonomous-source board",
+      "build": "0.24.2 (rev unknown, not a CI build)",
+      "log_verdict": "the duck on its own is off — idle (robotctl autonomous on ... switches it on)",
+      "api_mismatch": "client 字段被 -32602 拒 → api=0，pad takeover 对 brain 不可见（non-fatal）",
+      "config_ignored": "[proximity] 等键被忽略（this build has no such keys）"
+    },
+    "physical_gate": "侧躺/未上力历史态；手柄 none paired；本轮零 intent/torque/HOME/0x0B/写板",
+    "source": "SSH 只读 md_ssh_exec.py（一手）"
+  },
+  "key_findings": [
+    {
+      "id": "G1", "task": "起身", "tier": "P0",
+      "finding": "起身成功率必须按 UniReLo 三指标口径：SR 分母是设定试验次数；TTS 只统计成功样本；TTF 只统计先站起又二倒的样本。混入失败样本会把 TTS 均值从 3.0s 拉到 4.33s。",
+      "source": "UniReLo arXiv:2606.08922 (§Baseline Evaluation Protocol and Metrics, 'evaluated only over successful trials')",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "G2", "task": "起身", "tier": "P0",
+      "finding": "恢复能力应三态估计（RECOVERABLE/UNCERTAIN/INEVITABLE），必然态进保护轨迹、撞击后锁定等检查，不能无条件返回成功造成无限重启。",
+      "source": "Physical AI Lab 人形跌倒防护指南（三态接口 + 迟滞 + 截止时间 + 传感器不一致进安全默认）",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "G3", "task": "起身", "tier": "P1",
+      "finding": "急停在人附近可能比跌倒更危险：H1-2 部署中每次平衡丧失操作员都按急停，而急停移除平衡控制、机器人随即倒下。旁有人时软件急停不是安全动作。",
+      "source": "arXiv:2611.15928 (H1-2 industrial battery teardown deployment)",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "G4", "task": "起身", "tier": "P1",
+      "finding": "起身执行器落地模板：Juxi 四方向各测一次、14s 超时打印 executor timeout、1.5s 冷却重触发、倒向另一轴最多换 5 次姿态参考；本项目 autod/getup.rs 已实现 timeout5s→cut2s→归位再试→GAVE_UP latch + upright 1s hold。",
+      "source": "Juxi self-righting wiki §7.1-7.3 + 本地 autod/src/getup.rs:16-115 + stress/getup.rs",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "D1", "task": "自主决策", "tier": "P0",
+      "finding": "模式/权限用 FSM、任务编排用 BT 的分工是成熟分层：PX4 commander 管模式切换与 failsafe，Nav2 bt_navigator 管每 tick 从根重评估的任务选择。深树遍历开销使 FSM 仍在资源受限处有位置。",
+      "source": "docs.nav2.org Behavior Trees 概念页 + PX4 commander 模块描述",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "D2", "task": "自主决策", "tier": "P0",
+      "finding": "Nav2 抢占准入：换 BT XML 不算真抢占，onPreempt 必须拒绝并继续跑旧目标；要换树须 cancel + 新 goal。抢占后必须重置黑板 number_recoveries=0、重写 goal，否则旧状态污染。每个 Action 结束 haltAllActions 兜底。",
+      "source": "docs.nav2.org Writing a New Navigator Plugin + nav2_behavior_tree bt_action_server_impl.hpp:241-254",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "D3", "task": "自主决策", "tier": "P0",
+      "finding": "失联/电量分级：PX4 电量三级 BAT_LOW/CRIT/EMERG + COM_LOW_BAT_ACT；失联 COM_RC_LOSS_T 判定→COM_RCL_ACT_T 缓冲→NAV_RCL_ACT 最终动作；多故障并发取最严；模式切换用 Hysteresis 迟滞防抖。地面机器人默认值与飞行器不同（COM_RCL_ACT_T=15s 对地面过长）。",
+      "source": "PX4 commander failsafe 文档 + state_machine_helper.cpp + issue #19952",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "D4", "task": "自主决策", "tier": "P1",
+      "finding": "看门狗两层：nav2_lifecycle_manager bond 心跳 0.25s/超时 4s，任一 server 无响应整组降级；BehaviorTree.CPP 的 Timeout/RunOnce 装饰器防节点永远 RUNNING。respawn 后节点处于 IDLE 不自动恢复旧任务。",
+      "source": "Nav2 LifecycleManager 文档 + BehaviorTree.CPP 内置装饰器文档",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "A1", "task": "避障", "tier": "P0",
+      "finding": "Nav2 Collision Monitor 是绕过 costmap/规划器的独立安全层（CPU 级、非硬实时认证）：四动作 stop/slowdown/limit/approach，多区同时触发取最激进；source_timeout 后按未知=危险；VelocityPolygon 必须有 stopped 兜底覆盖全速度域；exclusion zone 变换失效时不移除任何点（fail-safe）。",
+      "source": "docs.nav2.org Collision Monitor Node + Using Collision Monitor 教程",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "A2", "task": "避障", "tier": "P0",
+      "finding": "制动区尺寸公式 d = v·tr + v²/(2a) + dm，其中 tr（传感器周期+cmd_vel 周期+底盘延迟）与 a（零命令减速度）必须真机实测；缺任一有效值不可判定，不能默认 0 冒充安全。旋转子多边形须覆盖足迹角点扫过的圆。",
+      "source": "docs.nav2.org Using Collision Monitor（VelocityPolygon 段落原文公式）",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "A3", "task": "避障", "tier": "P0",
+      "finding": "双足不能照搬轮式『停车即安全』：急停时重心前倾会摔。应减速→切稳定站姿吸收惯性→障碍清除后恢复行走（DECEL_TO_STAND/SLOW_AND_STEER/CLEAR_ADVANCE 三态）；GuideWalk 用速度级引导 + 步态策略分层，去掉 DWA 引导后轨迹振荡。",
+      "source": "GuideWalk arXiv:2606.10449 + MicroDuck obstacle.rs（STOP_M=0.15/REACT_M=0.45/beak 距离）",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "A4", "task": "避障", "tier": "P1",
+      "finding": "sim2real 必须注入感知失效：NavRL++ 用伯努利(p≈0.3)随机隐藏动态障碍 + 高斯噪声 + 输入/动作延迟 + 控制增益±40%；感知失效是成功率下降最大单因素(>5%)，多扰动复合>10%。",
+      "source": "NavRL++ arXiv:2605.15559（系统级微调清单与消融）",
+      "verified": "SOURCE_FIRSTHAND"
+    },
+    {
+      "id": "A5", "task": "避障", "tier": "P0",
+      "finding": "本项目板上 autod/obstacle.rs 已实现：ToF 8×8 重投影(level by gravity)、双束确认(CONFIRM_M=0.08)、odometry 帧记忆(STALE_S=1.5s)、beak 距离(0.18m)、噪声区不刷新、转身/移动使路径 unobserved、away 朝更空侧；brain.rs 用 apply_obstacle_gate 消费并做 stop_heat 挫败脱困(≥3 强转)。双避障融合(视觉+ToF)仍是本地运行时原型、未接 autod 固件。",
+      "source": "本地 autod/src/obstacle.rs:28-309 + brain.rs:1746-1794 + 12-17 部署文档",
+      "verified": "SOURCE_FIRSTHAND"
+    }
+  ],
+  "landed": [
+    {"id": "L1", "file": "core/.../AutonomyDeployment.kt", "content": "起身部署(SR/TTS/TTF口径/连续直立/有界重试/三态恢复/急停安全) + 自主决策(FSM/BT分工/抢占准入/电量三级/失联三段/多故障取严/迟滞/bond/黑板重置) + 自动避障(四动作取严/制动公式/VelocityPolygon兜底/fail-safe/源超时/双足三态/sim2real扰动)"},
+    {"id": "L2", "file": "core/.../ResearchCriteria.kt", "content": "+3 条部署判据，全部 SOURCE_ONLY"},
+    {"id": "L3", "file": "core/.../CoreSelfTest.kt", "content": "+testAutonomyDeployment，接入 AutonomyDeployment.selftest()"},
+    {"id": "L4", "file": "tools/check_autonomy_deployment.py", "content": "六链守卫 + 7 条篡改负对照，门禁 8/8"}
+  ],
+  "verification": {
+    "new_gate": "check_autonomy_deployment.py 8/8（含 7 条篡改负对照）",
+    "core_selftest": "1064 passed / 0 failed（上轮 1003，+61）",
+    "all_gates": "VERDICT = ALL_PASS；新门禁已被动态发现",
+    "apk_compile": "见提交前 assembleDebug 复验"
+  },
+  "boundaries": {
+    "source_only": true,
+    "physical_actions": "ZERO — 本轮零 intent/torque/HOME/0x0B/写板/开 autonomous",
+    "not_claimed": [
+      "本板起身成功率（92% 是 xl330 仿真，本板 hd1910 无自采证据）",
+      "真机自主决策已跑通（autod 现 idle，autonomous off，开开关是物理动作需现场放行）",
+      "真机自动避障成功（板上仅 ToF 决策层 + 双避障运行时原型，视觉一路只做存在性门控、不识别障碍）"
+    ],
+    "ship_verdict": "NOT_SHIPPABLE",
+    "external_thresholds": "REF_ 前缀均为他机工程值（14s/1.5s/0.25s/4s/15s/0.15s/0.45m/0.02m 等），须现场标定，不得照抄"
+  },
+  "next_actions_requiring_site": [
+    "起身：现场扶机→摆近正立→开 autonomous→观察 getup 看门狗 up-for-a-while 判定，自采 SR/TTS/TTF",
+    "自主决策：现场确认后 robotctl autonomous on（触发站立/起身，摔机风险），验证换树用 cancel+新 goal 而非抢占",
+    "避障：真机 Collision Monitor tr/a 实测→算制动区 d；接入视觉识别需 duck-detector 恢复 + 本地 IPC（当前 inactive）",
+    "手柄配对（pad none paired）后走路/避障才能给速度指令"
+  ]
+}
