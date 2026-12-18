@@ -1,0 +1,208 @@
+{
+  "schema": "microduck-pc-console-borrow-facts/v1",
+  "asof": "2026-12-18",
+  "verdict": "PC_CONSOLE_BORROW_FACTS_COLLECTED",
+  "scope": "纯调研固化：把本地 .upstream 十几个仓 + 网上四项目的可借鉴范式逐条带一手依据列清；本轮不改产品代码、不接板、不跑真机（App 侧借鉴落地见 app-borrow-landing-20261218.json）。",
+  "method": "逐个读一手 README/源码/LICENSE/NOTICE，带文件:行号；行号 2026-12-18 抽查复核；未编译/未运行/未接板。",
+  "iron_rules_applied": [
+    "一手优先：每条范式带仓库+文件:行号",
+    "非 OSI / 个人非商业许可：只借思想不拷代码",
+    "阈值是别人机型工程初值，本项目须现场标定，禁止照搬",
+    "物理动作（上力/起身/0x0B/寄存器写）仍须独立拍板，借鉴不改这条",
+    "UNVERIFIED≠PASS、accepted≠物理动作、ship_verdict=NOT_SHIPPABLE"
+  ],
+  "paradigms": [
+    {
+      "id": "B1_release_state_machine",
+      "title": "卸力状态机 ready→pending→confirmed/unavailable",
+      "source_repo": "studio-baseline/software/studio",
+      "license": "双许可 + 上游 3D 模型 CC BY-NC-SA（只借思想）",
+      "evidence": "README.md:8 estop.py 卸力状态机四态；:295 只认回执之后发出的回读、别人再上力不自动补发；:27 已卸力✓要等 busStatus 扭矩确认",
+      "why_borrow": "把 accepted≠物理动作 / UNVERIFIED≠PASS 从文档铁律变成可测状态机与 UI 文案",
+      "landing": "判据+App文案",
+      "landing_note": "App onRest/onWake 已有 accepted 回显但措辞用 ✓易误读为物理完成；借鉴后明确 accepted≠物理、须 robot.state.limp 确认",
+      "verified": true
+    },
+    {
+      "id": "B2_write_readback_no_resend",
+      "title": "写超时只全总线回读确认、绝不自动重发；READ 有界重试而 MOTION WRITE 绝不重试",
+      "source_repo": "CanNyCat17/rdk-x5-microduck",
+      "license": "新增代码 Apache-2.0（媒体 CC BY-NC-SA）",
+      "evidence": "confirm_write.py:1-35 'Never resend automatically' + 全15目标一致才 resume；bounded_read.py:1-63 READ 有界重试(每拍1/每轮3/80ms)、MOTION WRITE 不重试",
+      "why_borrow": "把负对照必红 / 不擅自重试落到实现层",
+      "landing": "判据+规范",
+      "landing_note": "本项目物理动作独立拍板更严，写类 intent 不暴露 MCP；借其事件结构入规范，不改 App 写路径",
+      "verified": true
+    },
+    {
+      "id": "B3_position_guard_arm_frame",
+      "title": "写白名单：只放行已 arm 的那一帧、禁 EEPROM/PD/unload",
+      "source_repo": "CanNyCat17/rdk-x5-microduck",
+      "license": "Apache-2.0",
+      "evidence": "contract.py:25-45 PositionGuard",
+      "why_borrow": "与本项目写类 intent 不暴露 MCP / BLE 白名单拒策同构",
+      "landing": "判据",
+      "landing_note": "App confirmRest 已明写 BLE 通道不在白名单会被拒；借其白名单呈现入判据",
+      "verified": true
+    },
+    {
+      "id": "B4_stop_holds_last_target",
+      "title": "stop=保持最后目标，不自动失能/不猛拉 START",
+      "source_repo": "CanNyCat17/rdk-x5-microduck",
+      "license": "Apache-2.0",
+      "evidence": "README.md:103-110",
+      "why_borrow": "与本项目 stop≠limp 一字不差，交叉印证",
+      "landing": "规范",
+      "landing_note": "只作交叉印证来源，不改本项目 stop 语义",
+      "verified": true
+    },
+    {
+      "id": "B5_healthcheck_card_json",
+      "title": "整机测试判据卡：每项通过/不通过+测量值+导出 JSON",
+      "source_repo": "Animan-AI/DuckBuddy",
+      "license": "Apache-2.0（NOTICE 按组件分类）",
+      "evidence": "tools/bringup/README.md:70-82 每项给通过/不通过+测量值+导出 JSON",
+      "why_borrow": "把散落的 15 舵机 SyncRead 错误率/IMU 冻结/频率/低电听感收成体检页",
+      "landing": "规范",
+      "landing_note": "本项目已有 selftest_all.sh + evidence + tool-registry，判据卡形态已具备；借其呈现范式入规范，不新建 UI",
+      "verified": true
+    },
+    {
+      "id": "B6_capability_matrix",
+      "title": "Browser vs Desktop 能力差异矩阵（不同客户端能力不同，诚实呈现而非失败时猜）",
+      "source_repo": "bluerobotics/cockpit",
+      "license": "NOASSERTION（含 GPL 二进制）——只借呈现法",
+      "evidence": "README.md Browser vs Desktop 表（摇杆失焦/视频落盘/串口直连/载具扫描仅桌面）",
+      "why_borrow": "本项目 BLE/SSH/Mock 三通道能力不同 + 视频 loopback-only 固件 UNVERIFIED，可用同款矩阵讲清",
+      "landing": "App文案+判据",
+      "landing_note": "明确不采纳 Cockpit 摇杆失焦后台控制（违反松手即停）；只借诚实呈现矩阵",
+      "verified": true
+    },
+    {
+      "id": "B7_action_state_return",
+      "title": "动作完成后状态归位但标清 accepted≠物理完成",
+      "source_repo": "daimaxiuligong/xiaoqi",
+      "license": "NOASSERTION（1★新仓）——只借 UI 组织",
+      "evidence": "README ROS2 action 反馈闭环 ok:true + running:walk→idle",
+      "why_borrow": "本项目 robot.do accepted 不等于物理完成，借其动作完成状态归位呈现",
+      "landing": "判据",
+      "landing_note": "必须标清 accepted≠物理（项目铁律），不借硬件结论",
+      "verified": true
+    },
+    {
+      "id": "B8_enqueue_freezes_params",
+      "title": "入队即冻结该任务加入时参数与标定，之后改页面不回写已入队任务",
+      "source_repo": "kissqy training-console (Microduck Training Studio R1.5.27)",
+      "license": "作者自有授权，非标准 OSI——只借思想不拷代码",
+      "evidence": "README.md:43 入队即冻结；:66 SSH断线后训练继续；:48",
+      "why_borrow": "直接映射本项目配置冻结必须可测量 / 历史证据不回写 / 改共用源码须同步判据",
+      "landing": "规范",
+      "landing_note": "只借冻结思想；不拷代码；不碰在跑训练",
+      "verified": true
+    },
+    {
+      "id": "B9_fingerprint_guarded_checklist",
+      "title": "上手清单绑零位/IMU 指纹，指纹变就作废；原来锁着的要两次确认且第二下写后果",
+      "source_repo": "studio-baseline/software/studio",
+      "license": "双许可（只借思想）",
+      "evidence": "README.md:183-193 标记绑舵机零位/IMU 方向/标定/手柄指纹，指纹变不算；锁着的两次确认+写后果",
+      "why_borrow": "与本项目零位未重校+物理动作独立拍板、accepted≠物理动作同款，可落到 App 文案与判据",
+      "landing": "判据+App文案",
+      "landing_note": "借'指纹变则确认作废'思想；本项目样机零位指纹 2281/2176/1372/1599；不改寄存器/0x0B",
+      "verified": true
+    },
+    {
+      "id": "B10_fall_front_back_getup_gate",
+      "title": "跌倒按重力分 front(面朝下)/back(仰躺)显式起身 demo + opt-in 自动起身门控",
+      "source_repo": "Robot-Project-Pixel-DIY-Humanoid-main (servo_gui)",
+      "license": "MIT（servo_gui）",
+      "evidence": "README.md:142-164 front/back 分姿态+▶get up now；:166-169 auto get-up opt-in(无运行中demo+静止hold_s+max_attempts+demo中跌倒不触发+STOP取消)",
+      "why_borrow": "对应用户问'不能自动爬起来吗'，同硬件生态非 RL 可对照的门控结构",
+      "landing": "判据+规范(结构参考)",
+      "landing_note": "阈值 60°/35°/1.5s/30dps 是别人机型工程初值，本项目须现场标定；起身动作物理需独立拍板；非 RL 策略仅作门控结构参考",
+      "verified": true
+    },
+    {
+      "id": "B11_status_layer_never_robotctl_write",
+      "title": "状态展示层只问 lifed/visiond，从不碰 robotd 写",
+      "source_repo": "Animan-AI/DuckBuddy (duckweb.py)",
+      "license": "Apache-2.0",
+      "evidence": "duckweb.py:10-11 'It only asks lifed and visiond; it never talks to robotd'",
+      "why_borrow": "读写分离：展示层不持有写句柄",
+      "landing": "规范",
+      "landing_note": "本项目 safety 独占写句柄、展示只读 robot.state；交叉印证，不改代码",
+      "verified": true
+    },
+    {
+      "id": "B12_mcp_whitelist_refusal_reason",
+      "title": "MCP 白名单无上力/policy/走路工具，拒绝要说原因",
+      "source_repo": "Animan-AI/DuckBuddy (duck-mcp)",
+      "license": "Apache-2.0",
+      "evidence": "duck-mcp/README.md:3-10 白名单明说 No motor power/policy/walking tools，拒绝要说原因",
+      "why_borrow": "与本项目写类 intent 不暴露 MCP、拒绝要给 reason 同构",
+      "landing": "规范",
+      "landing_note": "交叉印证；本项目 MCP 只读已落地，不改",
+      "verified": true
+    },
+    {
+      "id": "B13_diagnostic_bundle",
+      "title": "诊断包=日志+当时状态+robotd 原始回包+版本",
+      "source_repo": "studio-baseline/software/studio",
+      "license": "双许可（只借思想）",
+      "evidence": "README.md:274 诊断包内容；:38-40 假 robotd 回放真机 fixture 不接板也能测",
+      "why_borrow": "本项目已有黑匣子/journald 持久化 + evidence JSON；借其'原始回包+版本同包'完整性",
+      "landing": "规范",
+      "landing_note": "借完整性范式；本项目回滚脚本已在板，不改",
+      "verified": true
+    },
+    {
+      "id": "B14_pos_mirror_zero_check",
+      "title": "实机姿态→训练模型实时镜像（零位核对可视化）",
+      "source_repo": "Animan-AI/DuckBuddy (joint_align)",
+      "license": "Apache-2.0",
+      "evidence": "tools/joint_align/server.py:1-14,320-393 只读 robot.relax 后套 MuJoCo 渲染，从不发 enable/move",
+      "why_borrow": "服务头颈 0x0B 重校后的 0°中立可视化核对",
+      "landing": "判据工具-已实现(离线渲染)",
+      "landing_note": "已实现 md_zero_pose_mirror.py：离线真 MuJoCo 渲染(DuckBuddy 模型+rev-a STL绝对路径meshdir)，--demo(HOME姿态)/--state(读真实 robot.state 帧15关节+gravity)三视角(front/side/iso)+关节角vs HOME偏差表。mujoco3.7/mesh绝对路径已实测编译15joint/38mesh、demo与a6真实首帧均渲染成功8/8自检。只读不连板/不发enable/move/0x0B/寄存器写；躺倒帧≠零位中立，真'手摆到0°对照画面'需现场人手+人眼UNVERIFIED",
+      "verified": true
+    },
+    {
+      "id": "B15_robot_lock",
+      "title": "Robot Lock 标记'我在用这台机器人'（多板/多人）",
+      "source_repo": "transitiverobotics/transact",
+      "license": "Apache-2.0（干净）",
+      "evidence": "README Remote Teleop/Terminal/ROS Tool/Config Mgmt/Health/Robot Lock 分区",
+      "why_borrow": "多板/多人场景可加，但属 P3",
+      "landing": "边界-P3",
+      "landing_note": "单板场景非必需；依赖其商业云+JWT 链路不借；只登记不实现",
+      "verified": true
+    }
+  ],
+  "not_adopted": [
+    {"id": "N1", "item": "Cockpit 摇杆失焦后台仍控制", "reason": "违反松手即停/onStop 归零安全铁律"},
+    {"id": "N2", "item": "transAct 商业云 + JWT_SECRET", "reason": "违反不额外配 API Key/不上云"},
+    {"id": "N3", "item": "任何 ROS/MAVLink/MCAP 数据链路", "reason": "本项目 Noise BLE JSON-RPC，无 ROS"},
+    {"id": "N4", "item": "DD-2 的 42..47 同写等硬件坑", "reason": "须先一手核本项目舵机型号/固件再判适用，禁止直接套用"},
+    {"id": "N5", "item": "servo_gui 60°/35°/1.5s/30dps 阈值", "reason": "别人机型工程初值，本项目须现场标定"},
+    {"id": "N6", "item": "Studio MediaPipe 10s 无输入", "reason": "与本项目 deadman 500ms 口径不同，不可混用"}
+  ],
+  "license_boundary": [
+    {"repo": "DuckBuddy", "license": "Apache-2.0", "can_copy_code": false, "note": "只借思想，本轮未拷任何代码"},
+    {"repo": "rdk-x5-microduck", "license": "新增 Apache-2.0/媒体 CC BY-NC-SA", "can_copy_code": false, "note": "只借事件结构"},
+    {"repo": "studio-baseline", "license": "双许可+3D CC BY-NC-SA", "can_copy_code": false, "note": "只借状态机思想"},
+    {"repo": "kissqy training-console / firmware console", "license": "作者自有非标准 OSI", "can_copy_code": false, "note": "只借思想不拷代码"},
+    {"repo": "microduck-maker calibrator", "license": "原创MIT但引用个人非商业代码", "can_copy_code": false, "note": "不可商用"},
+    {"repo": "servo_gui", "license": "MIT", "can_copy_code": false, "note": "本轮未拷代码，仅借门控结构"},
+    {"repo": "cockpit / xiaoqi / lichtblick", "license": "NOASSERTION / UNVERIFIED", "can_copy_code": false, "note": "只借呈现法"}
+  ],
+  "honesty": {
+    "borrow_is_idea_and_criteria_not_code": true,
+    "no_code_copied_from_upstream": true,
+    "no_board_write": true,
+    "no_physical_action": true,
+    "thresholds_are_other_machine_initial_values": true,
+    "real_device_verified": false,
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "ship_verdict": "NOT_SHIPPABLE"
+}

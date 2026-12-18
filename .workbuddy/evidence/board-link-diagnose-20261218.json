@@ -1,0 +1,28 @@
+{
+  "verdict": "BOARD_LINK_DIAGNOSE_OK",
+  "mode": "real",
+  "n_findings": 0,
+  "findings": [],
+  "dimensions": [
+    "C1_identity_anchor",
+    "C2_fake_open",
+    "C3_vpn_hijack",
+    "C4_channel_choice",
+    "C5_overturn_chain",
+    "C6_honest_boundary"
+  ],
+  "anchors": {
+    "hostkey": "SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s",
+    "wifi_mac": "CC:C8:37:E3:F2:1A",
+    "ble_mac": "CC:C8:37:E3:7C:90",
+    "usb_ncm_vidpid": "1D6B:0104",
+    "nonce_layout": "4x0 + uint64_le (snow 0.10.0)"
+  },
+  "scope_note": "只读 evidence JSON + 当日日志文本；方法论自洽 only，不证当前板在线/深信服状态",
+  "boundary": {
+    "board_access": false,
+    "files_modified": false,
+    "claim": "diagnosis methodology self-consistency only",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

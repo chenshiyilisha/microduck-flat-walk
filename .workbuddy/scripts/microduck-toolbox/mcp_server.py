@@ -301,6 +301,21 @@ def selftest() -> int:
     # 2026-12-18：本机 BLE 配网客户端一键查
     add("mcp_find_ble_provision", "ble-noise-client" in dispatch({"method": "tools/call", "id": 47,
         "params": {"name": "toolbox_find", "arguments": {"kw": "蓝牙配网 BLE连板 duck-6a07"}}})["result"]["content"][0]["text"])
+    # 2026-12-18：连板/网络排障方法论一键查（MCP 只读）
+    add("mcp_find_board_link", "board-link-diagnose" in dispatch({"method": "tools/call", "id": 48,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "连板失败 ping通但SSH不通 深信服"}}})["result"]["content"][0]["text"])
+    # 2026-12-18：Kotlin/App BLE 一致性一键查
+    add("mcp_find_kotlin_parity", "kotlin-ble-parity" in dispatch({"method": "tools/call", "id": 49,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "Kotlin有问题吗 App侧BLE nonce"}}})["result"]["content"][0]["text"])
+    # 2026-12-18：App 板 IP 默认值纠错一键查
+    add("mcp_find_app_board_ip", "app-board-ip-fix" in dispatch({"method": "tools/call", "id": 50,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "app要更新吗 板IP默认值 写死假IP"}}})["result"]["content"][0]["text"])
+    # 2026-12-18：PC 控制台开源借鉴一键查
+    add("mcp_find_pc_console_borrow", "pc-console-borrow" in dispatch({"method": "tools/call", "id": 51,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "把能借鉴的都借鉴过来 控制台范式落地"}}})["result"]["content"][0]["text"])
+    # 2026-12-18：Echo-RoboWorld 外部借鉴审计一键查
+    add("mcp_find_echorw_borrow", "echorw-borrow" in dispatch({"method": "tools/call", "id": 52,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "Echo-RoboWorld 能借鉴的借鉴进来 外部印证"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

@@ -225,6 +225,25 @@ def selftest() -> int:
     add("find_ble_provision", any(t["id"] == "ble-noise-client" for t in find_tools(reg, "蓝牙配网 BLE连板 duck-6a07")))
     add("find_noise_stack", any(t["id"] == "ble-noise-offline" for t in find_tools(reg, "Noise协议 NNpsk0 BLE加密握手")))
 
+    # 2026-12-18：连板/网络排障方法论（ping不可信/假OPEN/深信服/VPN劫持/指纹锚）
+    add("find_board_link_fail", any(t["id"] == "board-link-diagnose" for t in find_tools(reg, "连板失败 连不上板")))
+    add("find_fake_open", any(t["id"] == "board-link-diagnose" for t in find_tools(reg, "ping通但SSH不通 TCP假open")))
+    add("find_sangfor_vpn", any(t["id"] == "board-link-diagnose" for t in find_tools(reg, "深信服拦截 VPN劫持路由")))
+    add("find_board_ip_fp", any(t["id"] == "board-link-diagnose" for t in find_tools(reg, "板真IP 指纹比对")))
+
+    # 2026-12-18：Kotlin/App BLE 与板端一致性（核 Python 同款 nonce bug）
+    add("find_kotlin_parity", any(t["id"] == "kotlin-ble-parity" for t in find_tools(reg, "Kotlin有问题吗 App侧BLE")))
+    add("find_kotlin_nonce", any(t["id"] == "kotlin-ble-parity" for t in find_tools(reg, "Kotlin nonce Kotlin加密")))
+    # 2026-12-18：App 板 IP 默认值纠错一键查
+    add("find_app_board_ip", any(t["id"] == "app-board-ip-fix" for t in find_tools(reg, "app要更新吗 板IP默认值 写死假IP")))
+    add("find_app_ip_backfill", any(t["id"] == "app-board-ip-fix" for t in find_tools(reg, "SSH默认主机 视频连不上 net.status回填")))
+    # 2026-12-18：PC 控制台开源借鉴一键查
+    add("find_pc_console_borrow", any(t["id"] == "pc-console-borrow" for t in find_tools(reg, "其他开源有值得借鉴的吗 把能借鉴的都借鉴过来")))
+    add("find_console_paradigm", any(t["id"] == "pc-console-borrow" for t in find_tools(reg, "本地拉了十几个开源项目 控制台范式落地")))
+    # 2026-12-18：Echo-RoboWorld 外部借鉴审计一键查
+    add("find_echorw_borrow", any(t["id"] == "echorw-borrow" for t in find_tools(reg, "Echo-RoboWorld 能借鉴的借鉴进来 外部印证")))
+    add("find_echorw_default_deny", any(t["id"] == "echorw-borrow" for t in find_tools(reg, "默认拒绝审计门 显式approved 视频世界模型范式")))
+
     # 负对照：改坏台账必须变红
     bad = copy.deepcopy(reg)
     bad["tools"][0]["access"] = "__bogus__"

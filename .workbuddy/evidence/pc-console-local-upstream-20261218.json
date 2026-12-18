@@ -1,0 +1,146 @@
+{
+  "schema": "pc-console-local-upstream/1.0",
+  "asof": "2026-12-18",
+  "check_date": "2026-12-18",
+  "question": "@.upstream 这里面没有可借鉴的吗（用户追问 14:44，指出上一轮 PC 控制台调研只走了网上检索）",
+  "method": "只读本地 .upstream/ 一手源码与仓库自带 README/NOTICE；逐条带文件:行号；不编译不运行不接板；与 docs/active/microduck-PC控制台开源对照-2026-12-18.md（网上四项目）分开存证",
+  "verdict": "LOCAL_UPSTREAM_HAS_BORROWABLE_DESIGN",
+  "summary": "本地三仓有 4 类可借鉴实现，贴合度高于上一轮网上四项目：同硬件(Zero 3W+飞特舵机)、同协议面(JSON-RPC over socket/SSH)、同安全铁律(物理动作独立拍板/stop≠limp/写白名单/不擅自重试)。无整栈可照搬，但可直接借实现而非只借思想。",
+  "repos": [
+    {
+      "id": "Animan-AI/DuckBuddy",
+      "local_path": ".upstream/DuckBuddy",
+      "license": "Apache-2.0（仓库根 LICENSE；NOTICE 按组件分类，个别媒体/驱动另有条款）",
+      "hardware": "Orange Pi Zero 3W + HL-2915/HD-1910 飞特舵机（与本项目同板同舵机体系）",
+      "source_url": "https://github.com/Animan-AI/DuckBuddy",
+      "findings": [
+        {
+          "id": "DD-1",
+          "topic": "装机/维修网页工作台架构",
+          "evidence": "tools/bringup/README.md:3-13,47-56",
+          "fact": "浏览器 ⇄ app.py(电脑) ─ ssh ─ agent.py(机器人)；agent.py 每次连接经 ssh stdin 送到板上运行，板上无需部署文件；每行一个 JSON 请求/应答。功能含新舵机批量配置向导、关节映射、零位标定、IMU 固件、整机测试。",
+          "borrow": "与本项目 PC 端 SSH/socket 链同构，可直接借'agent 走 stdin 不落板'的免部署形态"
+        },
+        {
+          "id": "DD-2",
+          "topic": "工具内建安全规则",
+          "evidence": "tools/bringup/README.md:59-68",
+          "fact": "robotd 占总线时舵机页/总线测试/IMU 测试一律拒绝；每个让舵机动或上扭矩的操作都要网页确认'托好了'；写目标时 42..47 一起写(HD-1910 不重写 46 会零电流卡住)；读数超 0..4095 多圈拒绝上扭矩；摆动限流 400mA、超 1.5A 或偏离 15° 立即切扭矩；写 EEPROM 先解锁 55=0 写完上锁；改 ID 前确认新 ID 未被占用。",
+          "borrow": "与本项目'物理动作独立拍板/写 reg31 前 unlock/0x0B 后断电回读/零位未校不上力'逐条对应；42..47 同写是硬件坑，需在一手核实本项目舵机型号后再判是否适用"
+        },
+        {
+          "id": "DD-3",
+          "topic": "整机测试判据卡 + JSON 报告",
+          "evidence": "tools/bringup/README.md:70-82",
+          "fact": "每项给通过/不通过和测量值并可导出 JSON：舵机 PING+SYNC_READ 错误率≤0.5%/状态位全0/无多圈；IMU 型号 0x16D6/标志3/融合 90-150Hz/|q|≈1/静止陀螺<1dps/零偏<5dps；麦克风两路非全0/直流偏移<3000/削顶<2%/峰值≥4倍底噪；喇叭 1kHz 高出≥15dB 且人耳听到；ToF≥10Hz/有效区≥32of64；摄像头≥10fps/非全黑全白/有纹理+缩略图。",
+          "borrow": "把本项目散落的 15 舵机 SYNC_READ 错误率、IMU 频率/冻结、低电听感、视频链路等判据收成'每项通过/不通过+测量值+导出报告'的体检页"
+        },
+        {
+          "id": "DD-4",
+          "topic": "实机姿态 → 训练模型实时镜像（零位核对可视化）",
+          "evidence": "tools/joint_align/server.py:1-14,92-121,320-393,479-505",
+          "fact": "订阅 robot.state 每拍 15 关节角+IMU 重力方向，套到训练用 MuJoCo 模型实时渲染；扭矩关着时手摆机器人看模型是否同向同角度；连接时先发一次 robot.relax 关扭矩，之后只读，从不发 enable/move；写入配置前先备份 .bak-<时间戳>、只改 joint_signs/joint_offsets 两行。",
+          "borrow": "正好服务头颈 0x0B 重校后的'是否真为 0°中立'验证：实机姿态与训练模型镜像比对，比读寄存器更直观"
+        },
+        {
+          "id": "DD-5",
+          "topic": "状态展示层与运动控制层权限隔离",
+          "evidence": "tools/duckweb/duckweb.py:10-11,69-144,220-238",
+          "fact": "手机网页看'听到/说了/什么意思'+状态/电量/温度/网络/摄像头；只问 lifed/visiond 的 socket，从不与 robotd 说话；实机/演练模式切换有 confirm 弹窗讲清后果。",
+          "borrow": "与本项目'AI/autod 都是 intent client、safety 独占写句柄'同构；展示页不拿运动写权限"
+        },
+        {
+          "id": "DD-6",
+          "topic": "LLM 工具白名单范本",
+          "evidence": "tools/duck-mcp/README.md:3-10",
+          "fact": "MCP server 只'问'robotd；明确'no motor power, policy or walking tools (a person does those), head gestures only while the stand policy holds the robot up, refusals that say why (too hot, battery low, not standing)'。",
+          "borrow": "与本项目'写类 intent 不暴露 MCP'直接对应；拒绝要说原因也是可抄的呈现"
+        }
+      ]
+    },
+    {
+      "id": "CanNyCat17/rdk-x5-microduck",
+      "local_path": ".upstream/rdk-x5-microduck",
+      "license": "新增 Python/JS/HTML/CSS 代码 Apache-2.0（根 LICENSE + NOTICE.md）；实拍媒体 CC BY-NC-SA 4.0",
+      "source_url": "https://github.com/CanNyCat17/rdk-x5-microduck",
+      "findings": [
+        {
+          "id": "RD-1",
+          "topic": "默认 DEMO + loopback 绑定 + 控制令牌 + 现场勾选",
+          "evidence": "software/README.md:20-40;software/app.py:1-5,25,84-123,125-134",
+          "fact": "默认 DEMO 顶部显示'DEMO · 无硬件'，硬件模式必须显式 --robot；服务只绑 127.0.0.1，靠 SSH 本地转发；每次启动生成随机 control token + Host/Origin 同源检查 + CSP 头；运行/复位必须由操作者勾选当轮现场状态并点按钮，只读检查可单独读串口不发运动。",
+          "borrow": "与本项目'板未上线先脱机准备/UNVERIFIED≠PASS/物理动作独立拍板/loopback-only 视频链路'高度一致，可直接借 app.py 的 handler 实现"
+        },
+        {
+          "id": "RD-2",
+          "topic": "位置写白名单（只放行已 arm 的那一帧）",
+          "evidence": "software/contract.py:25-45",
+          "fact": "PositionGuard 只允许 READ 和恰好已 arm 的位置帧；禁 EEPROM/PD/unload 命令；每次写必须字节等于 arm 过的那帧，写后 last=allowed、allowed=None、计数+1。",
+          "borrow": "比本项目'写类 intent 白名单'更强的实现层约束，可作为 intent→总线的最小放行范式参考"
+        },
+        {
+          "id": "RD-3",
+          "topic": "写超时只读回读确认，绝不自动重发",
+          "evidence": "software/confirm_write.py:1-35",
+          "fact": "一次模糊写只做一次新鲜全总线目标回读；只有全 15 个都等于 attempted targets 且使能与状态有效才恢复；事件记录 automatic_resends=0；超时/不完整/第二次模糊写都报错，不抑制失败也不放宽舵机故障。",
+          "borrow": "对应本项目'负对照/改坏必红/不擅自重试'；可借其事件结构落证据"
+        },
+        {
+          "id": "RD-4",
+          "topic": "READ 有界重试 vs MOTION WRITE 绝不重试",
+          "evidence": "software/bounded_read.py:1-63",
+          "fact": "每拍最多一次头部 READ 重试、每轮最多三次、80ms 预算；READ 幂等可重试(清 RX 缓冲、不在两次 READ 间发位置包)，但绝不重试 motion write；超时类必须是明确的异常类型。",
+          "borrow": "可直接借到 15 舵机 SyncRead 超时的排障/恢复逻辑（本项目历史 218 条 reg40 超时根因 UNVERIFIED）"
+        },
+        {
+          "id": "RD-5",
+          "topic": "参数范围表 + 现场观察结果枚举",
+          "evidence": "software/parameters.py:12-44",
+          "fact": "LIMITS 逐参数上下界 + isfinite 校验；OUTCOMES(unreviewed/stable_forward/forward_fall/backward_fall/side_fall/no_forward) 与 WEIGHT_POSITIONS 作为记录字段；旧日志按 DEFAULTS 合并保持原行为。",
+          "borrow": "把'现场观察结果'变成结构化字段，便于跨次对照而不篡改旧证据"
+        },
+        {
+          "id": "RD-6",
+          "topic": "停止语义 + 只读检查独立性",
+          "evidence": "software/README.md:85-95,103-110",
+          "fact": "'停止发目标=保持最后目标，不进下一轮，不自动失能或猛拉 START'；故障不自动复位；inspect 只读舵机、imu-check 只读独立 IMU(不开舵机口/不使能/不写目标/不改配置)，前者通过不代表后者通过。",
+          "borrow": "与本项目 stop≠limp 几乎一字不差；只读检查分离可作为门禁'读数与算术矛盾⇒错的是读数'的落地形态"
+        }
+      ]
+    },
+    {
+      "id": "RobotBase/OpenServoSim",
+      "local_path": ".upstream/OpenServoSim-main",
+      "license": "MIT（根 LICENSE，Copyright 2026 RobotBase）",
+      "source_url": "https://github.com/RobotBase/OpenServoSim",
+      "findings": [
+        {
+          "id": "OS-1",
+          "topic": "舵机物理特性仿真",
+          "evidence": "README.md:20-43,61-93",
+          "fact": "MuJoCo 中针对性模拟串口舵机的通信延迟、位置伺服死区、低通滤波；README 明写 BLDC 算法硬套舵机会抖/过热/散架。tools/calibrate_offsets.py 零位校准、tools/visualize_gait.py 步态可视化。",
+          "borrow": "对本项目 PATH3'真杠杆在执行器层'的判断 provide 仿真侧对照，但本项目已有更贴近的 mjlab 链，非必需"
+        },
+        {
+          "id": "OS-2",
+          "topic": "广播同步下发",
+          "evidence": "README.md:51-55",
+          "fact": "先逐个写期望角 SERVO_MOVE_TIME_WAIT_WRITE，再发一帧广播 0xFE 同步触发所有舵机，解决串口带宽低导致的多关节不同步。",
+          "borrow": "多舵机 50Hz 下发同步思路；是否适用需先一手核本项目舵机协议是否支持该指令"
+        }
+      ]
+    }
+  ],
+  "top3_borrow": [
+    "DD-3 整机测试判据卡 + 导出 JSON 报告（把散落判据收成体检页）",
+    "DD-4 实机姿态→训练模型实时镜像（服务头颈 0x0B 重校可视化验证）",
+    "RD-3+RD-4 写超时只回读不重发 / READ 有界重试而 MOTION WRITE 绝不重试"
+  ],
+  "boundaries": [
+    "纯本地源码与 README 阅读，未编译未运行未接板；借的是设计范式与已核实现，不是可直接运行的整栈",
+    "DuckBuddy/rdk-x5 用的是各自 robotd/JSON-RPC + SSH，不是 ROS；OpenOstr/the-bimo-project 才有 ROS2，本项目 Noise BLE JSON-RPC 无 ROS",
+    "DD-2 的 42..47 同写等硬件坑需先一手核本项目舵机型号与固件再判适用，禁止直接套用",
+    "许可证：DuckBuddy Apache-2.0 含 NOTICE 分类、rdk-x5 新增代码 Apache-2.0 媒体 CC BY-NC-SA 4.0、OpenServoSim MIT；商用仍需逐项核，与上一轮结论一致",
+    "本次不改代码不新接板；ship_verdict=NOT_SHIPPABLE 不变"
+  ]
+}

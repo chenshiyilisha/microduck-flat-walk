@@ -1,0 +1,67 @@
+{
+  "schema": "microduck-usb-ncm-wired-evidence-v1",
+  "captured_at": "2026-12-18T13:35:00+08:00",
+  "board": "Radxa ZERO 3W (microduck), kernel 6.1.115-vendor-rk35xx, USB-C1 = USB2.0 OTG",
+  "verdict": "WIRED_USB_NCM_CONNECTED_AND_PERSISTED",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "authorization": "用户 2026-12-18 授权『把这几个问题都处理了』+『先把板子有线打通，app往后放』；只读查证先行，写配置经 sudo 执行，未重启。",
+  "first_hand_sources": [
+    {
+      "url": "https://docs.radxa.com/en/zero/zero/radxa-os/usbnet",
+      "checked": "2026-12-18",
+      "fact": "官方 USB 网络流程：OTG 口插数据线→开 Peripheral overlay→重启→启用 radxa-ncm@*.*；主机出 enx* 网卡设 10.42.0.1/24 Shared，设备出 usb0 拿 10.42.0.x。"
+    },
+    {
+      "url": "https://docs.radxa.com/en/zero/zero3/hardware-design/hardware-interface",
+      "checked": "2026-12-18",
+      "fact": "ZERO 3W 两个 Type-C：USB-C1 = USB 2.0 OTG（供电+外设），USB-C2 = USB 3.0 HOST（纯主机）。无板载 RJ45。"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/radxa-pkg/radxa-otgutils/main/src/radxa-otgutils",
+      "checked": "2026-12-18",
+      "fact": "官方 gadget 脚本：modprobe libcomposite；configfs 建 usb_gadget/$UDC，VID=0x1d6b PID=0x0104，function ncm.usb0，configs/r.1 软链，最后 echo $UDC > UDC 绑定。"
+    }
+  ],
+  "diagnosis": {
+    "before": {
+      "windows_usb_enum": ["VID_1A81&PID_2234 输入设备", "VID_0408&PID_5487 摄像头", "均非板"],
+      "udc": "fcc00000.usb state=not attached is_a_peripheral=0 current_speed=UNKNOWN",
+      "board_dr_mode": "otg (已是 OTG，无需改 overlay / 无需重启)",
+      "gadget_configfs": "空，无 function，UDC 未绑定",
+      "radxa_otgutils_installed": false,
+      "usb0": "不存在"
+    },
+    "root_cause": "不是物理线/口问题：线确实插在 USB-C1。根因是板端从未创建 NCM gadget function 并绑定 UDC，故 dr_mode 虽为 otg 但 UDC not attached、主机枚举不到 device。按官方 radxa-otgutils 的 configfs 序列建 ncm.usb0 并绑定 UDC 后立即 configured。"
+  },
+  "actions": [
+    "板侧 configfs 建 usb_gadget/fcc00000.usb：idVendor=0x1d6b idProduct=0x0104，strings/0x409，configs/r.1(MaxPower=500)，function ncm.usb0 软链到 config，echo fcc00000.usb > UDC（内存态，不改 /boot、不改 extlinux.conf、不重启）",
+    "板侧 usb0 配 10.42.0.100/24 并 UP",
+    "Windows 侧 UsbNcm Host Device（以太网2, ifIndex 53, MAC E6-8E-D0-06-39-9B）配 10.42.0.1/24（Manual 持久）",
+    "持久化：/usr/local/bin/md-wired-ncm；/etc/systemd/system/md-usb-ncm.service（oneshot, enable+active）；NM 连接 md-usb0（usb0 静态 10.42.0.100 autoconnect）。未重启，重启后生效待现场确认。"
+  ],
+  "verification": {
+    "windows_enum": "USB\\VID_1D6B&PID_0104 -> UsbNcm Host Device (以太网2, ifIndex 53), Status=Up",
+    "host_ping_board": "ping 10.42.0.100 3 包 2 通 TTL=64 1ms",
+    "ssh_banner_over_usb": "10.42.0.100:22 => SSH-2.0-OpenSSH_10.0p2 Debian-7",
+    "ssh_login_over_usb": "paramiko 登录成功，hostname=microduck",
+    "hostkey_fingerprint_both_paths": "SHA256:lIO0pfUcWQx8R0AX7/qw7peOxypmSNCy+aydTdPuN+s (10.42.0.100 与 192.168.1.254 逐字一致, 与板锚一致)",
+    "usb_vs_wifi_ping_latency_ms": {"usb": 2, "wifi": 55},
+    "service": "md-usb-ncm.service enabled + active",
+    "gadget_state": "udc_state=configured, current_speed=high-speed, functions=[ncm.usb0]",
+    "tcp_test": "Test-NetConnection 10.42.0.100:22 TcpTestSucceeded=True",
+    "asymmetry_note": "板→主机 ping 10.42.0.1 100% 丢包（主机防火墙/路由未排查），主机→板双向 SSH 正常；不影响主机 SSH 上板目标。"
+  },
+  "rollback": [
+    "板侧：sudo systemctl disable --now md-usb-ncm.service",
+    "板侧：sudo nmcli con delete md-usb0",
+    "板侧：sudo bash /usr/local/bin/md-wired-ncm fcc00000.usb rollback",
+    "主机侧：Remove-NetIPAddress -InterfaceIndex 53 -IPAddress 10.42.0.1（或 netsh）",
+    "全程未改 /boot/extlinux.conf、未加 overlay、未重启，dr_mode 原本即 otg 未改动"
+  ],
+  "caveats": [
+    "当前 gadget/服务为本次会话写入并已 enable；完整重启后开机自启效果尚未现场验证（未重启，留用户决定）。",
+    "USB-C1 同时是供电口：若现场改用非供电数据线或改插 USB-C2(HOST) 则不枚举。",
+    "主机→板方向 ICMP/SSH 均通；板→主机 ICMP 100% 丢（疑主机防火墙入站），未深究，不影响 SSH 上板。",
+    "凭据（SSH 口令/BLE PIN/WiFi 密码）均未写入本证据。"
+  ]
+}

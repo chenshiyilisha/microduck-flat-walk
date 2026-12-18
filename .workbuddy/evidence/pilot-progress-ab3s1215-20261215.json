@@ -18,8 +18,8 @@
         "exp": "sympilot_base_s11_ab3s1215",
         "result_file": "result_ab3s1215_base_s11.json",
         "result_exists": true,
-        "run_dirs": 3,
-        "n_ckpt": 13,
+        "run_dirs": 4,
+        "n_ckpt": 14,
         "best_iter": 4999,
         "best_ckpt_bytes": 4843445,
         "result": {
@@ -36,8 +36,8 @@
         "exp": "sympilot_base_s22_ab3s1215",
         "result_file": "result_ab3s1215_base_s22.json",
         "result_exists": true,
-        "run_dirs": 2,
-        "n_ckpt": 12,
+        "run_dirs": 3,
+        "n_ckpt": 13,
         "best_iter": 4999,
         "best_ckpt_bytes": 4843445,
         "result": {
@@ -63,8 +63,8 @@
         "exp": "sympilot_sym_s11_ab3s1215",
         "result_file": "result_ab3s1215_sym_s11.json",
         "result_exists": true,
-        "run_dirs": 2,
-        "n_ckpt": 12,
+        "run_dirs": 3,
+        "n_ckpt": 13,
         "best_iter": 4999,
         "best_ckpt_bytes": 4843445,
         "result": {
@@ -81,10 +81,10 @@
         "exp": "sympilot_sym_s22_ab3s1215",
         "result_file": "result_ab3s1215_sym_s22.json",
         "result_exists": false,
-        "run_dirs": 1,
-        "n_ckpt": 1,
-        "best_iter": 0,
-        "best_ckpt_bytes": 4842943
+        "run_dirs": 2,
+        "n_ckpt": 8,
+        "best_iter": 3000,
+        "best_ckpt_bytes": 4843445
       },
       "sym_s33": {
         "exp": "sympilot_sym_s33_ab3s1215",

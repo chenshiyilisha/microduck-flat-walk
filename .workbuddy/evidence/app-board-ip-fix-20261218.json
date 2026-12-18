@@ -1,0 +1,27 @@
+{
+  "verdict": "APP_BOARD_IP_OK",
+  "mode": "real",
+  "n_findings": 0,
+  "findings": [],
+  "dimensions": [
+    "C1_ssh_default_empty",
+    "C2_panel_fallback_empty",
+    "C3_video_default_empty",
+    "C4_video_guides_netstatus",
+    "C5_empty_host_double_guard",
+    "C6_backfill_and_honesty"
+  ],
+  "conclusion": {
+    "fake_ips_as_default": [],
+    "truth_source": "BLE net.status 回执 (SshPanel.applyProvisionedIp) 或用户手填",
+    "board_ip_dynamic": true,
+    "real_device_verified": false
+  },
+  "scope_note": "源码静态文本核对 only; 不编译/不连板/不跑真机 App",
+  "boundary": {
+    "board_access": false,
+    "real_device": false,
+    "claim": "App 不再写死板 IP 默认值，真值走 net.status 回填/手填",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

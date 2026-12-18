@@ -1,0 +1,219 @@
+{
+  "verdict": "ZERO_POSE_MIRROR_OK",
+  "mode": "state",
+  "claim_mode": "real",
+  "n_findings": 0,
+  "findings": [],
+  "source": {
+    "source": ".workbuddy\\evidence\\a6-subscribe\\a6-first-frame.json",
+    "is_real": true,
+    "policy": "held",
+    "limp": true,
+    "t": 57.998180661,
+    "raw_keys": [
+      "frames",
+      "head",
+      "imu",
+      "joints",
+      "loop",
+      "move",
+      "odom",
+      "policy",
+      "proximity",
+      "safety",
+      "skeleton",
+      "t",
+      "t_ns",
+      "targets",
+      "velocities"
+    ],
+    "has_targets": true
+  },
+  "joint_count": 15,
+  "joint_names": [
+    "left_hip_yaw",
+    "left_hip_roll",
+    "left_hip_pitch",
+    "left_knee",
+    "left_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll",
+    "mouth",
+    "right_hip_yaw",
+    "right_hip_roll",
+    "right_hip_pitch",
+    "right_knee",
+    "right_ankle"
+  ],
+  "home_reference": [
+    0.0,
+    -5.0,
+    -26.24,
+    -0.28,
+    25.95,
+    20.0,
+    20.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.0,
+    26.24,
+    0.28,
+    -25.95
+  ],
+  "deviation": [
+    {
+      "idx": 0,
+      "joint": "left_hip_yaw",
+      "cn": "左髋偏航",
+      "home_deg": 0.0,
+      "measured_deg": -5.71,
+      "delta_deg": -5.71
+    },
+    {
+      "idx": 1,
+      "joint": "left_hip_roll",
+      "cn": "左髋横滚",
+      "home_deg": -5.0,
+      "measured_deg": -5.54,
+      "delta_deg": -0.54
+    },
+    {
+      "idx": 2,
+      "joint": "left_hip_pitch",
+      "cn": "左髋俯仰",
+      "home_deg": -26.24,
+      "measured_deg": -19.6,
+      "delta_deg": 6.64
+    },
+    {
+      "idx": 3,
+      "joint": "left_knee",
+      "cn": "左膝",
+      "home_deg": -0.28,
+      "measured_deg": -14.41,
+      "delta_deg": -14.13
+    },
+    {
+      "idx": 4,
+      "joint": "left_ankle",
+      "cn": "左踝",
+      "home_deg": 25.95,
+      "measured_deg": 1.58,
+      "delta_deg": -24.37
+    },
+    {
+      "idx": 5,
+      "joint": "neck_pitch",
+      "cn": "颈俯仰",
+      "home_deg": 20.0,
+      "measured_deg": 15.64,
+      "delta_deg": -4.36
+    },
+    {
+      "idx": 6,
+      "joint": "head_pitch",
+      "cn": "头俯仰",
+      "home_deg": 20.0,
+      "measured_deg": 17.58,
+      "delta_deg": -2.42
+    },
+    {
+      "idx": 7,
+      "joint": "head_yaw",
+      "cn": "头偏航",
+      "home_deg": 0.0,
+      "measured_deg": -4.92,
+      "delta_deg": -4.92
+    },
+    {
+      "idx": 8,
+      "joint": "head_roll",
+      "cn": "头横滚",
+      "home_deg": 0.0,
+      "measured_deg": -5.36,
+      "delta_deg": -5.36
+    },
+    {
+      "idx": 9,
+      "joint": "mouth",
+      "cn": "嘴(模型无此关节)",
+      "home_deg": 0.0,
+      "measured_deg": 0.0,
+      "delta_deg": null,
+      "note": "模型无此关节"
+    },
+    {
+      "idx": 10,
+      "joint": "right_hip_yaw",
+      "cn": "右髋偏航",
+      "home_deg": 0.0,
+      "measured_deg": 4.83,
+      "delta_deg": 4.83
+    },
+    {
+      "idx": 11,
+      "joint": "right_hip_roll",
+      "cn": "右髋横滚",
+      "home_deg": 5.0,
+      "measured_deg": -2.9,
+      "delta_deg": -7.9
+    },
+    {
+      "idx": 12,
+      "joint": "right_hip_pitch",
+      "cn": "右髋俯仰",
+      "home_deg": 26.24,
+      "measured_deg": 22.76,
+      "delta_deg": -3.47
+    },
+    {
+      "idx": 13,
+      "joint": "right_knee",
+      "cn": "右膝",
+      "home_deg": 0.28,
+      "measured_deg": 17.14,
+      "delta_deg": 16.86
+    },
+    {
+      "idx": 14,
+      "joint": "right_ankle",
+      "cn": "右踝",
+      "home_deg": -25.95,
+      "measured_deg": -9.58,
+      "delta_deg": 16.37
+    }
+  ],
+  "sample_fingerprint_doc": [
+    2281,
+    2176,
+    1372,
+    1599
+  ],
+  "render": {
+    "ok": true,
+    "views": [
+      "front",
+      "side",
+      "iso"
+    ],
+    "error": "",
+    "model": ".upstream\\DuckBuddy\\tools\\joint_align\\model\\robot_allcollisions.xml",
+    "meshdir": ".upstream\\DuckBuddy\\hardware\\rev-a\\mjcf\\assets"
+  },
+  "boundary": {
+    "board_access": false,
+    "ssh": false,
+    "write_intent": false,
+    "enable_move_0x0b": false,
+    "register_write": false,
+    "real_device_verified": false,
+    "hand_pose_zero_verified": false,
+    "claim": "只读姿态可视化+关节偏差表；零位是否真0°中立须现场手摆+人眼核对",
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "scope_note": "只读 robot.state 帧或 HOME demo；真 MuJoCo 渲染；不编译App/不连板/不跑真机"
+}

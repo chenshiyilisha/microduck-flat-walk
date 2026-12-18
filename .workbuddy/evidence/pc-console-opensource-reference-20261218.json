@@ -1,0 +1,125 @@
+{
+  "schema": "pc-console-opensource-reference/1.0",
+  "asof": "2026-12-18",
+  "question": "其他开源项目有PC版控制台，看看有没有值得借鉴参考的",
+  "method": "GitHub REST API (api.github.com) 一手核仓库元数据 + raw README 一手核功能；本地 docs/ 已有对照文档查重；不靠二手解读下结论",
+  "check_date": "2026-12-18",
+  "local_already_compared": [
+    "docs/active/microduck-安卓App-开源遥控App设计对照-2026-11-12.md: QGroundControl(PC GCS)/LiveKit teleop/OpenBot/AndroidROS/ohho.apk 已对照",
+    "docs/active/microduck-开源参考索引-2026-11-09.md: 同硬件/训练/官方生态 11+ 仓"
+  ],
+  "projects": [
+    {
+      "id": "transitiverobotics/transact",
+      "url": "https://github.com/transitiverobotics/transact",
+      "stars": 139,
+      "language": "TypeScript",
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "pushed_at": "2026-12-10T22:50:51Z",
+      "source": "api.github.com/repos/transitiverobotics/transact + raw/README.md (2026-12-18)",
+      "features_first_hand": [
+        "Remote Teleop 低延迟视频遥操作",
+        "Terminal web shell 免 VPN",
+        "ROS Tool 从 web 订阅 ROS topic 显示 robot pose/battery/charging，并发 service call",
+        "Configuration Management 分层配置(fleet default + robot override)",
+        "Health Monitoring 设备/机队诊断",
+        "Robot Lock 标记在用 / Video Recorder 黑匣子 (Discourse 一手补充)"
+      ],
+      "stack": "Next.js + ShadCn + Tailwind; 依赖 Transitive 云平台(注册+JWT_SECRET)",
+      "relevance": "功能分区与本项目 App 模块几乎逐项对应(遥操作/终端/pose+电量/配置/健康)",
+      "borrow": "PC 端分区范式:设备列表页 + 单设备详情页(实时视频/遥控/地图/ROS诊断/终端)并置; pose/battery 作为只读遥测项; robot lock 防多人抢机",
+      "caveat": "teleop/terminal/video 依赖商业 Transitive 云 + ROS; 本项目无 ROS/不上云, 只能借 UI 分区与呈现, 不照搬链路",
+      "license_ok": true
+    },
+    {
+      "id": "bluerobotics/cockpit",
+      "url": "https://github.com/bluerobotics/cockpit",
+      "stars": 204,
+      "language": "TypeScript/Vue",
+      "license_spdx": "NOASSERTION",
+      "license_note": "LICENSE.md 含第三方 GPL 二进制(FFmpeg 等), 商用前必须逐项核, 不可当干净开源许可",
+      "default_branch": "master",
+      "pushed_at": "2026-12-15T23:49:51Z",
+      "source": "api.github.com/repos/bluerobotics/cockpit + raw/master/README.md (2026-12-18)",
+      "features_first_hand": [
+        "WebRTC-based streaming 低延迟视频; 多流 + 录制/快照/实时统计",
+        "拖拽 widget 界面, 多载具同应用不同界面配置",
+        "Joystick 自定义按键映射; 桌面版支持窗口失焦后台控制",
+        "插件系统: DIY widgets / custom actions / data-lake variables / input elements",
+        "Serial/UDP/TCP 直连载具(仅桌面版); 网络载具自动扫描(仅桌面版)",
+        "Browser vs Desktop 能力差异表(视频落盘/直连串口/失焦摇杆仅桌面)"
+      ],
+      "relevance": "同为遥操作 GCS, 浏览器+Electron 双形态对本项目未来 PC 版最可比",
+      "borrow": "①Browser/Desktop 能力差异显式列表 —— 本项目 WebRTC 视频's loopback-only 固件边界可用同款'能力矩阵'透明呈现; ②插件/widget 化组织 HUD; ③多载具配置隔离(对应本项目多板 scenario)",
+      "caveat": "许可证非标准开源; MAVLink/ArduPilot 栈与本项目 Noise BLE JSON-RPC 完全不同; 摇杆失焦后台控制与本项目'松手即停/onStop 归零'安全铁律相反, 不采纳",
+      "license_ok": false
+    },
+    {
+      "id": "daimaxiuligong/xiaoqi",
+      "url": "https://github.com/daimaxiuligong/xiaoqi",
+      "stars": 1,
+      "language": "Python/TypeScript",
+      "license_spdx": "NOASSERTION",
+      "default_branch": "main",
+      "pushed_at": "2026-12-16T07:45:09Z",
+      "source": "api.github.com/repos/daimaxiuligong/xiaoqi + raw/main/README.md (2026-12-18)",
+      "features_first_hand": [
+        "同为香橙派 Zero 3W 驱动舵机(桌面双足 4 舵机)",
+        "Web 控制台: 未连接设备也可离线浏览 24 个动作预设, 中英文/深浅主题",
+        "执行动作/对话/视频预览需连接机器人服务; Qt Quick 第二客户端",
+        "动作参数外置 clients/shared/actions.json",
+        "连接页填 IP -> 诊断页看运动状态; ROS2 action /xiaoqi/perform_motion 反馈闭环 ok:true + running->idle"
+      ],
+      "relevance": "硬件路线最接近(Zero 3W + 舵机), 且 web 控制台可离线浏览这一点与本项目 Mock 会话同构",
+      "borrow": "①未连接也能浏览动作预设(本项目 Mock 已能做, 可把动作库做成离线可浏览的只读页); ②动作/预设外置 JSON 而非硬编码; ③ROS2 action 反馈 ok+running->idle 的'动作完成后状态归位'呈现可借到 robot.do 状态机(注意本项目是 accepted≠物理动作, 必须标清)",
+      "caveat": "1★ 新仓(2026-12-07建)/NOASSERTION 许可/整机行走未实测; 双足4舵机 ≠ 本项目15舵机; 只借 UI 组织不借硬件结论",
+      "license_ok": false
+    },
+    {
+      "id": "Lichtblick-Suite/lichtblick",
+      "url": "https://github.com/Lichtblick-Suite/lichtblick",
+      "stars": 1286,
+      "language": "TypeScript",
+      "license_spdx": "NOASSERTION",
+      "license_note": "聚合源称 MPL-2.0(Foxglove Studio 2023 停开源后 BMW 分支续作); GitHub API 返回 NOASSERTION, 实际条款以仓库 LICENSE 为准 —— UNVERIFIED",
+      "default_branch": "develop",
+      "pushed_at": "2026-12-16T14:07:52Z",
+      "source": "api.github.com/repos/Lichtblick-Suite/lichtblick + WebSearch 聚合(growbotics, 2026-12-18)",
+      "features_first_hand": [
+        "TypeScript/React, Electron 桌面 + 纯 web build",
+        "数据源抽象: rosbridge / 原生 ROS2 / 本地与远程 MCAP / rosbag",
+        "layout 驱动模块化 panel: URDF/TF 3D / 图像+2D overlay / 时序图 / State Transitions / 遥操作 / service call / 参数面板",
+        "layout JSON 可分享, 用户扩展可加自定义 panel 与 message converter"
+      ],
+      "relevance": "机器人可视化/诊断工具标杆, 但以 ROS/MCAP 数据为中心",
+      "borrow": "layout JSON 可分享(把控制台布局存成可导出配置) / State Transitions 面板(本项目 16 状态门控可作状态迁移可视化)",
+      "caveat": "本项目无 ROS/no MCAP, 核心数据模型不兼容; 许可 UNVERIFIED; 借鉴价值低于前三个",
+      "license_ok": false
+    }
+  ],
+  "synthesis": {
+    "worth_borrowing": [
+      "transAct 的设备列表页 + 单设备详情页(视频/遥控/ROS诊断/终端并置)分区范式",
+      "transAct/小栖 把 pose/battery 作为只读遥测项显式呈现(本项目已有姿态仪/低电告警)",
+      "小栖 未连接也能离线浏览动作预设 + 动作外置 JSON(本项目 Mock 会话同构可扩展)",
+      "Cockpit Browser vs Desktop 能力差异矩阵 —— 透明呈现本项目 WebRTC loopback-only 固件边界",
+      "Lichtblick layout JSON 可分享 + State Transitions 面板"
+    ],
+    "must_not_borrow": [
+      "Cockpit 摇杆失焦后台控制(与本项目松手即停/onStop 归零安全铁律相反)",
+      "transAct 依赖 Transitive 商业云 + JWT(本项目不留云/不配 API Key)",
+      "任何项目的 ROS/MAVLink 数据链路(本项目 Noise BLE JSON-RPC, 无 ROS)",
+      "Lichtblick MCAP/rosbag 数据模型(本项目无此数据)",
+      "License NOASSERTION 项目不照搬代码, 只借设计思想"
+    ],
+    "gap_vs_local_112": "本地 11-12 已对照 QGC/LiveKit/OpenBot 且明确否决实时视频(当时 WebRTC 属 P2 未实现); 本次四个项目均为新增, 其中小栖(Zero 3W web 控制台可运行)与 transAct(PC web 分区范式)最值得借鉴, 且视频边界已不同于 11-12(现已有 WebRtcVideoClient 但固件 loopback-only UNVERIFIED)"
+  },
+  "boundary": {
+    "no_code_change": true,
+    "no_clone": true,
+    "license_verdict": "仅 transAct 为明确 Apache-2.0; Cockpit/小栖/Lichtblick GitHub API 返回 NOASSERTION, 商用/照搬前须逐项核 LICENSE, 标 UNVERIFIED",
+    "real_device": false,
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

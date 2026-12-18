@@ -1,0 +1,22 @@
+{
+  "verdict": "PC_CONSOLE_BORROW_OK",
+  "mode": "real",
+  "n_findings": 0,
+  "findings": [],
+  "dimensions": {
+    "A_borrow_cognition": "15 范式+6 不采纳+许可边界+诚实声明",
+    "B_app_landing": "3 文案落地+源码锚定+4 既有+4 不落地+JDK17编译PASS",
+    "C_b14_mirror": "零位核对可视化离线渲染工具已落地+证据+零物理动作"
+  },
+  "paradigm_count": 15,
+  "app_landing_count": 3,
+  "boundary": {
+    "board_access": false,
+    "physical_action": false,
+    "compile": false,
+    "real_device": false,
+    "ship_verdict": "NOT_SHIPPABLE",
+    "claim": "借鉴思想与判据已固化；App 落纯文案层；代码零拷贝、零板写、零物理动作"
+  },
+  "scope_note": "只读 facts JSON + App 源码文本；不编译 Kotlin、不连板、不跑真机 App"
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "microduck-app-console-borrow-landing/v1",
+  "asof": "2026-12-18",
+  "verdict": "APP_CONSOLE_BORROW_LANDED",
+  "scope": "把 PC 控制台调研里可安全落地的范式做进 Android App 纯文案/状态层；不改协议握手、电机控制、物理动作触发。",
+  "principle": "只落 UI/文案/呈现层——accepted≠物理动作、写后果告知；起身/home/0x0B 等物理动作仍独立拍板，不进 App 触发。",
+  "landings": [
+    {
+      "id": "L1",
+      "paradigm": "B1_release_state_machine",
+      "file": "microduck-android-app/app/src/main/kotlin/io/microduck/app/MainViewModel.kt",
+      "where": "onRest() accepted==true 分支",
+      "before": "✓ 休息已被板端接受",
+      "after_contains": "休息请求已被板端接受（accepted）·物理卸力以状态帧 robot.state.limp 回读为准",
+      "why": "原标题的 ✓ 易被读成物理已卸力；借鉴 Studio 卸力状态机，accepted 只表收下请求，物理须 robot.state.limp 回读确认",
+      "static_anchor": "物理卸力以状态帧 robot.state.limp 回读为准"
+    },
+    {
+      "id": "L2",
+      "title": "恢复站立 accepted 文案对齐",
+      "title_full": "恢复站立 accepted 文案对齐卸力口径",
+      "file": "MainViewModel.kt",
+      "where": "onWake() accepted 分支",
+      "before": "✓ 恢复已被板端接受",
+      "after_contains": "恢复请求已被板端接受（accepted）",
+      "static_anchor": "恢复请求已被板端接受（accepted）",
+      "why": "与 L1 同口径，避免 wake 的 ✓ 被读成物理已站立"
+    },
+    {
+      "id": "L3",
+      "title": "恢复站立写操作安全后果提示",
+      "file": "MainActivity.kt",
+      "where": "confirmWake() 确认框 message",
+      "before": "将向板端发送 robot.init（无参）：重新上电并回到 home 站立姿态，结束休息。",
+      "after_contains": "物理动作",
+      "static_anchor": "接受请求≠物理完成，以状态帧回读为准",
+      "why": "借鉴 servo_gui STOP 门控 + kissqy'第二下写后果'：确认框讲清这是物理动作（上力+回 home）、须确认周围安全、accepted≠物理"
+    }
+  ],
+  "already_present_no_change_needed": [
+    {"id": "E1", "item": "REST 确认框已标 BLE 白名单会被拒并如实回显", "file": "MainActivity.kt confirmRest", "note": "与 B3 写白名单同构，无需改"},
+    {"id": "E2", "item": "驾驶页数据源诚实呈现（实机/MOCK/未连接）+ 遥在场未知", "file": "DriveActivity.kt renderHud", "note": "与 B6 能力矩阵/UNVERIFIED≠PASS 同构，无需改"},
+    {"id": "E3", "item": "状态展示只读 robot.state、不拿本地意图冒充实机", "file": "DriveActivity.kt:726-730", "note": "与 B11 读写分离同构"},
+    {"id": "E4", "item": "写操作统一二次确认入口 AppDialogs.confirm", "file": "AppDialogs.kt", "note": "与物理动作独立拍板同构"}
+  ],
+  "not_landed_in_app": [
+    {"id": "NL1", "item": "起身 front/back 自动门控 (B10)", "reason": "物理动作需独立拍板 + 阈值为他机工程初值须现场标定；只做判据+规范登记"},
+    {"id": "NL2", "item": "实机姿态→MuJoCo 零位镜像 (B14) 的 App 端集成", "reason": "离线渲染工具 md_zero_pose_mirror.py 已实现(PC侧判据)；App 内集成可视化仍需现场人手摆姿态+人眼核对，UNVERIFIED"},
+    {"id": "NL3", "item": "Robot Lock (B15)", "reason": "P3，单板场景非必需"},
+    {"id": "NL4", "item": "写超时回读不重发 (B2) 的 App 写路径实现", "reason": "本项目写类 intent 不暴露 MCP + 物理动作独立拍板更严；借事件结构入规范不改写路径"}
+  ],
+  "verification": {
+    "method": "静态源码文本锚定（不编译/不接板/不跑真机 App）",
+    "compile_intent": "2026-12-18 用户本机提供完整 JDK17(E:\\软件工具\\OpenJdk17, javac 17)。Gradle 8.11.1 缓存整树 mv 备份重建后，用 JAVA_HOME 指向该 JDK 真跑 compileDebugKotlin：BUILD SUCCESSFUL in 45s / BUILD_EXIT=0（1 executed），仅 2 条既有兼容 warning。App 改动编译 PASS；证据 app-compile-jdk17-20261218.json。编译 PASS ≠ 真机行为验证，物理动作/人眼核对仍 UNVERIFIED。",
+    "real_device_verified": false,
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "verdict": "APP_BORROW_LANDING_RECORDED"
+}

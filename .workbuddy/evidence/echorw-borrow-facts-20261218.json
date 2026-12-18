@@ -1,0 +1,95 @@
+{
+  "id": "echorw-borrow-facts-20261218",
+  "date": "2026-12-18",
+  "source": {
+    "repo": "WayneJin0918/Echo-RoboWorld",
+    "url": "https://github.com/WayneJin0918/Echo-RoboWorld",
+    "arxiv": "arXiv:2612.18985",
+    "local_mirror": ".upstream/Echo-RoboWorld",
+    "acquired_via": "gh api tarball (git clone 走 schannel TLS 失败;gh api 通)",
+    "snapshot_size_bytes": 803381,
+    "method": "本地 tarball 一手源码，逐条 grep -n 复核 file:line；未编译/未运行/未接板。",
+    "license": {
+      "text": "Research release — license terms pending. All rights reserved pending final open-source license clearance. Third-party deps and upstream weights not included.",
+      "github_spdx": "NOASSERTION",
+      "can_copy_code": false,
+      "borrow_mode": "只借思想/判据范式，零代码拷贝"
+    },
+    "domain_fit": "低——双臂机器人操作 + MiniMax-H3 视频世界模型，非舵机双足/行走/RL；文件树无 web/gui/console 上位机。仅方法论同构可作外部印证。"
+  },
+  "paradigm_count": 7,
+  "paradigms": [
+    {
+      "id": "E1_default_deny_audit_gate",
+      "title": "显式默认拒绝审计门",
+      "anchor": "src/echo_rw/wam_hpack.py:40-42,54 + src/echo_rw/wam_postgen.py:348",
+      "fact": "require_complete_index 放行条件：report.status=='complete' 且 strict_schema==SCHEMA 且 campaign=='robotwin' 且 production_approved is not False；meta 与每行还要求 production_approved/native_ready is not False。审计未显式通过即拒，报告审计完成后才发布索引（报告与索引分离）。",
+      "borrow": "思想：UNVERIFIED≠PASS 的工程化三态默认拒绝——不是 pass/fail 二分，而是只有显式 approved 才放行；证据/索引分离发布。",
+      "novelty": "唯一比现有口径更严的新意：is not False（显式默认拒绝）",
+      "landing": "仅登记为思想印证；不改现有判据 pass/fail 口径，避免污染 4688 判据",
+      "can_copy_code": false
+    },
+    {
+      "id": "E2_reject_nonfinite_json",
+      "title": "JSON 常量拒绝 NaN/Infinity",
+      "anchor": "src/echo_rw/wam_postgen.py:31-32,193",
+      "fact": "reject_json_constant(value) 直接 raise ValueError('Nonfinite JSON constant')；json.loads(line, parse_constant=reject_json_constant)。",
+      "borrow": "思想：证据 JSON 解析时拒绝 NaN/Infinity，与本项目 NaN/inf refuse 同构印证。",
+      "landing": "只印证，不改现有 evidence-integrity 判据",
+      "can_copy_code": false
+    },
+    {
+      "id": "E3_versioned_contract_sha_readonly",
+      "title": "版本化契约 + sha256 + 只读张量头",
+      "anchor": "src/echo_rw/h3_posttrain_contracts.py:14,17,30-31,35-36,43-51",
+      "fact": "REFERENCE_VERSION/RNG_CONTRACT 等契约常量版本化；file_sha256 分块读全文件；validate_rgb01 要求 finite[0,1] 有界；adapter_header 注明 'Read only the generated adapter's safetensors header, never tensors'（只读头不读张量）；index_sha256/probe_index_sha256 入证据。",
+      "borrow": "思想：sha 锚定 + 有界校验 + 有界只读（不读大张量），与本项目 sha/read_bytes/有界只读同构印证。",
+      "landing": "只印证，不新增 sha/有界判据",
+      "can_copy_code": false
+    },
+    {
+      "id": "E4_fixed_probe_offline_replay",
+      "title": "固定探针 + 离线可复现",
+      "anchor": "src/echo_rw/probes.py:1-3,20,311 + docs/TRAIN.md:58-60",
+      "fact": "probes.py 固定 'same 6 clips, same seed'，in-loop（rank0 在 sample_at 步 dump_probes）+ offline 复现；docs/TRAIN.md:58-60 同一初始帧/caption/noise 的 matched-seed counterfactual interventions（h3_dmd_probes.py）。",
+      "borrow": "思想：固定 fixture + 同 seed 对照 + in-loop/offline 双路复现 + counterfactual，与本项目负对照必红/固定 fixture 同构印证。",
+      "landing": "只印证，不新增 fixture 判据",
+      "can_copy_code": false
+    },
+    {
+      "id": "E5_frame_aligned_calibration_only",
+      "title": "帧对齐标定优先，拒绝纯关节命令",
+      "anchor": "docs/INPUTS.md:31",
+      "fact": "'Use frame-aligned EEF poses and extrinsics... Uncalibrated trajectories or joint commands alone are not valid inputs.'",
+      "borrow": "思想：一手标定数据优先、未标定/纯推演输入直接判无效——与本项目'一手定值 vs 工程初值/禁止推演'铁律同构印证。",
+      "landing": "只印证",
+      "can_copy_code": false
+    },
+    {
+      "id": "E6_rng_contract_boundary_in_name",
+      "title": "契约名自带边界声明",
+      "anchor": "src/echo_rw/h3_posttrain_contracts.py:17",
+      "fact": "RNG_CONTRACT='rank_start_reseed_v1_not_exact_resume'——契约常量名本身声明'不是精确续训'，防止下游误读成可精确恢复。",
+      "borrow": "思想：把能力边界写进常量名/契约名本身（self-documenting boundary），与本项目'标 UNVERIFIED 不猜'同构；可借鉴到未来新工具命名，但本轮不改既有名。",
+      "landing": "只印证，不改既有常量名",
+      "can_copy_code": false
+    },
+    {
+      "id": "E7_report_index_separation",
+      "title": "审计报告与产物索引分离发布",
+      "anchor": "src/echo_rw/wam_hpack.py:42-44",
+      "fact": "审计通过后仍要检查 index/exists，report 说 complete 但索引未发布则 raise 'Strict audit finished but training index is not published'；G0/G1 审计与 H-pack 产物分离。",
+      "borrow": "思想：'判据通过' 与 '产物就绪' 是两个独立门，不能因前者绿就假设后者存在——与本项目 COLLECTED≠PASS/accepted≠物理 同构印证。",
+      "landing": "只印证",
+      "can_copy_code": false
+    }
+  ],
+  "not_adopted": [
+    {"id": "NA1", "item": "任何 Echo-RoboWorld 源码拷贝", "reason": "LICENSE pending/NOASSERTION，all rights reserved；只借思想零拷贝"},
+    {"id": "NA2", "item": "PC 控制台/web GUI", "reason": "该仓文件树无 web/gui/console，无此可借鉴面"},
+    {"id": "NA3", "item": "把 E1 默认拒绝落进现有门禁判据口径", "reason": "会污染 4688 判据口径；只登记为思想印证，待单独拍板"},
+    {"id": "NA4", "item": "VSA 稀疏注意力 / few-step 蒸馏 / 世界模型训练", "reason": "赛道不同（双臂操作视频生成），与舵机双足 RL/部署无关"}
+  ],
+  "scope": "一手本地源码审计 + 思想借鉴；未编译/未运行/未接板/零代码拷贝/零板写/零物理动作。",
+  "boundary": "ship_verdict=NOT_SHIPPABLE 不变；E1 新意仅登记不落地门禁；下载 tarball 只作只读参考留档，不进产品构建。"
+}

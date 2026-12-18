@@ -34,7 +34,7 @@
     },
     "R5_evidence_freshness": {
       "status": "PASS",
-      "newest_age_days": 2,
+      "newest_age_days": 3,
       "limit_days": 30
     },
     "R6_zero_state_honesty": {

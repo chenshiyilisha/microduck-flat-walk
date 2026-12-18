@@ -3661,12 +3661,12 @@
       "access": "offline",
       "entry": "md_noise_nnpsk0.py",
       "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_noise_nnpsk0.py --selftest",
-      "selftest": "--selftest (7/7, 含错误PSK/篡改REPLY/PSK长度负对照)",
+      "selftest": "--selftest (12/12, 含错误PSK/篡改REPLY/PSK长度负对照 + nonce布局回归锁n0/n1/n257/counter_le_u64/transport_multi_frame_x3)",
       "common": {
         "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-ble-provision/md_noise_nnpsk0.py --selftest"
       },
       "evidence": ".workbuddy/evidence/ble-handshake-probe-20261218.json",
-      "note": "2026-12-18移植App侧NoiseNnPsk0Session.kt为Python(cryptography原语:X25519/ChaCha20Poly1305/HKDF,均一手RFC向量验证)。协议Noise_NNpsk0_25519_ChaChaPoly_SHA256,prologue=microduck-ble-v1,32B PSK,nonce=8x0||u32le counter。真机握手通过(见ble-noise-client)。纯离线KAT,不连板。Kotlin源码逐字对齐:mixHash/mixKey/mixKeyAndHash/encryptAndHash/split。"
+      "note": "2026-12-18移植App侧NoiseNnPsk0Session.kt为Python(cryptography原语:X25519/ChaCha20Poly1305/HKDF,均一手RFC向量验证)。协议Noise_NNpsk0_25519_ChaChaPoly_SHA256,prologue=microduck-ble-v1,32B PSK,nonce=4x0+uint64_le (snow0.10/Noise规范, 2026-12-18翻案修复)。真机握手通过(见ble-noise-client)。纯离线KAT,不连板。Kotlin源码逐字对齐:mixHash/mixKey/mixKeyAndHash/encryptAndHash/split。"
     },
     {
       "id": "ble-noise-client",
@@ -3694,6 +3694,142 @@
       },
       "evidence": ".workbuddy/evidence/ble-handshake-probe-20261218.json",
       "note": "2026-12-18真机首连握手成功:命中duck-6a07@CC:C8:37:E3:7C:90,RPC_UUID read api_version=40,Noise INIT 48B/111B/6chunks写出,收到REPLY 48B握手完成(verdict HANDSHAKE_OK_NOT_AUTH_NOT_CONFIGURED)。翻案:ping/USB/SSH全不通但BLE通,板一直活着btd在广播。协议一手:service6f5d2a10/RPC6f5d2a11/CCCD2902;帧JSON{_microduck_noise:1,type:init|reply|data,data:b64};20B分块;明文单行无换行;握手后首帧必须system.authenticate(btd link.rs:47/session.rs:42),再hello/net.*。硬前置:PIN 12-04改成每机唯一不落盘,未知⇒无法过auth门。PSK从二维码sha256前缀beff0dee2a9e3fab运行时解出不落盘;WiFi密码只在argv不进证据。默认--handshake-only只读零写;--connect-wifi为配置写需用户独立拍板。ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "board-link-diagnose",
+      "dir": "microduck-toolbox",
+      "name": "连板/网络排障方法论一致性判据（离线只读，指纹锚+假OPEN+VPN劫持+通道+翻案链）",
+      "triggers": [
+        "连板失败",
+        "连不上板",
+        "板子在线吗",
+        "ping通但SSH不通",
+        "TCP假open",
+        "假open",
+        "深信服拦截",
+        "VPN劫持路由",
+        "板真IP",
+        "指纹比对",
+        "SSH banner空",
+        "换网络环境连不上",
+        "绿灯常亮连不上",
+        "板IP是多少",
+        "有线通不通"
+      ],
+      "access": "offline",
+      "entry": "md_board_link_diagnose_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_board_link_diagnose_judge.py --out $ROOT/.workbuddy/evidence/board-link-diagnose-20261218.json",
+      "selftest": "--selftest (11/11, 含9改坏负对照:fingerprint/ship_pass/ping_trusted/vpn_off/mac_wrong/rekey_cause/nonce_layout_wrong/channel_wrong/file_missing)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_board_link_diagnose_judge.py --selftest",
+        "方法论真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_board_link_diagnose_judge.py --out $ROOT/.workbuddy/evidence/board-link-diagnose-20261218.json"
+      },
+      "evidence": ".workbuddy/evidence/board-link-diagnose-20261218.json",
+      "note": "2026-12-18固化一整天连板排障翻案:四份一手锚点(板身份hostkey SHA256:lIO0pfUc.../WiFi MAC CC:C8:37:E3:F2:1A/BLE MAC ...7C:90/.102非板仅指纹可信;ICMP真通+TCP假open=深信服aTrust WFP CALLOUT拦截,停后真banner;outline-tap0注入更具体RFC1918路由劫持→保留VPN+/32例外最长前缀匹配;三通道BLE/USB-C1 NCM VID1D6B:0104/WiFi .254;Ble握手翻案板未boot+第2帧nonce布局4x0+uint64_le非rekey)。C1-C6六维,真判 BOARD_LINK_DIAGNOSE_OK,改坏任一维必红。只读evidence JSON+当日日志,不连板不证当前在线,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "kotlin-ble-parity",
+      "dir": "microduck-toolbox",
+      "name": "Kotlin/App BLE协议 vs 板端v167一致性判据（离线只读，核Python同款nonce bug）",
+      "triggers": [
+        "Kotlin有问题吗",
+        "Kotlin也存在问题",
+        "App侧BLE",
+        "App协议对不对",
+        "Kotlin nonce",
+        "Kotlin加密",
+        "App和板端一致吗",
+        "Kotlin握手",
+        "客户端nonce布局"
+      ],
+      "access": "offline",
+      "entry": "md_kotlin_ble_parity_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_kotlin_ble_parity_judge.py --out $ROOT/.workbuddy/evidence/kotlin-ble-parity-20261218.json",
+      "selftest": "--selftest (9/9, 含7改坏负对照:nonce_counter/split_nonce/chunk/multiline/auth_order/verified_claim/src_missing)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_kotlin_ble_parity_judge.py --selftest",
+        "一致性真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_kotlin_ble_parity_judge.py --out $ROOT/.workbuddy/evidence/kotlin-ble-parity-20261218.json"
+      },
+      "evidence": ".workbuddy/evidence/kotlin-ble-parity-20261218.json",
+      "note": "2026-12-18用户\"Kotlin也存在问题\"→逐字节核对App侧实现是否也有Python第2帧nonce布局bug。一手源码:southernstorm ChaChaCore.initIV(output,n)把64位nonce放word14/15(低/高32位小端),word12/13=0⇒Noise规范4×0+uint64_le=板端snow0.10 resolvers/default.rs=Python修复后;split()initializeKey(key,0)从nonce0起;Kotlin handshake()先hello后auth在板端session.rs:265-269 PIN门(同时放行SystemAuthenticate|Hello)下合法,link.rs:47\"first write is authenticate\"仅MTU学习假设非协议门;出站固定20B floor不请求MTU(真机翻案避BUSY);request去尾换行+拒多行。结论KOTLIN_BLE_PARITY_OK:Kotlin无Python同款nonce bug,源码静态自洽;但真机App端到端UNVERIFIED(需Android设备+板现场),不冒充已验证。C1-C6六维,改坏必红。零连板零真机,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "app-board-ip-fix",
+      "dir": "microduck-toolbox",
+      "name": "App板IP默认值纠错判据（离线只读，写死假IP翻案+net.status回填+空host校验）",
+      "triggers": [
+        "app要更新吗",
+        "app有什么要改",
+        "板IP默认值",
+        "app写死IP",
+        "视频连不上",
+        "SSH默认主机",
+        "app PCB地址",
+        "APP板IP",
+        "app需要调整吗",
+        "全改app"
+      ],
+      "access": "offline",
+      "entry": "md_app_board_ip_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_app_board_ip_judge.py --out $ROOT/.workbuddy/evidence/app-board-ip-fix-20261218.json",
+      "selftest": "--selftest (10/10, 含8改坏负对照:cred_host/panel_host/video_host/video_hint/connect_guard/backfill/verified_claim/src_missing)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_app_board_ip_judge.py --selftest",
+        "纠错真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_app_board_ip_judge.py --out $ROOT/.workbuddy/evidence/app-board-ip-fix-20261218.json"
+      },
+      "evidence": ".workbuddy/evidence/app-board-ip-fix-20261218.json",
+      "note": "2026-12-18用户\"全改\"落地App板IP纠错:真机ARP/MAC证伪192.168.1.102非板(MAC 38:d5:47…非板),真IP随Wi-Fi DHCP变(.254)或有线NCM(10.42.0.100);旧192.168.50.216亦为过期网段。改动3处:SshCredentialStore.DEFAULT_HOST与SshPanel fallback改空串、DriveActivity.lastVideoHost改空串、视频对话框hint/文案改为引导去net.status读真值。架构真源=BLE net.status回执(SshPanel.applyProvisionedIp已有空框/用户优先保护)或用户手填;空host在Panel+Repository双层校验不误连。C1-C6六维,真判APP_BOARD_IP_OK,改坏任一维必红。只读源码文本,不编译/不连板/不跑真机App,真机App端到端UNVERIFIED,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "pc-console-borrow",
+      "dir": "microduck-toolbox",
+      "name": "PC控制台开源借鉴判据（离线只读，15范式+6不采纳+许可边界+App落地诚实性）",
+      "triggers": [
+        "其他开源有值得借鉴的吗",
+        "本地拉了十几个开源项目",
+        "把能借鉴的都借鉴过来",
+        "PC控制台借鉴",
+        "控制台范式落地",
+        "借鉴了什么",
+        "开源对照"
+      ],
+      "access": "offline",
+      "entry": "md_pc_console_borrow_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_pc_console_borrow_judge.py --out $ROOT/.workbuddy/evidence/pc-console-borrow-20261218.json",
+      "selftest": "--selftest (14/14, 含12改坏负对照:erase_paradigm/erase_evidence/claim_code_copied/threshold_as_fixed/erase_not_adopted/erase_license_boundary/claim_real_verified/ship_false_green/erase_app_anchor/claim_app_physical_action/app_src_missing/erase_b14_landed)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_pc_console_borrow_judge.py --selftest",
+        "借鉴真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_pc_console_borrow_judge.py --out $ROOT/.workbuddy/evidence/pc-console-borrow-20261218.json"
+      },
+      "evidence": ".workbuddy/evidence/pc-console-borrow-20261218.json",
+      "facts": ".workbuddy/evidence/pc-console-borrow-facts-20261218.json",
+      "app_landing": ".workbuddy/evidence/app-console-borrow-landing-20261218.json",
+      "note": "2026-12-18用户\"把能借鉴的都借鉴过来\"落地。审计两件事(A借鉴认知完整性:15范式带一手file:line+6不采纳+7仓许可边界can_copy_code全false+诚实声明;B App落地诚实性:3处纯文案落地+真实源码锚定+4既有+4不落地+JDK17编译PASS)。范式含卸力状态机accepted≠物理(Studio)、写超时只回读不重发(rdk-x5)、入队即冻结(kissqy)、判据卡(DuckBuddy)、能力矩阵(Cockpit)、跌倒front/back起身门控(servo_gui,阈值他机初值须现场标定)等。App落地3处:MainViewModel.onRest/onWake的accepted文案改明'accepted≠物理,以robot.state回读为准'、MainActivity.confirmWake补物理后果告知;零物理动作/零板写/代码零拷贝(许可边界)。真判PC_CONSOLE_BORROW_OK,14/14含12改坏必红(新增erase_b14_landed)。B14零位核对可视化已落地=md_zero_pose_mirror.py(离线真MuJoCo渲染DuckBuddy模型+rev-a STL绝对路径meshdir,--demo HOME姿态/--state读真实robot.state帧15关节+gravity,三视角+关节角vs HOME偏差表;mujoco3.7实测15joint/38mesh,demo与a6真实首帧渲染成功8/8自检;只读不发enable/move/0x0B,躺倒帧≠零位中立现场人眼UNVERIFIED;证据zero-pose-mirror-{demo,real}-20261218.json)。只读facts JSON+App源码+本地渲染;Kotlin已由用户提供JDK17(本机路径,javac17)真编译PASS(2026-12-18 compileDebugKotlin BUILD_SUCCESSFUL/EXIT=0,缓存mv备份重建,证据app-compile-jdk17-20261218.json)/不连板/不跑真机App,ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "echorw-borrow",
+      "name": "Echo-RoboWorld 开源借鉴审计（外部印证）",
+      "access": "offline",
+      "dir": "microduck-toolbox",
+      "entry": "md_echorw_borrow_judge.py",
+      "triggers": [
+        "Echo-RoboWorld",
+        "能借鉴的借鉴进来",
+        "外部印证",
+        "默认拒绝审计门",
+        "显式approved",
+        "视频世界模型范式",
+        "echo-roboworld"
+      ],
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_echorw_borrow_judge.py --out $ROOT/.workbuddy/evidence/echorw-borrow-20261218.json",
+      "selftest": "--selftest (12/12, 含9改坏负对照:erase_paradigm/erase_not_adopted/claim_code_copy/claim_gate_landed/erase_novelty/erase_license/ship_false_green/erase_scope/erase_anchor_field + 7本地镜像锚点)",
+      "common": {
+        "自检": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_echorw_borrow_judge.py --selftest",
+        "借鉴真判": "$PY -u $ROOT/.workbuddy/scripts/microduck-toolbox/md_echorw_borrow_judge.py --out $ROOT/.workbuddy/evidence/echorw-borrow-20261218.json"
+      },
+      "evidence": ".workbuddy/evidence/echorw-borrow-20261218.json",
+      "facts": ".workbuddy/evidence/echorw-borrow-facts-20261218.json",
+      "note": "2026-12-18用户给外部仓 WayneJin0918/Echo-RoboWorld 要求'把能借鉴的借鉴进来'。该仓双臂操作+MiniMax-H3视频世界模型,赛道与舵机双足不同、文件树无控制台;LICENSE pending/NOASSERTION不可拷代码,只借思想零拷贝。gh api tarball 留档 .upstream/Echo-RoboWorld(git clone schannel TLS失败),本地逐条grep复核锚点。审计:7范式(E1默认拒绝审计门is not False/E2拒NaN-Infinity JSON/E3版本契约+sha256+只读safetensors头/E4固定6clips同seed探针+反事实/E5帧对齐标定优先拒纯关节命令/E6契约名自带not_exact_resume边界/E7报告与索引分离)+4不采纳+许可边界can_copy_code全false。E1新意(显式默认拒绝)只登记不改4688判据口径。真判ECHORW_BORROW_OK,12/12含9改坏必红+7锚点真存在。ship_verdict=NOT_SHIPPABLE。"
     }
   ],
   "gates": {

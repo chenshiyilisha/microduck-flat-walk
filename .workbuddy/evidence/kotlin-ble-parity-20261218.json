@@ -1,0 +1,28 @@
+{
+  "verdict": "KOTLIN_BLE_PARITY_OK",
+  "mode": "real",
+  "n_findings": 0,
+  "findings": [],
+  "dimensions": [
+    "C1_nonce_layout",
+    "C2_split_nonce",
+    "C3_pin_gate_order",
+    "C4_chunk_floor",
+    "C5_plaintext_single_line",
+    "C6_honest_boundary"
+  ],
+  "conclusion": {
+    "python_bug_present_in_kotlin": false,
+    "kotlin_nonce": "4x0 + uint64_le (southernstorm ChaChaCore.initIV word14/15)",
+    "board_snow": "4x0 + uint64_le (snow 0.10.0 resolvers/default.rs)",
+    "handshake_order": "hello -> authenticate; legal (PIN gate serves both)",
+    "real_device_verified": false
+  },
+  "scope_note": "源码静态一致性 only; 不编译/不连板/不跑真机 App",
+  "boundary": {
+    "board_access": false,
+    "real_device": false,
+    "claim": "Kotlin has NO Python-style nonce bug (static source parity)",
+    "ship_verdict": "NOT_SHIPPABLE"
+  }
+}

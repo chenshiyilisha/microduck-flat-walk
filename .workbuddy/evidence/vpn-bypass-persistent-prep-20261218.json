@@ -1,0 +1,60 @@
+{
+  "schema": "microduck-vpn-bypass-persistent-prep-v1",
+  "captured_at": "2026-12-18T14:20:00+08:00",
+  "verdict": "PREP_DONE_USB_PENDING_BOARD_ONLINE",
+  "ship_verdict": "NOT_SHIPPABLE",
+  "authorization": "用户 2026-12-18 14:15 '两个都做，临时加/32例外，一劳永逸一起改'；14:17 '板子现在离线，先做准备'。仅主机侧路由准备，零板操作。",
+  "board_state": {
+    "usb_ncm": "UsbNcm Host Device PnP Present=False / Status=Unknown，ifIndex 不存在，10.42.0.100 ping 100%丢",
+    "wifi": "192.168.1.254 返回'无法访问目标主机'（来自网关192.168.1.1），板离线",
+    "conclusion": "板当前离线，端到端验证本轮不可做；仅主机侧准备。"
+  },
+  "root_cause": {
+    "vpn": "outline-tap0(if21) 注入 10.0.0.0/8 → 2.0.1.4 等私网路由，把 USB NCM 板 10.42.0.100 与 WiFi 板 192.168.1.254 流量劫持进隧道",
+    "route_selection": "Windows 最长前缀优先：/32 主机路由 > /8，故 /32 例外可绕过",
+    "why_temp_failed": "旧脚本 vpn_bypass_route.ps1 第59行写死 -PolicyStore ActiveStore ⇒ 重启/路由表刷新即丢；且 USB 版靠硬编码 ifIndex 53，网卡重插后失效"
+  },
+  "first_hand_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/new-netroute?view=windowsserver2025-ps",
+      "checked": "2026-12-18",
+      "fact": "New-NetRoute -PolicyStore: 'By default, a route is saved in both stores. Use this parameter only when you need to create a route in just the ActiveStore.' ⇒ 不加 -PolicyStore 即持久化；NextHop 0.0.0.0 = on-link(本地子网)"
+    },
+    {
+      "url": "https://learn.microsoft.com/zh-tw/Windows-server/administration/windows-commands/route_ws2008",
+      "checked": "2026-12-18",
+      "fact": "route /p：路由写入注册表 HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\PersistentRoutes，TCP/IP 启动时初始化路由表；默认 add 不持久"
+    },
+    {
+      "url": "https://developer.android.com/tools/adb + AOSP client/usb_windows.cpp",
+      "checked": "2026-12-18",
+      "fact": "adb over USB 用 WinUSB bulk 端点(AdbWriteEndpointSync/AdbReadEndpointSync)直传，非 TCP/IP 到设备；client→server 的 TCP 5037 仅本机 loopback ⇒ 不进 IP 路由表，VPN 够不到"
+    }
+  ],
+  "deliverable": {
+    "script": ".workbuddy/scripts/microduck-ble-provision/md_vpn_bypass_route.ps1",
+    "selftest": "8/8 PASS（含 NEG_no_wildcard_prefix / NEG_wifi_need_gateway 两项负对照）",
+    "features": [
+      "临时/持久双模式：-Mode Temp(ActiveStore) / -Mode Persistent(双store,默认)",
+      "USB 网卡动态发现(按 UsbNcm/USB\\VID_1D6B&PID_0104 描述匹配)，不硬编码 ifIndex",
+      "on-link NextHop 0.0.0.0 用于 USB NCM 点对点链路",
+      "幂等(先删同前缀旧项)、-Rollback 双 store 都清、-VerifyOnly 只读、网卡不在位时安全退出 rc=3",
+      "本地实测：WIFI /32 从'仅 ActiveStore'→持久写入后 ActiveStore+PersistentStore 双在，实际选路 if11"
+    ],
+    "usb_pending": "USB 网卡离线，ifIndex 悬空，未预写持久路由；板在线后一键执行 -Link USB -Mode Persistent"
+  },
+  "pending_commands_board_online": [
+    "powershell -File md_vpn_bypass_route.ps1 -Link USB -Mode Persistent",
+    "powershell -File md_vpn_bypass_route.ps1 -Link USB -VerifyOnly",
+    "ping 10.42.0.100 / SSH banner 10.42.0.100:22 端到端复验"
+  ],
+  "rollback": [
+    "-Link USB -Rollback（删 10.42.0.100/32 双 store）",
+    "本次已将 192.168.1.254/32 升级为持久(WIFI)，如需还原临时：-Link WIFI -Rollback 后 -Mode Temp"
+  ],
+  "caveats": [
+    "USB 持久路由在网卡离线时不可预写(接口索引悬空)，板在线才绑定；这是 Windows 按接口绑定路由的固有行为，非脚本缺陷",
+    "outline 每次重连仍会重注入 /8 路由，但 /32 更长前缀 + 双 store 持久 ⇒ 重连/重启后仍优先且自动恢复",
+    "本次未做端到端验证(板离线)；端到端有效性待板在线后实测，不冒充已验证"
+  ]
+}

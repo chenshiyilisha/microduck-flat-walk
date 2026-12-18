@@ -10,7 +10,14 @@
   - mixHash(d)=SHA256(h||d); mixKey(i)=HKDF(ck,i,2); mixKeyAndHash(i)=HKDF(ck,i,3)
   - encryptAndHash(pt)=ChaChaPoly(key=handshakeCipher,ad=h,pt) then mixHash(ct)
   - split: (k1,k2)=HKDF(ck,empty,2); initiator send=k1 recv=k2
-  - transport nonce: noise-java initializeKey(key,0) => 8x0 || uint32_le(counter), counter 每帧 +1
+  - transport nonce: Noise 规范 = 4x0 || uint64_le(counter)，counter 每帧 +1
+    一手依据（2026-12-18 订正）：
+      * 板端 v167 用 snow 0.10.0，resolvers/default.rs:380-381 CipherChaChaPoly.encrypt:
+        `let mut nonce_bytes = [0u8;12]; copy_slices!(nonce.to_le_bytes(), &mut nonce_bytes[4..]);`
+        => u64 小端写入第 4..11 字节，前 4 字节恒 0。
+      * Kotlin 参考 NoiseNnPsk0Session.kt 用 southernstorm noise-java（同 Noise 规范）。
+      * 旧实现 `8x0 || uint32_le` 在 n=0 时同为全 0（故握手/authenticate 第 1 帧能过），
+        但 n=1 起 counter 落位不同 => 板端 decrypt error（第 2 帧必失败）。已修正并加锁自检。
 
 cryptography 原语已一手验证（X25519 RFC7748 / ChaChaPoly tag16+篡改拒 / HKDF RFC5869 全绿）。
 纯函数 + KAT，pyserial/bleak 无关，可离线自检。
@@ -49,7 +56,7 @@ def _hkdf(ck: bytes, input_bytes: bytes, count: int):
 
 
 class CipherState:
-    """ChaChaPoly with Noise nonce = 8x0 || uint32_le(counter)."""
+    """ChaChaPoly with Noise nonce = 4x0 || uint64_le(counter) (Noise spec / snow 0.10.0)."""
 
     def __init__(self, key: bytes):
         if len(key) != KEY_SIZE:
@@ -58,9 +65,9 @@ class CipherState:
         self.n = 0
 
     def _nonce(self) -> bytes:
-        if self.n >= 2 ** 32:
+        if self.n >= 2 ** 64:
             raise OverflowError("NONCE_OVERFLOW")
-        nonce = b"\x00" * 8 + struct.pack("<I", self.n)
+        nonce = b"\x00" * 4 + struct.pack("<Q", self.n)
         self.n += 1
         return nonce
 
@@ -230,6 +237,29 @@ def selftest():
     c = ini.encrypt(b"hello-noise")
     add("transport_decrypt", rsp.recv.decrypt(b"", c) == b"hello-noise")
     add("transport_nonce_inc", ini.send_cipher.n == 1)
+
+    # nonce 布局锁：必须与 snow 0.10.0 的 4x0 || u64_le 逐字节一致。
+    # 旧 bug = 8x0 || u32_le：n=0 全 0 一致，n=1 起不同 => 板端第 2 帧 decrypt error。
+    _probe = CipherState(bytes(32))
+    add("nonce_n0_layout", _probe._nonce() == b"\x00" * 12)
+    add("nonce_n1_layout", _probe._nonce() == b"\x00" * 4 + (1).to_bytes(8, "little"))
+    add("nonce_n257_layout", CipherState(bytes(32))._nonce() == b"\x00" * 12)
+    _p2 = CipherState(bytes(32)); _p2.n = 257
+    add("nonce_counter_le_u64", _p2._nonce() == b"\x00" * 4 + (257).to_bytes(8, "little"))
+
+    # 多帧往返（回归锁：旧 nonce 布局只能过第 1 帧，第 2 帧必失败）。
+    # 接着 transport_decrypt 已用掉的第 1 帧，再连续 3 帧双向往返都必须解出。
+    frames_ok = True
+    for i in range(3):
+        ct = ini.encrypt(f"frame-{i}".encode())
+        try:
+            if rsp.recv.decrypt(b"", ct) != f"frame-{i}".encode():
+                frames_ok = False
+                break
+        except Exception:
+            frames_ok = False
+            break
+    add("transport_multi_frame_x3", frames_ok)
 
     # 错误 PSK 必须失败（负对照）
     bad = NoiseNnPsk0(bytes([x ^ 0xFF for x in psk]))

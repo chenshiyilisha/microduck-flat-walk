@@ -1421,7 +1421,12 @@ MCP="$HERE/../microduck-toolbox/mcp_server.py"
 # 2026-12-17 续：新增 dual-fusion-runtime（视觉+ToF双避障融合运行时），台账 139→140。
 # 2026-12-18：新增 headneck-walk-milestone（头颈重校→走路成功证据链），台账 140→141；CLI selftest 79→82、MCP 53→54。
 # 2026-12-18 续：新增 ble-noise-offline + ble-noise-client（本机BLE配网），台账 141→143；CLI 82→84、MCP 54→55。
-# 真查询：台账 --list 必须含 143 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139、dual-fusion-runtime 139→140、headneck-walk-milestone 140→141、ble-noise-offline 141→142、ble-noise-client 142→143）；
+# 2026-12-18 续2：新增 board-link-diagnose（连板/网络排障方法论），台账 143→144；CLI 84→88、MCP 55→56。
+# 2026-12-18 续3：新增 kotlin-ble-parity（Kotlin/App BLE vs 板端一致性），台账 144→145；CLI 88→90、MCP 56→57。
+# 2026-12-18 续4：新增 app-board-ip-fix（App板IP默认值纠错），台账 145→146；CLI 90→92、MCP 57→58。
+# 2026-12-18 续5：新增 pc-console-borrow（PC控制台开源借鉴），台账 146→147；CLI 92→94、MCP 58→59。
+# 2026-12-18 续6：新增 echorw-borrow（Echo-RoboWorld外部印证借鉴），台账 147→148；CLI 94→96、MCP 59→60。
+# 真查询：台账 --list 必须含 148 tools（directional-push 136→137、gamepad-link 137→138、a6-subscribe-contract 138→139、dual-fusion-runtime 139→140、headneck-walk-milestone 140→141、ble-noise-offline 141→142、ble-noise-client 142→143、board-link-diagnose 143→144、kotlin-ble-parity 144→145、app-board-ip-fix 145→146、pc-console-borrow 146→147、echorw-borrow 147→148）；
 # MCP stdio initialize 握手必须回 2025-06-18。改台账条数须同步此处硬编码（§4.96 已做自动守卫）。
 "$PY" -u "$TB" --list > "$HERE/_tb_list.log" 2>&1; tb_list_rc=$?
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
@@ -1429,10 +1434,15 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
 # 2026-12-17 续：reference_tools 分层（8 个后期借工具入 CLI/MCP 检索），CLI selftest 66→79、MCP 45→53。
 # 2026-12-18 加 headneck-walk 3 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 82、MCP 54。
 # 2026-12-18 续：加 ble-noise 2 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 84、MCP 55。
+# 2026-12-18 续2：加 board-link 4 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 88、MCP 56。
+# 2026-12-18 续3：加 kotlin-parity 2 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 90、MCP 57。
+# 2026-12-18 续4：加 app-board-ip 2 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 92、MCP 58。
+# 2026-12-18 续5：加 pc-console-borrow 2 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 94、MCP 59。
+# 2026-12-18 续6：加 echorw-borrow 2 条 CLI + 1 条 MCP 检索守卫 ⇒ CLI 96、MCP 60。
 # 标题 47 是该门判据预算（非 selftest check 数，本就与 66/45 不同），保持不变以免污染判据口径。
-if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 84/84 PASS' "$HERE/_selftest_toolbox.log" || \
-   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 55/55 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
-   [ "$tb_list_rc" -ne 0 ] || ! grep -q '143 tools' "$HERE/_tb_list.log" || \
+if [ "$tb_self_rc" -ne 0 ] || ! grep -q 'SELFTEST 96/96 PASS' "$HERE/_selftest_toolbox.log" || \
+   [ "$tb_mcp_rc" -ne 0 ] || ! grep -q 'SELFTEST 60/60 PASS' "$HERE/_selftest_toolbox_mcp.log" || \
+   [ "$tb_list_rc" -ne 0 ] || ! grep -q '148 tools' "$HERE/_tb_list.log" || \
    [ "$tb_hs_rc" -ne 0 ] || ! grep -q '2025-06-18' "$HERE/_tb_mcp_hs.log"; then
   echo "TOOLBOX_GATE_FAIL self=$tb_self_rc mcp=$tb_mcp_rc list=$tb_list_rc hs=$tb_hs_rc"
   cat "$HERE"/_selftest_toolbox.log "$HERE"/_selftest_toolbox_mcp.log 2>/dev/null
@@ -3808,15 +3818,17 @@ else
 fi
 rm -f "$HERE"/_selftest_hn.log "$HERE"/_hn_judge.json "$HERE"/_hn_console.log
 
-echo "===== 4.178 本机BLE配网客户端+Noise协议栈判据（7+9自检 + 证据结构2 = 18）====="
-# 2026-12-18 固化本机BLE配网能力：Noise_NNpsk0移植(7/7) + GATT客户端(9/9)。
+echo "===== 4.178 本机BLE配网客户端+Noise协议栈判据（12+9自检 + 证据结构2 = 23）====="
+# 2026-12-18 固化本机BLE配网能力：Noise_NNpsk0移植(12/12) + GATT客户端(9/9)。
+# 12/12 = 原7/7 + 13:1x nonce布局修复加5条回归锁(nonce_n0/n1/n257/counter_le_u64/transport_multi_frame_x3)。
+# 2026-12-18 13:52 订正：nonce修复当天只改脚本未同步本门禁硬编码 7/7，导致全量门禁假FAIL(noise=0但grep MISS)。
 # 真机握手已过(ble-handshake-probe-20261218.json)，但门禁离线只读，不重连板、不验PIN。
 BP="$HERE/../microduck-ble-provision"
 "$PY" -u "$BP/md_noise_nnpsk0.py" --selftest > "$HERE/_selftest_noise.log" 2>&1; noise_rc=$?
 "$PY" -u "$BP/md_ble_provision.py" --selftest > "$HERE/_selftest_ble.log" 2>&1; ble_rc=$?
 # 证据结构：真机握手verdict + 零物理 + NOT_SHIPPABLE（只读检查，不重连板）
 EVID="E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/ble-handshake-probe-20261218.json"
-if [ "$noise_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 PASS' "$HERE/_selftest_noise.log" || \
+if [ "$noise_rc" -ne 0 ] || ! grep -q 'SELFTEST 12/12 PASS' "$HERE/_selftest_noise.log" || \
    [ "$ble_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 PASS' "$HERE/_selftest_ble.log" || \
    [ ! -f "$EVID" ] || \
    ! grep -q '"verdict": "HANDSHAKE_OK_NOT_AUTH_NOT_CONFIGURED"' "$EVID" || \
@@ -3826,9 +3838,108 @@ if [ "$noise_rc" -ne 0 ] || ! grep -q 'SELFTEST 7/7 PASS' "$HERE/_selftest_noise
   cat "$HERE"/_selftest_noise.log "$HERE"/_selftest_ble.log 2>/dev/null
   rc=1
 else
-  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 18))
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 23))
 fi
 rm -f "$HERE"/_selftest_noise.log "$HERE"/_selftest_ble.log
+
+echo "===== 4.179 连板/网络排障方法论判据（11自检 + 真判1 = 12）====="
+# 2026-12-18 固化一整天连板排障翻案：指纹锚/假OPEN深信服WFP/VPN劫持/32绕过/
+# 三通道/ BLE翻案+nonce布局。门禁离线只读，不连板、不证当前在线。
+TB="$HERE/../microduck-toolbox"
+"$PY" -u "$TB/md_board_link_diagnose_judge.py" --selftest > "$HERE/_selftest_boardlink.log" 2>&1
+bl_rc=$?
+EVID_BL="E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/board-link-diagnose-20261218.json"
+if [ "$bl_rc" -ne 0 ] || ! grep -q 'SELFTEST 11/11 ALL_PASS' "$HERE/_selftest_boardlink.log" || \
+   [ ! -f "$EVID_BL" ] || \
+   ! grep -q '"verdict": "BOARD_LINK_DIAGNOSE_OK"' "$EVID_BL" || \
+   ! grep -q '"n_findings": 0' "$EVID_BL"; then
+  echo "BOARD_LINK_DIAGNOSE_GATE_FAIL rc=$bl_rc"
+  cat "$HERE"/_selftest_boardlink.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 12))
+fi
+rm -f "$HERE"/_selftest_boardlink.log
+
+echo "===== 4.180 Kotlin/App BLE协议 vs 板端v167一致性判据（9自检 + 真判1 = 10）====="
+# 2026-12-18 固化 Kotlin 核查结论：App侧无Python同款nonce布局bug(Noise规范4x0+uint64_le)。
+# 门禁离线只读，只核源码静态一致性，不编译/不连板/不跑真机App。
+"$PY" -u "$TB/md_kotlin_ble_parity_judge.py" --selftest > "$HERE/_selftest_kt.log" 2>&1
+kt_rc=$?
+EVID_KT="E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/kotlin-ble-parity-20261218.json"
+if [ "$kt_rc" -ne 0 ] || ! grep -q 'SELFTEST 9/9 ALL_PASS' "$HERE/_selftest_kt.log" || \
+   [ ! -f "$EVID_KT" ] || \
+   ! grep -q '"verdict": "KOTLIN_BLE_PARITY_OK"' "$EVID_KT" || \
+   ! grep -q '"python_bug_present_in_kotlin": false' "$EVID_KT" || \
+   ! grep -q '"real_device_verified": false' "$EVID_KT"; then
+  echo "KOTLIN_BLE_PARITY_GATE_FAIL rc=$kt_rc"
+  cat "$HERE"/_selftest_kt.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 10))
+fi
+rm -f "$HERE"/_selftest_kt.log
+
+echo "===== 4.181 App板IP默认值纠错判据（10自检 + 真判1 = 11）====="
+# 2026-12-18 固化 App 板 IP 纠错：写死假IP(.102证伪/.50.216过期)翻案，改走 net.status 回填。
+# 门禁离线只读源码文本，不编译/不连板/不跑真机App，真机端到端 UNVERIFIED。
+"$PY" -u "$TB/md_app_board_ip_judge.py" --selftest > "$HERE/_selftest_appip.log" 2>&1
+appip_rc=$?
+EVID_APPIP="E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/app-board-ip-fix-20261218.json"
+if [ "$appip_rc" -ne 0 ] || ! grep -q 'SELFTEST 10/10 ALL_PASS' "$HERE/_selftest_appip.log" || \
+   [ ! -f "$EVID_APPIP" ] || \
+   ! grep -q '"verdict": "APP_BOARD_IP_OK"' "$EVID_APPIP" || \
+   ! grep -q '"board_ip_dynamic": true' "$EVID_APPIP" || \
+   ! grep -q '"real_device_verified": false' "$EVID_APPIP"; then
+  echo "APP_BOARD_IP_GATE_FAIL rc=$appip_rc"
+  cat "$HERE"/_selftest_appip.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 11))
+fi
+rm -f "$HERE"/_selftest_appip.log
+
+echo "===== 4.182 PC控制台开源借鉴判据（14自检 + 真判1 = 15）====="
+# 2026-12-18 固化"把能借鉴的都借鉴过来"：审计借鉴认知完整性(15范式+6不采纳+许可边界)
+# + App落地诚实性(3纯文案落地+源码锚定+JDK17编译PASS)。只读facts JSON+App源码，
+# Kotlin已由用户提供JDK17真编译PASS(证据app-compile-jdk17-20261218.json)/不连板/不跑真机App，零物理动作零板写。
+"$PY" -u "$TB/md_pc_console_borrow_judge.py" --selftest > "$HERE/_selftest_pcborrow.log" 2>&1
+pcb_rc=$?
+EVID_PCB="E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/pc-console-borrow-20261218.json"
+if [ "$pcb_rc" -ne 0 ] || ! grep -q 'SELFTEST 14/14 ALL_PASS' "$HERE/_selftest_pcborrow.log" || \
+   [ ! -f "$EVID_PCB" ] || \
+   ! grep -q '"verdict": "PC_CONSOLE_BORROW_OK"' "$EVID_PCB" || \
+   ! grep -q '"paradigm_count": 15' "$EVID_PCB" || \
+   ! grep -q '"C_b14_mirror"' "$EVID_PCB" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$EVID_PCB"; then
+  echo "PC_CONSOLE_BORROW_GATE_FAIL rc=$pcb_rc"
+  cat "$HERE"/_selftest_pcborrow.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 15))
+fi
+rm -f "$HERE"/_selftest_pcborrow.log
+
+echo "===== 4.183 Echo-RoboWorld外部借鉴判据（12自检 + 真判1 = 13）====="
+# 2026-12-18 固化"把能借鉴的借鉴进来"：外部仓 Echo-RoboWorld(双臂操作+视频世界模型，
+# 赛道不同+LICENSE pending不可拷码)只借思想。审计7范式+4不采纳+许可边界+7本地镜像锚点；
+# E1"显式默认拒绝"新意只登记不改4688判据口径。只读facts/本地镜像，零代码拷贝/零板写。
+"$PY" -u "$TB/md_echorw_borrow_judge.py" --selftest > "$HERE/_selftest_echorw.log" 2>&1
+erw_rc=$?
+EVID_ERW="E:/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/echorw-borrow-20261218.json"
+if [ "$erw_rc" -ne 0 ] || ! grep -q 'SELFTEST 12/12 ALL_PASS' "$HERE/_selftest_echorw.log" || \
+   [ ! -f "$EVID_ERW" ] || \
+   ! grep -q '"verdict": "ECHORW_BORROW_OK"' "$EVID_ERW" || \
+   ! grep -q '"paradigm_count": 7' "$EVID_ERW" || \
+   ! grep -q '"ship_verdict": "NOT_SHIPPABLE"' "$EVID_ERW" || \
+   [ ! -f "E:/WorkBuddy/2026-10-23-08-26-15/.upstream/Echo-RoboWorld/LICENSE" ]; then
+  echo "ECHORW_BORROW_GATE_FAIL rc=$erw_rc"
+  cat "$HERE"/_selftest_echorw.log 2>/dev/null
+  rc=1
+else
+  TOOL_CHECKS_TOTAL=$((TOOL_CHECKS_TOTAL + 13))
+fi
+rm -f "$HERE"/_selftest_echorw.log
 
 echo "===== 5/4 回填清单实文件校验（12 文件 sha256）====="
 MANIFEST="E:/WorkBuddy/2026-10-23-08-26-15/.upstream/control48-source-20261202/microduck-hd1910/firmware/INCLUDE_BACKFILL_MANIFEST.json"

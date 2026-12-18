@@ -66,6 +66,7 @@ _2026-12-18。一手来源：kissqy 固件 `microduck_wifi_r7.py`（社区快照
 ## 3. 与 USB-C 直连的关系（澄清误区）
 
 - USB-C 直插电脑**不是**配网通道。ZERO 3W 的 USB-C1 是 OTG+供电，只有板上 `adbd` 服务在跑才会枚举 ADB；USB-C2 是纯 HOST，插电脑不会出现任何设备。
+  - **2026-12-18 当日晚些时候已翻案（USB-C1 可作有线网卡）**：在板上用 configfs 建 `ncm.usb0` gadget 绑定 UDC 后，USB-C1 枚举为 NCM 网卡（`10.42.0.100 ⇄ 10.42.0.1`），SSH over USB 打通，无需改 overlay/重启。此前"只能靠 adbd 枚举 ADB"的说法只在 ADB 语境成立，不代表 USB-C1 不能出网。详见 `docs/active/microduck-USB-C1有线NCM打通-2026-12-18.md`。
 - 调试串口在 GPIO 排针，不在 USB-C 口。
 - 所以"USB-C 连电脑"既不能配 WiFi、也不能出串口（除非 adbd/gadget 配好），**换网络环境的正解是走上面 A/B/C 三种方式**，不是折腾 USB-C。
 

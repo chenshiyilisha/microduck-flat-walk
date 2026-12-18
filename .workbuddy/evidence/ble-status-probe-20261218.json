@@ -1,0 +1,14 @@
+{
+  "verdict": "ERROR",
+  "started_at_utc": "2026-12-18T02:29:35.132085+00:00",
+  "psk_sha256_prefix": "beff0dee2a9e3fab",
+  "board_name": "duck-6a07",
+  "mode": "handshake-only",
+  "zero_board_physical": true,
+  "ship_verdict": "NOT_SHIPPABLE",
+  "api_version": 40,
+  "noise_handshake": "OK",
+  "handshake_ready_no_auth": true,
+  "error": "RPC_TIMEOUT:hello",
+  "finished_at_utc": "2026-12-18T02:29:53.033170+00:00"
+}

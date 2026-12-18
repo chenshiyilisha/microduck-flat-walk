@@ -1,0 +1,107 @@
+{
+  "schema": "pc-console-local-upstream/2.0",
+  "asof": "2026-12-18",
+  "check_date": "2026-12-18",
+  "question": "本地拉了十几个开源项目，其他开源有值得借鉴的吗（用户 14:48 追问；上一批只点了 DuckBuddy/rdk-x5/OpenServoSim，本轮补齐其余仓）",
+  "method": "遍历 .upstream/ 全部仓的 index.html/app.js/*console*.py；逐个 Read 一手 README + 源码头 + LICENSE/NOTICE；逐条带文件:行号。未编译未运行未接板。与 pc-console-local-upstream-20261218.json（第一批三仓）、pc-console-opensource-reference-20261218.json（网上四项目）分开存证。",
+  "verdict": "MORE_BORROWABLE_FOUND",
+  "summary": "又找到 5 处未点到的控制台/标定界面。贴合度最高的是 studio-baseline 的板载 Studio（卸力状态机+回读确认+总线交接+诊断包+假robotd回放，与本项目 iron rules 几乎同构）和 servo_gui 的跌倒后起身 front/back demo+IMU跌倒检测（正对用户起身policy需求）。许可必须逐项看：kissqy 中控/训练中控是作者自有授权非标准OSI，studio 双许可，servo_gui MIT，maker 原创MIT但引用kissqy个人非商业代码。",
+  "projects": [
+    {
+      "id": "kissqy/Microduck-kissqy R17 V167 机器人中控",
+      "local_path": ".upstream/control48-full/Microduck-kissqy-0791fcd44f71c705dc8bb0fbcde405593b52d19b/microduck-hd1910/firmware/console/",
+      "note": "目录自述':这不是 kissqy 官方版本,没经过他审阅'；本目录就是板上 robotd 同源源码树(control48-full/Microduck-kissqy,main.rs 6b6b2aa8/intents ecf2313d 那棵)",
+      "license": "console/LICENSE: 仅作者自有授权原创 Python/JS/CSS,非标准 OSI；THIRD_PARTY_NOTICES 另列",
+      "source_url": "https://github.com/kissqy/Microduck-kissqy",
+      "evidence": "README.md:3-23,25-55;console.py:1-40",
+      "findings": [
+        "实时 3D + 15 舵机反馈 + 关节曲线 + IMU 身体姿态(:15)",
+        "关节工作台核对本机零位/方向/限位/IMU安装数据,装配后标定(:16)",
+        "记录与回放:导出观测记录,在关节曲线和3D视图回看(:21) → 对应本项目黑匣子思路",
+        "127.0.0.1:8090 + 电脑侧 SSH 密码,服务启动1/4~4/4 才看设备反馈(:35,44) → 启动等待/新鲜度呈现",
+        "结束使用先卸力再退出;实体手柄接入时页面动作输入让位(:55,46) → 控制源优先级明示"
+      ],
+      "borrow": "零位/方向/限位/IMU 四件套核对页 + 观测记录回看；只借呈现,不借闭源授权代码"
+    },
+    {
+      "id": "Microduck Training Studio R1.5.27（同 kissqy 树 training-console/）",
+      "local_path": ".upstream/control48-full/.../microduck-hd1910/training-console/",
+      "license": "training-console/LICENSE: 仅作者自有授权原创 UI/调度/适配/测试,非标准 OSI",
+      "evidence": "README.md:3-35,39-48,63-68",
+      "findings": [
+        "训练队列:每项任务保存加入时参数和标定,之后改页面参数不改写已加入任务(:43) → ★直接对应本项目'配置冻结必须可测量/历史证据不回写/改共用源码须同步判据'铁律",
+        "训练监控:奖励曲线/进度/采样速度/日志/检查点(:17)",
+        "物理仿真:查看初始模型,运行 PT/ONNX 策略,仿真遥控+姿态重置(:18)",
+        "SSH 训练服务器:断开 SSH 或关闭中控后,服务器上的训练与队列继续运行(:66) → 对应本项目训练时段约定(到本地定时停),UI 不该假装训练停了",
+        "一次只调一个变量(:48) → 与本项目单变量扫描纪律一致"
+      ],
+      "borrow": "队列快照冻结(入队即锁参数+标定)的呈现法,可直接映射到本项目的训练配置冻结门禁"
+    },
+    {
+      "id": "Microduck Studio（studio-baseline/software/studio）",
+      "local_path": ".upstream/studio-baseline/software/studio/",
+      "license": "双许可证(见 LICENSE 头);NOTICE.md 列上游 microduck/microduck_rl Apache-2.0+3D模型 CC BY-NC-SA、xgoduck_rl/BAM Apache-2.0",
+      "source_url": "本地 studio-baseline,第三方复刻研究(非 Pollen 官方)",
+      "evidence": "README.md:3-10,231-262,264-276,183-200,278-306",
+      "findings": [
+        "★卸力状态机 ready→pending→confirmed/unavailable,只认'卸力回执之后才发出的'回读(:27);测试覆盖'确认后别人再上力不会自动补发'(:295) → 直接对应本项目 accepted≠物理动作/stop≠limp/物理动作独立拍板",
+        "'已卸力✓'要等 busStatus 扭矩确认关才显示,不是按过就算(:8) → 对应 UNVERIFIED≠PASS/COLLECTED≠PASS",
+        "servo-session.json 交接:Studio退出不卸力,写串口/开始时间/谁开的;重启见标记且robotd不在则只读接管不改扭矩;会话期间robotd被手动起来记错误关总线(:10-15) → 对应本项目总线占用/门控现状/回滚路径",
+        "日志:命令记'发出→回执·耗时',出错写卡在哪一步+原文+建议+现场;密码令牌打码;1分钟去重(:266-276) → 对应本项目证据链固化/口令不进日志",
+        "诊断包=日志+当时状态+robotd原始回包+版本+系统日志(:274)",
+        "假robotd回放真机录的fixture,电脑不接鸭子也能跑测试(:38-40,60-68) → 对应本项目离线门禁/负对照必红",
+        "上手清单三按钮(去做/已完成/跳过)绑指纹(零位/IMU方向等),指纹变就作废;原来锁着的情况可点但要两次确认,第二下写后果(:183-193) → ★与'零位未重校+物理动作需独立拍板'高度一致",
+        "Page↔Studio WebSocket 握手查 Host/Origin(:233);摄像头只读hello判断服务在线,配置文件/test源不当真摄像头(:77,84);来源'模拟数据'明标(:85)",
+        "页面判断连不上只看消息间隔不看两边钟(鸭子钟可能1970)(:262) → 与本项目'读数与算术矛盾⇒错的是读数/时钟不可信'同源思路",
+        "软件验证不等于实物验收,多处明写(:110,112,114,158,353)"
+      ],
+      "borrow": "本批最值得抄:卸力状态机+回读确认+总线交接标记+诊断包+假后端回放+指纹化确认清单。与本项目铁律几乎逐条同构,且同为 Zero 3W 硬件"
+    },
+    {
+      "id": "microduck-maker / tools/calibrator 逐关节零位标定",
+      "local_path": ".upstream/microduck-maker-main/tools/calibrator/",
+      "license": "原创 MIT(microduck-maker 仓库根);但 static/source 引用 kissqy 固定提交代码/模型是个人非商业许可,不能因 MIT 改商用",
+      "source_url": "https://github.com/lxm/microduck-maker",
+      "evidence": "README.md:1-24,26-55,69-80,108-110",
+      "findings": [
+        "单颗摆正→稳定采样→保存这一颗零位;保存不会自动使能(:3,16)",
+        "关节3D参考:机械零位/HOME/当前±10°独立参考(:15) → 对应头颈重校可视化核对",
+        "原始寄存器备份+逐步日志+JSON导出(:21);记录不提交公共仓库(:96)",
+        "回HOME不改写EEPROM(:20);'--eeprom-only仍改写EEPROM,不表示只读'(:78) → 与本项目 reg55不保存/写reg31前unlock 的措辞严谨度同级",
+        "网页断力按钮不是硬件急停(:80) → 与本项目 deadman/E-Stop 边界同款",
+        "★明确兼容条件:不是任意MicroDuck固件都能直接用,不同舵机型号/编号/模式不能套用(:49-55) → 对应本项目'上游有≠板上有/同源性'铁律"
+      ],
+      "borrow": "逐关节采样+不自动使能+EEPROM/配置分离+网页断力≠硬件急停的措辞;硬件版本边界的诚实写法"
+    },
+    {
+      "id": "Robot-Project-Pixel-DIY-Humanoid / servo_gui",
+      "local_path": ".upstream/Robot-Project-Pixel-DIY-Humanoid-main/src/servo_gui/",
+      "license": "MIT (Copyright 2026 Justin Riekehof)",
+      "evidence": "README.md:1-12,40-69,70-96,98-122,124-171,173-180",
+      "findings": [
+        "★跌倒后起身:front(面朝下)/back(仰躺)各配一个普通 demo;按重力判姿态(upright/tilted/FALLEN + 侧别);▶ get up now 播对应案例(:142-164) → 直接对应用户'不能自动爬起来吗/部署起身policy'需求,且不是RL而是显式demo,可作为对照思路",
+        "阈值明示 fallen_deg 60/upright_deg 35/hold_s 1.5/still_dps 30(:170) → 工程初值需现场标定,不可照搬",
+        "auto get-up opt-in:仅无运行中的demo且静止hold_s后触发,最多max_attempts次/每次跌倒;demo中跌倒不触发;STOP取消(:166-169) → 门控/次数上限/可取消,可借鉴判定结构",
+        "转身/角落 seam 安全 ±176.5°;每次run结束扭矩释放,Stop切全部扭矩(E-stop)(:173-180)",
+        "MediaPipe 姿态遥操作:默认只动3D模型不动硬件;开teleop才动,后端限幅+90°/s slew+max_speed;丢失人/连接保持最后姿态,10s无输入会话结束(:98-116) → 与本项目松手即停/deadman 500ms 同思路但10s不同,不可混用",
+        "teach-in demo 演示'⟲ robot'用机器人当前物理姿态覆盖步骤;播放前逐目标钳到限位(:124-140)"
+      ],
+      "borrow": "起身 front/back 显式demo+重力姿态判定+opt-in次数上限门控(注意阈值是工程初值非定值);力矩释放/E-stop 表述"
+    }
+  ],
+  "top5_borrow": [
+    "Studio 卸力状态机 ready→pending→confirmed + 只认回执后回读 + 别人上力不补发（accepted≠物理动作）",
+    "Studio servo-session.json 总线交接标记 + 重启只读接管 + 假robotd回放 fixture + 诊断包",
+    "Studio 上手清单指纹绑定 + 两步确认第二下写后果（物理动作独立拍板）",
+    "Training Studio 队列入队即冻结参数与标定（配置冻结/历史证据不回写）",
+    "servo_gui 跌倒 front/back 显式起身 demo + 重力姿态判定 + opt-in 次数上限（起身policy对照）"
+  ],
+  "boundaries": [
+    "纯本地源码/README/LICENSE 阅读；未编译未运行未接板；借的是设计范式与已核实现，非可运行整栈",
+    "许可证不可忽略：kissqy 机器人中控与训练中控均为作者自有授权(非标准OSI),只借思想不拷代码；studio 双许可+上游3D模型CC BY-NC-SA；maker 引用kissqy个人非商业代码不可商用；servo_gui MIT",
+    "servo_gui 是 STS3215/3250,setup 12V+跳线B;阈值60/35度/1.5s/30dps 是别人机型的工程初值,本项目必须现场标定,禁止照搬",
+    "Studio 的 MediaPipe 10s 无输入结束与本项目 deadman 500ms 不同口径,不可混用",
+    "起身 demo 是非RL显式动作,与本项目正在做的起身policy不是同一实现,仅作门控/姿态判定结构参考",
+    "本轮不改代码不新接板;ship_verdict=NOT_SHIPPABLE 不变"
+  ]
+}

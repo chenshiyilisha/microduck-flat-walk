@@ -1,0 +1,130 @@
+{
+  "verdict": "ECHORW_BORROW_OK",
+  "ok": true,
+  "paradigm_count": 7,
+  "checks": [
+    {
+      "name": "S_repo_url",
+      "status": "PASS",
+      "detail": "https://github.com/WayneJin0918/Echo-RoboWorld"
+    },
+    {
+      "name": "S_local_mirror",
+      "status": "PASS",
+      "detail": ".upstream/Echo-RoboWorld"
+    },
+    {
+      "name": "S_arxiv",
+      "status": "PASS",
+      "detail": "arXiv:2612.18985"
+    },
+    {
+      "name": "L_license_pending",
+      "status": "PASS",
+      "detail": "spdx=NOASSERTION"
+    },
+    {
+      "name": "L_no_code_copy",
+      "status": "PASS",
+      "detail": "只借思想/判据范式，零代码拷贝"
+    },
+    {
+      "name": "L_all_paradigms_no_copy",
+      "status": "PASS",
+      "detail": "n=7"
+    },
+    {
+      "name": "P_count7",
+      "status": "PASS",
+      "detail": "count=7"
+    },
+    {
+      "name": "P_ids",
+      "status": "PASS",
+      "detail": "ids=['E1_default_deny_audit_gate', 'E2_reject_nonfinite_json', 'E3_versioned_contract_sha_readonly', 'E4_fixed_probe_offline_replay', 'E5_frame_aligned_calibration_only', 'E6_rng_contract_boundary_in_name', 'E7_report_index_separation']"
+    },
+    {
+      "name": "P_all_have_anchor",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N_count4",
+      "status": "PASS",
+      "detail": "n=4"
+    },
+    {
+      "name": "N_no_code_copy",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N_no_pcgui",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N_no_gate_change",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E1_novelty",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E1_register_only",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H_scope",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H_ship_not_shippable",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "A_E1_default_deny_audit_gate",
+      "status": "PASS",
+      "detail": "src/echo_rw/wam_hpack.py::production_approved"
+    },
+    {
+      "name": "A_E2_reject_nonfinite_json",
+      "status": "PASS",
+      "detail": "src/echo_rw/wam_postgen.py::reject_json_constant"
+    },
+    {
+      "name": "A_E3_versioned_contract_sha_readonly",
+      "status": "PASS",
+      "detail": "src/echo_rw/h3_posttrain_contracts.py::RNG_CONTRACT"
+    },
+    {
+      "name": "A_E4_fixed_probe_offline_replay",
+      "status": "PASS",
+      "detail": "src/echo_rw/probes.py::same 6 clips"
+    },
+    {
+      "name": "A_E5_frame_aligned_calibration_only",
+      "status": "PASS",
+      "detail": "docs/INPUTS.md::Uncalibrated"
+    },
+    {
+      "name": "A_E6_rng_contract_boundary_in_name",
+      "status": "PASS",
+      "detail": "src/echo_rw/h3_posttrain_contracts.py::not_exact_resume"
+    },
+    {
+      "name": "A_E7_report_index_separation",
+      "status": "PASS",
+      "detail": "src/echo_rw/wam_hpack.py::not published"
+    }
+  ],
+  "checks_pass": 24,
+  "fails": [],
+  "ship_verdict": "NOT_SHIPPABLE"
+}

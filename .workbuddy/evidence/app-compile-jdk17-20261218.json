@@ -1,0 +1,36 @@
+{
+  "id": "app-compile-jdk17-20261218",
+  "date": "2026-12-18",
+  "verdict": "APP_COMPILE_JDK17_PASS",
+  "method": "一手真编译：先用 javac/java -version 与 release 文件验证 JDK 路径，再用 JAVA_HOME 指向该 JDK 跑 Gradle compileDebugKotlin（不改 gradle.properties）。",
+  "jdk": {
+    "path": "E:\\软件工具\\OpenJdk17",
+    "javac_version": "javac 17",
+    "java_version": "openjdk version \"17\" 2021-09-14 (build 17+35-2724)",
+    "release_java_version": "17",
+    "release_implementor": "Oracle Corporation",
+    "has_javac": true,
+    "verified_by": "PowerShell: Test-Path javac.exe/java.exe/release + & javac -version + & java -version + Select-String release"
+  },
+  "build": {
+    "project": "microduck-android-app",
+    "command": "$env:JAVA_HOME='E:\\软件工具\\OpenJdk17'; .\\gradlew.bat :app:compileDebugKotlin --no-daemon --console=plain",
+    "gradle_version": "8.11.1",
+    "result": "BUILD SUCCESSFUL in 45s",
+    "exit_code": 0,
+    "tasks": "18 actionable: 1 executed (:app:compileDebugKotlin), 17 up-to-date",
+    "compiled_target": "已提交 commit 67a7f6e 的 5 个 App 源码文件（板IP纠错3 + 借鉴落地文案2）均在本次编译覆盖内",
+    "warnings": [
+      "Gradle 8.11.1 deprecated：Kotlin 2.5.0 起最低支持 8.14.4（既有版本兼容提示，非错误）",
+      "DriveActivity.kt:175:61 'static field VIBRATOR_SERVICE: String' is deprecated in Java（既有 API 兼容回调，非错误）"
+    ],
+    "shell": "PowerShell（避开 Git Bash environment too large）"
+  },
+  "cache_fix": {
+    "root_cause": "~/.gradle/caches/8.11.1 整树 metadata.bin 大面积缺失（kotlin-dsl + transforms 数十处），离线/在线均无法自愈",
+    "action": "mv 备份到 ~/.gradle/caches/8.11.1.bak-20261218-<unix_ts>，让 Gradle 用未损坏的 modules-2 依赖缓存重新生成 8.11.1 元数据（可逆，未直接删用户目录）",
+    "outcome": "越过 metadata.bin 阶段，缓存重建完成，编译成功"
+  },
+  "scope": "只做本地编译验证；未连板、未跑真机 App、未装/改系统 JDK（JDK 由用户提供路径，仅用 JAVA_HOME 指向）、未改 gradle.properties。",
+  "boundary": "编译 PASS ≠ 真机行为验证。accepted≠物理动作、起身物理门控、零位 0° 人眼核对、视频 loopback-only 固件状态仍 UNVERIFIED；ship_verdict=NOT_SHIPPABLE 不变。"
+}
