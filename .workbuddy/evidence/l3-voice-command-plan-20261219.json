@@ -1,0 +1,86 @@
+{
+ "boundary": "ALLOWED_PLAN is a plan, not a dispatch. This tool never sends intent.",
+ "context": {
+  "confirmed": false,
+  "playing": false,
+  "sit_state": "UNKNOWN"
+ },
+ "gate": {
+  "all_joints_fresh": true,
+  "healthy": true,
+  "homed": false,
+  "policy_enabled": false,
+  "present": [
+   "do",
+   "enable",
+   "head",
+   "init",
+   "look",
+   "mouth",
+   "move",
+   "pose",
+   "relax",
+   "setMode",
+   "skills",
+   "sound",
+   "stop"
+  ],
+  "safe_to_actuate": false,
+  "torque_enabled": false
+ },
+ "layers": {
+  "L1_recognition": "upstream KWS (sherpa KeywordSpotter + acoustic decision gate), NOT re-implemented",
+  "L2_mapping": "keyword -> intent (sit/rise share robot.do{sit_toggle})",
+  "L3_safety": "method surface + safe_to_actuate + risk + confirm/toggle/playback gates"
+ },
+ "mode": "DRY_RUN_NO_BOARD_WRITE",
+ "plan": [
+  {
+   "mapped_cmd": null,
+   "raw": "小鸭小鸭",
+   "reason": "wakeword_not_an_action",
+   "verdict": "UNRECOGNIZED"
+  },
+  {
+   "blockers": [
+    "torque_off",
+    "not_homed",
+    "policy_off"
+   ],
+   "mapped_cmd": "走",
+   "method": "robot.move",
+   "raw": "走",
+   "reason": "safety_gate_closed",
+   "risk": "motion",
+   "verdict": "BLOCKED"
+  },
+  {
+   "blockers": [
+    "torque_off",
+    "not_homed",
+    "policy_off"
+   ],
+   "mapped_cmd": "坐下",
+   "method": "robot.do",
+   "raw": "坐下",
+   "reason": "safety_gate_closed",
+   "risk": "motion",
+   "verdict": "BLOCKED"
+  },
+  {
+   "mapped_cmd": "叫一声",
+   "method": "robot.sound",
+   "params": {
+    "tag": "greet"
+   },
+   "raw": "叫一声",
+   "reason": "harmless_intent_dryrun",
+   "risk": "harmless",
+   "verdict": "PLAN_ONLY"
+  }
+ ],
+ "provenance": "L3_VOICE_COMMAND_GATE",
+ "surface_asof": "2026-12-05",
+ "surface_sha256": "8cc8ff66ceb5a360abf0a6d84c3b55228d6baca008795b7951f0105b03c17067",
+ "verdict": "L3_PLAN_SAFE"
+}

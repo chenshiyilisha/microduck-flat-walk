@@ -342,6 +342,9 @@ def selftest() -> int:
     add("mcp_tr_evidence_whitelisted",
         ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json"
         in allowed_evidence(load_registry()))
+    # 2026-12-19：L3 语音控制动作（并入 kws-decision-gate）
+    add("mcp_find_l3_voice", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 57,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "L3 语音控制 喊坐下起来走"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})
