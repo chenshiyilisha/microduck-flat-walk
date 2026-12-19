@@ -1,0 +1,8 @@
+# 真机采集产物与拟合结果不进 git（人现场生成）
+deploy_logs/
+*_processed/
+fit_*.json
+hd1910_deploy_m5.json
+t5_kd*.csv
+*.db
+study.db/

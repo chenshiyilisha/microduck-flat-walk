@@ -4046,7 +4046,18 @@
         "接下来做什么训练",
         "哪些能训没训",
         "训练排期",
-        "P0到P6d"
+        "P0到P6d",
+        "P6仿真排期",
+        "等P0",
+        "sim_queue",
+        "排进仿真阶段",
+        "BAM辨识",
+        "自有辨识",
+        "HD1910辨识",
+        "部署域扫频",
+        "台架辨识",
+        "T5 D项",
+        "d_scale"
       ],
       "access": "offline",
       "dir": "microduck-software/tools/training_ready",
@@ -4055,10 +4066,14 @@
       "selftest": "DRY_RUN=1（只读总检）",
       "common": {
         "训练计划": "$ROOT/docs/active/microduck-训练计划-不计时间成本-2026-12-19.md",
-        "六层总索引": "$ROOT/docs/active/microduck-训练就绪六层固化总索引-2026-12-19.md"
+        "六层总索引": "$ROOT/docs/active/microduck-训练就绪六层固化总索引-2026-12-19.md",
+        "仿真排期状态": "$ROOT/microduck-software/tools/training_ready/sim_queue.json",
+        "BAM辨识现状与台架SOP": "$ROOT/docs/active/microduck-HD1910自有BAM辨识现状与部署域台架SOP-2026-12-19.md",
+        "BAM辨识check": "$ROOT/microduck-software/tools/bam_identify/hd1910_bam_id.py",
+        "T5阶跃": "$ROOT/microduck-software/tools/bam_identify/t5_d_step.py"
       },
       "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
-      "note": "2026-12-19 训练计划：P0 对称试点在跑；P4a VelStand/P4b JoySmoothPD kp8；P5a-d roulade/ball_kick/spin/swizzle；P6a dance10/P6b running/P6c long_jump/P6d happy-hop。P1 评测、P2/P3 物理门、P5e XL330 台架不是 GPU 训练。ship_verdict=NOT_SHIPPABLE。"
+      "note": "2026-12-19 训练计划：P0 对称试点在跑；P4a VelStand/P4b JoySmoothPD kp8；P5a-d roulade/ball_kick/spin/swizzle；P6a dance10/P6b running/P6c long_jump/P6d happy-hop。P1 评测、P2/P3 物理门、P5e XL330 台架不是 GPU 训练。ship_verdict=NOT_SHIPPABLE。 2026-12-19 14:30 用户拍板：P6c→P6a→P6b 排进仿真阶段但等 P0 5seed 门控出 verdict_5seed.json 且 GPU 空闲再开训；现 phase=QUEUED_WAITING_P0（缺 aug_s101/ctl_s7/ctl_s101 三项 eval）。排期卡=tools/training_ready/sim_queue.json，只登记不启训。 2026-12-19 订正：HD-1910 自有 BAM 辨识早已于 2026-09-10 完成(m5/5V/72组/MAE 0.0206rad，参数 tools/bam_params/hd1910/m5.json)；此前'至今未辨识'是把社区 hd1910m 仓 fit:null 误当本鸭。真正缺口三项：①部署域 6.5-8.2V 未验证(kt/R/error_gain 不随电压变，只验摩擦六项+饱和，不重测) ②原始72条log已不在仓库 ③T5 D项 kd=16/40/100 阶跃(d_scale=4.0 仍 assumption)。准备态脚本 tools/bam_identify/ 默认 dry-run 零写板；SOP 见 docs/active/microduck-HD1910自有BAM辨识现状与部署域台架SOP-2026-12-19.md。"
     },
     {
       "id": "training-ready-preflight",
