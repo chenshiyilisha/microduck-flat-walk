@@ -76,12 +76,37 @@ target/release/md-kws-worker --model model --keywords keywords.txt --wav test_si
 ssh radxa@192.168.50.216 'sudo mkdir -p /opt/robot/kws /etc/robot/kws && sudo chown -R radxa:radxa /opt/robot/kws'
 scp target/aarch64-unknown-linux-gnu/release/md-kws-worker radxa@192.168.50.216:/opt/robot/kws/md-kws-worker
 scp <repo>/.workbuddy/evidence/l3-command-keywords-20261219.txt radxa@192.168.50.216:/opt/robot/kws/keywords-l3.txt
-scp <repo>/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py radxa@192.168.50.216:/opt/robot/kws/kwsd_consumer.py
+
+# 5.1b 【ROOT 坑修复·必做】消费者的 load_components() 用 spec_from_file_location 按
+#   ROOT=parents[3] 加载 bridge/gate/contract/wake + surface json。若只拷消费者脚本到
+#   /opt/robot/kws/，parents[3]=/opt → 四个组件全找不到 → 板上必 FileNotFoundError。
+#   修复：在板上建镜像仓库根 /opt/robot/kws/l3repo，按仓库相对路径原样部署五个依赖，
+#   使每个文件的 parents[3] 自动等于镜像根（与开发时 <repo> 层级一致），零改已验证代码。
+MIRROR=/opt/robot/kws/l3repo
+ssh radxa@192.168.50.216 "sudo mkdir -p $MIRROR/.workbuddy/scripts/microduck-rpc-capability $MIRROR/.workbuddy/scripts/microduck-stable-motion $MIRROR/.workbuddy/evidence/rpc-capability-20261204 $MIRROR/.workbuddy/evidence/l3-flash-draft-20261219 && sudo chown -R radxa:radxa $MIRROR"
+# 消费者（其 parents[3] 必须 = MIRROR：所在目录是 MIRROR/.workbuddy/evidence/l3-flash-draft-20261219/）
+scp <repo>/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py radxa@192.168.50.216:$MIRROR/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py
+# bridge 依赖链（bridge→gate+wake+surface；contract→bridge；全部按原相对路径）
+scp <repo>/.workbuddy/scripts/microduck-rpc-capability/md_voice_bridge.py radxa@192.168.50.216:$MIRROR/.workbuddy/scripts/microduck-rpc-capability/
+scp <repo>/.workbuddy/scripts/microduck-rpc-capability/md_voice_command_gate.py radxa@192.168.50.216:$MIRROR/.workbuddy/scripts/microduck-rpc-capability/
+scp <repo>/.workbuddy/scripts/microduck-rpc-capability/md_kws_transport_contract.py radxa@192.168.50.216:$MIRROR/.workbuddy/scripts/microduck-rpc-capability/
+scp <repo>/.workbuddy/scripts/microduck-stable-motion/md_kws_wake_bridge_judge.py radxa@192.168.50.216:$MIRROR/.workbuddy/scripts/microduck-stable-motion/
+scp <repo>/.workbuddy/evidence/rpc-capability-20261204/ai-intent-surface.json radxa@192.168.50.216:$MIRROR/.workbuddy/evidence/rpc-capability-20261204/
+# 校验：板上按依赖清单逐个确认存在（缺任一即停，不启动服务）
+ssh radxa@192.168.50.216 "for f in \
+  $MIRROR/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py \
+  $MIRROR/.workbuddy/scripts/microduck-rpc-capability/md_voice_bridge.py \
+  $MIRROR/.workbuddy/scripts/microduck-rpc-capability/md_voice_command_gate.py \
+  $MIRROR/.workbuddy/scripts/microduck-rpc-capability/md_kws_transport_contract.py \
+  $MIRROR/.workbuddy/scripts/microduck-stable-motion/md_kws_wake_bridge_judge.py \
+  $MIRROR/.workbuddy/evidence/rpc-capability-20261204/ai-intent-surface.json ; do \
+  test -r \"\$f\" || { echo MISSING \$f; exit 9; }; done; echo ALL_DEPS_PRESENT"
 
 # 5.2 建 kwsd 用户/组（非特权 intent-client 范式，同 autod.service:27-32）
 ssh radxa@192.168.50.216 'echo "u kwsd - - - - - /usr/sbin/nologin" | sudo tee /etc/sysusers.d/kwsd.conf && sudo systemd-sysusers /etc/sysusers.d/kwsd.conf && sudo usermod -aG robot kwsd'
 
 # 5.3 装 unit（kwsd 先、worker 后；先不 enable，手动起验证）
+#   kwsd.service 的 ExecStart 已指向镜像根下的消费者（见 §5.1b ROOT 坑修复）。
 sudo cp kwsd.service /etc/systemd/system/kwsd.service
 sudo cp kws-worker.service /etc/systemd/system/kws-worker.service
 sudo systemctl daemon-reload
@@ -122,7 +147,8 @@ sudo systemctl disable kws-worker.service kwsd.service
 
 # 7.2 恢复原 worker（或整目录回滚）
 sudo tar xzf /home/radxa/l3-kws-preflash-<时间戳>.tar.gz -C /opt/robot
-# 或彻底删除本次新增：sudo rm -rf /opt/robot/kws/keywords-l3.txt /opt/robot/kws/kwsd_consumer.py
+# 或彻底删除本次新增：worker/词表 + 整个镜像仓库根（含五个依赖）+ 两个 unit
+sudo rm -rf /opt/robot/kws/md-kws-worker /opt/robot/kws/keywords-l3.txt /opt/robot/kws/l3repo
 sudo rm -f /etc/systemd/system/kwsd.service /etc/systemd/system/kws-worker.service
 sudo systemctl daemon-reload
 

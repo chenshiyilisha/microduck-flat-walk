@@ -1,4 +1,7 @@
-//! 【L3 落板源码草案 · FLASH_REQUIRED · 未在板上运行/未交叉编译验证】
+//! 【L3 落板源码草案 · FLASH_REQUIRED · 已交叉编译通过/仍未上板运行】
+//! 编译验证 2026-12-19：WSL aarch64 产物 sha 9f32b60d…（BUILD_OK），x64 wav 零回归冒烟
+//!   SMOKE_NONE_OK/NO_FALSE_WAKE；证据 .workbuddy/evidence/l3-worker-compile-verify-20261219.json。
+//!   编译通过≠可出货：真板运行/真人命中/词表阈值/peer_cred/socket 落板/真发 intent 仍 UNVERIFIED。
 //! MicroDuck KWS worker — 在已上板版本(kws-worker-src/src/main.rs, sha e425cae2…)基础上，
 //! 只做一件事：给事件输出加一条**单向 AF_UNIX client 通道**（--socket）。
 //!

@@ -143,6 +143,28 @@ def audit_runbook(src):
     }
 
 
+# 板上消费者按 parents[3]=ROOT 加载的依赖清单（ROOT 坑：漏任一即 FileNotFoundError）。
+# 每个条目 = (判据键, 必须出现的 runbook 路径片段)
+L3_DEPLOY_DEPS = [
+    ("consumer", "l3-flash-draft-20261219/kwsd_consumer.py"),
+    ("bridge", "microduck-rpc-capability/md_voice_bridge.py"),
+    ("gate", "microduck-rpc-capability/md_voice_command_gate.py"),
+    ("contract", "microduck-rpc-capability/md_kws_transport_contract.py"),
+    ("wake", "microduck-stable-motion/md_kws_wake_bridge_judge.py"),
+    ("surface", "rpc-capability-20261204/ai-intent-surface.json"),
+]
+
+
+def audit_deploy_manifest(src):
+    """runbook 必须把消费者全部 parents[3] 依赖按镜像根相对路径部署，并在板上校验存在。
+    这是 2026-12-19 实测发现：只拷消费者会板上 FileNotFoundError 的真实坑。"""
+    out = {"mirror_root": "/opt/robot/kws/l3repo" in src,
+           "dep_check": "ALL_DEPS_PRESENT" in src}
+    for key, frag in L3_DEPLOY_DEPS:
+        out["dep_" + key] = frag in src
+    return out
+
+
 def _run_consumer_selftest():
     """真跑消费者草案自检（不 bind socket、不连板），验证草案逻辑自洽。"""
     import importlib.util
@@ -166,8 +188,9 @@ def build_report():
     cs = audit_service(read("consumer_svc"), is_worker=False)
     ws = audit_service(read("worker_svc"), is_worker=True)
     rb = audit_runbook(read("runbook"))
+    dm = audit_deploy_manifest(read("runbook"))
     groups = {"worker_rs": w, "consumer_py": c, "kwsd.service": cs,
-              "kws-worker.service": ws, "runbook": rb}
+              "kws-worker.service": ws, "runbook": rb, "deploy_manifest": dm}
     total = sum(len(v) for v in groups.values())
     passed = sum(sum(1 for x in v.values() if x) for v in groups.values())
     failed = [f"{g}.{k}" for g, v in groups.items() for k, x in v.items() if not x]
@@ -213,6 +236,14 @@ def selftest():
     check("consumer_good", all(audit_consumer_py(good_c).values()))
     check("service_good", all(audit_service(good_s, is_worker=False).values()))
     check("runbook_good", all(audit_runbook(good_r).values()))
+    check("deploy_manifest_good", all(audit_deploy_manifest(good_r).values()))
+
+    # 负对照：部署清单漏 bridge → 必须红（ROOT 坑回归测试）
+    check("neg_deploy_missing_bridge", audit_deploy_manifest(
+        good_r.replace("microduck-rpc-capability/md_voice_bridge.py", "microduck-rpc-capability/REMOVED.py"))["dep_bridge"] is False)
+    # 负对照：删除镜像根 → 必须红
+    check("neg_deploy_no_mirror", audit_deploy_manifest(
+        good_r.replace("/opt/robot/kws/l3repo", "/opt/robot/kws/flat"))["mirror_root"] is False)
 
     # 负对照：worker 改成会收命令 → 必须红
     check("neg_worker_recv", audit_worker_rs(good_w + "\nlet _ = s.recv(&mut buf);\n")["one_way_no_recv"] is False)

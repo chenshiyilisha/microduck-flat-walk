@@ -394,3 +394,19 @@ CLI 121→122、MCP 67→68、find「L3中间层 语音bridge」命中。
 - `kws-decision-gate` 条目 +3 触发词 +2 common 路径，CLI 124→125、MCP 70→71，**不新增工具、148 计数不变**。
 
 **边界不变**：真人命中 / 词表阈值 / socket 落板 / peer_cred 实测仍 `UNVERIFIED`；落板四项（worker client 化 / 消费者 listener / bridge 适配 / seq 遥测）与"真发 intent 开关"全标 `FLASH_REQUIRED` 待拍板，物理动作（站立/HOME/0x0B/上力）独立拍板；零板写、零 intent、零音频、零刷机；`ship_verdict=NOT_SHIPPABLE`。
+
+## 12. 编译验证 + ROOT 坑修复（2026-12-19 晚，离线）
+
+### 12.1 worker 草案交叉编译验证（UNVERIFIED → 编译通过）
+
+- WSL `MicroDuckUbuntu` 内独立目录（`~/l3-worker-build-20261219`）编译，**零板写/零刷机**。第一次因 `bash -lc` PATH 缺 `/root/.cargo/bin` 失败（rc=127），且复制来的旧产物（Dec 13，sha `e1f1d0bf…`）差点被误判为成功——已删旧产物强制真编译，这是坑。
+- 草案源码最终 sha `274e8b87…`（注释补编译事实后重编）。**aarch64**：产物 sha `845c3bf7…`，ELF aarch64 executable，`COMPILE_RC=0`。**x64 wav 冒烟**：静音 → `{"event":"KWS_NONE",...,"seq":0}`（SMOKE_NONE_OK/NO_FALSE_WAKE），噪声不崩，`--wav` 走 stdout 零回归。证据 `.workbuddy/evidence/l3-worker-compile-verify-20261219.json`。
+- 关键教训：注释改动也让 release 二进制 sha 从 `9f32b60d` 变 `845c3bf7`（嵌入元数据），**sha 必须按实际文件重算**，证据与源码同步。
+- 编译通过 ≠ 可出货：真板运行 / 真人命中 / 词表阈值 / peer_cred / socket 落板 / 真发 intent 仍 `UNVERIFIED`。
+
+### 12.2 ROOT 坑修复（板上运行必失败的真实缺陷）
+
+- 一手发现：消费者与 bridge/contract/wake 全用 `ROOT = Path(__file__).resolve().parents[3]` 加载依赖（bridge→gate+wake+surface，contract→bridge），原 runbook §5.1 只拷 worker+词表+消费者 → 板上 `parents[3]=/opt` → 四个组件 + surface json 全找不到 → 必 `FileNotFoundError`。
+- 修复（**改 runbook 不改已验证代码**）：板上建镜像仓库根 `/opt/robot/kws/l3repo`，按仓库相对路径原样部署五个依赖，使每个文件 `parents[3]` 自动 = 镜像根；`kwsd.service` ExecStart 同步指向镜像根下消费者；§5.1b 加 `ALL_DEPS_PRESENT` 逐文件校验；§7 回滚删 `l3repo` 整目录。
+- 判据 `md_l3_flash_draft_judge.py` 加 `audit_deploy_manifest`（6 依赖 + 镜像根 + 校验），自检 11→14（新增 2 条负对照：漏 bridge / 无镜像根必红），真判 47→55/55。
+- 仍零板写、零 intent、零刷机；`ship_verdict=NOT_SHIPPABLE`。

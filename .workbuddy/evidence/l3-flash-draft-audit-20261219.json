@@ -1,7 +1,7 @@
 {
- "asof": "2026-12-19T13:49:38Z",
- "checks_passed": 47,
- "checks_total": 47,
+ "asof": "2026-12-19T13:57:57Z",
+ "checks_passed": 55,
+ "checks_total": 55,
  "consumer_selftest": {
   "line": "SELFTEST 13/13 ALL_PASS",
   "rc": 0
@@ -18,6 +18,16 @@
    "reuses_bridge": true,
    "reuses_contract": true,
    "seq_diag": true
+  },
+  "deploy_manifest": {
+   "dep_bridge": true,
+   "dep_check": true,
+   "dep_consumer": true,
+   "dep_contract": true,
+   "dep_gate": true,
+   "dep_surface": true,
+   "dep_wake": true,
+   "mirror_root": true
   },
   "kws-worker.service": {
    "after_robotd_or_kwsd": true,

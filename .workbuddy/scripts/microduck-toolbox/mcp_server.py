@@ -357,6 +357,9 @@ def selftest() -> int:
     # 2026-12-19：L3 落板代码草案
     add("mcp_find_l3_flash_draft", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 61,
         "params": {"name": "toolbox_find", "arguments": {"kw": "落板代码草案 kwsd消费者 逐命令runbook"}}})["result"]["content"][0]["text"])
+    # 2026-12-19：L3 编译验证 + ROOT 坑修复
+    add("mcp_find_l3_compile", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 62,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "编译验证 ROOT坑"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

@@ -1,0 +1,36 @@
+{
+ "aarch64": {
+  "artifact_sha256": "845c3bf70d40895099b3f6fbf66a44cba8bd67063df3ea97d281d2603be41965",
+  "build_time": "2026-12-19 21:58",
+  "compile_rc": 0,
+  "elftype": "ELF 64-bit LSB pie executable, ARM aarch64, dynamically linked, stripped",
+  "old_artifact_note": "Dec 13 预编译旧二进制，已删除强制真编译；新sha不同证明真编译",
+  "old_artifact_sha256": "e1f1d0bfff66388b3bdde059360bdb883a4b27dcb81a9d57829143da6a38b88f",
+  "recompile_note": "注释补充编译验证事实后重编，draft sha 274e8b87→产物 845c3bf7；注释改动也影响release二进制sha(嵌入元数据)，按实际文件记录",
+  "size_bytes": 28466696
+ },
+ "asof": "2026-12-19T13:58:25Z",
+ "draft_src_sha256": "274e8b870cd59d23627ad5d440f382f285a0f388b3a0be25d9584afa603bde0d",
+ "mode": "OFFLINE_WSL_CROSS_COMPILE_NO_BOARD_IO",
+ "note": "WSL MicroDuckUbuntu 内独立目录编译，零板写/零intent/零刷机；编译通过≠可出货",
+ "ship_verdict": "NOT_SHIPPABLE",
+ "still_unverified": [
+  "真板运行",
+  "真人喊话命中",
+  "词表阈值",
+  "peer_cred",
+  "socket落板",
+  "真发intent"
+ ],
+ "tool": "l3_worker_compile_verify",
+ "upgrade": "worker_client_main.rs: UNVERIFIED -> aarch64+x64 compiled + wav smoke PASS",
+ "verdict": "L3_WORKER_COMPILE_VERIFY_PASS",
+ "x64_smoke": {
+  "artifact_sha256": "50c9b7e15f7c78eec60263c00e96d67425a3697d2dc688c6cb323dbcad43c3ff",
+  "compile_rc": 0,
+  "noise_wav_no_crash": true,
+  "silence_no_false_wake": true,
+  "silence_wav_stdout": "{\"event\":\"KWS_NONE\",\"tag\":\"test_silence.wav\",\"seq\":0}",
+  "wav_stdout_zero_regression": true
+ }
+}
