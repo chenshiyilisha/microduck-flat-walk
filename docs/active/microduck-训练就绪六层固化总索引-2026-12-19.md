@@ -30,7 +30,7 @@
 |---|---|---|
 | 脚本 | 脚本本体不重写，按真实入口注册 14 条（含 dry-run/冒烟/正式/评测命令） | `bash -n` 全绿；四条 P6 `DRY_RUN=1` 全通 |
 | 台账 | `tool-registry.json` 新增顶层 `training_ready_tools`(14) / `training_ready_note` / `layers.training_ready`；`asof` 12-19 | `tools=148`、`reference_tools=8`、门禁 `criteria=4456` 不变 |
-| CLI | `md_toolbox.py` 默认检索训练池并打 `[training-ready/非门禁]`；`find_entry` 增查；`selftest` +14 条含隐藏负对照 | **111/111 PASS** |
+| CLI | `md_toolbox.py` 默认检索训练池并打 `[training-ready/非门禁]`；`find_entry` 增查；`selftest` +14 条含隐藏负对照 | **119/119 PASS**（含 5 条文档路径可执行性回归） |
 | MCP | `mcp_server.py` `toolbox_find/describe` 同步；`allowed_evidence` 纳入新池；**不新增 server、不改 mcp.json** | **66/66 PASS**；写类操作仍不暴露 |
 | Skill | `~/.workbuddy/skills/microduck-toolbox/SKILL.md` 补触发词/六层表/训练就绪速查段 | frontmatter YAML 合法；旧数字已订正 |
 | 知识库 | 本页 + `.workbuddy/memory/2026-12-19.md` | 与训练计划 §6 一致 |
@@ -46,13 +46,14 @@
 ## 4. 省 token 速查（AI 照抄）
 
 ```bash
-PY="E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe"
-T=".workbuddy/scripts/microduck-toolbox"
+ROOT="E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15"
+PY="$ROOT/microduck-software/.venv-mjlab/Scripts/python.exe"
+T="$ROOT/.workbuddy/scripts/microduck-toolbox/md_toolbox.py"   # 必须是 .py 文件，不是目录
 
 "$PY" -u "$T" --find "训练计划 不计时间成本" --json   # 14 条训练就绪条目 id
 "$PY" -u "$T" --find "小跳 happy-hop" --json          # P6d 单条命中
 "$PY" -u "$T" --describe training-ready-p6d --brief   # 真实冒烟/正式/评测命令
-"$PY" -u "$T" --selftest                              # 111/111 脱板负对照
+"$PY" -u "$T" --selftest                              # 119/119 脱板负对照
 ```
 
 可直接执行的只读命令（不启训）：

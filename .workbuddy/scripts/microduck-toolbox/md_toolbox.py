@@ -296,6 +296,23 @@ def selftest() -> int:
     add("tr_plant_gate_common_executable", "apply_to_live.py --check --json" in
         (_pg.get("common", {}).get("检查", "")))
 
+    # 2026-12-19 走查回归：Skill 文档里的命令必须可原样复制执行。
+    # 坑1=microduck-toolbox/SKILL.md 用了 $ROOT 却没定义；坑2=把整条命令塞进一个引号；
+    # 坑3=microduck-audit-cli/references/commands.md 相对 CLI 路径没先 cd 到仓库根。
+    _skills = Path.home() / ".workbuddy" / "skills"
+    _tb_doc = _skills / "microduck-toolbox" / "SKILL.md"
+    _ac_doc = _skills / "microduck-audit-cli" / "references" / "commands.md"
+    _ix_doc = HERE.parents[2] / "docs" / "active" / "microduck-训练就绪六层固化总索引-2026-12-19.md"
+    _tb_txt = _tb_doc.read_text(encoding="utf-8") if _tb_doc.exists() else ""
+    _ac_txt = _ac_doc.read_text(encoding="utf-8") if _ac_doc.exists() else ""
+    _ix_txt = _ix_doc.read_text(encoding="utf-8") if _ix_doc.exists() else ""
+    add("skill_quickstart_defines_root", 'ROOT="E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15"' in _tb_txt)
+    add("skill_no_whole_command_quote", '"$PY -u $ROOT/' not in _tb_txt)
+    add("audit_cli_doc_cds_to_root", 'cd "$ROOT" || exit 1' in _ac_txt)
+    add("index_quickstart_points_to_py",
+        'T="$ROOT/.workbuddy/scripts/microduck-toolbox/md_toolbox.py"' in _ix_txt)
+    add("index_quickstart_not_directory", 'T=".workbuddy/scripts/microduck-toolbox"' not in _ix_txt)
+
     # 负对照：改坏台账必须变红
     bad = copy.deepcopy(reg)
     bad["tools"][0]["access"] = "__bogus__"
