@@ -260,6 +260,7 @@ def selftest() -> int:
     add("find_l3_voice_command", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "L3 语音控制 喊坐下起来走")))
     add("find_l3_sit_toggle", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "sit_toggle 坐起 语义错位")))
     add("find_l3_bridge", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "L3中间层 语音bridge KWS_HIT转intent")))
+    add("find_l3_optimal", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "命令词分worker伪需求 多关键词同表 per-keyword冷却 latch吞命令修复")))
 
     # 2026-12-19：training_ready_tools（训练计划/脚本/安装器/证据，不进门禁 tools）
     add("has_training_ready_section", len(reg.get("training_ready_tools", [])) == 14)

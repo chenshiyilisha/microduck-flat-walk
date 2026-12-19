@@ -258,3 +258,43 @@ every other press"**。旧脚本"起来"+`sit_state=UP` 放行并映射 `sit_tog
 CLI 121→122、MCP 67→68、find「L3中间层 语音bridge」命中。
 
 **边界不变**：本轮仍零板写、零 intent、零音频、零刷机；真人命中 `UNVERIFIED`、`ship_verdict=NOT_SHIPPABLE`。
+
+---
+
+## 8 查资料按最优定形态（2026-12-19）——推翻"分 worker"，修 latch 吞命令
+
+用户「查资料，按最优的来」。上一轮 §7 我把"命令词分 worker / 冷却释放"作为待定方向，
+并如实标注了"latch 吞命令"边界。本轮用一手资料把方向定死，并修掉那个边界。
+
+### 8.1 一手查证（推翻两个候选）
+
+| 候选 | 一手证据 | 裁定 |
+|---|---|---|
+| 命令词分 worker | sherpa 官方 KWS 文档（k2-fsa.github.io/sherpa/onnx/kws/index.html，查证 12-19）明确一行一词、可每词带 `:score`/`#threshold`，example 三词同文件；本地 `sherpa-onnx-2.0.4/src/kws.rs:141-174` 有 `create_stream_with_keywords`/`decode_multiple_streams`；worker `main.rs:60-67` 把 keywords_file 直交 KeywordSpotter；dsnoop 多客户端复用 | **伪需求**——单 worker 一张表即可承载唤醒词+命令词不同灵敏度，多进程只是重复 arecord+模型 |
+| 套进 autod 常驻骨架 | autod 是自主大脑 intent client（`autod/src/main.rs:17-18` 订阅 state/tof/map 流，`systemd/autod.service` 非特权限 AF_UNIX），**不消费 KWS** | 只借它的 systemd intent-client 骨架形态，不复用逻辑；本工具是离线逻辑核非真常驻 |
+
+### 8.2 最优形态（定稿）
+
+**单 worker 一张多关键词表 + 命令词专用编排（per-keyword 冷却）**：
+
+1. **词表层**：`md_kws_command_words.py`（11/11）从 g2p.dict 全拼 + tokens.txt 生成 ppinyin 表，
+   以现有两唤醒词为正对照锚（拆分算法须逐字还原 `x iǎo y ā...`），生成
+   `l3-command-keywords-20261219.txt`：唤醒词 2 + 命令词 4（坐下/起来/走/叫一声），
+   每词带独立 `:score #threshold`（工程初值，须现场标定）。原有两唤醒词在表内保证零回归。
+   负对照：g2p.dict 覆盖极广（龘/靐/麤/囧/焱全在表），OOV 用 emoji 🦆 才稳定失败→fail-closed。
+2. **编排层**：`md_voice_bridge.py` 新增 `--policy command`（默认）用 `command_forward_step`
+   ——按 keyword 维度记 `last_forward_s`，同词 cooldown 内才节流、**不同词各自走到安全门互不吞**；
+   旧 `--policy latch`（全局 latch）保留做对照。自检 13→19/19，含两条核心负对照：
+   - `cmd_diff_words_no_swallow`：唤醒词+"走"+"坐下"三条全放行（latch 坑已修）；
+   - `latch_still_swallows`：同流在 latch 模式下命令全被 `latched_no_repeat` 吞——负对照证明修复必要。
+   真判对照实证：latch 模式唤醒词后 4 条命令全吞，command 模式 5 词全部到达安全门。
+
+### 8.3 交付与验证
+
+- 新工具：`microduck-software/tools/md_kws_command_words.py`（11/11，词表+证据已落盘）
+- 词表：`.workbuddy/evidence/l3-command-keywords-20261219.txt`（CRLF 对齐现有格式）+ `.json` 证据
+- bridge 升级：默认 command 策略，证据 `l3-voice-bridge-20261219.json` 新增 `config.policy`/`orchestration_note`
+- 固化：并入 `kws-decision-gate`（同主题保 148 计数），CLI 122→123、MCP 68→69
+
+**边界不变**：词表阈值/唤醒命中仍须真人现场标定（`UNVERIFIED`），落板常驻服务与物理门仍需现场拍板；
+本轮零板写、零 intent、零音频、零刷机；`ship_verdict=NOT_SHIPPABLE`。

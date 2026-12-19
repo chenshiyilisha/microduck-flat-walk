@@ -348,6 +348,9 @@ def selftest() -> int:
     # 2026-12-20：L3 中间层语音 bridge
     add("mcp_find_l3_bridge", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 58,
         "params": {"name": "toolbox_find", "arguments": {"kw": "L3中间层 语音bridge KWS_HIT转intent"}}})["result"]["content"][0]["text"])
+    # 2026-12-19：L3 最优形态（多关键词同表/命令词表/per-keyword冷却/latch吞命令修复）
+    add("mcp_find_l3_optimal", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 59,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "命令词分worker伪需求 多关键词同表 per-keyword冷却 latch吞命令修复"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

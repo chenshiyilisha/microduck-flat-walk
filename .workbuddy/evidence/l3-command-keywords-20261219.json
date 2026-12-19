@@ -1,0 +1,59 @@
+{
+ "tool": "md_kws_command_words",
+ "verdict": "L3_COMMAND_WORDS_READY",
+ "asof": "2026-12-19T12:54:24Z",
+ "mode": "OFFLINE_PREPARATION",
+ "keywords_file": ".workbuddy\\evidence\\l3-command-keywords-20261219.txt",
+ "words": [
+  [
+   "小鸭小鸭",
+   "小鸭小鸭",
+   null,
+   null
+  ],
+  [
+   "小智同学",
+   "小智同学",
+   null,
+   null
+  ],
+  [
+   "坐下",
+   "坐下",
+   1.0,
+   0.35
+  ],
+  [
+   "起来",
+   "起来",
+   1.0,
+   0.35
+  ],
+  [
+   "走",
+   "走",
+   1.0,
+   0.4
+  ],
+  [
+   "叫一声",
+   "叫一声",
+   1.0,
+   0.3
+  ]
+ ],
+ "selftest": "11/11",
+ "sources": {
+  "sherpa_kws_doc": "https://k2-fsa.github.io/sherpa/onnx/kws/index.html (查证 2026-12-19, 多关键词同表+行内:score/#threshold)",
+  "sherpa_crate_kws": ".workbuddy/evidence/sherpa-crate-probe/sherpa-onnx-2.0.4/src/kws.rs:141-174 (create_stream_with_keywords/decode_multiple_streams)",
+  "g2p": ".workbuddy\\evidence\\kws-model-20261212\\modelscope-zh-en-3M\\data\\lang_phone\\g2p.dict",
+  "tokens": ".workbuddy\\evidence\\kws-positive-control-20261213\\sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20\\tokens.txt",
+  "anchor": ".workbuddy\\evidence\\kws-worker-src\\keywords.txt"
+ },
+ "honesty": {
+  "thresholds": "score/threshold 为工程保守初值，非一手定值，须按现场 SOP 真人标定",
+  "human_hit": "UNVERIFIED（真人喊话命中未测）",
+  "board_write": "无（本工具只生成离线词表文件，不刷机）",
+  "not_shippable": true
+ }
+}

@@ -17,11 +17,17 @@ KWS worker 只 stdout 吐 `{"event":"KWS_HIT","keyword":"...","tokens":"...","ta
   sit_toggle 反向开关，"起来"+UP / "坐下"+SITTING 必拒（evaluate 已实现）。
 - 确认通道：二次确认 confirmed 由调用方传入；板载 sound/mouth 可做听觉回执（wake-greet 已证）。
 
-已知设计边界（不掩盖）：转发编排复用 wake_bridge 的 latch 语义（为"唤醒词一次性触发"设计，
-命中置 latch、见 KWS_NONE 释放）。命令词连续控制场景里，若唤醒词与命令词共用同一 KWS 事件流，
-唤醒词命中会 latch 住并吞掉后续命令——这是真实的编排层行为，不是 bug。真落板时要么唤醒词与命令词
-分 worker/分窗口，要么改用"冷却后自动释放 latch"的命令词专用策略。本离线准备态如实保留该语义，
-默认事件流在命令间插 KWS_NONE 以释放 latch，让每条命令都走到安全门；不伪称已解决。
+编排策略（2026-12-19「查资料，按最优的来」订正）：
+- 一手查证推翻"命令词分 worker"伪需求：sherpa 官方多关键词同表是设计内能力（kws doc），
+  Rust crate 有 create_stream_with_keywords/decode_multiple_streams（kws.rs:141-174），
+  worker 把 keywords_file 直接交 KeywordSpotter、dsnoop 多客户端复用——单 worker 一张表
+  （唤醒词+命令词，见 md_kws_command_words.py）即可，不必多进程。
+- 真正要修的是编排层：旧 latch 语义（为"唤醒词一次性触发"设计，命中置 latch、见 KWS_NONE
+  释放）在命令词场景会吞掉后续命令。新增 `--policy command`（默认）= per-keyword 冷却：
+  同词 cooldown 内重复命中才节流，不同词各自走到安全门，互不吞。旧 `--policy latch` 保留
+  做对照/负对照。这是本轮修复的上一轮诚实边界。
+- 落板形态借 autod 的 systemd intent-client 骨架（非特权限 AF_UNIX 只连 robotd.sock），
+  但不复用 autod 自主逻辑；本文件是离线逻辑核，非真常驻。
 
 诚实边界：
 - 本文件是**离线准备态**，不是板上运行的常驻服务；不连 robotd.sock、不喂音频、不发 intent。
@@ -66,22 +72,55 @@ def load_components():
     return gate, wake
 
 
+def command_forward_step(enabled, now_s, last_by_kw, cooldown_s, event, keyword):
+    """命令词专用转发编排（per-keyword 冷却，修 latch 吞命令）——纯函数。
+
+    与 wake_bridge::forward_step 的差别：那个用全局 latch（一次命中 latch 住、见 KWS_NONE 释放），
+    唤醒词与命令词共用流时会吞掉后续命令。本函数按 keyword 维度记 last_forward_s：
+    - 不同词各自独立冷却，互不吞（"小鸭小鸭"后紧接"走"不会被吞）；
+    - 同一词 cooldown 内重复命中才节流（防自身回声/连喊）；
+    - KWS_NONE 不置位也不释放（命令词无需 latch 滞回）。
+
+    last_by_kw: dict[keyword] -> last_forward_s（跨事件游标，调用方持有）
+    返回 (should_forward, new_last_by_kw, reason)。
+    """
+    if not enabled:
+        return False, last_by_kw, "disabled"
+    if event != "KWS_HIT" or not keyword:
+        return False, last_by_kw, "not_hit"
+    last = last_by_kw.get(keyword)
+    if last is not None and (now_s - last) < cooldown_s:
+        return False, last_by_kw, "keyword_cooldown"
+    new = dict(last_by_kw)
+    new[keyword] = now_s
+    return True, new, "forward"
+
+
 def bridge_event(gate, wake, event, gate_state, *, now_s, cooldown_s, enabled=True,
-                 confirmed=False, sit_state="UNKNOWN", playing=False):
+                 confirmed=False, sit_state="UNKNOWN", playing=False, policy="command"):
     """单个 KWS 事件 → 编排 → 安全门裁决。
 
-    gate_state: {"last_forward_s":..., "latched":...}（跨事件游标，调用方持有）
+    gate_state: 跨事件游标，调用方持有。两种 policy 共用 "surface_gate"：
+      - policy="command"（默认）：{"last_by_kw": {kw: t}, "surface_gate": ...}
+      - policy="latch"（对照）：{"last_forward_s":..., "latched":..., "surface_gate": ...}
     返回 (row, new_gate_state)。row 含编排层 + 安全门层两级判定，全程不真发 intent。
     """
     raw_event = event.get("event")
     keyword = event.get("keyword")
-    # ① 转发编排（复用 wake_bridge 已验证的 cooldown/latch/门控）
-    should, new_last, new_latch, why = wake.forward_step(
-        enabled, now_s, gate_state["last_forward_s"], cooldown_s, raw_event, gate_state["latched"])
-    new_state = {"last_forward_s": new_last, "latched": new_latch,
-                 "surface_gate": gate_state["surface_gate"]}
+    # ① 转发编排：command=per-keyword 冷却（修 latch 吞命令）/ latch=旧全局 latch（对照）
+    if policy == "command":
+        should, new_by_kw, why = command_forward_step(
+            enabled, now_s, gate_state["last_by_kw"], cooldown_s, raw_event, keyword)
+        new_state = {"last_by_kw": new_by_kw, "surface_gate": gate_state["surface_gate"]}
+    elif policy == "latch":
+        should, new_last, new_latch, why = wake.forward_step(
+            enabled, now_s, gate_state["last_forward_s"], cooldown_s, raw_event, gate_state["latched"])
+        new_state = {"last_forward_s": new_last, "latched": new_latch,
+                     "surface_gate": gate_state["surface_gate"]}
+    else:
+        raise ValueError("unknown policy: %s" % policy)
     row = {"event": raw_event, "keyword": keyword, "tag": event.get("tag"),
-           "forward": should, "forward_reason": why}
+           "forward": should, "forward_reason": why, "policy": policy}
     # ② 安全门：只有编排层判定可转发时才映射动作 + 过 L3 安全门
     if not should:
         row.update({"verdict": "NOT_FORWARDED", "reason": "orchestration_" + why,
@@ -98,23 +137,29 @@ def bridge_event(gate, wake, event, gate_state, *, now_s, cooldown_s, enabled=Tr
 
 
 def run_stream(events, surface_gate, *, cooldown_s=8.0, enabled=True, confirmed=False,
-               sit_state="UNKNOWN", playing=False):
-    """事件流 → 逐条裁决。gate_state 跨事件持有 last_forward_s/latched（单事件单次+冷却）。"""
+               sit_state="UNKNOWN", playing=False, policy="command"):
+    """事件流 → 逐条裁决。policy=command 用 per-keyword 冷却游标；latch 用全局 latch 游标。"""
     gate, wake = load_components()
-    state = {"last_forward_s": None, "latched": False, "surface_gate": surface_gate}
+    if policy == "command":
+        state = {"last_by_kw": {}, "surface_gate": surface_gate}
+    elif policy == "latch":
+        state = {"last_forward_s": None, "latched": False, "surface_gate": surface_gate}
+    else:
+        raise ValueError("unknown policy: %s" % policy)
     # 每条事件时间戳：用序号做单调递增秒（离线确定性；真机用单调时钟由调用方替换 now_s）
     rows = []
     for i, ev in enumerate(events):
         row, state = bridge_event(gate, wake, ev, state, now_s=float(i), cooldown_s=cooldown_s,
                                  enabled=enabled, confirmed=confirmed,
-                                 sit_state=sit_state, playing=playing)
+                                 sit_state=sit_state, playing=playing, policy=policy)
         rows.append(row)
     return rows
 
 
 def selftest():
-    """负对照必须真红：关闭不转发、非命中不转发、冷却拦截、latch 不重复、唤醒词不映射、
-    门关 BLOCKED、起来+UP 反向拒判、无害词 PLAN_ONLY。"""
+    """负对照必须真红：关闭不转发、非命中不转发、同词冷却拦截、不同词不互吞（核心修复）、
+    latch 模式旧行为保留（唤醒词吞命令，作对照）、唤醒词不映射、门关 BLOCKED、
+    起来+UP 反向拒判、无害词 PLAN_ONLY、依赖缺失 fail-closed。"""
     ok = total = 0
 
     def check(name, cond):
@@ -135,8 +180,11 @@ def selftest():
     def hit(kw, ev="KWS_HIT"):
         return {"event": ev, "keyword": kw, "tag": "live"}
 
+    def cstate(gate_snap):
+        return {"last_by_kw": {}, "surface_gate": gate_snap}
+
     # 1 关闭：不转发
-    g = {"last_forward_s": None, "latched": False, "surface_gate": closed}
+    g = cstate(closed)
     r, _ = bridge_event(gate, wake, hit("走"), g, now_s=0.0, cooldown_s=8.0, enabled=False)
     check("disabled", r["verdict"] == "NOT_FORWARDED" and r["forward_reason"] == "disabled")
     # 2 非命中事件不转发
@@ -153,7 +201,7 @@ def selftest():
     r, _ = bridge_event(gate, wake, hit("叫一声"), g, now_s=0.0, cooldown_s=8.0)
     check("harmless", r["verdict"] == "PLAN_ONLY")
     # 6 门开+确认 → ALLOWED_PLAN（走）
-    g2 = {"last_forward_s": None, "latched": False, "surface_gate": opened}
+    g2 = cstate(opened)
     r, _ = bridge_event(gate, wake, hit("走"), g2, now_s=0.0, cooldown_s=8.0, confirmed=True)
     check("allowed", r["verdict"] == "ALLOWED_PLAN" and r["method"] == "robot.move")
     # 7 起来+UP 反向必拒（sit_toggle BUG 修正传导到编排层）
@@ -163,14 +211,38 @@ def selftest():
     # 8 状态未读回 → MUST_CONFIRM
     r, _ = bridge_event(gate, wake, hit("坐下"), g2, now_s=0.0, cooldown_s=8.0, confirmed=True)
     check("sit_unknown", r["verdict"] == "MUST_CONFIRM")
-    # 9 流级：冷却/latch 生效（两个连续命中，第二个被 latch 拦）
-    rows = run_stream([hit("走"), hit("走")], closed, cooldown_s=8.0)
-    check("stream_latch", rows[0]["forward"] is True and rows[1]["forward"] is False)
-    check("stream_latch_reason", rows[1]["forward_reason"] == "latched_no_repeat")
-    # 10 流级：KWS_NONE 释放 latch 后、冷却外可再转发
-    rows = run_stream([hit("走"), hit("走", "KWS_NONE"), hit("叫一声")], closed, cooldown_s=0.0)
-    check("latch_release", rows[2]["forward"] is True)
-    # 11 依赖缺失 fail-closed（篡改路径）
+
+    # 9 【核心修复】command 模式：同一词 cooldown 内重复命中被拦
+    rows = run_stream([hit("走"), hit("走")], closed, cooldown_s=8.0, policy="command")
+    check("cmd_same_word_cooldown", rows[0]["forward"] is True and rows[1]["forward"] is False)
+    check("cmd_same_word_reason", rows[1]["forward_reason"] == "keyword_cooldown")
+    # 10 【核心修复】command 模式：不同词互不吞——唤醒词后紧跟命令词都放行（latch 坑修复）
+    rows = run_stream([hit("小鸭小鸭"), hit("走"), hit("坐下")], opened,
+                      cooldown_s=8.0, policy="command", sit_state="UP")
+    check("cmd_diff_words_no_swallow", all(r["forward"] is True for r in rows))
+    # 门开+确认：走 ALLOWED_PLAN、坐下(UP) ALLOWED_PLAN——都真走到安全门，未被编排吞
+    rows2 = run_stream([hit("小鸭小鸭"), hit("走"), hit("坐下")], opened,
+                       cooldown_s=8.0, policy="command", confirmed=True, sit_state="UP")
+    check("cmd_reach_gate", rows2[1]["verdict"] == "ALLOWED_PLAN"
+          and rows2[2]["verdict"] == "ALLOWED_PLAN")
+    # 11 command 模式：cooldown 外同一词可再转发
+    rows = run_stream([hit("走"), hit("走")], closed, cooldown_s=0.0, policy="command")
+    check("cmd_after_cooldown", rows[1]["forward"] is True)
+    # 12 latch 模式旧行为保留作对照：唤醒词 latch 住、吞掉后续命令（负对照证明修复必要性）
+    rows = run_stream([hit("小鸭小鸭"), hit("走")], closed, cooldown_s=8.0, policy="latch")
+    check("latch_still_swallows", rows[0]["forward"] is True and rows[1]["forward"] is False)
+    check("latch_swallow_reason", rows[1]["forward_reason"] == "latched_no_repeat")
+    # 13 latch 模式：KWS_NONE 释放 latch 后命令可过（cooldown=0 隔离出 latch 释放本身）
+    rows = run_stream([hit("小鸭小鸭"), hit("小鸭小鸭", "KWS_NONE"), hit("走")], closed,
+                      cooldown_s=0.0, policy="latch")
+    check("latch_release_then_cmd", rows[2]["forward"] is True)
+    # 14 未知 policy 必拒（fail-closed）
+    try:
+        run_stream([hit("走")], closed, policy="bogus")
+        check("policy_fail_closed", False)
+    except ValueError:
+        check("policy_fail_closed", True)
+    # 15 依赖缺失 fail-closed（篡改路径）
     saved = GATE_PATH
     try:
         _load("should_fail", ROOT / ".workbuddy/nonexistent_module_xyz.py")
@@ -195,6 +267,8 @@ def main():
     ap.add_argument("--confirmed", action="store_true", help="二次确认标志（默认无=不盲发）")
     ap.add_argument("--sit-state", default="UNKNOWN", choices=["UNKNOWN", "UP", "SITTING"])
     ap.add_argument("--playing", action="store_true")
+    ap.add_argument("--policy", default="command", choices=["command", "latch"],
+                    help="command=per-keyword冷却(默认,修latch吞命令); latch=旧全局latch(对照)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -213,22 +287,24 @@ def main():
     for e in args.event:
         raw_events.append(json.loads(e))
     if not raw_events:
-        # 命令间插 KWS_NONE 释放 latch，让每条命令都走到安全门（见 docstring 已知边界）
-        raw_events = []
-        for k in ("小鸭小鸭", "走", "坐下", "叫一声"):
-            raw_events.append({"event": "KWS_HIT", "keyword": k, "tag": "live"})
-            raw_events.append({"event": "KWS_NONE", "tag": "live"})
+        # command 模式不同词互不吞，无需插 KWS_NONE；每词各走一次安全门。
+        raw_events = [{"event": "KWS_HIT", "keyword": k, "tag": "live"}
+                      for k in ("小鸭小鸭", "走", "坐下", "起来", "叫一声")]
 
     rows = run_stream(raw_events, surface_gate, cooldown_s=args.cooldown,
                       enabled=not args.disabled, confirmed=args.confirmed,
-                      sit_state=args.sit_state, playing=args.playing)
+                      sit_state=args.sit_state, playing=args.playing, policy=args.policy)
     result = {
         "tool": "md_voice_bridge",
         "asof": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "mode": "DRY_RUN_NO_BOARD_WRITE",
         "note": "离线准备态：读 KWS_HIT JSON 流→编排→L3安全门→intent计划；不连板/不喂音频/不发intent",
         "config": {"cooldown_s": args.cooldown, "enabled": not args.disabled,
-                   "confirmed": args.confirmed, "sit_state": args.sit_state, "playing": args.playing},
+                   "confirmed": args.confirmed, "sit_state": args.sit_state,
+                   "playing": args.playing, "policy": args.policy},
+        "orchestration_note": ("command=per-keyword冷却,不同词互不吞(修latch坑); "
+                               "latch=旧全局latch对照,唤醒词会吞后续命令") if args.policy == "command"
+                              else "latch=旧全局latch语义,见KWS_NONE才释放,作对照非默认",
         "confirmed_source": "caller-supplied (real board: second-confirm channel, not produced here)",
         "sit_state_source": "caller-supplied (real board: robot.policies.sitting, v31)",
         "rows": rows,
