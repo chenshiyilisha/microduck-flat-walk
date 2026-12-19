@@ -1,6 +1,6 @@
 # 对称增强 err_yaw 单点离群：诊断 + 可定论判决（2026-12-19）
 
-_状态：预注册已落、诊断已完成、5-seed 补训进行中；最终 verdict 待 4 跑结束后回填。_
+_状态：预注册已落、诊断已完成、5-seed 补训完成，正式判决已回填 §4：**`FAIL`（conclusive，5 项 LOO 全 FAIL 无翻转）**。_
 
 ## 1. 问题
 
@@ -53,10 +53,30 @@ vx / err_xy 方差都降约 40%，S2 不退化全过。3 个 aug seed 的 err_ya
    负对照 = "5 seed 里一个 err_yaw 离群 → full FAIL 且 LOO 翻 PASS → 必须
    UNDETERMINED"，证明新门不会把单点离群误判成定论。
 
-## 4. 回填（补训完成后填）
+## 4. 回填（5-seed 补训完成，2026-12-19）
 
-_待填：5-seed 完整 verdict、各 LOO verdict、err_yaw 的 aug/ctl mean/CV/median/MAD、
-最终是否 conclusive。_
+4 跑（seed 7/101 × 2 臂）训练 rc=0、eval JSON 齐全；10 份 eval 非空，S3 完整性全绿。
+冻结 v2 判决（`--seeds 7,11,22,42,101`，阈值未动）：
+
+| 项 | 结果 |
+|---|---|
+| 完整 verdict | **FAIL** |
+| 各 LOO verdict（剔 7/11/22/42/101） | FAIL / FAIL / FAIL / FAIL / FAIL（零翻转） |
+| conclusive | **true** |
+| final（退出码） | **FAIL (1)** |
+| err_yaw aug | CV 12.065%、median 0.5604、MAD 0.0659 |
+| err_yaw ctl | CV 7.636%、median 0.6353、MAD 0.0528 |
+| vx / err_xy 两轴 | aug CV 均更低（7.0% vs 14.5% / 4.4% vs 7.6%），S2 全过 |
+
+**结论链闭环**：诊断证明 s22 是真差异（非噪声）→ 补 seed 到 5 → 5 项 LOO 全部
+维持 FAIL（剔除任何一个 seed 都不翻）→ 结论稳，**可定论 = FAIL**。
+这正是否掉了"单点离群导致假红"的疑虑：s22 不是唯一红源——新增的 s101=0.6263
+同样偏高，aug 5 个 seed 的 err_yaw CV 12.1% 系统性高于 ctl。
+
+**语义边界**：此 FAIL 是"S1 方差比未达 0.95×"的训练线判决，不等于整机失败。
+err_yaw 混合了摆动与净转向两成分（见 `microduck-err_yaw机制分解-S1判据指标混淆发现-2026-12-19.md`），
+且 aug 的 err_yaw 中位数反而更低。是否 walk 策略可用须走部署侧彩排/真机另判，不在本门范围。
+未因 FAIL 删门、换指标或挑 seed。证据：`verdict_5seed.json`。
 
 ## 5. 边界
 
