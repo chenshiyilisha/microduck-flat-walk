@@ -491,6 +491,12 @@
    "line": "TRAINING",
    "risk_tokens": [],
    "evidence": "B4 补登记：对称增强启用前 blocker 验证——patch 61D 表后 microduck_vel_symmetry 不再对 61D obs 抛 ValueError，输出 shape 与原始 bit-exact 保留；负对照未 patch 必抛；属训练线"
+  },
+  {
+   "path": "tools/gate_sym_pilot.py",
+   "line": "TRAINING",
+   "risk_tokens": [],
+   "evidence": "B4 补登记：对称增强试点判决门——跨训练seed的CV下降(S1)+性能不退化(S2)+完整性(每臂3seed/两臂数据不重合/plant一致,S3)；1正+4负对照自检。属训练线，不读robotd部署档，不作整机签收"
   }
  ],
  "known_gaps": [

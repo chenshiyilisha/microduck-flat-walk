@@ -139,9 +139,33 @@
 - **结论**：12-14 的 blocker 已解除，对称增强在 velocity 上"技术可启用"。但正式试点需从零重训 + ≥3 seed 对照（测 seed 方差是否下降、不宣称突破执行器天花板），按方向①实测 ~15h/跑 ⇒ 3 seed 约 45h GPU，**超出本地合理范围，按成本纪律不擅自启动**，留作上云或独立拍板。
 - 两新工具已登记 TRAINING 线，line_contract coverage gap=0。
 
+## 对称增强正式试点（本地 4070 真跑，2026-12-19）
+
+用户「继续本地训练」→ 不再等拍板，本地把试点跑完。**实测纠正上轮速度误判**：1024 env × 20 iter = 54s 墙钟（~1.8s/iter），上轮 yaw012 的 7h 是 eval 抢卡 + 工具等待假象，不是纯训练速度。真实每跑 ~57min（含摔倒重启开销），6 跑 ≈ 4h43m，本地零云成本完成。
+
+新工具链：
+- `tools/train_symmetry_variant.py`：训练包装器，导入 cfg **前**运行时 patch 61D 表并注入 `MicroduckRlCfg.algorithm.symmetry_cfg`。`--sym-arm augmented`（data_augmentation=True / mirror_loss=False）/ `control`（symmetry_cfg=None）。dry-run 回读生效值；64×5 冒烟：augmented 有 `Mean symmetry loss`、control 0 行（负对照成立）。
+- `tools/hd1910/run_sym_pilot.sh`：2 臂 × 3 训练 seed（42/11/22）从零重训，1024×2000，eval seed 固定 11 隔离训练方差；断点续跑（已有 eval.json 跳过）。
+- `tools/gate_sym_pilot.py`：预注册判决门，S1 方差下降 / S2 性能不退化 / S3 完整性（每臂 3 seed、两臂数据不重合、plant 一致）；1 正 + 4 负对照自检全过。
+
+**判决 = FAIL（预注册纪律，不事后改判据）**。6 跑读数：
+
+| 指标 | aug CV | ctl CV | 变化 | vx/err_xy 均值 aug vs ctl |
+|---|---|---|---|---|
+| vx | 4.69% | 7.95% | **-41% ✓** | 0.153 > 0.142 ✓ |
+| err_xy | 2.03% | 3.40% | **-40% ✓** | 0.277 < 0.289 ✓ |
+| err_yaw | 10.83% | 4.02% | **+169% ✗** | 0.603 < 0.673 ✓ |
+
+- **S3 完整性全过**（3 seed / 两臂 sha 不重合 / plant 一致）。
+- **S2 不退化全过**：vx 不降反升 +7.8%、err_xy 降 3.8%，三指标均值 aug 全部更优。
+- **S1 方差门红在 err_yaw**：vx 和 err_xy 的跨 seed 方差都降了约 40%（正是对称增强的理论收益），但 err_yaw 方差反升。追到底：aug 的 err_yaw = [0.560, 0.553, **0.695**]，s22 单点离群（另两个 seed 都 ~0.55，优于 ctl 全部 ~0.64–0.70）；N=3 下 err_yaw 方差被这一跳放大。这与上一轮已证的 **yaw 开环硬伤**一致——双侧对称镜像改善步态对称（vx/err_xy 方差降），但不解决航向控制（yaw 误差随机游走）。
+- **诚实结论**：对称增强在核心步态指标（vx/err_xy）上显示了明确的降方差信号（~40%）且不退化，但按预注册门（三指标全部要降 CV）= FAIL，**不宣称整体达标**。要定论需：① 增加 seed 数（N=3 只能分辨 ≥50% 效应，1 个离群点就能翻转 CV 判断）；② 或把 err_yaw 单列为已知开环量、只在 vx/err_xy 上判（但这属改判据，须重新预注册，不能用本轮数据事后挑）。
+
+证据：`.workbuddy/evidence/sym-pilot-20261219/`（6 组 eval.json + meta.json + verdict.json + batch.log）。全量门禁 55/55 ALL_PASS，coverage gap=0。
+
 ## 下一步
 1. 起身：策略坐→站能力已近满分，不重训；交付点仍用 `model_3500.pt`（高度 64.1%）。要抬数字应改评估口径（限定坐姿起点），非改策略。
 2. yaw 闭环：比例旋钮已证伪（0.12≈0.30 都红 G2+G4）；真要解需改 reward/stiffness 或靠已落地的部署侧航向硬门防瞎转。不再扫 rel_heading 比例。
-3. 对称增强：工程 blocker 已解除（`sym_table_61.py` + `verify_symmetry_enabled.py`），正式试点 ~45h GPU 待上云/独立拍板。
+3. 对称增强：本地试点已跑完（4h43m），预注册门 FAIL——vx/err_xy 方差降 ~40% 但 err_yaw 单点离群拖累。要定论需加 seed（≥5）或重新预注册把 yaw 单列；工程链（`train_symmetry_variant.py` + `run_sym_pilot.sh` + `gate_sym_pilot.py`）已就绪可复用。
 4. 现场放行后真机起身用高度/姿态双口径判，不用 z-up 单口径。
 5. 避障 yaw 缺口已有部署侧门控；真避障仍需训练侧补 heading（本门控只防瞎转，不产生转向能力）。

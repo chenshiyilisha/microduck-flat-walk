@@ -1,0 +1,31 @@
+{
+  "arm": "augmented",
+  "venv_symmetry_sha16": "49296beff818eb25",
+  "venv_velocity_cfg_sha16": "75a0430b814ac749",
+  "ENABLE_SYMMETRY_module_default": false,
+  "table_61_patch": {
+    "n": 61,
+    "perm_is_full_range": true,
+    "perm_involution": true,
+    "sign_involution": true,
+    "left_right_leg_swap": true,
+    "verdict": "PASS"
+  },
+  "symmetry_cfg_effective": {
+    "use_data_augmentation": true,
+    "use_mirror_loss": false,
+    "mirror_loss_coeff": 0.5,
+    "data_augmentation_func": "mjlab_microduck.tasks.symmetry.microduck_vel_symmetry"
+  },
+  "trainer_symmetry_cfg_effective": {
+    "use_data_augmentation": true,
+    "use_mirror_loss": false,
+    "mirror_loss_coeff": 0.5,
+    "data_augmentation_func": "mjlab_microduck.tasks.symmetry.microduck_vel_symmetry"
+  },
+  "trainer_resume": false,
+  "trainer_load_checkpoint": "model_.*.pt",
+  "trainer_max_iterations": 2000,
+  "trainer_num_envs": 1024,
+  "captured_at": "2026-12-19T08:20:36"
+}

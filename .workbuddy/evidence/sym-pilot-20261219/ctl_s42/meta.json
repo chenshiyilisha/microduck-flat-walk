@@ -1,0 +1,14 @@
+{
+  "arm": "control",
+  "venv_symmetry_sha16": "49296beff818eb25",
+  "venv_velocity_cfg_sha16": "75a0430b814ac749",
+  "ENABLE_SYMMETRY_module_default": false,
+  "table_61_patch": null,
+  "symmetry_cfg_effective": null,
+  "trainer_symmetry_cfg_effective": null,
+  "trainer_resume": false,
+  "trainer_load_checkpoint": "model_.*.pt",
+  "trainer_max_iterations": 2000,
+  "trainer_num_envs": 1024,
+  "captured_at": "2026-12-19T10:15:12"
+}

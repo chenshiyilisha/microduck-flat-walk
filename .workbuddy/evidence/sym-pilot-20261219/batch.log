@@ -1,0 +1,26 @@
+===== TRAIN aug_s42 arm=augmented seed=42 07:23:10 =====
+  train rc=0 08:19:36
+  ckpt=
+  NO FINAL CKPT for aug_s42; aborting batch
+===== SKIP aug_s42 (eval.json exists) 08:20:25 =====
+===== TRAIN aug_s11 arm=augmented seed=11 08:20:25 =====
+  train rc=0 09:17:05
+  ckpt=logs/rsl_rl/velocity/2026-12-19_08-20-36_sym_aug_s11_1219/model_1999.pt
+  eval rc=1 json=yes
+===== TRAIN aug_s22 arm=augmented seed=22 09:17:32 =====
+  train rc=0 10:14:21
+  ckpt=logs/rsl_rl/velocity/2026-12-19_09-17-43_sym_aug_s22_1219/model_1999.pt
+  eval rc=1 json=yes
+===== TRAIN ctl_s42 arm=control seed=42 10:15:00 =====
+  train rc=0 11:10:40
+  ckpt=logs/rsl_rl/velocity/2026-12-19_10-15-12_sym_ctl_s42_1219/model_1999.pt
+  eval rc=1 json=yes
+===== TRAIN ctl_s11 arm=control seed=11 11:11:12 =====
+  train rc=0 12:06:11
+  ckpt=logs/rsl_rl/velocity/2026-12-19_11-11-24_sym_ctl_s11_1219/model_1999.pt
+  eval rc=1 json=yes
+===== TRAIN ctl_s22 arm=control seed=22 12:06:40 =====
+  train rc=0 13:02:55
+  ckpt=logs/rsl_rl/velocity/2026-12-19_12-06-53_sym_ctl_s22_1219/model_1999.pt
+  eval rc=1 json=yes
+===== ALL 6 RUNS DONE 13:03:28 =====

@@ -205,8 +205,8 @@
   },
   "next_actions": [
     "起身：策略坐→站能力近满分，交付点 model_3500.pt；要抬数字应改评估口径(限定坐姿起点), 非改策略",
-    "yaw：rel_heading 比例已证伪(0.12≈0.30 都红 G2+G4); 真解需改 reward/stiffness 或靠已落地部署侧航向硬门; 不再扫比例",
-    "对称增强：工程 blocker 已解除(sym_table_61.py+verify_symmetry_enabled.py), 正式试点~45h GPU 待上云/拍板",
+    "yaw：rel_heading 比例已证伪(0.12≈0.30 都红 G2+G4); 真解需改 reward/stiffness 或靠部署侧航向硬门; 不再扫比例",
+    "对称增强：本地试点已跑完(4h43m), 预注册门FAIL——vx/err_xy方差降~40%但err_yaw单点离群拖累; 定论需加seed≥5或重新预注册把yaw单列; 工程链就绪可复用",
     "现场放行后真机起身用高度/姿态双口径判, 不用 z-up 单口径"
   ],
   "optimization_training_20261219": {
@@ -259,5 +259,25 @@
       ]
     },
     "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "symmetry_pilot_local_20261219": {
+    "scope": "用户「继续本地训练」→ 本地4070跑完对称增强正式试点, 零云成本, 零物理动作",
+    "speed_correction": "实测1024env×20iter=54s(~1.8s/iter); 上轮yaw012的7h是eval抢卡+等待假象, 非纯训练速度; 真实~57min/跑, 6跑4h43m",
+    "design": "2臂(augmented/control)×3训练seed(42/11/22), 从零重训1024×2000, eval seed固定11隔离训练方差",
+    "verdict": "FAIL(预注册门, 不事后改判据)",
+    "gates": {
+      "S3_integrity": "PASS(3seed/两臂sha不重合/plant一致)",
+      "S2_no_regression": "PASS(vx 0.153>0.142, err_xy 0.277<0.289, 三指标均值aug全优)",
+      "S1_variance": "FAIL(vx CV -41%✓, err_xy CV -40%✓, err_yaw CV +169%✗)"
+    },
+    "honest_reading": "vx/err_xy跨seed方差降~40%(对称增强理论收益)且不退化; err_yaw方差反升源于aug_s22单点0.695离群(另两个aug~0.55优于ctl全部~0.64-0.70), N=3下方差被放大; 与yaw开环硬伤一致(对称改善步态对称但不解决航向)。不宣称整体达标。",
+    "next": "定论需①加seed≥5(N=3只能分辨≥50%效应)或②重新预注册把err_yaw单列为已知开环量只判vx/err_xy(须新预注册不能用本轮数据事后挑)",
+    "tools": [
+      "tools/train_symmetry_variant.py",
+      "tools/hd1910/run_sym_pilot.sh",
+      "tools/gate_sym_pilot.py",
+      "tools/hd1910/sym_pilot_status.py"
+    ],
+    "out": ".workbuddy/evidence/sym-pilot-20261219/verdict.json"
   }
 }
