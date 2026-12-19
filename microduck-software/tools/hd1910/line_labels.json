@@ -497,6 +497,30 @@
       "line": "TRAINING",
       "risk_tokens": [],
       "evidence": "B4 补登记→v2 可定论版：对称增强判决门——跨训练seed的CV下降(S1)+性能不退化(S2)+完整性(每臂N seed/两臂数据不重合/plant一致,S3)；阈值不动，seed 可配置(默认7/11/22/42/101)，leave-one-out 稳定性定论(翻转或<5seed=>UNDETERMINED 退出4)，median/MAD 仅诊断不入判据；5 v1+6 v2 对照自检(含3seed早退loo空+reason/LOO翻转reason+稳定FAIL可定论)。属训练线，不读robotd部署档，不作整机签收 退出码3(INTEGRITY_RED 数据坏)与4(UNDETERMINED 结论不稳)分离，不吞并。"
+    },
+    {
+      "path": "tools/prescreen_5seed.py",
+      "line": "TRAINING",
+      "risk_tokens": [],
+      "evidence": "补训空档离线研究①：5-seed 判决敏感性预演——用真实3seed eval为底注入假设的s7/s101，跑冻结v2 judge_conclusive 出地形图。PRESCREEN≠真实判决，注入值显式标注ASSUMED。发现ctl新增seed钉均值会人为压低ctl CV(4.29%->3.12%)把UNDETERMINED从3格缩到1格。selftest 3对照。只读真实eval、不占GPU、不改判据、不读robotd部署档，不作整机签收。"
+    },
+    {
+      "path": "tools/loo_robustness_v3_draft.py",
+      "line": "TRAINING",
+      "risk_tokens": [],
+      "evidence": "补训空档离线研究④：LOO稳健性升级DRAFT——对比LOO(剔1)/L2O(剔2)/bootstrap防双离群点。关键发现:L2O在干净数据上就假翻转(剔2剩3seed口径失真)，不是合格替代；v2 LOO保持不动，三者只做交叉验证。selftest 3对照(clean/1离群/2离群)。DRAFT不替换v2、不改判据、不占GPU、不读robotd部署档，不作整机签收。"
+    },
+    {
+      "path": "tools/yaw_mechanism_decompose.py",
+      "line": "TRAINING",
+      "risk_tokens": [],
+      "evidence": "补训空档研究③(err_yaw机制分解):把err_yaw=E|w|分解为摆动osc_abs=err_yaw-|wz_mean|与净转向drift_share,一手公式velocity_command.py:70+gate_p3_yaw.py:53-66。关键发现:aug95%摆动/ctl36%转向,S1用err_yaw CV判对称性存在指标混淆——换成osc_abs后verdict FAIL→PASS翻转。敏感性只写temp不改v2判据。selftest 5对照。只读eval.json、不占GPU、不读robotd部署档、不作整机签收。"
+    },
+    {
+      "path": "tools/threshold_sensitivity_audit.py",
+      "line": "TRAINING",
+      "risk_tokens": [],
+      "evidence": "补训空档研究④(S1阈值0.95来源审计):核查0.95无P3门那样的sem/CV量化依据(属预注册约定值非统计最优),temp副本扫描0.90/0.95/1.00三档verdict全FAIL(stable)⇒依据缺失但不影响3seed判决。subn计数防扫描值恰等于原值的误判。selftest 3对照。不改真实gate阈值、不占GPU、不读robotd部署档、不作整机签收。"
     }
   ],
   "known_gaps": [
