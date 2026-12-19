@@ -345,6 +345,9 @@ def selftest() -> int:
     # 2026-12-19：L3 语音控制动作（并入 kws-decision-gate）
     add("mcp_find_l3_voice", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 57,
         "params": {"name": "toolbox_find", "arguments": {"kw": "L3 语音控制 喊坐下起来走"}}})["result"]["content"][0]["text"])
+    # 2026-12-20：L3 中间层语音 bridge
+    add("mcp_find_l3_bridge", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 58,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "L3中间层 语音bridge KWS_HIT转intent"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

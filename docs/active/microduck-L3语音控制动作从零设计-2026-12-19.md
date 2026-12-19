@@ -220,3 +220,41 @@ every other press"**。旧脚本"起来"+`sit_state=UP` 放行并映射 `sit_tog
 
 **边界不变**：本轮仍零板写、零 intent、零音频喂养、零刷机；真人命中 `UNVERIFIED`、`ship_verdict=NOT_SHIPPABLE`。
 交付的是"翻案后的正确判据 + 落板路径"，不是"喊一声就动"。
+
+---
+
+## 7. 2026-12-20 中间层准备态（用户「继续」）
+
+§6 查清"落板路径有 autod 模板"后，本轮把中间层从**判据**推进到**可运行的离线准备态**：
+
+### 7.1 做了什么
+新增 `.workbuddy/scripts/microduck-rpc-capability/md_voice_bridge.py`（自检 **13/13**）——
+把两个已验证组件串成完整 L3 链路，**不重造**（避免两个实现互相抵消）：
+- `md_kws_wake_bridge_judge.py::forward_step`：KWS_HIT 冷却/latch/门控编排（12-13 已验证）。
+- `md_voice_command_gate.py::evaluate/normalize_keyword`：动作映射 + 安全门（§6 已修 sit_toggle 反向 BUG）。
+
+链路：`KWS_HIT JSON 流（worker stdout 格式）→ 编排放行 → 动作映射 → L3 安全门 → intent 计划 JSON`。
+默认 `DRY_RUN_NO_BOARD_WRITE`，零板写/零 intent/零音频。依赖缺失 fail-closed（importlib 加载，
+不用内嵌重造）；字段游标跨事件持有，缺 `surface_gate` 传导的 bug 已修（自检覆盖）。
+
+### 7.2 落板形态（一手，非推演）
+中间层真落板 = `autod` 官方 intent-client 常驻服务（`autod-build-20261216/ws-main/autod/systemd/autod.service`：
+`After=robotd`、非特权用户、`RestrictAddressFamilies=AF_UNIX` 只连 `robotd.sock`、`Restart=always`）。
+`md_voice_bridge.py` 是其**离线逻辑核**，不是真常驻服务；真落板需现场另行拍板。
+
+### 7.3 已知设计边界（不掩盖）
+- **latch 语义**：复用唤醒词场景（命中置 latch、见 KWS_NONE 释放）。若唤醒词与命令词共用同一 KWS 事件流，
+  唤醒词命中会 latch 住并吞掉后续命令——**真实编排行为，非 bug**。真落板要么分 worker/分窗口，
+  要么改"冷却后自动释放"的命令词专用策略。默认事件流插 KWS_NONE 释放 latch，让每条命令走到安全门。
+- **冷却 8s**：工程保守初值（非一手定值），须现场标定。负对照真判证明它确实吞命令（`--cooldown 0` 才全放行）。
+- **confirmed / sit_state**：均由调用方传入（真机分别来自二次确认通道与 `robot.policies.sitting` 回读），
+  本工具不伪称自己产生了这些证据。
+
+### 7.4 真判（`--cooldown 0 --sit-state UP --confirmed`，证据 `l3-voice-bridge-20261219.json`）
+`L3_BRIDGE_PLAN_SAFE`：唤醒词 `UNRECOGNIZED`（不映射动作）、走/坐下 `BLOCKED`（物理门关）、叫一声 `PLAN_ONLY`。
+
+### 7.5 固化
+并入 `kws-decision-gate` 条目（+5 触发词 +2 common 路径，不新增工具保 148 计数）：
+CLI 121→122、MCP 67→68、find「L3中间层 语音bridge」命中。
+
+**边界不变**：本轮仍零板写、零 intent、零音频、零刷机；真人命中 `UNVERIFIED`、`ship_verdict=NOT_SHIPPABLE`。

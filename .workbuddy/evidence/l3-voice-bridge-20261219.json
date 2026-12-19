@@ -1,0 +1,118 @@
+{
+ "asof": "2026-12-19T12:43:48Z",
+ "config": {
+  "confirmed": true,
+  "cooldown_s": 0.0,
+  "enabled": true,
+  "playing": false,
+  "sit_state": "UP"
+ },
+ "confirmed_source": "caller-supplied (real board: second-confirm channel, not produced here)",
+ "mode": "DRY_RUN_NO_BOARD_WRITE",
+ "note": "离线准备态：读 KWS_HIT JSON 流→编排→L3安全门→intent计划；不连板/不喂音频/不发intent",
+ "rows": [
+  {
+   "event": "KWS_HIT",
+   "forward": true,
+   "forward_reason": "forward",
+   "keyword": "小鸭小鸭",
+   "mapped_cmd": null,
+   "reason": "wakeword_not_an_action",
+   "tag": "live",
+   "verdict": "UNRECOGNIZED"
+  },
+  {
+   "event": "KWS_NONE",
+   "forward": false,
+   "forward_reason": "not_hit_release_latch",
+   "keyword": null,
+   "note": "编排层拦截，未进入动作映射/安全门",
+   "reason": "orchestration_not_hit_release_latch",
+   "tag": "live",
+   "verdict": "NOT_FORWARDED"
+  },
+  {
+   "blockers": [
+    "torque_off",
+    "not_homed",
+    "policy_off"
+   ],
+   "event": "KWS_HIT",
+   "forward": true,
+   "forward_reason": "forward",
+   "keyword": "走",
+   "mapped_cmd": "走",
+   "method": "robot.move",
+   "reason": "safety_gate_closed",
+   "risk": "motion",
+   "tag": "live",
+   "verdict": "BLOCKED"
+  },
+  {
+   "event": "KWS_NONE",
+   "forward": false,
+   "forward_reason": "not_hit_release_latch",
+   "keyword": null,
+   "note": "编排层拦截，未进入动作映射/安全门",
+   "reason": "orchestration_not_hit_release_latch",
+   "tag": "live",
+   "verdict": "NOT_FORWARDED"
+  },
+  {
+   "blockers": [
+    "torque_off",
+    "not_homed",
+    "policy_off"
+   ],
+   "event": "KWS_HIT",
+   "forward": true,
+   "forward_reason": "forward",
+   "keyword": "坐下",
+   "mapped_cmd": "坐下",
+   "method": "robot.do",
+   "reason": "safety_gate_closed",
+   "risk": "motion",
+   "tag": "live",
+   "verdict": "BLOCKED"
+  },
+  {
+   "event": "KWS_NONE",
+   "forward": false,
+   "forward_reason": "not_hit_release_latch",
+   "keyword": null,
+   "note": "编排层拦截，未进入动作映射/安全门",
+   "reason": "orchestration_not_hit_release_latch",
+   "tag": "live",
+   "verdict": "NOT_FORWARDED"
+  },
+  {
+   "event": "KWS_HIT",
+   "forward": true,
+   "forward_reason": "forward",
+   "keyword": "叫一声",
+   "mapped_cmd": "叫一声",
+   "method": "robot.sound",
+   "params": {
+    "tag": "greet"
+   },
+   "reason": "harmless_intent_dryrun",
+   "risk": "harmless",
+   "tag": "live",
+   "verdict": "PLAN_ONLY"
+  },
+  {
+   "event": "KWS_NONE",
+   "forward": false,
+   "forward_reason": "not_hit_release_latch",
+   "keyword": null,
+   "note": "编排层拦截，未进入动作映射/安全门",
+   "reason": "orchestration_not_hit_release_latch",
+   "tag": "live",
+   "verdict": "NOT_FORWARDED"
+  }
+ ],
+ "ship_verdict": "NOT_SHIPPABLE",
+ "sit_state_source": "caller-supplied (real board: robot.policies.sitting, v31)",
+ "tool": "md_voice_bridge",
+ "verdict": "L3_BRIDGE_PLAN_SAFE"
+}
