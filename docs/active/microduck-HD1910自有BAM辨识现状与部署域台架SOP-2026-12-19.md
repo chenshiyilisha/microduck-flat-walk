@@ -76,6 +76,12 @@
 | `PY tools/bam_identify/t5_d_step.py plan` | T5 kd=16/40/100 阶跃采集清单 |
 | `PY tools/bam_identify/t5_d_step.py analyze --csv <人采集的 csv> --kd 16` | 离线分析阶跃（超调/占空比饱和），不替人下结论 |
 | `PY tools/bam_identify/t5_d_step.py selftest` | 离线自证：8/8 PASS |
+| `PY tools/bam_identify/recapture_72.py matrix --profile both` | 24 组×3 次=72 条矩阵（legacy/deploy 两遍，含 SI 单位与 48+24 划分） |
+| `PY tools/bam_identify/recapture_72.py commands --profile legacy` | 逐条 record/process + 一次 fit 命令（不执行） |
+| `PY tools/bam_identify/recapture_72.py selftest` | 离线自证：19/19 PASS |
+
+重采 72 条 / 部署域 24 组矩阵的完整方案见
+`docs/active/microduck-HD1910部署域24组采集矩阵与72条重采方案-2026-12-19.md`。
 
 （`PY` = `microduck-software/.venv-mjlab/Scripts/python.exe`）
 
@@ -87,12 +93,17 @@
 1. **补依赖**：`optuna`（官方源，清华镜像无）、`pypot`；确认 rustypot/mujoco/numpy 已在。
 2. **搭台架**：HD-1910 舵机上摆锤台架，2 杆长(10/15cm) × 3 砝码(50/100/150g)；
    稳压电源设部署域 6.5–8.2V 并逐条实测记录；确认采集串口。
-3. **扫频采集**：按 `plan` 的 24 组矩阵跑 4 轨迹 × 3 次，`kp_fw=8`；每条导出 bam.process 格式 log（含
-   mass/arm_mass/length/kp/vin + entries[position/speed/goal_position/torque_enable]）。
+3. **扫频采集**：按 `plan` 的 24 组矩阵跑 4 轨迹 × 3 次，`kp_fw=8`；`record.py` 导出的是 **raw** log
+   （entries[position/speed/goal_position/torque_enable] + mass/length/kp/vin 元数据，单位 SI：mass=kg、length=m），
+   必须再跑一步 `bam.process --raw <rawdir> --logdir <procdir> --dt 0.005` 重采样成 processed log 才能喂给 fit。
+   逐条命令见新方案文档 `microduck-HD1910部署域24组采集矩阵与72条重采方案-2026-12-19.md` §4，
+   或 `recapture_72.py commands --profile deploy`。
 4. **CMA-ES 拟合**：`fit.py --actuator hd1910 --model m5 --trials 20000 --validation_kp 8`；
    actuator 注册来自 ftservo-bam 或本机 `tools/bam_actuators.py`（需 PYTHONPATH）。
-5. **MAE 验证**：sim/real MAE 与 m5 的 0.0206 rad 同量级 → 部署域仍成立，收工；
+5. **MAE 验证**：用 `fit.py` 自带验证输出（或改好的本板 validate）比对 m5 的 0.0206 rad——同量级 → 部署域仍成立，收工；
    显著劣化 → 判定摩擦参数随电压/负载漂移，重拟合后再验。
+   注意 `bam-62bd8ce` 内**没有** `scripts/validate_bam_testbench.py`；社区那份是 XL330 口径（m6_new.json/VIN=7.4/分母885），
+   不可直接拿来验 HD1910。详见新方案文档 §5。
 6. **回填 identification**：仅在 MAE 达标 + 四证据一致后，把社区仓 `fit:null` 改为实测值；本脚本不写。
 7. **T5 单独做**：kd=16/40/100 阶跃，采样 ≥1kHz，导出 CSV，`t5_d_step.py analyze` 看三组能否区分 D 强度。
 
