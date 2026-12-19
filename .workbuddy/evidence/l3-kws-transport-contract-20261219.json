@@ -1,0 +1,91 @@
+{
+ "asof": "2026-12-19T13:14:07Z",
+ "contract": {
+  "direction": "worker->consumer, one-way",
+  "framing": "newline-delimited-json",
+  "group": "robot",
+  "max_line_bytes": 65536,
+  "reply_expected": false,
+  "seq": "optional int>=0, monotonic; gap visible, no replay (DESIGN, 仿 TofFrame.seq)",
+  "socket_mode": "0660",
+  "socket_path": "/run/kwsd/kws.sock",
+  "version": "l3-transport-1"
+ },
+ "decoded": {
+  "accepted": 3,
+  "errors": [],
+  "events": [
+   {
+    "event": "KWS_HIT",
+    "keyword": "走",
+    "seq": 1,
+    "tag": "live",
+    "tokens": "zǒu"
+   },
+   {
+    "event": "KWS_NONE",
+    "keyword": null,
+    "seq": 2,
+    "tag": "live",
+    "tokens": null
+   },
+   {
+    "event": "KWS_HIT",
+    "keyword": "坐下",
+    "seq": 4,
+    "tag": "live",
+    "tokens": "zuò xià"
+   }
+  ],
+  "rejected": 0
+ },
+ "flash_plan": [
+  {
+   "id": "worker-client-emit",
+   "signoff": "FLASH_REQUIRED",
+   "source": "kws-worker-src/src/main.rs:97,104,178; kws-onboard-final-20261213.json:17,53",
+   "what": "md-kws-worker 加 --socket：KWS_HIT/KWS_NONE 从 println! 改走 AF_UNIX SOCK_STREAM client，写失败断线重连；--wav 保留 stdout 模式"
+  },
+  {
+   "id": "consumer-listener",
+   "signoff": "FLASH_REQUIRED",
+   "source": "configd/src/main.rs:335-403; tof/src/main.rs:47-58; tof.service:21-54; autod.service:21-62; duck-ipc-proto lib.rs:11,494",
+   "what": "新常驻 service bind /run/kwsd/kws.sock，0660/group=robot，RuntimeDirectory=kwsd，peer_cred UID 校验只接受 worker 用户，按 newline 逐行 decode_stream"
+  },
+  {
+   "id": "bridge-adapter",
+   "signoff": "FLASH_REQUIRED",
+   "source": "md_voice_bridge.py:144-161; md_voice_command_gate.py",
+   "what": "消费者把 decode 出的事件喂 md_voice_bridge.run_stream()；intent 只由 gate.evaluate 产出，不从事件体取（配合字段白名单阻断注入）"
+  },
+  {
+   "id": "gap-telemetry",
+   "signoff": "FLASH_REQUIRED",
+   "source": "tof/src/main.rs:55-58,779-782 (TofFrame.seq / RecvError::Lagged)",
+   "what": "seq 跳变/回退记 journal 诊断，不补发——事件流语义非可靠队列"
+  }
+ ],
+ "integration": {
+  "blockers": [
+   "torque_off",
+   "not_homed",
+   "policy_off"
+  ],
+  "event": "KWS_HIT",
+  "forward": true,
+  "forward_reason": "forward",
+  "keyword": "走",
+  "mapped_cmd": "走",
+  "method": "robot.move",
+  "policy": "command",
+  "reason": "safety_gate_closed",
+  "risk": "motion",
+  "tag": "live",
+  "verdict": "BLOCKED"
+ },
+ "mode": "OFFLINE_CONTRACT_ONLY_NO_BOARD_WRITE",
+ "note": "契约与判据离线成立；真人命中/socket 落板/peer_cred 实测仍 UNVERIFIED，落板需独立拍板",
+ "ship_verdict": "NOT_SHIPPABLE",
+ "tool": "md_kws_transport_contract",
+ "verdict": "L3_TRANSPORT_CONTRACT_SAFE"
+}

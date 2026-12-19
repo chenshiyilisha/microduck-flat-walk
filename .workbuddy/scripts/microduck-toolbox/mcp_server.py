@@ -351,6 +351,9 @@ def selftest() -> int:
     # 2026-12-19：L3 最优形态（多关键词同表/命令词表/per-keyword冷却/latch吞命令修复）
     add("mcp_find_l3_optimal", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 59,
         "params": {"name": "toolbox_find", "arguments": {"kw": "命令词分worker伪需求 多关键词同表 per-keyword冷却 latch吞命令修复"}}})["result"]["content"][0]["text"])
+    # 2026-12-19：L3 传输层离线契约
+    add("mcp_find_l3_transport", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 60,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "KWS传输层契约 AF_UNIX事件通道 worker单向client 专属socket落板"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

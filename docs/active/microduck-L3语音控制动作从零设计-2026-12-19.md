@@ -332,3 +332,38 @@ CLI 121→122、MCP 67→68、find「L3中间层 语音bridge」命中。
 - `md_voice_command_gate.py`：`read_hint` 双路径标注（实时 `state.policy` 为主 / `robot.policies.sitting` 备用），判定语义不变，自检 32/32。
 - `md_voice_bridge.py`：docstring 同步状态来源 + 新增 stdout 消费链缺口边界，自检 19/19。
 - **无新工具、无计数变化、无新提交内容之外的架构改动**；本轮仍零板写、零 intent、零音频、零刷机；真人命中 `UNVERIFIED`，`ship_verdict=NOT_SHIPPABLE`。
+
+---
+
+## 10 传输层从"未决"推进到离线契约（2026-12-19）——stdout 消费链缺口有解
+
+用户「继续」后按「有问题查资料」把 §9.2 的未决点查到底。**结论：不需要发明新协议，worker 那一行 JSON 就是板上现成 framing**，只是当前没有消费者。方案主体不变，缺口从"无范例"变为"有契约 + 有判据 + 有落板清单（待拍板）"。
+
+### 10.1 一手证据链（本地源码/板上证据，非推演）
+
+| 环节 | 一手来源 | 事实 |
+|---|---|---|
+| worker 输出 | `kws-worker-src/src/main.rs:97/104/178` | `println!` 输出 `{"event":"KWS_HIT","keyword","tokens","tag"}` 与 `KWS_NONE`，**一行一条**；`main.rs:7-9` 明写 NEVER talks to robotd / no intent / no torque |
+| 板上现状 | `kws-onboard-final-20261213.json:17,53` | 已部署 `/opt/robot/kws`、sha 逐字节一致、wav/live 全链路可用、静音零误唤醒；但 `no autostart/no robotd/no intent`，手动独立进程 |
+| framing | `duck-ipc-proto/src/lib.rs:11` | 原文 "Framing is a single newline"——与 worker 的 `println!` 天然同构 |
+| 消费范式 | `configd/src/main.rs:335-403` | `UnixListener` → `BufReader::lines()` → `serde_json::from_str`；坏行记录后继续不中断流；`MAX_LINE=64KB`(:24)、`SOCKET_MODE=0660`(:21) |
+| 单向语义 | `lib.rs:961/1846/1864` | 无 `id` 即 notification、不回包——正合事件流 |
+| 生产者范式 | `tof/src/main.rs:47-58/206/607-782`、`tof.service:21-54` | 自己 bind `/run/tofd/tof.sock`(lib.rs:494)、0660/group=robot、RuntimeDirectory、Restart=always、`RestrictAddressFamilies=AF_UNIX`；慢消费者丢帧靠 `seq` 可见（`RecvError::Lagged`） |
+| 消费者范式 | `autod.service:21-62` | After=robotd.service tofd.service / 非特权 + SupplementaryGroups=robot / AF_UNIX / RuntimeDirectory / Restart=always |
+
+### 10.2 最优形态（定稿，设计值非板上现状）
+
+- **worker 作单向 client**：只发事件、不接受任何输入、不解析命令——从根上杜绝"通过事件体注入动作"；`--wav` 保留 stdout 模式供离线验证。
+- **消费者 service 作 listener**（systemd 管生命周期）：`bind /run/kwsd/kws.sock`（仿 tofd 命名）、0660/group=robot、`RuntimeDirectory=kwsd`、`peer_cred` UID 校验只接受 worker 用户，按 newline 逐行 decode。
+- **不走 tofd 的 listener+broadcast**：worker 当前不是 service、`arecord` 是阻塞循环；加 client 写 + 断线重连的改动面远小于把它改成 tokio 广播生产者。
+- **消息体**：保留 worker 原字段，另加可选 `seq`（仿 `TofFrame.seq`）让断线期间丢事件可见，不补发；**不加 JSON-RPC 外壳**——事件流无请求/响应需求，且让 `md_voice_bridge.run_stream()` 零适配消费。
+- **安全边界**：worker→消费者只传事件；编排 + L3 安全门 + intent 全在消费者侧，intent 只由 `gate.evaluate` 产出，不从事件体取；字段白名单 fail-closed（任何额外字段尤其 `method/params/intent` 一律拒）。
+
+### 10.3 交付与验证
+
+- 新判据脚本 `.workbuddy/scripts/microduck-rpc-capability/md_kws_transport_contract.py`：**27/27 自检**，含 12 条负对照（注入字段 / 坏 event / 缺 keyword|tokens / 非法 seq / 超长行 / 坏 JSON 行不中断流 / seq 回退与重复 / 词表当事件流全拒）+ 真对接（`validate_event` 输出直接喂 bridge，门关得 `BLOCKED` 而非崩溃）。
+- 证据 `.workbuddy/evidence/l3-kws-transport-contract-20261219.json`：`L3_TRANSPORT_CONTRACT_SAFE`，accepted=3/rejected=0，`ship_verdict=NOT_SHIPPABLE`。
+- 落板清单 `flash_plan()` 四项（worker client 化 / 消费者 listener / bridge 适配 / seq 遥测）**全部标 `FLASH_REQUIRED`**，脚本一项都不执行。
+- `md_voice_bridge.py` docstring 同步缺口已定契约；`kws-decision-gate` 条目 +4 触发词 +2 路径，**不新增工具、148 计数不变**。
+
+**边界不变**：真人命中 / 词表阈值 / socket 落板 / peer_cred 实测仍 `UNVERIFIED`；零板写、零 intent、零音频、零刷机；`ship_verdict=NOT_SHIPPABLE`。

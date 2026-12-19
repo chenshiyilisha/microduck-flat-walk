@@ -34,10 +34,11 @@ KWS worker 只 stdout 吐 `{"event":"KWS_HIT","keyword":"...","tokens":"...","ta
 - 本文件是**离线准备态**，不是板上运行的常驻服务；不连 robotd.sock、不喂音频、不发 intent。
 - confirmed / sit_state 都是外部传入（真机上分别来自二次确认通道与实时 state.policy 流回读），
   本文件不伪称自己产生了这些证据。
-- 【2026-12-19 落板链缺口·一手】板上所有 daemon 走 AF_UNIX socket+JSON（configd/autod/robotd），
-  没有"进程 A 读进程 B stdout"的范式；KWS worker 的 KWS_HIT 由 println 进 journal，当前无消费者。
-  "读 worker stdout→发 intent"在板上一手架构里无现成范例，是未决设计点（候选：worker 改发专属
-  AF_UNIX socket）。本离线核不含该传输层，真落板需现场另定，不在此伪称已解决。
+- 【2026-12-19 传输层·一手已定契约】板上 daemon 全走 AF_UNIX+JSON 单换行 framing
+  （duck-ipc-proto lib.rs:11），worker 的 println 恰好就是同一行 JSON（main.rs:97/178）——
+  专属 socket 不是新协议：worker 作单向 client、消费者 service 作 listener，字段白名单阻断注入。
+  契约与判据见 `md_kws_transport_contract.py` 与 L3 设计文档 §10。本离线核仍不含传输层实现，
+  落板（重编译 worker + 新 service + peer_cred 实测）需独立拍板，不在此伪称已解决。
 - 真人喊话命中 UNVERIFIED；ship_verdict=NOT_SHIPPABLE 不变。
 """
 import argparse
