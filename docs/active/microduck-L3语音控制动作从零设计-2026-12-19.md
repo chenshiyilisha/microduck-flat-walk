@@ -298,3 +298,37 @@ CLI 121→122、MCP 67→68、find「L3中间层 语音bridge」命中。
 
 **边界不变**：词表阈值/唤醒命中仍须真人现场标定（`UNVERIFIED`），落板常驻服务与物理门仍需现场拍板；
 本轮零板写、零 intent、零音频、零刷机；`ship_verdict=NOT_SHIPPABLE`。
+
+---
+
+## 9 落板形态一手修正（2026-12-19）——两处口径订正
+
+用户「继续」后，针对落板前两个卡点做了一手查证，**未推翻方案主体，但订正了两处我之前描述不准的口径**。
+
+### 9.1 卡点①：坐起状态来源 = 实时 state 流，不是查询快照
+
+之前（§6.2/§7）我标注 `sit_state` 从 `robot.policies.sitting` 读回。查 autod 一手实现发现更准确的路径：
+
+- `autod/src/main.rs:17` — autod 从 `robot.subscribe` 的 **50 Hz 实时 state stream** 读状态（独立线程），不是查询快照。
+- `autod/src/main.rs:1040` — `let sitting = seated(&state.policy)`；`seated(policy) = matches!(policy, "sit"|"seated")`（main.rs:637-639），`standing(policy) = "walk"|"stand"`（main.rs:630-631）。
+- `autod/src/main.rs:1302-1308` — `state.policy` 取值含 `walk/stand/sit` / `held/homing/limp_fall/limp_pose` / `ground_pick/rise/roulade/sit`。**`rise`（起身过渡）既非 standing 也非 seated**，是第三态。
+- `duck-ipc-proto/src/lib.rs:229` — `robot.subscribe` ack 本身即 50 Hz 流；`lib.rs:352-357` v31 `sitting` 专为"起身是两次调用"设计。
+
+结论：`sit_state` 真机最优来源 = 实时流的 `state.policy`（能区分 `rise` 过渡态、延迟低）；`robot.policies.sitting`（v31 只读查询）是备用路径，二者不矛盾。**判定语义不变**（`起来`+UP 仍必拒），只订正来源标注。已同步到 gate 脚本的 `read_hint`（双路径）与 bridge docstring。
+
+### 9.2 卡点②：stdout 消费链在板上一手无范式——落板形态的未决点
+
+之前（§6.2/§7.2/§8）我写"读 KWS worker stdout 的 `KWS_HIT` → 发 intent"，暗示有现成范式。查证结果：
+
+- `kws-onboard-final-20261213.json` — KWS worker **已真上板** `/opt/robot/kws`，sha 与本机编译逐字节一致，wav/live 模式全链路可用、静音零误唤醒；但 `no autostart / no robotd / no torque / no intent / no config change`，是**手动跑的独立进程**，无 systemd service。
+- 板上 daemon（configd/autod/robotd）**全部走 AF_UNIX socket + JSON**（`configd.service`: `RestrictAddressFamilies=AF_UNIX`；`configd/src/main.rs:335` UnixListener）；**没有"进程 A 读进程 B stdout"的现成范式**。
+- `configd/src/logs.rs` 的日志读取是 shell-out `journalctl`（只读 tail，且明确"不 in-process 链接 libsystemd"），是给人看的诊断，不是机器消费 `KWS_HIT` 的通道。
+- KWS worker `main.rs:97` 的 `KWS_HIT` 由 `println!` 进 journal，**当前无任何 daemon 消费它**。
+
+结论："套 autod 骨架"要更精确：autod 消费的是 **robotd 的 Unix socket**（订阅 state/tof/map 流），不是别的进程 stdout。L3 中间层若要真落板，传输层是个**未决设计点**——候选是让 worker 把 `KWS_HIT` 发到专属 AF_UNIX socket（与板上 daemon 同构），而非读 stdout。本离线逻辑核（`md_voice_bridge.py`）**不含该传输层**，不伪称已解决；真落板需现场另定并拍板。
+
+### 9.3 本轮改动与验证
+
+- `md_voice_command_gate.py`：`read_hint` 双路径标注（实时 `state.policy` 为主 / `robot.policies.sitting` 备用），判定语义不变，自检 32/32。
+- `md_voice_bridge.py`：docstring 同步状态来源 + 新增 stdout 消费链缺口边界，自检 19/19。
+- **无新工具、无计数变化、无新提交内容之外的架构改动**；本轮仍零板写、零 intent、零音频、零刷机；真人命中 `UNVERIFIED`，`ship_verdict=NOT_SHIPPABLE`。

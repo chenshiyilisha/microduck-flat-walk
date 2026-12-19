@@ -13,8 +13,9 @@ KWS worker 只 stdout 吐 `{"event":"KWS_HIT","keyword":"...","tokens":"...","ta
 - 中间层落板形态 = autod 官方 intent-client 常驻服务（autod-build-20261216/ws-main/autod/
   systemd/autod.service: After robotd / 非特权 / AF_UNIX 只连 robotd.sock）。本文件是其**离线逻辑核**，
   非真常驻服务（真落板需现场，另行拍板）。
-- 坐起状态从 robot.policies.sitting 读回（v31），sit_state 由调用方传入回读值；
-  sit_toggle 反向开关，"起来"+UP / "坐下"+SITTING 必拒（evaluate 已实现）。
+- 坐起状态 sit_state 由调用方传入回读值：真机最优来源=robot.subscribe 50Hz 实时流
+  state.policy（autod main.rs:1040 seated(state.policy)="sit"|"seated"，能区分 rise 过渡态）；
+  备用=robot.policies.sitting(v31) 只读查询。sit_toggle 反向开关，"起来"+UP / "坐下"+SITTING 必拒。
 - 确认通道：二次确认 confirmed 由调用方传入；板载 sound/mouth 可做听觉回执（wake-greet 已证）。
 
 编排策略（2026-12-19「查资料，按最优的来」订正）：
@@ -31,8 +32,12 @@ KWS worker 只 stdout 吐 `{"event":"KWS_HIT","keyword":"...","tokens":"...","ta
 
 诚实边界：
 - 本文件是**离线准备态**，不是板上运行的常驻服务；不连 robotd.sock、不喂音频、不发 intent。
-- confirmed / sit_state 都是外部传入（真机上分别来自二次确认通道与 robot.policies 回读），
+- confirmed / sit_state 都是外部传入（真机上分别来自二次确认通道与实时 state.policy 流回读），
   本文件不伪称自己产生了这些证据。
+- 【2026-12-19 落板链缺口·一手】板上所有 daemon 走 AF_UNIX socket+JSON（configd/autod/robotd），
+  没有"进程 A 读进程 B stdout"的范式；KWS worker 的 KWS_HIT 由 println 进 journal，当前无消费者。
+  "读 worker stdout→发 intent"在板上一手架构里无现成范例，是未决设计点（候选：worker 改发专属
+  AF_UNIX socket）。本离线核不含该传输层，真落板需现场另定，不在此伪称已解决。
 - 真人喊话命中 UNVERIFIED；ship_verdict=NOT_SHIPPABLE 不变。
 """
 import argparse

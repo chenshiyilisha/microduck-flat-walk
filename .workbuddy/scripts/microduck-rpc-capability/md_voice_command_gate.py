@@ -21,6 +21,14 @@
     板上 `gate-rpc-probe-20261211.json` / `f02-flash-20261212.json` 实测
     `robot.policies` 返回 `sitting:false`（只读查询方法，非 intent，普通 client 可调）。
     故"robot.state ABSENT 读不回状态"是找错方法——状态在 `robot.policies` 不在 `robot.state`。
+  - 【2026-12-19 一手补证·状态来源口径】官方 intent-client `autod` 实际从
+    `robot.subscribe` 的 **50 Hz 实时 state stream** 读状态（`autod/src/main.rs:17,1040`）：
+    `seated(state.policy)` = `matches!(policy, "sit"|"seated")`（main.rs:637-639），
+    `standing(policy)` = `"walk"|"stand"`（main.rs:630-631）；`state.policy` 取值含
+    walk/stand/sit/seated/rise/ground_pick/held/homing/limp_*（`main.rs:1302-1308`）。
+    `robot.subscribe` ack 本身即 50 Hz 流（lib.rs:229）。故本文件的 `sit_state` 真机最优
+    来源是实时流的 `state.policy`（能区分 `rise` 过渡态）；`robot.policies.sitting`（v31）
+    是只读查询备用路径，二者不矛盾，但实时流才是 autod 一手用法。判定语义不变。
   - 【关键 BUG 修正】`sit_toggle` 是反向开关（`control.rs:454-470` Sit::Up->Sitting /
     Sitting->Rising）：**站着的鸭子发 sit_toggle 会坐下**。官方 lib.rs:352-358 明写
     "guessing would sit a standing duck down every other press"。故"起来"仅在 SITTING 时发
@@ -36,8 +44,8 @@
   L1 识别层（上游，不重造）：KWS_HIT{keyword} + 声学判决门（能量/投票/二次确认/冷却）
   L2 映射层（本文件）：keyword -> intent + 动作语义（坐/起按 sitting 状态分流 toggle）
   L3 安全门（本文件）：方法面 + safe_to_actuate + 风险分级 + 语音特有门
-    * 状态歧义门：sit_state 从 robot.policies.sitting 读回；UNKNOWN（未读）时 MUST_CONFIRM；
-      "起来"+UP 必拒（toggle 反向会坐下），站着起身需 robot.init 物理动作不覆盖
+    * 状态歧义门：sit_state 由调用方从实时 state 流 state.policy 读回（备用 robot.policies.sitting）；
+      UNKNOWN（未读）时 MUST_CONFIRM；"起来"+UP 必拒（toggle 反向会坐下），站着起身需 robot.init 物理动作不覆盖
     * 误唤醒确认门：motion/actuation 类语音命令要求二次确认标志
     * toggle-enable 禁用门：白名单不含任何 enable{toggle}
     * 播放期门控：wake-greet 播报期拒判（防自唤醒）
@@ -157,12 +165,14 @@ def evaluate(cmd, gate, *, confirmed=False, sit_state="UNKNOWN", playing=False):
         return {"verdict": "MUST_CONFIRM", "reason": "voice_motion_requires_confirm",
                 "method": method, "risk": risk}
 
-    # 坐起状态从 robot.policies.sitting 读回（非 robot.state——后者 ABSENT）。
+    # 坐起状态由调用方读回：真机最优=robot.subscribe 50Hz 流 state.policy
+    # (autod main.rs:1040 seated(state.policy), "sit"|"seated");备用=robot.policies.sitting(v31)。
     # sit_state 是调用方传入的回读值；UNKNOWN 表示尚未读回，必须先读再判，不盲发。
     if semantics == "toggle" and sit_state == "UNKNOWN":
         return {"verdict": "MUST_CONFIRM", "reason": "sit_state_not_read_from_robot_policies",
                 "method": method, "risk": risk, "semantics": semantics,
-                "read_hint": "robot.policies.sitting (Option<bool>, v31)"}
+                "read_hint": "robot.subscribe state.policy ('sit'/'seated', 50Hz realtime) "
+                             "| fallback robot.policies.sitting (Option<bool>, v31)"}
     if semantics == "toggle" and sit_state not in ("UP", "SITTING"):
         return {"verdict": "BLOCKED", "reason": "sit_state_invalid",
                 "method": method, "risk": risk, "semantics": semantics}
