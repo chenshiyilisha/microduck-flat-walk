@@ -4342,13 +4342,13 @@
       "access": "offline",
       "dir": "microduck-software/tools/training_ready",
       "entry": "microduck-software/tools/hd1910/plant_spec.py",
-      "cmd": "$PY -u $ROOT/microduck-software/tools/hd1910/plant_spec.py",
+      "cmd": "$PY -u $ROOT/microduck-software/tools/hd1910/apply_to_live.py --check --json",
       "selftest": "bash $ROOT/microduck-software/tools/training_ready/preflight_all.sh（报 detected/kp_fw）",
       "common": {
-        "检查": "$PY -u $ROOT/microduck-software/tools/hd1910/plant_spec.py"
+        "检查": "$PY -u $ROOT/microduck-software/tools/hd1910/apply_to_live.py --check --json"
       },
       "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
-      "note": "全部训练脚本开训前断言 detected=hd1910_kp8 且 kp_fw=8.0；旧脚本里的 kp_fw=32 是错的，已订正。跨 plant 不可冒用。"
+      "note": "全部训练脚本开训前断言 detected=hd1910_kp8 且 kp_fw=8.0；旧脚本里的 kp_fw=32 是错的，已订正。跨 plant 不可冒用。plant_spec.py 是纯数据模块(__file__ 定位 ROOT，无 __main__，直接执行零输出)，只作规范来源 entry，不是可执行检查；真正报 plant 的是 apply_to_live.py --check --json（preflight 同款，从任意 cwd 可用，输出 detected/kp_fw/sha16/delay_ms）。2026-12-19 走查订正：cmd/common.检查 原错误注册为直接跑 plant_spec.py(RC=0 无输出)。"
     },
     {
       "id": "p6-source-gates",

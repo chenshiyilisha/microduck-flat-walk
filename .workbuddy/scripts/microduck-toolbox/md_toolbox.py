@@ -288,6 +288,13 @@ def selftest() -> int:
     add("describe_tr_tagged", "[training-ready/非门禁]" in describe(
         dict(reg["training_ready_tools"][0], tier="training-ready")))
     add("describe_tr_has_cmd", "cmd" in describe(reg["training_ready_tools"][0]))
+    # 2026-12-19 走查回归：plant-gate-kp8 的 cmd 必须指向真正会输出 detected/kp_fw
+    # 的 apply_to_live.py --check --json，不能是纯数据模块 plant_spec.py(执行零输出)。
+    _pg = next((x for x in reg["training_ready_tools"] if x["id"] == "plant-gate-kp8"), {})
+    add("tr_plant_gate_cmd_executable", "apply_to_live.py --check --json" in _pg.get("cmd", ""))
+    add("tr_plant_gate_cmd_not_data_module", "plant_spec.py" not in _pg.get("cmd", ""))
+    add("tr_plant_gate_common_executable", "apply_to_live.py --check --json" in
+        (_pg.get("common", {}).get("检查", "")))
 
     # 负对照：改坏台账必须变红
     bad = copy.deepcopy(reg)
