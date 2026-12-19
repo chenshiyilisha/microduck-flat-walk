@@ -39,15 +39,20 @@ def _tool_blob(t: dict) -> str:
     ]).lower()
 
 
-def find_tools(reg: dict, kw: str, include_reference: bool = False) -> list[dict]:
+def find_tools(reg: dict, kw: str, include_reference: bool = False,
+               include_training: bool = True) -> list[dict]:
     """关键词定位：支持空格分词 AND（每个词都命中才算），兼容原整串子串语义。
 
     2026-12-14 修正：原实现把整个 kw 当单一子串，AI 用自然语言多词查询
     （如 '标定 SOP 真人'）必返回 0。改为分词 AND，空格/中文逗号皆可分。
 
     2026-12-17 补：include_reference=True 时把 reference_tools（借鉴/参考判据，
-    不进 139 门禁口径）也纳入检索，命中项带 tier=reference 标记。默认 False
+    不进门禁口径）也纳入检索，命中项带 tier=reference 标记。默认 False
     保持原有门禁查询语义/计数不变。
+
+    2026-12-19 补：训练就绪池 training_ready_tools（训练计划/训练脚本/安装器/证据）
+    默认纳入检索并打 tier=training-ready；它不进门禁 tools 数组，门禁计数不变。
+    include_training=False 可回到纯门禁查询。
     """
     raw = kw.strip().lower()
     if not raw:
@@ -60,6 +65,8 @@ def find_tools(reg: dict, kw: str, include_reference: bool = False) -> list[dict
     if include_reference:
         # 复制并打标，避免污染台账本体
         pools += [dict(t, tier="reference") for t in reg.get("reference_tools", [])]
+    if include_training:
+        pools += [dict(t, tier="training-ready") for t in reg.get("training_ready_tools", [])]
     for t in pools:
         blob = _tool_blob(t)
         # 整串命中优先（保留原语义），否则要求每个分词都命中
@@ -69,16 +76,20 @@ def find_tools(reg: dict, kw: str, include_reference: bool = False) -> list[dict
 
 
 def find_entry(reg: dict, tid: str) -> dict | None:
-    """按 id 查条目：先门禁 tools，再 reference_tools（借鉴/参考判据）。"""
+    """按 id 查条目：门禁 tools → reference_tools → training_ready_tools。"""
     hit = next((t for t in reg["tools"] if t["id"] == tid), None)
     if hit:
         return hit
-    return next((t for t in reg.get("reference_tools", []) if t["id"] == tid), None)
+    hit = next((t for t in reg.get("reference_tools", []) if t["id"] == tid), None)
+    if hit:
+        return hit
+    return next((t for t in reg.get("training_ready_tools", []) if t["id"] == tid), None)
 
 
 def describe(t: dict, brief: bool = False) -> str:
     """brief=True 省掉 note 长文本（AI 只需 cmd/selftest/evidence），节省 token。"""
-    tier = " [reference/非门禁]" if t.get("tier") == "reference" else ""
+    tier = " [reference/非门禁]" if t.get("tier") == "reference" else (
+        " [training-ready/非门禁]" if t.get("tier") == "training-ready" else "")
     lines = [
         "[%s] %s%s" % (t["id"], t["name"], tier),
         "  access : %s" % t["access"],
@@ -101,6 +112,8 @@ def summarize(reg: dict) -> str:
     parts = ["%d tools" % len(tools)]
     for k in sorted(by_access, key=lambda x: ACCESS_RANK.get(x, 9)):
         parts.append("%s=%d" % (k, by_access[k]))
+    if reg.get("training_ready_tools"):
+        parts.append("training_ready=%d" % len(reg["training_ready_tools"]))
     return " / ".join(parts)
 
 
@@ -244,6 +257,38 @@ def selftest() -> int:
     add("find_echorw_borrow", any(t["id"] == "echorw-borrow" for t in find_tools(reg, "Echo-RoboWorld 能借鉴的借鉴进来 外部印证")))
     add("find_echorw_default_deny", any(t["id"] == "echorw-borrow" for t in find_tools(reg, "默认拒绝审计门 显式approved 视频世界模型范式")))
 
+    # 2026-12-19：training_ready_tools（训练计划/脚本/安装器/证据，不进门禁 tools）
+    add("has_training_ready_section", len(reg.get("training_ready_tools", [])) == 14)
+    add("tr_all_tagged_non_gate", all(
+        t.get("tier") == "training-ready" and t.get("gated") is False
+        for t in reg.get("training_ready_tools", [])))
+    gate_ids = {x["id"] for x in reg["tools"]}
+    ref_ids = {x["id"] for x in reg.get("reference_tools", [])}
+    tr_ids = {x["id"] for x in reg.get("training_ready_tools", [])}
+    add("tr_not_in_gate_tools", not (tr_ids & gate_ids))
+    add("tr_not_in_reference_tools", not (tr_ids & ref_ids))
+    add("tr_cmd_offline_or_bash", all(
+        t.get("cmd", "").startswith(("$PY", "bash")) for t in reg["training_ready_tools"]))
+    add("find_tr_training_plan", any(
+        t["id"] == "training-plan-20261219" for t in find_tools(reg, "训练计划 不计时间成本")))
+    add("find_tr_preflight", any(
+        t["id"] == "training-ready-preflight" for t in find_tools(reg, "训练就绪 总检")))
+    add("find_tr_dance", any(
+        t["id"] == "training-ready-p6a" for t in find_tools(reg, "P6a 舞蹈")))
+    add("find_tr_hop", any(
+        t["id"] == "training-ready-p6d" for t in find_tools(reg, "小跳 happy-hop 离地35mm")))
+    add("find_tr_plant_gate", any(
+        t["id"] == "plant-gate-kp8" for t in find_tools(reg, "plant门 kp8")))
+    add("find_tr_source_gate", any(
+        t["id"] == "p6-source-gates" for t in find_tools(reg, "源码门 跳台")))
+    add("tr_hidden_without_flag", not any(
+        t["id"] == "training-plan-20261219"
+        for t in find_tools(reg, "训练计划", include_training=False)))
+    add("find_entry_tr", (find_entry(reg, "training-ready-p6d") or {}).get("id") == "training-ready-p6d")
+    add("describe_tr_tagged", "[training-ready/非门禁]" in describe(
+        dict(reg["training_ready_tools"][0], tier="training-ready")))
+    add("describe_tr_has_cmd", "cmd" in describe(reg["training_ready_tools"][0]))
+
     # 负对照：改坏台账必须变红
     bad = copy.deepcopy(reg)
     bad["tools"][0]["access"] = "__bogus__"
@@ -286,7 +331,8 @@ def main(argv=None) -> int:
         else:
             print("[find] %s -> %d hit(s)" % (args.find, len(hits)))
             for t in hits:
-                tag = " [reference/非门禁]" if t.get("tier") == "reference" else ""
+                tag = " [reference/非门禁]" if t.get("tier") == "reference" else (
+                    " [training-ready/非门禁]" if t.get("tier") == "training-ready" else "")
                 print("  %-32s %s%s" % (t["id"], t["name"], tag))
         return 0 if hits else 2
 

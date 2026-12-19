@@ -1,0 +1,4 @@
+# Runtime bytecode and pre-install backups are local-only, never committed.
+__pycache__/
+*.pyc
+*.bak-*

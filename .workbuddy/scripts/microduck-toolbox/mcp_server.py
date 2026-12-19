@@ -75,10 +75,13 @@ def load_registry() -> dict:
 
 def allowed_evidence(reg: dict) -> set[str]:
     out = set()
-    for t in reg["tools"]:
-        ev = t.get("evidence", "")
-        if ev:
-            out.add(ev)
+    pools = [reg["tools"], reg.get("reference_tools", []),
+             reg.get("training_ready_tools", [])]
+    for pool in pools:
+        for t in pool:
+            ev = t.get("evidence", "")
+            if ev:
+                out.add(ev)
     # 目录型证据：允许其下 .json 文件
     return out
 
@@ -106,13 +109,16 @@ def call_tool(name: str, args: dict) -> dict:
     if name == "toolbox_find":
         # 与 md_toolbox.find_tools 保持同一语义：空格/逗号分词 AND（2026-12-14 修）。
         # 内联而非 import，保持 MCP 单文件只读、无外部依赖；selftest 有 CLI/MCP 一致性对照。
-        # 2026-12-17 补：同时检索 reference_tools（借鉴/参考判据，不进139门禁），标注 reference。
+        # 2026-12-17 补：同时检索 reference_tools（借鉴/参考判据，不进门禁），标注 reference。
+        # 2026-12-19 补：training_ready_tools（训练计划/脚本/安装器/证据）默认可检索，
+        # 标注 training-ready；不进门禁 tools 数组，门禁计数不变。
         kw = (args.get("kw") or args.get("query") or "").strip().lower()
         words = [w for w in kw.replace(",", " ").replace("，", " ").split() if w]
         hits = []
         if words:
             pool = [(t, "") for t in reg["tools"]]
             pool += [(t, " [reference/非门禁]") for t in reg.get("reference_tools", [])]
+            pool += [(t, " [training-ready/非门禁]") for t in reg.get("training_ready_tools", [])]
             for t, tag in pool:
                 blob = " ".join([t["id"], t["name"], " ".join(t.get("triggers", []))]).lower()
                 if kw in blob or all(w in blob for w in words):
@@ -127,6 +133,10 @@ def call_tool(name: str, args: dict) -> dict:
             t = next((x for x in reg.get("reference_tools", []) if x["id"] == tid), None)
             if t:
                 tag = " [reference/非门禁]"
+        if not t:
+            t = next((x for x in reg.get("training_ready_tools", []) if x["id"] == tid), None)
+            if t:
+                tag = " [training-ready/非门禁]"
         if not t:
             return {"content": [{"type": "text", "text": "NOT_FOUND %s" % tid}], "isError": True}
         text = "\n".join([
@@ -316,6 +326,22 @@ def selftest() -> int:
     # 2026-12-18：Echo-RoboWorld 外部借鉴审计一键查
     add("mcp_find_echorw_borrow", "echorw-borrow" in dispatch({"method": "tools/call", "id": 52,
         "params": {"name": "toolbox_find", "arguments": {"kw": "Echo-RoboWorld 能借鉴的借鉴进来 外部印证"}}})["result"]["content"][0]["text"])
+    # 2026-12-19：training_ready_tools（MCP 只读查询，不进门禁 tools）
+    add("mcp_tr_section", len(load_registry().get("training_ready_tools", [])) == 14)
+    add("mcp_find_tr_plan", "training-plan-20261219" in dispatch({"method": "tools/call", "id": 53,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "训练计划 不计时间成本"}}})["result"]["content"][0]["text"])
+    add("mcp_find_tr_hop", "training-ready-p6d" in dispatch({"method": "tools/call", "id": 54,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "小跳 happy-hop 离地35mm"}}})["result"]["content"][0]["text"])
+    add("mcp_tr_find_tagged", "[training-ready/非门禁]" in dispatch({"method": "tools/call", "id": 55,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "训练计划"}}})["result"]["content"][0]["text"])
+    tr_desc = dispatch({"method": "tools/call", "id": 56,
+        "params": {"name": "toolbox_describe", "arguments": {"id": "training-ready-p6a"}}})
+    add("mcp_describe_tr", "training-ready-p6a" in tr_desc["result"]["content"][0]["text"]
+        and not tr_desc["result"].get("isError")
+        and "[training-ready/非门禁]" in tr_desc["result"]["content"][0]["text"])
+    add("mcp_tr_evidence_whitelisted",
+        ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json"
+        in allowed_evidence(load_registry()))
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

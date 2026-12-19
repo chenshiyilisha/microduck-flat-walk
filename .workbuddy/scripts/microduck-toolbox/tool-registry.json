@@ -1,6 +1,6 @@
 {
   "schema": "microduck-tool-registry/v1",
-  "asof": "2026-12-18",
+  "asof": "2026-12-19",
   "purpose": "AI 单一入口台账：一条命令定位任意 MicroDuck 工具的调用方式、证据路径、只读/写板边界。避免翻 209 份文档。",
   "conventions": {
     "PY": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
@@ -18,7 +18,8 @@
     "script": "各 microduck-*/md_*.py 判定器/探针本体（带 --selftest 负对照）",
     "cli": "md_toolbox.py（台账查询）+ md_audit_cli.py（31 项审计白名单）",
     "skill": "~/.workbuddy/skills/microduck-toolbox + microduck-audit-cli",
-    "mcp": "mcp_server.py（只读，默认不注册；需用户 Trust 才激活）"
+    "mcp": "mcp_server.py（只读，默认不注册；需用户 Trust 才激活）",
+    "training_ready": "本文件 training_ready_tools（训练就绪脚本/计划池，不进门禁 tools 数组）"
   },
   "tools": [
     {
@@ -4032,5 +4033,347 @@
       "note": "2026-12-17。用tempdir合成六腿合法数据subprocess调真_audit(守望同款CLI调用),16/16 PASS：六腿齐rc=0出TRAINING_LEVER_ACCEPTED/VARIANCE_REDUCED且--out落盘；缺腿/空summary/summary缺/gains不一致5类失败全正确拒绝不假绿。证明判决链六腿齐时能走通、16h补训不会因链路断白跑。合成数据仅链路连通性验证非真实对称性结论。零板/零GPU/零训练。"
     }
   ],
-  "reference_note": "reference_tools=2026-12-17及历史借鉴/参考资料判据(8项,MOZI/Rhoban/判决链演练):gitignored不进139门禁tools数组(门禁criteria 4419/四守卫口径不变),但通过md_toolbox.py --find/--describe 与 MCP toolbox_find/describe 同样可检索,每条带 tier=reference/gated=false 标记。设计:知识/借鉴判据可被AI一键定位(省token),但不污染门禁判据计数。"
+  "reference_note": "reference_tools=2026-12-17及历史借鉴/参考资料判据(8项,MOZI/Rhoban/判决链演练):gitignored不进139门禁tools数组(门禁criteria 4419/四守卫口径不变),但通过md_toolbox.py --find/--describe 与 MCP toolbox_find/describe 同样可检索,每条带 tier=reference/gated=false 标记。设计:知识/借鉴判据可被AI一键定位(省token),但不污染门禁判据计数。",
+  "training_ready_tools": [
+    {
+      "id": "training-plan-20261219",
+      "name": "训练计划 SSOT（P0–P6d）",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "训练计划",
+        "不计时间成本",
+        "接下来做什么训练",
+        "哪些能训没训",
+        "训练排期",
+        "P0到P6d"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "docs/active/microduck-训练计划-不计时间成本-2026-12-19.md",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/preflight_all.sh",
+      "selftest": "DRY_RUN=1（只读总检）",
+      "common": {
+        "训练计划": "$ROOT/docs/active/microduck-训练计划-不计时间成本-2026-12-19.md",
+        "六层总索引": "$ROOT/docs/active/microduck-训练就绪六层固化总索引-2026-12-19.md"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "2026-12-19 训练计划：P0 对称试点在跑；P4a VelStand/P4b JoySmoothPD kp8；P5a-d roulade/ball_kick/spin/swizzle；P6a dance10/P6b running/P6c long_jump/P6d happy-hop。P1 评测、P2/P3 物理门、P5e XL330 台架不是 GPU 训练。ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "training-ready-preflight",
+      "name": "训练就绪只读总检",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "训练就绪",
+        "总检",
+        "能不能开训",
+        "就绪检查",
+        "preflight"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/preflight_all.sh",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/preflight_all.sh",
+      "selftest": "bash $ROOT/microduck-software/tools/training_ready/preflight_all.sh（全绿）",
+      "common": {
+        "总检": "bash $ROOT/microduck-software/tools/training_ready/preflight_all.sh"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "只读：plant=hd1910_kp8/kp_fw=8.0、CUDA、全部 task_id 可加载、四条 P6 启动器强制 DRY_RUN=1 AUTO_INSTALL=0。不启训不写板。"
+    },
+    {
+      "id": "training-ready-live",
+      "name": "LIVE 通用训练器（P4a/P4b/P5a-d）",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "起身训练",
+        "velstand",
+        "JoySmoothPD",
+        "翻滚",
+        "踢球",
+        "旋转",
+        "swizzle",
+        "通用训练器",
+        "开训脚本"
+      ],
+      "access": "training-launch（需拍板）",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/train_live_task.sh",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/train_live_task.sh <TASK_ID> <name>",
+      "selftest": "DRY_RUN=1 SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_live_task.sh Mjlab-Spin-Flat-MicroDuck spin",
+      "common": {
+        "冒烟": "SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_live_task.sh Mjlab-VelStand-Flat-MicroDuck velstand",
+        "正式": "SEEDS=\"42 11 22\" bash $ROOT/microduck-software/tools/training_ready/train_live_task.sh <TASK_ID> <name>"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "六条 LIVE 任务（VelStand/JoySmoothPD/Roulade/BallKick/Spin/Swizzle）load_env_cfg 全 OK；Roulade --help 是 tyro 格式化 bug，预检改用配置加载。默认不启训。"
+    },
+    {
+      "id": "training-ready-p6a",
+      "name": "P6a 舞蹈 Dance10 训练器",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "舞蹈",
+        "dance10",
+        "十拍舞",
+        "Ley-WL",
+        "P6a",
+        "节拍"
+      ],
+      "access": "training-launch（需拍板）",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/train_p6a_dance10.sh",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/train_p6a_dance10.sh",
+      "selftest": "DRY_RUN=1 SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_p6a_dance10.sh",
+      "common": {
+        "默认v5": "SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_p6a_dance10.sh",
+        "切版本": "DANCE_TASK=<v1..v5> SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_p6a_dance10.sh"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "来源 Ley-WL/microduck-rl@4a4a34a5；接本机 velstand base（LIVE 缺 hardware_profile 等），非照搬 Ley 站姿 base。已装 5 个 task_id，安装器 install_p6a_dance.py。v5 simulationAcceptance=false。"
+    },
+    {
+      "id": "training-ready-p6b",
+      "name": "P6b 冲刺 Running 训练器",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "冲刺",
+        "running",
+        "跑",
+        "P6b",
+        "速度任务"
+      ],
+      "access": "training-launch（需拍板）",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/train_p6b_running.sh",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/train_p6b_running.sh",
+      "selftest": "DRY_RUN=1 SMOKE=1 AUTO_INSTALL=0 bash $ROOT/microduck-software/tools/training_ready/train_p6b_running.sh",
+      "common": {
+        "冒烟": "SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_p6b_running.sh"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "duckemw iter-12,195 配方固化：target 2.2/cap 2.4/stage 750/progress 5.0/sym 0/heading 0。install_p6_tasks.py 已装 Mjlab-Running-Flat/RunningFlight-Flat。"
+    },
+    {
+      "id": "training-ready-p6c",
+      "name": "P6c 平地 LongJump 训练器",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "跳跃",
+        "longjump",
+        "立定跳",
+        "P6c",
+        "跳远"
+      ],
+      "access": "training-launch（需拍板）",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/train_p6c_long_jump.sh",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/train_p6c_long_jump.sh",
+      "selftest": "DRY_RUN=1 SMOKE=1 AUTO_INSTALL=0 bash $ROOT/microduck-software/tools/training_ready/train_p6c_long_jump.sh",
+      "common": {
+        "冒烟": "SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_p6c_long_jump.sh"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "Mjlab-LongJump-MicroDuck 是平地；platform_jump 需跳台实体，卡硬件门不在脚本里启动。"
+    },
+    {
+      "id": "training-ready-p6d",
+      "name": "P6d 原地小跳 Happy Hop 训练器",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "小跳",
+        "原地跳",
+        "happy-hop",
+        "happy hop",
+        "离地35mm",
+        "P6d",
+        "腾空"
+      ],
+      "access": "training-launch（需拍板）",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/train_p6d_happy_hop.sh",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/train_p6d_happy_hop.sh",
+      "selftest": "DRY_RUN=1 SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_p6d_happy_hop.sh",
+      "common": {
+        "冒烟": "SMOKE=1 bash $ROOT/microduck-software/tools/training_ready/train_p6d_happy_hop.sh",
+        "评测": "DRY_RUN=1 bash $ROOT/microduck-software/tools/training_ready/eval_ready.sh hop <run_dir>"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "来源 chenp9527/microduck-jump@ace589e + chelleboyer 防作弊门；课程/评测钉 35mm，落地冲击权重 -1.0，双脚净力+躯干抬升门；显式拒绝 WARM_CKPT，XL330 权重不作 HD1910 warm-start。"
+    },
+    {
+      "id": "training-ready-eval",
+      "name": "训练后评测封装",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "评测",
+        "怎么评",
+        "冒烟后",
+        "验收带",
+        "eval"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/eval_ready.sh",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/eval_ready.sh {sym|ground_pick|tracking|joy|skills|running|hop} [args]",
+      "selftest": "DRY_RUN=1 bash $ROOT/microduck-software/tools/training_ready/eval_ready.sh hop dummy_run",
+      "common": {
+        "hop": "bash $ROOT/microduck-software/tools/training_ready/eval_ready.sh hop <run_dir>",
+        "skills": "bash $ROOT/microduck-software/tools/training_ready/eval_ready.sh skills Mjlab-Spin-Flat-MicroDuck --checkpoint <ckpt>"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "真实 CLI 参数已核：Joy 512env/feet_peak_m>8mm、P5 --seeds 3 + 负对照、P0 gate_sym_pilot.py --audit、hop 验收带 25–35mm（eval_hop_ready.py）。"
+    },
+    {
+      "id": "install-p6-tasks",
+      "name": "P6b/P6c 任务安装器（running/long_jump）",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "P6移植",
+        "install_p6_tasks",
+        "装任务",
+        "running安装",
+        "longjump安装"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/install_p6_tasks.py",
+      "cmd": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6_tasks.py [--apply]",
+      "selftest": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6_tasks.py（只读检查）",
+      "common": {
+        "只读": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6_tasks.py",
+        "安装": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6_tasks.py --apply"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "2026-12-19 已 --apply：追加 52 个 playground 顶层符号（含 _WSimpleNamespace），注册 3 个 task_id，备份 out/training_ready/backup/20261219_123825。--check 参数不存在，训练器用默认只读检查。"
+    },
+    {
+      "id": "install-p6a-dance",
+      "name": "P6a Dance10 任务安装器",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "舞蹈安装",
+        "install_p6a_dance",
+        "dance10移植",
+        "装舞蹈"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/install_p6a_dance.py",
+      "cmd": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6a_dance.py [--apply|--verify-only]",
+      "selftest": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6a_dance.py（只读检查）",
+      "common": {
+        "只读": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6a_dance.py",
+        "安装": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6a_dance.py --apply"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "追加 5 个 duck_dance_* 符号，注册 v1–v5 五个舞蹈任务；备份 out/training_ready/backup/20261219_124831。vendor cfg 在 tools/training_ready/vendor/。"
+    },
+    {
+      "id": "install-p6d-hop",
+      "name": "P6d Hop 任务安装器",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "小跳安装",
+        "install_p6d_hop",
+        "hop移植",
+        "装小跳"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/install_p6d_hop.py",
+      "cmd": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6d_hop.py [--apply|--verify-only]",
+      "selftest": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6d_hop.py --verify-only",
+      "common": {
+        "只读": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6d_hop.py",
+        "安装": "$PY -u $ROOT/microduck-software/tools/training_ready/install_p6d_hop.py --apply"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "复制 hop_mdp.py + 上游 hop cfg + 本机 35mm 变体，注册 2 个 hop 任务；备份 out/training_ready/backup/20261219_124747。"
+    },
+    {
+      "id": "happy-hop-evidence",
+      "name": "Happy Hop HF 模型仓一手证据链",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "happy-hop证据",
+        "HF模型仓",
+        "joanfox",
+        "35mm矛盾",
+        "20ms延迟",
+        "manifest"
+      ],
+      "access": "offline-network",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": ".workbuddy/evidence/happy-hop-20261219/",
+      "cmd": "$PY -u $ROOT/microduck-software/tools/training_ready/eval_ready.sh hop <run_dir>",
+      "selftest": "sha256sum .workbuddy/evidence/happy-hop-20261219/policy.onnx",
+      "common": {
+        "证据": "$ROOT/.workbuddy/evidence/happy-hop-20261219/",
+        "SHA": "abd6db1bca2f2a583508cfd9a6fd144a7cce65b302827b9b9a0c5227fc2acae9"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "实际是 HF 模型仓不是 GitHub 仓；revision c0447da668255436eea070e862ad8eb89bad2ba1；obs[1,61]->act[1,14] 50Hz；1 步 20ms delay、低通=1.0；README 后补真机视频但 manifest 仍 sim-only-hardware-candidate。强先例≠独立量化真机 35mm 验证，XL330 ONNX 不能当 HD1910 权重。"
+    },
+    {
+      "id": "plant-gate-kp8",
+      "name": "plant 门与 kp8 口径",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "plant门",
+        "kp8",
+        "kp_fw=8",
+        "hd1910_kp8",
+        "增益口径"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/hd1910/plant_spec.py",
+      "cmd": "$PY -u $ROOT/microduck-software/tools/hd1910/plant_spec.py",
+      "selftest": "bash $ROOT/microduck-software/tools/training_ready/preflight_all.sh（报 detected/kp_fw）",
+      "common": {
+        "检查": "$PY -u $ROOT/microduck-software/tools/hd1910/plant_spec.py"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "全部训练脚本开训前断言 detected=hd1910_kp8 且 kp_fw=8.0；旧脚本里的 kp_fw=32 是错的，已订正。跨 plant 不可冒用。"
+    },
+    {
+      "id": "p6-source-gates",
+      "name": "P6 源码门/硬件门边界",
+      "tier": "training-ready",
+      "gated": false,
+      "triggers": [
+        "源码门",
+        "硬件门",
+        "platform_jump",
+        "跳台",
+        "fail-closed",
+        "哪些不能训"
+      ],
+      "access": "offline",
+      "dir": "microduck-software/tools/training_ready",
+      "entry": "microduck-software/tools/training_ready/README.md",
+      "cmd": "bash $ROOT/microduck-software/tools/training_ready/preflight_all.sh",
+      "selftest": "DRY_RUN=1 bash $ROOT/microduck-software/tools/training_ready/preflight_all.sh",
+      "common": {
+        "说明": "$ROOT/microduck-software/tools/training_ready/README.md"
+      },
+      "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
+      "note": "platform_jump 卡跳台硬件门；stilts/chimney/desk-climb/ladder 卡实体场景未纳入；真机可用性与 UI 按钮另走物理门+现场验证。已安装 ≠ 可上板，simulationAcceptance=false 不变。"
+    }
+  ],
+  "training_ready_note": "2026-12-19 训练就绪池：训练计划/happy-hop 深挖/training_ready 脚本集/P6a-P6d 安装与评测。带 tier=training-ready/gated=false，不进门禁 tools 数组、门禁 criteria 不虚增；CLI --find 默认检索、--describe 打 [training-ready/非门禁]；MCP 同步只读。默认不启训、不写板。"
 }
