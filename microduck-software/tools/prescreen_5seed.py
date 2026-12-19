@@ -158,12 +158,14 @@ def selftest() -> int:
         # Build a synthetic 3-seed base with honest thresholds via G.make_fixture.
         G.make_fixture(base, 5.0, 20.0, BASE_SEEDS)
         root = Path(td) / "scn"
+        # selftest uses ctl_mode=mean on a synthetic fixture so ctl stays
+        # deterministic; the natural-spread sampling is exercised on real data.
         # Low assumed yaw for both new aug seeds => aug CV drops => likely PASS.
-        build_scenario(base, root, (0.23, 0.23))
+        build_scenario(base, root, (0.23, 0.23), ctl_mode="mean")
         low = verdict_for(root)
         # One extreme outlier injected into a NEW seed => must flip or at least
         # make err_yaw fail S1 (the gate must not ignore an injected outlier).
-        build_scenario(base, root, (3.0, 0.23))
+        build_scenario(base, root, (3.0, 0.23), ctl_mode="mean")
         high = verdict_for(root)
         assert high["full"] == "FAIL", high
         assert high["s1_err_yaw"]["passed"] is False, high
@@ -181,13 +183,15 @@ def main() -> int:
     ap.add_argument("--out", default=None)
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--grid", default="0.50,0.55,0.60,0.65,0.70")
+    ap.add_argument("--ctl-mode", default="sample", choices=("sample", "mean"),
+                    help="how to treat new ctl seeds: sample real spread (default) or pin to mean (bias demo)")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     if not a.base or not a.out:
         ap.error("need --base and --out (or --selftest)")
     grid = tuple(float(x) for x in a.grid.split(","))
-    s = sweep(Path(a.base), Path(a.out), grid)
+    s = sweep(Path(a.base), Path(a.out), grid, ctl_mode=a.ctl_mode)
     # Console: terrain map (rows=s7 yaw, cols=s101 yaw).
     print(f"PRESCREEN terrain ({s['n_cells']} cells). Cell = full / final / loo-flip seeds")
     print(f"{'s7\\s101':>8} | " + " | ".join(f"{y:>5.2f}" for y in grid))

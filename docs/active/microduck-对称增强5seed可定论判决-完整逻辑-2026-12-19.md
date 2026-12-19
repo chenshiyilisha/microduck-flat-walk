@@ -229,4 +229,42 @@ s22 单点 0.6948 拉高）——命中早退型 #6/#7，与本地改动无关�
 
 ---
 
-_状态：门禁 selftest 11/11 过（新增 3-seed 早退双对照 + 稳定 FAIL 可定论 + LOO 翻转 reason 校验）、全量门禁 55/55 ALL_PASS；5-seed 补训进行中，最终判决待回填。_
+## 12. 正式 5-seed 判决（2026-12-19 完成，冻结 v2 逻辑，阈值未动）
+
+补训 4 跑（seed 7/101 × 2 臂，1024 envs × 2000 iters，本地 4070，约 3h44m）全部完成。
+10 份 eval 齐全且非空，S3 完整性全绿。用 `gate_sym_pilot.py --seeds 7,11,22,42,101` 出正式判决：
+
+**`final = FAIL`，`conclusive = true`（退出码 1）** —— 可定论的 FAIL，非 UNDETERMINED。
+
+| 项 | 结果 |
+|---|---|
+| full verdict | FAIL |
+| S3_complete / disjoint / plant | true / true / true |
+| S1_variance | **false**（唯一红） |
+| S1_at_least_one / S2_vx / S2_err_xy | true / true / true |
+| LOO（剔除 7/11/22/42/101） | 5 项**全 FAIL**，零翻转 |
+| conclusive | true |
+
+S1 三指标 CV（aug vs ctl）：
+
+| 指标 | aug CV | ctl CV | 门(0.95×ctl) | passed |
+|---|---|---|---|---|
+| vx | 7.008% | 14.548% | 13.821% | ✅ |
+| err_xy | 4.382% | 7.577% | 7.198% | ✅ |
+| err_yaw | **12.065%** | 7.636% | 7.254% | ❌ |
+
+新增 seed 实际 err_yaw：aug_s7=0.4878、aug_s101=0.6263；ctl_s7=0.6170、ctl_s101=0.5634。
+此结果与此前 prescreen 用实际 aug 值做的预演（conclusive FAIL、无翻转）一致。
+
+**语义澄清（不改判据，仅解释）**：唯一的红在 err_yaw 的 CV 比，不是绝对性能。
+aug 的 err_yaw 中位数 0.5604 **低于** ctl 的 0.6353（绝对摆动更小），vx/err_xy 两轴 aug 的 CV 也都更低；
+但 ctl 的 err_yaw 混有系统性转向（稳定走歪 → 跨 seed CV 被压到 7.6%），aug 是随机摆动 → CV 12.1%。
+按 err_yaw 机制分解（见 `microduck-err_yaw机制分解-S1判据指标混淆发现-2026-12-19.md`），
+S1 此红反映"aug 摆动幅度的跨 seed 方差未降"，不等价于"对称性增强整体失败"。
+**严守红线**：未因 FAIL 换指标（osc_abs 口径会翻 PASS）或改阈值（0.95 未动）。
+
+判决文件：`.workbuddy/evidence/sym-pilot-20261219/verdict_5seed.json`（11,498 B）。
+
+---
+
+_状态：门禁 selftest 11/11 过、全量门禁 59/59 ALL_PASS；5-seed 补训已完成，正式判决 **`FAIL`（conclusive，5 项 LOO 无翻转）** 已出并回填 §12。_
