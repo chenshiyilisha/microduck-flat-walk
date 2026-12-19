@@ -1,0 +1,23 @@
+{
+ "_note": "DRY_RUN_PLACEHOLDER — NOT a real robot state reading. All fields conservative BLOCKED. On-site MUST replace with real robot.subscribe 50Hz state.policy + robot.policies.sitting backup before any live run. See FLASH_RUNBOOK §5.4/§8.",
+ "asof": "2026-12-19T14:03:06Z",
+ "created_for": "L3 l3 dry_run link verification (decode->gate->BLOCKED, no intent sent)",
+ "dry_run_only": true,
+ "gate_after_probe": {
+  "all_joints_fresh": true,
+  "healthy": true,
+  "homed": false,
+  "policy_enabled": false,
+  "safe_to_actuate": false,
+  "torque_enabled": false
+ },
+ "placeholder": true,
+ "present": [
+  "move",
+  "stop",
+  "do",
+  "sound",
+  "mouth",
+  "enable"
+ ]
+}

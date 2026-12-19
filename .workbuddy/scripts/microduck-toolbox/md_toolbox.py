@@ -267,6 +267,8 @@ def selftest() -> int:
     add("find_l3_flash_draft", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "落板代码草案 kwsd消费者 逐命令runbook")))
     # 2026-12-19：L3 编译验证 + ROOT 坑修复（并入 kws-decision-gate）
     add("find_l3_compile", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "编译验证 ROOT坑")))
+    # 2026-12-19：L3 落板 dry_run 实跑（并入 kws-decision-gate）
+    add("find_l3_flash_run", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "落板实跑 dry_run链路")))
 
     # 2026-12-19：training_ready_tools（训练计划/脚本/安装器/证据，不进门禁 tools）
     add("has_training_ready_section", len(reg.get("training_ready_tools", [])) == 14)

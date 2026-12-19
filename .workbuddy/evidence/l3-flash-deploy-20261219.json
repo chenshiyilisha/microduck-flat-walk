@@ -1,0 +1,216 @@
+{
+  "asof": "2026-12-19T14:06:37Z",
+  "board": {
+    "actions": [
+      {
+        "cmd": "tar czf /home/radxa/l3-kws-preflash-20261219-220547.tar.gz -C /opt/robot kws && ls -la /home/radxa/l3-kws-preflash-20261219-220547.tar.gz",
+        "err": "",
+        "ok": true,
+        "out": "-rw-r--r-- 1 root root 63132013 Dec 19 22:06 /home/radxa/l3-kws-preflash-20261219-220547.tar.gz",
+        "rc": 0
+      },
+      {
+        "cmd": "printf 'u kwsd - \"L3 KWS consumer\"\\nm kwsd robot\\n' > /tmp/kwsd.sysusers.conf",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "systemd-sysusers /tmp/kwsd.sysusers.conf",
+        "err": "Creating group 'kwsd' with GID 982.\nCreating user 'kwsd' (L3 KWS consumer) with UID 982 and GID 982.",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "usermod -aG robot kwsd 2>&1 || true",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "id kwsd 2>&1",
+        "err": "",
+        "ok": true,
+        "out": "uid=982(kwsd) gid=982(kwsd) groups=982(kwsd),989(robot)",
+        "rc": 0
+      },
+      {
+        "cmd": "cp /opt/robot/kws/md-kws-worker /opt/robot/kws/md-kws-worker.pre-l3-20261219-220547",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 755 -o radxa -g radxa /tmp/l3-flash-stage-20261219/md-kws-worker /opt/robot/kws/md-kws-worker",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 -o radxa -g radxa /tmp/l3-flash-stage-20261219/keywords-l3.txt /opt/robot/kws/keywords-l3.txt",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "mkdir -p /opt/robot/kws/l3repo/.workbuddy/scripts/microduck-rpc-capability",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "mkdir -p /opt/robot/kws/l3repo/.workbuddy/scripts/microduck-stable-motion",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "mkdir -p /opt/robot/kws/l3repo/.workbuddy/evidence/rpc-capability-20261204",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "mkdir -p /opt/robot/kws/l3repo/.workbuddy/evidence/l3-flash-draft-20261219",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 /tmp/l3-flash-stage-20261219/kwsd_consumer.py /opt/robot/kws/l3repo/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 /tmp/l3-flash-stage-20261219/md_voice_bridge.py /opt/robot/kws/l3repo/.workbuddy/scripts/microduck-rpc-capability/",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 /tmp/l3-flash-stage-20261219/md_voice_command_gate.py /opt/robot/kws/l3repo/.workbuddy/scripts/microduck-rpc-capability/",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 /tmp/l3-flash-stage-20261219/md_kws_transport_contract.py /opt/robot/kws/l3repo/.workbuddy/scripts/microduck-rpc-capability/",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 /tmp/l3-flash-stage-20261219/md_kws_wake_bridge_judge.py /opt/robot/kws/l3repo/.workbuddy/scripts/microduck-stable-motion/",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 /tmp/l3-flash-stage-20261219/ai-intent-surface.json /opt/robot/kws/l3repo/.workbuddy/evidence/rpc-capability-20261204/",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "mkdir -p /etc/robot/kws",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 640 -o root -g robot /tmp/l3-flash-stage-20261219/surface-gate-dryrun-placeholder.json /etc/robot/kws/surface-gate.json",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 /tmp/l3-flash-stage-20261219/kwsd.service /etc/systemd/system/kwsd.service",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "install -m 644 /tmp/l3-flash-stage-20261219/kws-worker.service /etc/systemd/system/kws-worker.service",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "systemctl daemon-reload",
+        "err": "",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "sha256sum /opt/robot/kws/md-kws-worker",
+        "err": "",
+        "ok": true,
+        "out": "845c3bf70d40895099b3f6fbf66a44cba8bd67063df3ea97d281d2603be41965  /opt/robot/kws/md-kws-worker",
+        "rc": 0
+      },
+      {
+        "cmd": "systemd-analyze verify /etc/systemd/system/kwsd.service /etc/systemd/system/kws-worker.service",
+        "err": "Configuration file /usr/lib/systemd/system/rkaiq_3A.service is marked world-writable. Please remove world writability permission bits. Proceeding anyway.",
+        "ok": true,
+        "out": "",
+        "rc": 0
+      },
+      {
+        "cmd": "systemctl is-active kwsd.service kws-worker.service 2>&1 || true",
+        "err": "",
+        "ok": true,
+        "out": "inactive\ninactive",
+        "rc": 0
+      }
+    ],
+    "asof": "2026-12-19T14:06:36Z",
+    "backup": "/home/radxa/l3-kws-preflash-20261219-220547.tar.gz",
+    "deps_ok": true,
+    "errors": [],
+    "note": "部署完成但未启动服务；未连 robotd、未发 intent、未碰 torque/物理动作；dry_run 占位 gate 现场必须替换",
+    "stamp": "20261219-220547",
+    "verdict": "L3_DEPLOY_OK",
+    "worker_sha": "845c3bf70d40895099b3f6fbf66a44cba8bd67063df3ea97d281d2603be41965  /opt/robot/kws/md-kws-worker"
+  },
+  "host_rc": 0,
+  "mode": "deploy",
+  "stderr_tail": "/tmp/l3-flash-stage-20261219/l3_deploy_board.py:126: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).\n  \"asof\": datetime.utcnow().strftime(\"%Y-%m-%dT%H:%M:%SZ\"),\n",
+  "uploaded": [
+    "md-kws-worker",
+    "keywords-l3.txt",
+    "surface-gate-dryrun-placeholder.json",
+    "kwsd_consumer.py",
+    "md_voice_bridge.py",
+    "md_voice_command_gate.py",
+    "md_kws_transport_contract.py",
+    "md_kws_wake_bridge_judge.py",
+    "ai-intent-surface.json",
+    "kwsd.service",
+    "kws-worker.service",
+    "l3_deploy_board.py",
+    "l3_verify_board.py",
+    "l3_rollback_board.py"
+  ]
+}

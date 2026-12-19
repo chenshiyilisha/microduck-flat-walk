@@ -1,0 +1,55 @@
+{
+  "collected_at_utc": "2026-12-19T14:02:52.481537+00:00",
+  "dsnoop": {
+    "err": "",
+    "out": "dsnoop:CARD=aic3104,DEV=0",
+    "rc": 0
+  },
+  "kws_units": {
+    "err": "",
+    "out": "UNIT FILE STATE PRESET",
+    "rc": 0
+  },
+  "kwsd_user": {
+    "err": "",
+    "out": "id: ‘kwsd’: no such user\nNO_KWSD_USER",
+    "rc": 0
+  },
+  "model_dir": {
+    "err": "",
+    "out": "total 5336\ndrwxr-xr-x 2 radxa radxa    4096 Dec 13 11:42 .\ndrwxr-xr-x 5 radxa radxa    4096 Dec 13 21:19 ..\n-rw-rw-r-- 1 radxa radxa  759829 Dec 13 11:42 decoder-epoch-13-avg-2-chunk-16-left-64.onnx\n-rw-rw-r-- 1 radxa radxa 4599656 Dec 13 11:42 encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx\n-rw-rw-r-- 1 radxa radxa   86629 Dec 13 11:42 joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx\n-rw-rw-r-- 1 radxa radxa    2191 Dec 13 11:42 tokens.txt",
+    "rc": 0
+  },
+  "model_files": {
+    "err": "",
+    "out": "decoder-epoch-13-avg-2-chunk-16-left-64.onnx 759829\nencoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx 4599656\njoiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx 86629\ntokens.txt 2191",
+    "rc": 0
+  },
+  "opt_kws": {
+    "err": "",
+    "out": "total 83716\ndrwxr-xr-x  5 radxa radxa     4096 Dec 13 21:19 .\ndrwxr-xr-x 10 root  root      4096 Dec 17 20:35 ..\n-rw-rw-r--  1 radxa radxa       80 Dec 13 11:42 keywords.txt\n-rw-rw-r--  1 radxa radxa    74248 Dec 13 14:13 kws-tts-neg-16k.wav\n-rw-rw-r--  1 radxa radxa    58570 Dec 13 14:13 kws-tts-xiaoya-16k.wav\n-rw-rw-r--  1 radxa radxa    60970 Dec 13 14:13 kws-tts-xiaozhi-16k.wav\n-rwxrwxr-x  1 radxa radxa 28466696 Dec 13 21:19 md-kws-worker\n-rwxrwxr-x  1 radxa radxa 28466696 Dec 13 20:01 md-kws-worker.pre-framing-1953245a\n-rwxrwxr-x  1 radxa radxa 28466696 Dec 13 11:42 md-kws-worker.pre-tailpad-e425cae2\ndrwxr-xr-x  2 radxa radxa     4096 Dec 13 11:42 model\ndrwxr-xr-x  2 radxa radxa     4096 Dec 13 19:55 model-fp32\ndrwxr-xr-x  2 radxa radxa     4096 Dec 13 19:52 positive\n-rw-rw-r--  1 radxa radxa    64044 Dec 13 11:42 test_noise.wav\n-rw-rw-r--  1 radxa radxa    32044 Dec 13 11:42 test_silence.wav",
+    "rc": 0
+  },
+  "run_kwsd": {
+    "err": "",
+    "out": "ls: cannot access '/run/kwsd/': No such file or directory\nNO_RUN_KWSD",
+    "rc": 0
+  },
+  "runner_rc": 0,
+  "surface_gate": {
+    "err": "",
+    "out": "ls: cannot access '/etc/robot/kws/surface-gate.json': No such file or directory\nGATE_MISSING",
+    "rc": 0
+  },
+  "tool": "l3_preflash_probe",
+  "uname": {
+    "err": "",
+    "out": "Linux microduck 6.1.115-vendor-rk35xx #1 SMP Fri Jan 16 11:40:29 UTC 2026 aarch64 GNU/Linux",
+    "rc": 0
+  },
+  "worker_proc": {
+    "err": "",
+    "out": "root        1176  2.6  0.3   7588  3192 ?        SL   21:39   0:36 arecord -D md_mic_shared -f S16_LE -r 16000 -c 1 -t raw",
+    "rc": 0
+  }
+}

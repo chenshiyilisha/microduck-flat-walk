@@ -1,0 +1,70 @@
+{
+  "asof": "2026-12-19T14:07:27Z",
+  "board": {
+    "actions": {
+      "consumer_selftest": {
+        "err": "",
+        "out": "SELFTEST 13/13 ALL_PASS",
+        "rc": 0
+      },
+      "execstart_has_send_intent": false,
+      "execstart_line": {
+        "err": "",
+        "out": "ExecStart=/usr/bin/python3 /opt/robot/kws/l3repo/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py --listen /run/kwsd/kws.sock --surface-gate-json /etc/robot/kws/surface-gate.json",
+        "rc": 0
+      },
+      "inject_result": {
+        "err": "",
+        "out": "坐下 -> OK BLOCKED\n起来 -> OK BLOCKED\n走 -> OK BLOCKED",
+        "rc": 0
+      },
+      "inject_script": "/tmp/l3_inject_probe.py",
+      "journal_intent": {
+        "err": "",
+        "out": "",
+        "rc": 0
+      },
+      "kwsd_active": true,
+      "kwsd_after": {
+        "err": "",
+        "out": "active",
+        "rc": 0
+      },
+      "kwsd_start": {
+        "err": "",
+        "out": "active",
+        "rc": 0
+      },
+      "sock": {
+        "err": "",
+        "out": "srw-rw---- 1 kwsd kwsd 0 Dec 19 22:06 /run/kwsd/kws.sock",
+        "rc": 0
+      }
+    },
+    "asof": "2026-12-19T14:07:26Z",
+    "audio_captured": false,
+    "intent_sent": false,
+    "note": "kwsd listener active + 模拟事件 decode→BLOCKED + 无 intent；未启动 live worker、未采集音频、未碰物理动作",
+    "verdict": "L3_DRYRUN_LINK_OK",
+    "worker_live_started": false
+  },
+  "host_rc": 0,
+  "mode": "verify",
+  "stderr_tail": "/tmp/l3-flash-stage-20261219/l3_verify_board.py:78: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).\n  \"asof\": datetime.utcnow().strftime(\"%Y-%m-%dT%H:%M:%SZ\"),\n",
+  "uploaded": [
+    "md-kws-worker",
+    "keywords-l3.txt",
+    "surface-gate-dryrun-placeholder.json",
+    "kwsd_consumer.py",
+    "md_voice_bridge.py",
+    "md_voice_command_gate.py",
+    "md_kws_transport_contract.py",
+    "md_kws_wake_bridge_judge.py",
+    "ai-intent-surface.json",
+    "kwsd.service",
+    "kws-worker.service",
+    "l3_deploy_board.py",
+    "l3_verify_board.py",
+    "l3_rollback_board.py"
+  ]
+}

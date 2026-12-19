@@ -1,8 +1,30 @@
-# L3 语音控制落板 Runbook（草案 · FLASH_REQUIRED · 2026-12-19）
+# L3 语音控制落板 Runbook（2026-12-19）
 
-_状态：离线草案，脚本一项都未执行。零板写、零 intent、零音频、零刷机。_
+_状态：**dry_run 版已落板并验证通过**（见 §0.1 实跑记录）；live worker 未启动、未采集音频、未发 intent、未碰物理动作。_
 _铁律：`UNVERIFIED≠PASS`、`accepted≠物理动作`、`ship_verdict=NOT_SHIPPABLE`。_
-_本 runbook 里的每条命令都是**待拍板动作**，不是已执行记录；执行前逐条确认拍板门。_
+_真人命中 / 词表阈值 / 误唤醒率 / peer_cred 仍 `UNVERIFIED`，现场标定后才能谈"喊一声就动"。_
+
+## 0.1 实跑记录（2026-12-19 22:04–22:07，用户拍板"落板 dry_run 版"）
+
+按本 runbook 用 `.workbuddy/evidence/l3-flash-draft-20261219/l3_flash_host.py`（paramiko+凭据文件+host key pin）执行，证据落盘：
+
+| 阶段 | 证据 | 结果 |
+|---|---|---|
+| 落板前只读预检 | `l3-preflash-probe-20261219.json` | model 目录已存在（4 文件齐）、无 KWS worker 进程、dsnoop `aic3104` 可用、surface-gate/kwsd 用户/unit 均不存在（干净） |
+| 板侦察（前/后） | `l3-preflash-board-recon-20261219.json` / `l3-postflash-board-recon-20261219.json` | robotd 等 6 服务落板前后均 active running，socket 不变 → 零影响 |
+| deploy | `l3-flash-deploy-20261219.json` | `L3_DEPLOY_OK`：备份 `l3-kws-preflash-20261219-220547.tar.gz`、worker sha `845c3bf7…`、`kwsd uid=982 groups=989(robot)`、deps_ok=True、`systemd-analyze verify` rc=0、服务未启动 |
+| verify | `l3-flash-verify-20261219.json` | `L3_DRYRUN_LINK_OK`：kwsd active、socket `/run/kwsd/kws.sock` 0660、板上 consumer selftest 13/13、注入 `坐下/起来/走` 全 `OK BLOCKED`、ExecStart 无 `--send-intent`、未启 live worker/未采音频/未发 intent |
+
+**实跑中修的 4 个坑**（都已在脚本里修好，重跑通过）：
+
+1. **sysusers 格式**：原 `u kwsd - - - - - /usr/sbin/nologin`（7 字段）被 `systemd-sysusers` 判 `Trailing garbage`。一手 sysusers.d(5)：`u name ID GECOS home shell` 最多 6 字段、shell 省略默认 nologin；加组用独立 `m user group` 行。改为 `u kwsd - "L3 KWS consumer"` + `m kwsd robot`。
+2. **ROOT 坑**（见 §5.1b）：已用镜像根部署修，板上 `parents[3]` 自动正确。
+3. **surface gate 缺失**：原 §5.4 说"调用方提供"但板上无文件 → kwsd 启动即失败。落板用 `surface-gate-dryrun-placeholder.json`（全 BLOCKED、明确标注占位），现场必须替换真实读数。
+4. **grep 假红**：verify 用 `grep -c send-intent kwsd.service` 数到 2（注释里"不含 --send-intent"），误判有 intent。改为只查 `^ExecStart=` 行。
+
+**当前板上状态（保留，未回滚）**：kwsd.service active（dry_run listener）、kws-worker.service 未启动、surface-gate 是占位全 BLOCKED。要现场真人标定：①替换 surface-gate.json 为真实读数 ②启动 kws-worker.service（会开麦克风采集）③按现场 SOP 标定阈值。任何异常按 §7 回滚。
+
+_以下为原草案命令正文（供现场逐条执行/复核）；§5 已按 ROOT 坑与实跑更新。_
 
 ## 0. 一手依据（为何这样落）
 
@@ -103,7 +125,9 @@ ssh radxa@192.168.50.216 "for f in \
   test -r \"\$f\" || { echo MISSING \$f; exit 9; }; done; echo ALL_DEPS_PRESENT"
 
 # 5.2 建 kwsd 用户/组（非特权 intent-client 范式，同 autod.service:27-32）
-ssh radxa@192.168.50.216 'echo "u kwsd - - - - - /usr/sbin/nologin" | sudo tee /etc/sysusers.d/kwsd.conf && sudo systemd-sysusers /etc/sysusers.d/kwsd.conf && sudo usermod -aG robot kwsd'
+# 一手 sysusers.d(5)：u name ID GECOS home shell（shell 省略默认 nologin，最多 6 字段）；
+#   加已有组用独立 m 行。原 7 字段写法被判 Trailing garbage（见 §0.1 坑 1）。
+ssh radxa@192.168.50.216 'printf "u kwsd - \"L3 KWS consumer\"\nm kwsd robot\n" | sudo tee /etc/sysusers.d/kwsd.conf && sudo systemd-sysusers /etc/sysusers.d/kwsd.conf && sudo usermod -aG robot kwsd && id kwsd'
 
 # 5.3 装 unit（kwsd 先、worker 后；先不 enable，手动起验证）
 #   kwsd.service 的 ExecStart 已指向镜像根下的消费者（见 §5.1b ROOT 坑修复）。

@@ -1,0 +1,212 @@
+{
+  "ble": {
+    "lines": [
+      "Powered: yes",
+      "Discoverable: no",
+      "DiscoverableTimeout: 0x000000b4 (180)",
+      "Pairable: no"
+    ],
+    "status": "OK"
+  },
+  "collected_at_utc": "2026-12-19T14:07:42.478096+00:00",
+  "configd": {
+    "allow_group": [],
+    "allow_user": [
+      "btd"
+    ],
+    "err": "",
+    "exec_start": "ExecStart={ path=/opt/robot/daemon/current/bin/configd ; argv[]=/opt/robot/daemon/current/bin/configd --allow-user btd ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }\nUser=root\nGroup=robot",
+    "rc": 0
+  },
+  "connect": {
+    "btd->config": {
+      "status": "CONNECT_OK"
+    },
+    "btd->media": {
+      "status": "CONNECT_OK"
+    },
+    "radxa->config": {
+      "status": "CONNECT_OK"
+    },
+    "radxa->media": {
+      "status": "CONNECT_OK"
+    },
+    "robot->config": {
+      "status": "USER_MISSING"
+    },
+    "robot->media": {
+      "status": "USER_MISSING"
+    }
+  },
+  "deps": {
+    "PIL": false,
+    "numpy": false,
+    "zxingcpp": false
+  },
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mmcblk1p1   57G   12G   46G  20% /\ntmpfs           482M   28M  455M   6% /tmp",
+  "exposure": {
+    "ble_discoverable": "no",
+    "ble_pairable": "no",
+    "http": "LAN_EXPOSED_CONSOLE_HTTP",
+    "webrtc": "LAN_EXPOSED_PLAINTEXT_WS"
+  },
+  "groups": {
+    "btd": {
+      "exists": true
+    },
+    "robot": {
+      "exists": true
+    }
+  },
+  "identities": {
+    "configd": {
+      "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/configd",
+      "pid": 924,
+      "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+      "service": "configd",
+      "version": "0.15.1"
+    },
+    "mediad": {
+      "exe": "/opt/robot/feetech-ft5-r5/mediad",
+      "pid": 999,
+      "revision": "1fa8438-feetech-media-demand.1",
+      "service": "mediad",
+      "version": "0.15.1"
+    },
+    "robotd": {
+      "exe": "/opt/robot/fanhao/robotd",
+      "pid": 956,
+      "service": "robotd",
+      "version": "0.15.1"
+    },
+    "tofd": {
+      "exe": "/opt/robot/daemon/releases/0.15.1-dev.local.1791003732.g1fa8438/bin/tofd",
+      "pid": 682,
+      "revision": "1fa84386f07884e27866411bc1ba166977bced95",
+      "service": "tofd",
+      "version": "0.15.1"
+    }
+  },
+  "listeners": {
+    "count": 8,
+    "selected": [
+      "LISTEN 0      128          0.0.0.0:8443      0.0.0.0:*    users:((\"mediad\",pid=999,fd=18))         ",
+      "LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:((\"sshd\",pid=948,fd=6))            ",
+      "LISTEN 0      128          0.0.0.0:8080      0.0.0.0:*    users:((\"mediad\",pid=999,fd=7))          ",
+      "LISTEN 0      128             [::]:22           [::]:*    users:((\"sshd\",pid=948,fd=7))"
+    ],
+    "webrtc": [
+      "LISTEN 0      128          0.0.0.0:8443      0.0.0.0:*    users:((\"mediad\",pid=999,fd=18))         "
+    ]
+  },
+  "provenance": "BOARD_READONLY_RECON",
+  "running_units": [
+    "btd.service               loaded active running Robot BLE transport adapter",
+    "configd.service           loaded active running Robot config service (wifi, identity)",
+    "mediad.service            loaded active running Robot media and WebRTC gateway",
+    "padd.service              loaded active running Robot gamepad intent client",
+    "robotd.service            loaded active running Robot control daemon",
+    "tofd.service              loaded active running Robot head ToF sensor daemon"
+  ],
+  "sockets": {
+    "config": {
+      "exists": true,
+      "gid": 989,
+      "group": "robot",
+      "mode": 432,
+      "uid": 0,
+      "user": "root"
+    },
+    "media": {
+      "exists": true,
+      "gid": 989,
+      "group": "robot",
+      "mode": 432,
+      "uid": 986,
+      "user": "mediad"
+    },
+    "robotd": {
+      "exists": true,
+      "gid": 989,
+      "group": "robot",
+      "mode": 432,
+      "uid": 0,
+      "user": "root"
+    }
+  },
+  "users": {
+    "btd": {
+      "exists": true,
+      "groups": [
+        "btd",
+        "robot"
+      ],
+      "pgid": 987,
+      "pgroup": "btd",
+      "uid": 987,
+      "user": "btd"
+    },
+    "radxa": {
+      "exists": true,
+      "groups": [
+        "radxa",
+        "tty",
+        "disk",
+        "dialout",
+        "sudo",
+        "audio",
+        "video",
+        "plugdev",
+        "games",
+        "users",
+        "systemd-journal",
+        "input",
+        "render",
+        "netdev",
+        "bluetooth",
+        "docker",
+        "robot"
+      ],
+      "pgid": 1000,
+      "pgroup": "radxa",
+      "uid": 1000,
+      "user": "radxa"
+    },
+    "robot": {
+      "error": "KeyError: \"getpwnam(): name not found: 'robot'\"",
+      "exists": false
+    },
+    "root": {
+      "exists": true,
+      "groups": [
+        "root"
+      ],
+      "pgid": 0,
+      "pgroup": "root",
+      "uid": 0,
+      "user": "root"
+    }
+  },
+  "verdict": {
+    "evaluated": {
+      "btd": {
+        "configd_mutate": true,
+        "media_read": true,
+        "ready": true
+      },
+      "radxa": {
+        "configd_mutate": false,
+        "media_read": true,
+        "ready": false
+      },
+      "root": {
+        "configd_mutate": false,
+        "media_read": false,
+        "ready": false
+      }
+    },
+    "recommendation": "以 btd 用户运行扫码进程；无需改 upstream service",
+    "source_note": "configd::PeerPolicy::may_mutate 只认 uid 或主 gid；supplementary groups 不算 --allow-group",
+    "verdict": "READY_NO_SERVICE_CHANGE"
+  }
+}

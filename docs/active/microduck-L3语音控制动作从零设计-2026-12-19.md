@@ -410,3 +410,18 @@ CLI 121→122、MCP 67→68、find「L3中间层 语音bridge」命中。
 - 修复（**改 runbook 不改已验证代码**）：板上建镜像仓库根 `/opt/robot/kws/l3repo`，按仓库相对路径原样部署五个依赖，使每个文件 `parents[3]` 自动 = 镜像根；`kwsd.service` ExecStart 同步指向镜像根下消费者；§5.1b 加 `ALL_DEPS_PRESENT` 逐文件校验；§7 回滚删 `l3repo` 整目录。
 - 判据 `md_l3_flash_draft_judge.py` 加 `audit_deploy_manifest`（6 依赖 + 镜像根 + 校验），自检 11→14（新增 2 条负对照：漏 bridge / 无镜像根必红），真判 47→55/55。
 - 仍零板写、零 intent、零刷机；`ship_verdict=NOT_SHIPPABLE`。
+
+## 13. 落板 dry_run 版实跑（2026-12-19 22:04–22:07，用户拍板"都做"）
+
+**L3 从"离线准备态"首次真正上板并跑通 dry_run 链路**（用户拍板落板 dry_run 版）。连板走现成 `l3_flash_host.py`（凭据文件读口令/host key pin/paramiko），板侧脚本 deploy/verify/rollback 三段，证据全落盘：
+
+- **落板前预检**（`l3-preflash-probe-20261219.json`）：model 目录已存在（4 文件齐，不用重部署）、无 KWS worker 进程、dsnoop `aic3104` 可用；surface-gate/kwsd 用户/kws unit 均不存在（干净部署）。
+- **deploy**（`l3-flash-deploy-20261219.json`）= `L3_DEPLOY_OK`：备份 `/home/radxa/l3-kws-preflash-20261219-220547.tar.gz`、worker sha `845c3bf7…`（新草案）、`kwsd uid=982 groups=989(robot)`、五依赖 deps_ok=True、`systemd-analyze verify` rc=0、服务未启动。
+- **verify**（`l3-flash-verify-20261219.json`）= `L3_DRYRUN_LINK_OK`：kwsd active、socket `/run/kwsd/kws.sock` 0660 kwsd:kwsd、板上 consumer selftest 13/13、注入 `坐下/起来/走` 全 `OK BLOCKED`、ExecStart 无 `--send-intent`、**未启 live worker / 未采音频 / 未发 intent / 未碰物理动作**。
+- **落板前后板侦察**（`l3-preflash-board-recon` / `l3-postflash-board-recon`）：robotd 等 6 服务均 active running、socket 不变 → 落板对现有服务零影响。
+
+**实跑又抓 4 坑并修**（进 runbook §0.1）：①sysusers 7 字段写错 → 一手 sysusers.d(5) 的 `u name ID GECOS home shell` + `m user group`；②ROOT 坑已用镜像根修；③surface-gate 缺失 → 全 BLOCKED 占位文件（现场必须替换真实读数）；④verify 用 `grep -c send-intent` 命中注释假红 → 只查 `^ExecStart=` 行。**这 4 个都是"改坏必红"式教训：静态判据全绿 ≠ 板上能跑通，必须真跑。**
+
+**当前板上状态（保留未回滚）**：kwsd.service active（dry_run listener）、kws-worker.service 未启动、surface-gate = 占位全 BLOCKED。现场要"喊一声就动"还需：①替换 surface-gate.json 为真实 `robot.subscribe` 50Hz state.policy 读数 ②启动 kws-worker.service（开麦克风）③真人标定阈值/误唤醒率。这些是现场门，脚本不能替代。
+
+**边界更新**：dry_run 链路 `PASS`（板上实测），但真人命中 / 词表阈值 / 误唤醒率 / peer_cred 仍 `UNVERIFIED`；`ship_verdict=NOT_SHIPPABLE`（dry_run 跑通 ≠ 可出货）。回滚路径见 runbook §7 + `l3_rollback_board.py`（已备、未执行）。
