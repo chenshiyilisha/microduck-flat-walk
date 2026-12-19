@@ -19,6 +19,11 @@ L3 的**新意不在识别层**（KWS 已有且明确"绝不碰 robotd"），而
 
 三个物理动作当前全部被安全门 BLOCKED（torque off / not homed / policy off）——这不是 bug，是设计。
 
+> **⚠️ 2026-12-20 一手深研翻案（见 §6）**：坑②前提错误——坐起状态**可读**，在 `robot.policies.sitting`
+> （v31，板上 `gate-rpc-probe-20261211.json` 实证 `sitting:false`），不在 `robot.state`。更严重的是发现**真 BUG**：
+> `sit_toggle` 是反向开关，站着的鸭子发它**会坐下**——旧脚本"起来"+UP 放行会反向误动作，已修为必拒。
+> 另三坑（中间层落板/词表编码/确认通道）也逐一查清，见 §6。以 §6 为准。
+
 ---
 
 ## 1. 三层架构（L1 已有不重造，L2+L3 本轮新建）
@@ -138,3 +143,80 @@ keyword → intent：走→robot.move / 停下→robot.stop / 坐下|起来→ro
 | `md_ai_control_gateway.py:23-30,41-56` | 旧映射 stand_up=enable 的语义错位、toggle enable 升级路径 |
 | `microduck-KWS声学判决门判据-2026-12-12.md`、`microduck-KWS真人现场标定SOP-2026-12-14.md` | L1 判决门与现场标定流程 |
 | `microduck-wake-greet固件落地-2026-12-12.md` | 播报期自唤醒冲突 |
+
+---
+
+## 6. 2026-12-20 五坑深研翻案（用户「有坑就查资料研究」）
+
+上一轮列出五个坑就停了，不符合"说行不通必须深入研究"的规矩。本轮逐个用一手资料查到底，
+结论：**三个坑有解、一个坑是伪坑、一个坑翻出真 BUG**。全部基于本地一手仓库/板上证据，零推演。
+
+### 6.1 坑②翻案：坐起状态可读 + 发现 sit_toggle 反向真 BUG（最重要）
+
+**先翻案**：坑②"robot.state ABSENT 读不回状态"是**找错了方法**。坐起状态在 `robot.policies`：
+- 一手 `duck-ipc-proto/src/lib.rs:352-358`：v31 `sitting`——"because 'stand up' is two calls"，
+  `Option<bool>` 加在 `PoliciesResult`（lib.rs:4157），专为客户端"不用猜"而设计。
+- 一手 `lib.rs:354-357`：**"A duck on its feet stands with `robot.init`; a duck in its seat is held
+  there by the `sit_toggle` latch, and `init` argues with that rather than winning."** 即起身有两条路径。
+- 板上实证 `gate-rpc-probe-20261211.json`、`f02-flash-20261212.json`：`robot.policies` 返回
+  `sitting:false`——这是只读查询方法（非 intent），普通 client 可调，autod 也走这条（`autod/src/main.rs:1040`）。
+- 结论：`sit_state` 应从 `robot.policies.sitting` 读回，不是"无状态 API 只能外部输入"。
+
+**再翻出真 BUG**：`sit_toggle` 是**反向开关**（`control.rs:454-470`：`Sit::Up→Sitting` 坐下 /
+`Sit::Sitting→Rising` 起身）。官方 lib.rs:352-358 明写 **"guessing would sit a standing duck down
+every other press"**。旧脚本"起来"+`sit_state=UP` 放行并映射 `sit_toggle` → **把站着的鸭子坐下去**，
+方向完全反了。已修：
+- `起来` + `UP` → `BLOCKED(reason=already_up_toggle_would_sit_need_robot_init)`（站着起身须 `robot.init`
+  上力/HOME，属物理动作，语音白名单不覆盖，独立拍板）。
+- `坐下` + `SITTING` → `BLOCKED(reason=already_sitting_toggle_would_stand)`（已坐，避免反向起身）。
+- `UNKNOWN` → `MUST_CONFIRM(reason=sit_state_not_read_from_robot_policies)`，提示先读 `robot.policies.sitting`。
+- 判据自检 26→**32/32**（新增 6 条负对照，含两条反向误动作必红）。
+
+### 6.2 坑①翻案：中间层落板有现成模板，不是从零造
+
+`autod-build-20261216/ws-main/autod/` 是官方 **intent client 常驻服务**完整源码 + `systemd/autod.service`：
+- `autod.service`：`After=robotd.service`、非特权 `User=autod`、`RestrictAddressFamilies=AF_UNIX`、
+  `Restart=always`，只连 `robotd.sock` 发 intent——**这正是 L3 中间层（KWS_HIT→intent）的落板形态**。
+- `autod/src/main.rs:211` `UnixStream::connect(robotd.sock)`；`duck-ipc-proto` 提供 `Call`/`Request` 封装。
+- 结论：L2+L3 可做成同型常驻服务（读 KWS worker stdout 的 `KWS_HIT` → 查方法面/门控 → 发 intent），
+  有官方模板，非从零造。但本轮仍**零落板**（需现场），交付的是落板路径判据。
+
+### 6.3 坑③（词表编码）实为伪坑：三词拼音官方 g2p.dict 逐字可查
+
+- 一手 `kws-model-20261212/modelscope-zh-en-3M/data/lang_phone/g2p.dict`：
+  `坐下 → "zuò xia"`（89031 行）、`起来 → "qǐ lai"`（338352 行）、`走 → "zǒu"`（433967 行）。
+- 全部音素单元在 `tokens.txt` 合法（z/u/ò/q/ǐ/ǒ/x/à/l/á 均命中）。
+- 关键词格式参考官方 `x iǎo ài tóng xué @小爱同学`（KWS切帧漏检根因文档:11）。
+- 结论：编码不是坑，可直接落 `keywords.txt`。**唯一真未知仍是真人喊话命中率**（合成≠真人，须现场 SOP 标定），
+  这一条诚实保留 `UNVERIFIED`。
+
+### 6.4 坑④（确认通道）：板载有声音/LED 反馈，无 pad/NFC intent 确认
+
+- 板上 13 个 intent 方法面（`ai-intent-surface.json`）含 `sound`/`mouth`——可入声音队列做**听觉确认反馈**，
+  不受 torque/policy 门（`wake-greet` 已刷机实证 torque off 下声音队列可用）。
+- 板上 daemon `padd`/`tofd`/`btd`/`mediad` 全 active（`health-detail-20261214-2045.json:710`），
+  但 pad 走独立 session/daemon（`autod/src/main.rs:906` `state.source=="padd" && !deadman`），
+  **不是 robotd intent**，语音中间层拿不到 pad 确认句柄。
+- 结论：无需新硬件的确认通道 = **"语音二次触发 + `robot.sound` 听觉回执"**（复用 F02 声音队列）。
+  纯软件可落地；pad/NFC 确认是另一条线，需拍板。
+
+### 6.5 坑⑤（物理门）：物理门≠语音全不能落地，应答层可先走
+
+- `robot.sound`/`mouth` 入声音队列（`intents.rs:469-493`），不受 torque/policy 门——`wake-greet`
+  已刷机证明"纯软件增量不碰 torque/policy/运动"可在当前板上跑。
+- `robot.do{sit_toggle}` 是物理动作，guard=`policies.sitstand.is_some()`（`main.rs:5722`），受物理门。
+- 结论：物理门只挡**物理动作**，"语音→应答（叫一声/张嘴/状态播报）"这条层现在就能规划落地，
+  不该被"物理门全关"一刀切掩盖。真正 BLOCKED 的只有 motion/actuation 类。
+
+### 6.6 五坑处置总表
+
+| 坑 | 原判 | 深研结论 | 处置 |
+|---|---|---|---|
+| ① 中间层落板 | 缺层从零造 | 有 autod 官方 intent-client 模板 | 落板路径判据，零落板 |
+| ② 状态读回 | robot.state ABSENT 读不回 | **翻案**：robot.policies.sitting 可读；且 sit_toggle 反向 BUG | 脚本已修（32/32） |
+| ③ 词表编码 | 拼音 token 可编码待标定 | g2p.dict 逐字可查，编码伪坑 | 直接落 keywords.txt |
+| ④ 确认通道 | 从哪来未定 | 板载 sound/mouth 听觉回执可先走 | 二次触发+声音回执 |
+| ⑤ 物理门 | 全关不能落地 | 只挡物理动作，应答层可先走 | 分层处置 |
+
+**边界不变**：本轮仍零板写、零 intent、零音频喂养、零刷机；真人命中 `UNVERIFIED`、`ship_verdict=NOT_SHIPPABLE`。
+交付的是"翻案后的正确判据 + 落板路径"，不是"喊一声就动"。

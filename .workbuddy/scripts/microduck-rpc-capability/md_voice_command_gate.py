@@ -16,8 +16,16 @@
   - 同网关安全警告：`robot.enable{toggle:true}` 在 HOME guard 拒绝时固件会
     request_init() 上力+Homing（accepted:true 在此反例=真物理动作），故语音命令
     白名单刻意不映射 toggle 型 enable。
-  - `ai-intent-surface.json:2-3`：`robot.state` 板上 ABSENT（unknown method），
-    无法读回 sit 当前状态 -> toggle 动作存在状态歧义，必须显式处理。
+  - 【2026-12-20 一手翻案】坐起状态**可读**：`duck-ipc-proto/src/lib.rs:352-358`
+    v31 `sitting`（`PoliciesResult.sitting: Option<bool>`, lib.rs:4157）专为"起身是两次调用"设计；
+    板上 `gate-rpc-probe-20261211.json` / `f02-flash-20261212.json` 实测
+    `robot.policies` 返回 `sitting:false`（只读查询方法，非 intent，普通 client 可调）。
+    故"robot.state ABSENT 读不回状态"是找错方法——状态在 `robot.policies` 不在 `robot.state`。
+  - 【关键 BUG 修正】`sit_toggle` 是反向开关（`control.rs:454-470` Sit::Up->Sitting /
+    Sitting->Rising）：**站着的鸭子发 sit_toggle 会坐下**。官方 lib.rs:352-358 明写
+    "guessing would sit a standing duck down every other press"。故"起来"仅在 SITTING 时发
+    sit_toggle；UP 时发会反向坐下，必须拒绝（站着起身要用 `robot.init` 上力/HOME，
+    属物理动作，语音白名单不直接覆盖，需独立拍板）。
   - 官方 `robotd-design.md §2.4`：deadman "命令停则速度归零" -> robot.move 是持续速度意图，
     而 KWS 是一次性事件；喊一次"走"不等于持续走，持续控制需独立心跳/双词状态机设计。
 
@@ -26,9 +34,10 @@
 
 三层：
   L1 识别层（上游，不重造）：KWS_HIT{keyword} + 声学判决门（能量/投票/二次确认/冷却）
-  L2 映射层（本文件）：keyword -> intent + 动作语义（坐/起共用 toggle）
+  L2 映射层（本文件）：keyword -> intent + 动作语义（坐/起按 sitting 状态分流 toggle）
   L3 安全门（本文件）：方法面 + safe_to_actuate + 风险分级 + 语音特有门
-    * 状态歧义门：toggle 动作在无法读回状态时 MUST_CONFIRM（不盲发）
+    * 状态歧义门：sit_state 从 robot.policies.sitting 读回；UNKNOWN（未读）时 MUST_CONFIRM；
+      "起来"+UP 必拒（toggle 反向会坐下），站着起身需 robot.init 物理动作不覆盖
     * 误唤醒确认门：motion/actuation 类语音命令要求二次确认标志
     * toggle-enable 禁用门：白名单不含任何 enable{toggle}
     * 播放期门控：wake-greet 播报期拒判（防自唤醒）
@@ -148,14 +157,29 @@ def evaluate(cmd, gate, *, confirmed=False, sit_state="UNKNOWN", playing=False):
         return {"verdict": "MUST_CONFIRM", "reason": "voice_motion_requires_confirm",
                 "method": method, "risk": risk}
 
-    # toggle 状态歧义：robot.state ABSENT，无法读回 sit 状态；
-    # 必须有外部状态输入（如调用方传入 sit_state）才能定论，否则拒发。
+    # 坐起状态从 robot.policies.sitting 读回（非 robot.state——后者 ABSENT）。
+    # sit_state 是调用方传入的回读值；UNKNOWN 表示尚未读回，必须先读再判，不盲发。
     if semantics == "toggle" and sit_state == "UNKNOWN":
-        return {"verdict": "MUST_CONFIRM", "reason": "toggle_state_unknown_no_state_api",
-                "method": method, "risk": risk, "semantics": semantics}
+        return {"verdict": "MUST_CONFIRM", "reason": "sit_state_not_read_from_robot_policies",
+                "method": method, "risk": risk, "semantics": semantics,
+                "read_hint": "robot.policies.sitting (Option<bool>, v31)"}
     if semantics == "toggle" and sit_state not in ("UP", "SITTING"):
-        return {"verdict": "BLOCKED", "reason": "toggle_state_invalid",
+        return {"verdict": "BLOCKED", "reason": "sit_state_invalid",
                 "method": method, "risk": risk, "semantics": semantics}
+
+    # 【关键 BUG 修正】sit_toggle 是反向开关：Up->Sitting(坐下)、Sitting->Rising(起身)。
+    # "起来"+UP 发 sit_toggle 会反向坐下（官方 lib.rs:352-358 明确警告），必须拒。
+    # 站着起身应走 robot.init（上力+HOME 物理动作），语音白名单不覆盖，需独立拍板。
+    if semantics == "toggle":
+        wants_to_sit = cmd in ("坐下",)
+        # 当前状态已满足目标 -> 无需动作，拒发避免反向误动作
+        if wants_to_sit and sit_state == "SITTING":
+            return {"verdict": "BLOCKED", "reason": "already_sitting_toggle_would_stand",
+                    "method": method, "risk": risk, "semantics": semantics, "sit_state": sit_state}
+        if (not wants_to_sit) and sit_state == "UP":
+            return {"verdict": "BLOCKED", "reason": "already_up_toggle_would_sit_need_robot_init",
+                    "method": method, "risk": risk, "semantics": semantics, "sit_state": sit_state,
+                    "read_hint": "standing-up uses robot.init (actuation, separate approval)"}
 
     return {"verdict": "ALLOWED_PLAN", "reason": "gate_open_and_confirmed",
             "method": method, "params": params, "risk": risk,
@@ -215,12 +239,19 @@ def selftest():
     check("rise_method", evaluate("起来", opened, confirmed=True, sit_state="SITTING")["method"] == "robot.do")
     check("rise_skill", evaluate("起来", opened, confirmed=True, sit_state="SITTING")["params"]["skill"] == "sit_toggle")
     check("no_enable", "enable" not in evaluate("起来", opened, confirmed=True, sit_state="SITTING")["method"])
-    # 5 toggle 状态歧义：UNKNOWN 时即使确认也 MUST_CONFIRM
+    # 5 状态未读回（UNKNOWN）：即使确认也 MUST_CONFIRM，并提示从 robot.policies 读
     check("toggle_unknown", evaluate("坐下", opened, confirmed=True, sit_state="UNKNOWN")["verdict"] == "MUST_CONFIRM")
-    check("toggle_unknown_reason", evaluate("坐下", opened, confirmed=True, sit_state="UNKNOWN")["reason"] == "toggle_state_unknown_no_state_api")
-    # 6 门开+确认+状态已知 -> ALLOWED_PLAN
+    check("toggle_unknown_reason", evaluate("坐下", opened, confirmed=True, sit_state="UNKNOWN")["reason"] == "sit_state_not_read_from_robot_policies")
+    check("toggle_read_hint", "robot.policies" in evaluate("坐下", opened, confirmed=True, sit_state="UNKNOWN")["read_hint"])
+    # 5b 【BUG 负对照】方向不一致必拒：起来+UP 会反向坐下；坐下+SITTING 会反向起身
+    check("rise_up_rejected", evaluate("起来", opened, confirmed=True, sit_state="UP")["verdict"] == "BLOCKED")
+    check("rise_up_reason", evaluate("起来", opened, confirmed=True, sit_state="UP")["reason"] == "already_up_toggle_would_sit_need_robot_init")
+    check("sit_sitting_rejected", evaluate("坐下", opened, confirmed=True, sit_state="SITTING")["verdict"] == "BLOCKED")
+    check("sit_sitting_reason", evaluate("坐下", opened, confirmed=True, sit_state="SITTING")["reason"] == "already_sitting_toggle_would_stand")
+    # 6 门开+确认+状态方向一致 -> ALLOWED_PLAN
     check("allowed", evaluate("走", opened, confirmed=True)["verdict"] == "ALLOWED_PLAN")
     check("allowed_sit", evaluate("坐下", opened, confirmed=True, sit_state="UP")["verdict"] == "ALLOWED_PLAN")
+    check("allowed_rise", evaluate("起来", opened, confirmed=True, sit_state="SITTING")["verdict"] == "ALLOWED_PLAN")
     # 7 禁用 enable toggle 升级路径
     check("forbid_enable", evaluate("enable toggle", opened, confirmed=True)["verdict"] == "BLOCKED")
     check("forbid_up", evaluate("上力", opened, confirmed=True)["verdict"] == "BLOCKED")
