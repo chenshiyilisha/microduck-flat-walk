@@ -4061,7 +4061,13 @@
         "重采72条",
         "24组采集矩阵",
         "recapture_72",
-        "部署域矩阵"
+        "部署域矩阵",
+        "六方向深研",
+        "落地冲击量化",
+        "寄存器语义",
+        "防漂移判据",
+        "P4a就绪",
+        "VelStand排队"
       ],
       "access": "offline",
       "dir": "microduck-software/tools/training_ready",
@@ -4076,10 +4082,15 @@
         "BAM辨识check": "$ROOT/microduck-software/tools/bam_identify/hd1910_bam_id.py",
         "T5阶跃": "$ROOT/microduck-software/tools/bam_identify/t5_d_step.py",
         "72条重采与24组矩阵方案": "$ROOT/docs/active/microduck-HD1910部署域24组采集矩阵与72条重采方案-2026-12-19.md",
-        "矩阵与命令生成": "$ROOT/microduck-software/tools/bam_identify/recapture_72.py"
+        "矩阵与命令生成": "$ROOT/microduck-software/tools/bam_identify/recapture_72.py",
+        "六方向深研收官索引": "$ROOT/docs/active/microduck-六方向深研收官索引-2026-12-19.md",
+        "落地冲击量化": "$ROOT/microduck-software/tools/bam_identify/hop_impact_offline.py",
+        "寄存器语义核证": "$ROOT/microduck-software/tools/bam_identify/reg_semantics.py",
+        "防漂移判据": "$ROOT/microduck-software/tools/bam_identify/joy_antidrift.py",
+        "P4a就绪入口": "$ROOT/microduck-software/tools/training_ready/train_p4a_velstand.sh"
       },
       "evidence": ".workbuddy/evidence/training-ready-20261219/consolidation-verdict.json",
-      "note": "2026-12-19 训练计划：P0 对称试点在跑；P4a VelStand/P4b JoySmoothPD kp8；P5a-d roulade/ball_kick/spin/swizzle；P6a dance10/P6b running/P6c long_jump/P6d happy-hop。P1 评测、P2/P3 物理门、P5e XL330 台架不是 GPU 训练。ship_verdict=NOT_SHIPPABLE。 2026-12-19 14:30 用户拍板：P6c→P6a→P6b 排进仿真阶段但等 P0 5seed 门控出 verdict_5seed.json 且 GPU 空闲再开训；现 phase=QUEUED_WAITING_P0（缺 aug_s101/ctl_s7/ctl_s101 三项 eval）。排期卡=tools/training_ready/sim_queue.json，只登记不启训。 2026-12-19 订正：HD-1910 自有 BAM 辨识早已于 2026-09-10 完成(m5/5V/72组/MAE 0.0206rad，参数 tools/bam_params/hd1910/m5.json)；此前'至今未辨识'是把社区 hd1910m 仓 fit:null 误当本鸭。真正缺口三项：①部署域 6.5-8.2V 未验证(kt/R/error_gain 不随电压变，只验摩擦六项+饱和，不重测) ②原始72条log已不在仓库 ③T5 D项 kd=16/40/100 阶跃(d_scale=4.0 仍 assumption)。准备态脚本 tools/bam_identify/ 默认 dry-run 零写板；SOP 见 docs/active/microduck-HD1910自有BAM辨识现状与部署域台架SOP-2026-12-19.md。 2026-12-19 14:50 用户「部署域24组矩阵出方案+先重采72条补缺失」→ 二者本质是同一批采集(24组×3次=72条)，一次上台两遍口径：legacy(kp32/5V补缺失并与m5 MAE 0.0206对标校验采集链)+deploy(kp8/6.5-8.2V验摩擦饱和不重测kt/R)。工具链真链路 record.py(raw,需pypot)→bam.process(--dt0.005)→fit.py(需optuna)。三隐藏坑:fair record硬编码FeetechSTS3215IO(/dev/ttyACM0)/id=1需现场确认HD1910兼容; 单位SI(mass kg 0.05/0.10/0.15,length m 0.10/0.15); fit.py --validation_kp按kp分组与原始按rep3留出不同。validate在bam-62bd8ce不存在且社区版XL330口径不可直用。脚本 tools/bam_identify/recapture_72.py(matrix both 各72条/48+24划分,commands 72record+1process+1fit,check fail-closed,selftest 19/19)。方案文档 docs/active/microduck-HD1910部署域24组采集矩阵与72条重采方案-2026-12-19.md。全程零写板零启训。"
+      "note": "2026-12-19 训练计划：P0 对称试点在跑；P4a VelStand/P4b JoySmoothPD kp8；P5a-d roulade/ball_kick/spin/swizzle；P6a dance10/P6b running/P6c long_jump/P6d happy-hop。P1 评测、P2/P3 物理门、P5e XL330 台架不是 GPU 训练。ship_verdict=NOT_SHIPPABLE。 2026-12-19 14:30 用户拍板：P6c→P6a→P6b 排进仿真阶段但等 P0 5seed 门控出 verdict_5seed.json 且 GPU 空闲再开训；现 phase=QUEUED_WAITING_P0（缺 aug_s101/ctl_s7/ctl_s101 三项 eval）。排期卡=tools/training_ready/sim_queue.json，只登记不启训。 2026-12-19 订正：HD-1910 自有 BAM 辨识早已于 2026-09-10 完成(m5/5V/72组/MAE 0.0206rad，参数 tools/bam_params/hd1910/m5.json)；此前'至今未辨识'是把社区 hd1910m 仓 fit:null 误当本鸭。真正缺口三项：①部署域 6.5-8.2V 未验证(kt/R/error_gain 不随电压变，只验摩擦六项+饱和，不重测) ②原始72条log已不在仓库 ③T5 D项 kd=16/40/100 阶跃(d_scale=4.0 仍 assumption)。准备态脚本 tools/bam_identify/ 默认 dry-run 零写板；SOP 见 docs/active/microduck-HD1910自有BAM辨识现状与部署域台架SOP-2026-12-19.md。 2026-12-19 14:50 用户「部署域24组矩阵出方案+先重采72条补缺失」→ 二者本质是同一批采集(24组×3次=72条)，一次上台两遍口径：legacy(kp32/5V补缺失并与m5 MAE 0.0206对标校验采集链)+deploy(kp8/6.5-8.2V验摩擦饱和不重测kt/R)。工具链真链路 record.py(raw,需pypot)→bam.process(--dt0.005)→fit.py(需optuna)。三隐藏坑:fair record硬编码FeetechSTS3215IO(/dev/ttyACM0)/id=1需现场确认HD1910兼容; 单位SI(mass kg 0.05/0.10/0.15,length m 0.10/0.15); fit.py --validation_kp按kp分组与原始按rep3留出不同。validate在bam-62bd8ce不存在且社区版XL330口径不可直用。脚本 tools/bam_identify/recapture_72.py(matrix both 各72条/48+24划分,commands 72record+1process+1fit,check fail-closed,selftest 19/19)。方案文档 docs/active/microduck-HD1910部署域24组采集矩阵与72条重采方案-2026-12-19.md。全程零写板零启训。 2026-12-19 15:00 用户「都做」六方向收官: ①落地冲击 hop_impact_offline(14/14,128.3N一手确认非beakforce撞数,髋膝UNMEASURED) ②SSOT三处口径订正(§4.6 170ms旧数→部署域11-18ms; §1/§2 0x0B已校好无需再跑) ③reg_semantics(12/12,reg82=eFk/reg77-79=vFk-vKgI-pFk/reg19位序定死; SCS 1/8 vs HD1910 kp/6.1差异; reg81未证实fail-closed) ④t5_d_step扩展compare判据(8→14/14,kd映射0.03/0.20/1.63/6.52,超调极差≥5pp+上升时间相对极差≥10%) ⑤joy_antidrift(8/8,joy_drift100/-2*pos压成站着不动,三信号同真判退化+权重建议) ⑥train_p4a_velstand.sh(dry-run rc=0,任务LIVE已注册免装,sim_queue追加第4顺位)。全部只读零写板零启训,ship_verdict=NOT_SHIPPABLE。索引 docs/active/microduck-六方向深研收官索引-2026-12-19.md。"
     },
     {
       "id": "training-ready-preflight",

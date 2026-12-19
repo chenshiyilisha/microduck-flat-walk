@@ -1,0 +1,98 @@
+{
+  "status": "QUEUED_WAITING_P0",
+  "created": "2026-12-19T14:30:00+08:00",
+  "decision": "用户 2026-12-19 拍板：P6a/P6b/P6c 平地训练排进仿真阶段，但等 P0 对称试点 5seed 门控跑完再开训；不抢 GPU，不破坏 P0 判决。",
+  "launch_policy": "本文件只登记排期，不启动任何训练。actual launch 由用户在 P0 gate 出 verdict 后手动执行下方命令。脚本体系默认只读：train_*.sh 去掉 DRY_RUN=1 才真正开训。",
+  "gate": {
+    "name": "P0 对称试点 5seed 门控完成",
+    "evidence_dir": ".workbuddy/evidence/sym-pilot-20261219",
+    "ready_when_all_present": [
+      "aug_s7/eval.json",
+      "aug_s11/eval.json",
+      "aug_s22/eval.json",
+      "aug_s42/eval.json",
+      "aug_s101/eval.json",
+      "ctl_s7/eval.json",
+      "ctl_s11/eval.json",
+      "ctl_s22/eval.json",
+      "ctl_s42/eval.json",
+      "ctl_s101/eval.json"
+    ],
+    "final_judge": "microduck-software/tools/hd1910/wait_and_judge_5seed.sh（自动等 10 项齐后跑 gate_sym_pilot.py --seeds，产出 verdict_5seed.json；rc 0=PASS 1=FAIL 3=INTEGRITY_RED 4=UNDETERMINED）",
+    "as_of_2026-12-19_14_30": {
+      "present": [
+        "aug_s7",
+        "aug_s11",
+        "aug_s22",
+        "aug_s42",
+        "ctl_s11",
+        "ctl_s22",
+        "ctl_s42"
+      ],
+      "missing": [
+        "aug_s101 (训练中, sym_aug_s101 14:11 启动)",
+        "ctl_s7 (待训)",
+        "ctl_s101 (待训)"
+      ],
+      "verdict_5seed": "not produced"
+    }
+  },
+  "preconditions_before_launch": [
+    "P0 verdict_5seed.json 已产出并完成判读（无论 PASS/FAIL/UNDETERMINED 均算门控结束，不再占用 GPU）",
+    "nvidia-smi 无 train_symmetry_variant.py 进程（GPU 空闲）",
+    "重跑 bash tools/training_ready/preflight_all.sh 全绿（plant=hd1910_kp8/kp_fw=8, CUDA ok, 任务已注册）",
+    "开训前先 DRY_RUN=1 SMOKE=1 冒烟验证，再去掉 DRY_RUN 正式跑"
+  ],
+  "queue": [
+    {
+      "order": 1,
+      "id": "P6c",
+      "name": "LongJump (平地, 无硬件门)",
+      "launcher": "bash tools/training_ready/train_p6c_long_jump.sh",
+      "task": "Mjlab-LongJump-MicroDuck",
+      "recipe": "SEEDS='42 11 22' ENVS=4096 ITERS=12000 (默认)",
+      "smoke": "DRY_RUN=1 SMOKE=1 AUTO_INSTALL=0 bash tools/training_ready/train_p6c_long_jump.sh",
+      "formal": "SEEDS='42 11 22' bash tools/training_ready/train_p6c_long_jump.sh",
+      "eval": "bash tools/training_ready/eval_ready.sh running <longjump_ckpt>  # 判据见 P6c: 两脚起跳+落地距离+落地站立+不摔倒",
+      "boundary": "platform_jump 卡跳台硬件门，不在本线启动",
+      "ready_check": "install_p6_tasks.py rc=0; tasks Mjlab-LongJump-MicroDuck=true; DRY_RUN 预检绿"
+    },
+    {
+      "order": 2,
+      "id": "P6a",
+      "name": "Dance10 Resilient (v5)",
+      "launcher": "bash tools/training_ready/train_p6a_dance10.sh",
+      "task": "Mjlab-Dance10Resilient-Flat-MicroDuck-HD1910",
+      "recipe": "DANCE_TASK 可切 v1-v5; SEEDS='42 11 22' ENVS=4096 ITERS=1000 (v5 默认, 24s episode 无 amplitude ramp)",
+      "smoke": "DRY_RUN=1 SMOKE=1 AUTO_INSTALL=0 bash tools/training_ready/train_p6a_dance10.sh",
+      "formal": "SEEDS='42 11 22' bash tools/training_ready/train_p6a_dance10.sh",
+      "eval": "多档回放 nominal/robust/stress + 头摆幅/身体 roll/高度峰峰 + 旧技能回归 (见 eval_ready.sh)",
+      "boundary": "上游 v5 部署标注 simulationAcceptance=false、未真机动作验收；移植逐项核 kp8 plant，不照抄 823g",
+      "ready_check": "install_p6a_dance.py rc=0; 5 个 dance10 task=true; DRY_RUN 预检绿"
+    },
+    {
+      "order": 3,
+      "id": "P6b",
+      "name": "Running (iter-12,195 配方)",
+      "launcher": "bash tools/training_ready/train_p6b_running.sh",
+      "task": "Mjlab-Running-Flat-MicroDuck",
+      "recipe": "SEEDS='42 11 22' ENVS=4096 ITERS=12195 (默认); target=2.2 cap=2.4 stage=750 progress=5.0 sym=0 heading=0",
+      "smoke": "DRY_RUN=1 SMOKE=1 AUTO_INSTALL=0 bash tools/training_ready/train_p6b_running.sh",
+      "formal": "SEEDS='42 11 22' bash tools/training_ready/train_p6b_running.sh",
+      "eval": "bash tools/training_ready/eval_ready.sh running <running_ckpt>  # 对表 duckemw 1.6873 m/s / 98.83% survival",
+      "boundary": "duckemw 策略 simulation-only；archive 旧 XL330 sprint plateau<=1.43 不作本表中止依据",
+      "ready_check": "install_p6_tasks.py rc=0; Mjlab-Running-Flat-MicroDuck=true; DRY_RUN 预检绿"
+    },
+    {
+      "id": "P4a",
+      "task": "Mjlab-VelStand-Flat-MicroDuck",
+      "phase": "QUEUED_WAITING_P0",
+      "launcher": "tools/training_ready/train_p4a_velstand.sh",
+      "note": "VelStand kp8 自训；任务已在 LIVE 包注册(load_env_cfg OK)，无需 install。官方模板用 MICRODUCK_WARM_START=1 从 ckpt 续训，本入口默认不 warm；WARM_CKPT 仅允许 HD1910 kp8 同 plant，XL330/异构禁止。dry-run 2026-12-19 全绿(plant门/CUDA/task loadable)。P4b reward 先做防漂移核验(joy_antidrift)再排。",
+      "precondition": "P0 verdict_5seed 出齐 + GPU 空闲 + preflight 全绿",
+      "dryrun_verified": "2026-12-19 rc=0"
+    }
+  ],
+  "boundary": "全程零训练启停、零写板、零 intent/torque。仿真达标≠真机可用，真机须另走物理门 + 现场验证。ship_verdict=NOT_SHIPPABLE 不变。",
+  "note": " 2026-12-19 14:59 追加 P4a VelStand(kp8) 第4顺位, dry-run 全绿; 任务已在LIVE包免安装。"
+}

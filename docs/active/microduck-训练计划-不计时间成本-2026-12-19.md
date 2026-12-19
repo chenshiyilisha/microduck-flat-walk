@@ -21,7 +21,7 @@
 | 为什么重起 | 12-18 提交 `26215ab`：旧 sym 表是 63D joy env（含 gait_clock），velocity 真 61D 无 clock → 旧试点 ab3s1215 是假绿；新 `sym_table_61.py`（61D 表+对合+左右腿交换+物理 FK 200 姿态 0mm）解除 blocker |
 | 已证伪（近两天） | ① yaw：`rel_heading 0.30→0.12` 三臂对比 vx≈0.146/yaw≈0.585 都红（G2+G4），降比例挽不回 vx；② 起身：`model_3999` 分解 started64.1%×rose100%×stayed96.9%=60.9%，是 reset 混合口径现象非策略不足，坐姿起点 100% 站起；③ 旧 65D 对称表假绿 |
 | 更早证伪（12-12） | kp8 plant 上收紧 std（gain 0.49→0.25 崩塌）、命令窗口 3–8→0.1–0.5s（0.49→0.18 崩塌）、换 L1/命令分布无效；瓶颈在执行器 BAM slew limit（gait 1.89Hz 幅度增益 0.439 硬上限） |
-| 物理门 | 0x0B 重校、HOME、上力、走路非 limp 录帧、BA-X-4 真机跟踪、低压听感、ToF 带盖标定全部未做；板今日可达性受深信服/VPN 劫持影响 |
+| 物理门 | **0x0B 零位重校：已订正——12-02 applied + 12-16 `calib-pose-verify-20261216/recheck-2` 一手确认本机零位早已按 fold 校好、无需再跑、不要写 EEPROM；12-17 晚又做过一次**（据 `microduck-三项物理现场执行状态卡-板不可达-2026-12-15.md` 顶部订正）。仍需现场人做：HOME、上力、走路非 limp 录帧、BA-X-4 真机跟踪、低压听感、ToF 带盖标定；板今日可达性受深信服/VPN 劫持影响。⚠️ 本表下 §2 P3 前置"0x0B 重校"与 §P2 个别旧句同属历史快照，以本条为准 |
 | 判决门槛（既有口径） | nRMSE≤0.40、gain Δ≥0.15 且 > 噪声底 0.05（同仪器）、≥3 seed、gain 不得超关节执行器上界 0.439+0.05 |
 
 ---
@@ -53,7 +53,7 @@
 
 ### P3 — 真杠杆：执行器层增益验证（需写板/换件拍板，不是纯 GPU）
 - **做什么**：既然 reward 侧到天花板，能实质抬 gain 的只有执行器。复现一手结论：固件 P 5→8 台架 gain 0.435→0.623（+43%，但电流+27%/jerk+15%）；P12/P16 整机数不跟随。低层重训 `resampling=[0.1,0.5]` 计划已冻结，重开条件=上板 BA-X-4 真机跟踪仍判 PATH_3 且复现 undershoot。
-- **前置**：物理门开（摆姿+0x0B 重校+回 HOME+五项）+ 写固件/寄存器独立拍板 + 可控电源与台架扫频。
+- **前置**：物理门开（摆姿 + 回 HOME + 五项；**0x0B 零位已校好、无需再跑**，见 §1 订正）+ 写固件/寄存器独立拍板 + 可控电源与台架扫频。
 - **边界**：低电压听感、走路非 limp 录帧、ToF 带盖标定同为现场项；当前一律 UNVERIFIED，不因计划排期翻绿。
 
 ### P4 — 能训但没训：VelStand / HD1910 遥操作 kp8 自训（2026-12-19 补查后从「可选」升级）
@@ -155,7 +155,8 @@
 
 - **能迁，且是现成方法（不是纯权重搬运）**：`.upstream/DuckBuddy/training/README.md` §71–77 一手显示社区已把 walk/stand/sitstand/ground_pick/roulade **整套**迁到 HD1910 M6 并重训出 ONNX（`hd1910_walk_m6_lateral_9497.onnx`、`hd1910_standup_clearance_13995.onnx`、`hd1910_m6_sitstand_8997.onnx`、`hd1910_m6_ground-pick_8497.onnx`、`hd1910_m6_roulade_11497.onnx`）。`standup_and_roll_v2.py` 的 `Mjlab-HD1910-M6-P5810-StandUp-Limited-MicroDuck (from 13995)` 是具体范式：保留旧 ckpt 的大胆腿部摆幅，**换 HD1910 M6 actuator 参数 + robotd `LimitedAction` 14 轴限幅 + P5/8/10 分层 kp + load-sag DR 下到 0.35x + 死平躺 spawn**，再重训。a481d9f2 也是 `task_adapter=hd1910-official0151` 适配产物。⇒ 迁移 = 改植物契约 + 限幅 + warm-start 重训，路径已验证。
 - **门槛 1｜结构/契约差异要重做**：mdlab 是 XL330/BAM CPU 库——`bam_actuator.py:272` `XL330_MAX_TORQUE=0.6405 Nm`、XML servo `±0.96 Nm`；HD1910 是 M6 官方 STS3215 控制律（内部限速 5.2155 rad/s）、更高扭矩、P 档分层。关节 layout、obs/act 维度、限幅都要按 `plant_spec.py` 的 `HD1910_OFFICIAL_M6_KP5/KP8` 重定义，不能拿 XL330 的 obs 直接喂（否则又是 plant mismatch）。
-- **门槛 2｜P 档位必须训练=部署**：`plant_spec.py` 明确 kp_fw 5 是 P3 参考线；**P8 的 sim 比台架乐观（BAM +5.4% 增益、相位一阶滞后 vs 台架 ~170ms 纯延迟）**，P8 训练自己的 sim 数是最弱证据。迁移时先定 P5 线，P8 只作 A/B，不可拿 P8 sim 当部署依据。
+- **门槛 2｜P 档位必须训练=部署**：`plant_spec.py` 明确 kp_fw 5 是 P3 参考线；**P8 的 sim 比台架乐观（BAM +5.4% 增益），P8 训练自己的 sim 数是最弱证据**。迁移时先定 P5 线，P8 只作 A/B，不可拿 P8 sim 当部署依据。
+  - **口径订正（2026-12-19，据 `docs/archive/05-flat-walk.md` §19.3/19.4 与 `out/sine/phase_gap.json`）**：本条旧文"相位一阶滞后 vs 台架 ~170ms 纯延迟"是 **4.5V 台架域外数**，已作废。`~170ms` 是 USB 欠压(4.5V)下量到的相位滞后量级、量级来源未查明；§19.4 沿 u 插值到步态工作点后，**部署电压域 6.5–8.2V 的相位缺口仅 11–18ms，全部落在训练延迟带 15–30ms 内**（工具 `tools/hd1910/phase_gap_vs_load.py` 可重跑）。⇒ 部署域"延迟不是缺口"，只是沿 u 的外推界定、不能替代一次 7.4V 扫频，优先级从"阻塞项"降为"确认项"。⚠️ 该外推是沿 u 内插非实测，仍待部署域扫频确认（见部署域采集矩阵方案）。
 - **门槛 3｜物理可行性（炫技动作的真门槛）**：mdlab `backflip.py:8-9` 明写 "XL330s can't launch 800 g airborne"，所以其"后空翻"是**贴地翻滚**而非腾空；`airflip.py` 要求双脚离地+离地高度，是更硬的运动能力门槛。HD1910 扭矩更大，但**没有本板台架/实测证明它能腾空翻**，迁移过来要么仍降级为贴地翻滚、要么仿真假绿。倒立/带球/凝视同理——仿真能收敛≠本板执行得了。
 - **优先级建议**（若用户要为迁移开新训练线）：① **先收现成迁移产物**——DuckBuddy 已有 HD1910 M6 的 walk/stand/sitstand/ground_pick/roulade ONNX，拿来做同 plant 评估/部署验证，比从零迁任一 XL330 任务便宜得多；② **其次迁plant相近的地面技巧**（dribble/gazewalk/imitate 这类贴地动作），按 P5 契约 + LimitedAction warm-start；③ **空翻/腾空类最后且须先做物理可行性台架**，否则不排 GPU。
 - **不因本条改动 P0–P6**：以上是"若要迁怎么迁"的方法学，不是已判决可训项；现成 ONNX 评估归 P1/P5 的对标/部署，迁移本身不新增训练排期。全程离线只读，零写板零 intent 零 torque 零训练启停，`ship_verdict=NOT_SHIPPABLE` 不变。
