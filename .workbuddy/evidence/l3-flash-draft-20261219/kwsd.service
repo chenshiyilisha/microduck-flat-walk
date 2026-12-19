@@ -1,0 +1,64 @@
+# 【L3 落板 systemd 草案 · FLASH_REQUIRED · 未在板上安装】
+# KWS 事件消费者：监听 worker 的单向 AF_UNIX 事件流 → 编排 + L3 安全门 → intent 计划。
+#
+# 一手依据（2026-12-19）：
+# - autod.service:21-62  intent-client 消费者范式：After=robotd.service / 非特权 /
+#   SupplementaryGroups=robot（够到 robotd 0660 socket）/ RestrictAddressFamilies=AF_UNIX /
+#   Restart=always / RuntimeDirectory / StateDirectory。
+# - tofd.service:19-54   生产者同款加固：Type=exec / User/Group 专用 / RestartSec=5s /
+#   RestrictAddressFamilies=AF_UNIX / RuntimeDirectory=tofd / StandardOutput=journal。
+# - 板上 Python 可用（ps5-pad-stack-probe.json: padd.service ExecStart=/usr/bin/python3
+#   .../startup_gate.py）→ 消费者用 Python 零改复用 bridge/gate，不重写安全门。
+#
+# 边界：本服务默认 dry_run（只产 intent 计划不发送）；真发 intent 需独立授权改
+# --send-intent 开关并经现场物理门拍板。默认 DRY_RUN 时它连 robotd 都不碰。
+# 真人命中 / peer_cred 阈值 / socket 落板仍 UNVERIFIED；ship_verdict=NOT_SHIPPABLE。
+
+[Unit]
+Description=Robot KWS event consumer (L3 voice command, DRY_RUN by default)
+Documentation=file:///opt/robot/kws/FLASH_RUNBOOK.md
+# After 而非 Requires/Requires：robotd 停了就该停，不把它拉起来（同 autod.service:18-21）。
+# 消费者默认 DRY_RUN 不连 robotd，但 After 保证真发 intent 时 robotd 已就绪。
+After=robotd.service local-fs.target
+
+[Service]
+Type=exec
+# 草案路径：新二进制/脚本落在 /opt/robot/kws/（与已部署 worker 同目录，便于统一回滚）。
+# --socket 指向 worker 写的事件通道；--surface-gate-json 由调用方提供，禁止伪造门状态。
+# 默认【不含 --send-intent】：dry_run，只产计划不连 robotd、不发 intent、不碰 torque。
+ExecStart=/usr/bin/python3 /opt/robot/kws/kwsd_consumer.py --listen /run/kwsd/kws.sock --surface-gate-json /etc/robot/kws/surface-gate.json
+# 非特权专用用户；加 robot 组仅为读取 worker 0660 socket（同 autod.service:27-32）。
+# 需配套 sysusers.d/kwsd.conf 建用户/组（见 runbook §4）。
+User=kwsd
+Group=kwsd
+SupplementaryGroups=robot
+Restart=always
+RestartSec=5s
+
+# 与 tofd/autod 同款加固；RestrictAddressFamilies=AF_UNIX 断绝网络出口。
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+
+Environment=RUST_LOG=info
+StandardOutput=journal
+StandardError=journal
+# RuntimeDirectory=kwsd → /run/kwsd/ 由 systemd 建/停时清理，消费者在其中 bind kws.sock
+# （同 tofd.service:54 / autod.service:62；duck-ipc-proto lib.rs:485-494 说明为何必须是 RuntimeDirectory）。
+RuntimeDirectory=kwsd
+
+[Install]
+WantedBy=multi-user.target

@@ -354,6 +354,9 @@ def selftest() -> int:
     # 2026-12-19：L3 传输层离线契约
     add("mcp_find_l3_transport", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 60,
         "params": {"name": "toolbox_find", "arguments": {"kw": "KWS传输层契约 AF_UNIX事件通道 worker单向client 专属socket落板"}}})["result"]["content"][0]["text"])
+    # 2026-12-19：L3 落板代码草案
+    add("mcp_find_l3_flash_draft", "kws-decision-gate" in dispatch({"method": "tools/call", "id": 61,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "落板代码草案 kwsd消费者 逐命令runbook"}}})["result"]["content"][0]["text"])
     # 负对照：evidence_read 越权路径必须拒绝
     r = dispatch({"method": "tools/call", "id": 6,
                   "params": {"name": "evidence_read", "arguments": {"evidence": ".workbuddy/credentials.local.md"}}})

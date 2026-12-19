@@ -1,0 +1,74 @@
+{
+ "asof": "2026-12-19T13:49:38Z",
+ "checks_passed": 47,
+ "checks_total": 47,
+ "consumer_selftest": {
+  "line": "SELFTEST 13/13 ALL_PASS",
+  "rc": 0
+ },
+ "failed": [],
+ "groups": {
+  "consumer_py": {
+   "caller_gate": true,
+   "dry_run_default": true,
+   "flash_marked": true,
+   "no_intent_send": true,
+   "no_paramiko": true,
+   "peer_cred": true,
+   "reuses_bridge": true,
+   "reuses_contract": true,
+   "seq_diag": true
+  },
+  "kws-worker.service": {
+   "after_robotd_or_kwsd": true,
+   "entry": true,
+   "flash_marked": true,
+   "keywords_l3": true,
+   "non_priv_user": true,
+   "restart_always": true,
+   "restrict_af_unix": true,
+   "socket_arg": true,
+   "supplementary_robot": true
+  },
+  "kwsd.service": {
+   "after_robotd_or_kwsd": true,
+   "dry_run_no_send_intent": true,
+   "entry": true,
+   "flash_marked": true,
+   "non_priv_user": true,
+   "python_reuse": true,
+   "restart_always": true,
+   "restrict_af_unix": true,
+   "runtime_dir": true,
+   "supplementary_robot": true
+  },
+  "runbook": {
+   "backup": true,
+   "compile": true,
+   "deploy": true,
+   "field_gate": true,
+   "no_physical_auto": true,
+   "rollback": true,
+   "sha_check": true,
+   "signoff": true,
+   "verify": true
+  },
+  "worker_rs": {
+   "field_whitelist": true,
+   "flash_marked": true,
+   "has_connect": true,
+   "has_socket_arg": true,
+   "has_write": true,
+   "no_intent": true,
+   "no_torque_api": true,
+   "one_way_no_recv": true,
+   "seq_present": true,
+   "wav_stdout_kept": true
+  }
+ },
+ "mode": "OFFLINE_STATIC_AUDIT_NO_BOARD_IO",
+ "note": "静态结构审计 + consumer selftest 离线成立；编译/上板/真人命中/peer_cred 全未做，落板四项 FLASH_REQUIRED 待拍板",
+ "ship_verdict": "NOT_SHIPPABLE",
+ "tool": "md_l3_flash_draft_judge",
+ "verdict": "L3_FLASH_DRAFT_AUDIT_PASS"
+}

@@ -1,0 +1,55 @@
+# 【L3 落板 systemd 草案 · FLASH_REQUIRED · 未在板上安装】
+# KWS worker 自启：live 模式采集音频 → 命中事件写单向 AF_UNIX 通道给 kwsd 消费者。
+#
+# 一手依据（2026-12-19）：
+# - kws-onboard-final-20261213.json:17/53 板上 worker 现状 = no autostart / 手动独立进程 /
+#   no robotd / no intent；本草案把它变成常驻 service 是**新增自启**，需独立拍板。
+# - worker_client_main.rs：--socket 走单向 client，--wav 保留 stdout；SAFETY 契约不变。
+# - tofd.service:19-54 生产者加固范式；dsnoop 多客户端复用（原 main.rs:123-127 已实测
+#   arecord+dsnoop 打开成功、20s 读 33 帧、静音零误唤醒）。
+#
+# 边界：本 unit 只让 worker 常驻并发事件；事件→动作由 kwsd + L3 安全门决定，
+# 默认 dry_run 不发 intent。真人命中 / 词表阈值 / 误唤醒率仍 UNVERIFIED。
+# 上板前必须 WSL 交叉编译 + sha 比对 + 备份原 /opt/robot/kws；ship_verdict=NOT_SHIPPABLE。
+
+[Unit]
+Description=Robot KWS keyword worker (L3, emits events to kwsd)
+Documentation=file:///opt/robot/kws/FLASH_RUNBOOK.md
+# 消费者必须先起来 listen，否则 worker 写失败按 seq 缺口丢弃（不阻塞音频循环）。
+After=kwsd.service local-fs.target
+Wants=kwsd.service
+
+[Service]
+Type=exec
+# --socket 指向 kwsd 的 listener；--device 用已实测的 dsnoop 原生格式。
+# --keywords 必须含 L3 命令词表（l3-command-keywords-20261219.txt，唤醒2+命令4，
+# 每词独立 :score #threshold，工程初值须现场标定）。
+ExecStart=/opt/robot/kws/md-kws-worker --model /opt/robot/kws/model --keywords /opt/robot/kws/keywords-l3.txt --device dsnoop:CARD=aic3104,DEV=0 --socket /run/kwsd/kws.sock --threads 1
+User=radxa
+Group=radxa
+SupplementaryGroups=robot
+Restart=always
+RestartSec=5s
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+
+Environment=RUST_LOG=info
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

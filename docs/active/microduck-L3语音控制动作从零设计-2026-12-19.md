@@ -367,3 +367,30 @@ CLI 121→122、MCP 67→68、find「L3中间层 语音bridge」命中。
 - `md_voice_bridge.py` docstring 同步缺口已定契约；`kws-decision-gate` 条目 +4 触发词 +2 路径，**不新增工具、148 计数不变**。
 
 **边界不变**：真人命中 / 词表阈值 / socket 落板 / peer_cred 实测仍 `UNVERIFIED`；零板写、零 intent、零音频、零刷机；`ship_verdict=NOT_SHIPPABLE`。
+
+## 11 落板代码准备态：从契约推进到可执行草案 + 逐命令 runbook（2026-12-19）
+
+用户「继续」选「落板代码准备态」，把 §10 的契约与 `flash_plan()` 四项**落成可审计的源码草案与 runbook**，仍全部离线、零板写、零刷机、零 intent、零音频。
+
+### 11.1 关键一手发现：板上 Python 可用 → 消费者零改复用 bridge/gate
+
+`ps5-pad-stack-probe.json` 实证 `padd.service` 的 `ExecStart=/usr/bin/python3 .../startup_gate.py`，日志有 `python3[1044]`。**推翻"消费者必须 Rust 重写"的假设**——消费者可用 Python 直接复用已验证的 `md_voice_bridge.py`（19/19）+ `md_voice_command_gate.py`（32/32）+ `md_kws_transport_contract.py`（27/27），不重写安全门（重写=两实现互相抵消，见项目铁律）。worker 侧仍是 Rust（基于已上板 sha `e425cae2…` 的 main.rs，编译链 `build_kws_worker.sh aarch64` 已验证）。
+
+### 11.2 五份草案（`.workbuddy/evidence/l3-flash-draft-20261219/`）
+
+| 文件 | 内容 | 一手依据 |
+|---|---|---|
+| `worker_client_main.rs` | 加 `--socket` 单向 AF_UNIX client；`println!` 事件改走 socket，`--wav` 保留 stdout；写失败快速重试后丢弃、不阻塞 arecord 管道；字段固定白名单 + `seq` | 原 main.rs:7-9/97/104/178、编译链、`duck-ipc-proto lib.rs:10-13` |
+| `kwsd_consumer.py` | listener 单连接逐行 decode → bridge 编排 → L3 门；`peer_cred`、字段白名单、默认 dry_run、seq 缺口诊断 | configd main.rs:21/335-403、tofd/autod.service、板上 Python |
+| `kwsd.service` | 消费者 unit：After=robotd、非特权 kwsd 用户 + SupplementaryGroups=robot、AF_UNIX、RuntimeDirectory=kwsd、Restart=always | autod.service:21-62、tofd.service:19-54 |
+| `kws-worker.service` | worker 自启 unit：After/Wants=kwsd、`--socket`/`--keywords keywords-l3.txt`；worker 是 client 不 bind 故无 RuntimeDirectory | tofd.service、kws-onboard-final:17/53 |
+| `FLASH_RUNBOOK.md` | 备份→编译（x64 冒烟 + aarch64）→部署→验证（dry_run）→回滚→现场门，逐命令；每步标一手依据与拍板门 | 全部上述 + 既有三次回滚点 |
+
+### 11.3 验证
+
+- 新判据 `.workbuddy/scripts/microduck-rpc-capability/md_l3_flash_draft_judge.py`：**11/11 自检**（含 7 条负对照真红：worker 收命令 / 注入 intent / 消费者去 dry_run / 加 paramiko / service 去 AF_UNIX 限制 / service 改 root / runbook 删回滚）+ 真判 **47/47** `L3_FLASH_DRAFT_AUDIT_PASS`。
+- `kwsd_consumer.py` 自检 **13/13**（注入字段拒、坏事件拒、坏 JSON 拒、seq 缺口与回退、dry_run 默认）。
+- 判据自身修 4 处"禁用词字符串自匹配"假红：worker/consumer 禁用词命中注释与断言名 → 剥注释 + AST 查 import；seq 字面 `\"seq\"`；worker unit 不要求 RuntimeDirectory；runbook 负对照替换串仍含 rollback。
+- `kws-decision-gate` 条目 +3 触发词 +2 common 路径，CLI 124→125、MCP 70→71，**不新增工具、148 计数不变**。
+
+**边界不变**：真人命中 / 词表阈值 / socket 落板 / peer_cred 实测仍 `UNVERIFIED`；落板四项（worker client 化 / 消费者 listener / bridge 适配 / seq 遥测）与"真发 intent 开关"全标 `FLASH_REQUIRED` 待拍板，物理动作（站立/HOME/0x0B/上力）独立拍板；零板写、零 intent、零音频、零刷机；`ship_verdict=NOT_SHIPPABLE`。

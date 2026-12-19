@@ -263,6 +263,8 @@ def selftest() -> int:
     add("find_l3_optimal", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "命令词分worker伪需求 多关键词同表 per-keyword冷却 latch吞命令修复")))
     # 2026-12-19：L3 传输层离线契约（stdout 消费链缺口有解，并入 kws-decision-gate）
     add("find_l3_transport", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "KWS传输层契约 AF_UNIX事件通道 worker单向client 专属socket落板")))
+    # 2026-12-19：L3 落板代码草案（可执行草案+runbook，并入 kws-decision-gate）
+    add("find_l3_flash_draft", any(t["id"] == "kws-decision-gate" for t in find_tools(reg, "落板代码草案 kwsd消费者 逐命令runbook")))
 
     # 2026-12-19：training_ready_tools（训练计划/脚本/安装器/证据，不进门禁 tools）
     add("has_training_ready_section", len(reg.get("training_ready_tools", [])) == 14)
