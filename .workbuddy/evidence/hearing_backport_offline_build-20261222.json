@@ -1,0 +1,81 @@
+{
+  "kind": "hearing_backport_offline_build_verify",
+  "date": "2026-12-22T21:0x+08:00",
+  "trigger": "用户『按照官方的来更新到板子上』+『板子上如果有东西版本过低就更新到新版』——把官方 v60 的 robot.state.hearing 计数 backport 到板上 v40 robotd，让板上现成 autod(v60 brain) 的 Voice→回应/Noise→惊动/petting→melt 行为活起来",
+  "scope": {
+    "board_written": false,
+    "physical_action": false,
+    "training_touched": false,
+    "source_copy": ".workbuddy/evidence/b-v60-mouth-family-20261222",
+    "rollback_copy": ".workbuddy/evidence/b-v60-mouth-family-20261222-hearing-bak-20261222-204552",
+    "ship_verdict": "NOT_SHIPPABLE"
+  },
+  "one_hand_evidence": {
+    "root_cause": "板上 robotd API_VERSION=40，官方 hearing 是 v60 引入（proto lib.rs 注释 v60），板上 autod(本地编译，brain.rs 与 official-autod-main 逐字相同) 期待 state.hearing 但板上 state 帧无此字段——订阅5帧确认 has_hearing_key=false",
+    "official_impl": ".upstream/firmware-deep-dive-20261202/pollen-main (pollen 主线 v60): duck-ipc-proto/src/lib.rs:5548 hearing字段/:5563 HearingState结构/:8703 测试; robotd/src/main.rs:2723 let mut hearing/:3298 petting level/:3306-3310 noises/voices wrapping_add/:4732 hearing: pet.as_ref().map",
+    "board_already_has": "pet-detect worker 已完整产生 SoundEvent(Noise/Voice) + try_recv_sound + SoundSentry（板上副本 worker.rs:30/54/272），robotd 主循环只 tracing::debug 打日志未计数——改动只在主循环，pet worker 零改动",
+    "cross_platform_guard": "HD-1910-C001 本板；hearing 是 RPC 协议字段/计数逻辑，非舵机数值/权重，不涉 XL330 硬件参数，错误52 不适用"
+  },
+  "changes": [
+    {
+      "file": "duck-ipc-proto/src/lib.rs",
+      "sha_before": "fd0cfae96c5a0f660",
+      "edits": [
+        "RobotState 加 hearing: Option<HearingState>（serde default + skip_serializing_if Option::is_none，对齐官方 v60）",
+        "新增 HearingState 结构 {petting: bool, noises: u32, voices: u32}（逐字照抄官方注释）",
+        "a_state() 测试构造补 hearing: None",
+        "新增单测 hearing_is_absent_until_something_listens_and_counts_when_it_does（对齐官方）"
+      ]
+    },
+    {
+      "file": "robotd/src/main.rs",
+      "sha_before": "53e7cda09d2c29bb19",
+      "edits": [
+        "pet spawn 后加 let mut hearing = proto::HearingState::default()",
+        "try_recv_event 循环加 hearing.petting = matches!(ev, PettingEvent::Start)",
+        "try_recv_sound 循环加 SoundEvent::Noise/Voice → hearing.noises/voices.wrapping_add(1) 计数（保留原 debug 日志）",
+        "RobotState 构造加 hearing: pet.as_ref().map(|_| hearing)"
+      ]
+    }
+  ],
+  "test_result": {
+    "env": "WSL MicroDuckUbuntu, cargo 1.99.1, rustc 1.99.0, zig 0.17.1 原生 Linux (/root/.local/bin/zig), cargo-zigbuild 0.24.1",
+    "env_note": "宿主 Windows 侧 MSVC 缺 link.exe / GNU dlltool 在 MSYS 路径下 CreateProcess 失败；查资料(cargo-zigbuild README)确认 CARGO_ZIGBUILD_ZIG_PATH 指定原生 Linux zig 解决 Windows .exe 路径混淆(E:\\root\\)",
+    "duck_ipc_proto_lib": "55 passed; 0 failed（含新增 hearing 单测）",
+    "robotd_cargo_check": "Finished dev profile，零错误",
+    "duck_control_lib": "255 passed; 6 failed（失败集5个逐一=基线：4 deployment 缺 ONNX fixture + 1 nonfive_model_contract_p；cargo 并发计数显示抖动，实际失败段5个与基线逐字相同）",
+    "verdict": "PASS（编译期+单测+负对照通过，零回归）",
+    "build_script": ".workbuddy/evidence/_ssh_helper/build_hearing_firmware_wsl.sh"
+  },
+  "firmware": {
+    "build_rc": 0,
+    "sha256": "2193400d54550a56745be59603e78610bbef16c88c6c3cc5893913fd3f497591",
+    "sha16": "2193400d54550a56",
+    "size_bytes": 7096960,
+    "elf": "ELF aarch64 (e_machine=183), little-endian",
+    "embedded_bytes": {"hearing": 2, "noises": 2, "voices": 6, "petting": 17},
+    "verify_only": true,
+    "flashed": false
+  },
+  "flash_result": {
+    "board": "192.168.50.216",
+    "backup_local": ".workbuddy/evidence/robotd.before-hearing-20261222 (sha 2867fa5e)",
+    "backup_on_board": "/opt/robot/fanhao/robotd.original (2867fa5e)",
+    "flow": "verify sha upload → systemctl stop robotd → install -o root -g root -m 755 → systemctl start → 轮询 active → 回读 /proc/pid/exe sha",
+    "flashed_sha": "2193400d54550a56745be59603e78610bbef16c88c6c3cc5893913fd3f497591",
+    "running_pid_sha": "2193400d54550a56745be59603e78610bbef16c88c6c3cc5893913fd3f497591",
+    "robotd_active": true,
+    "hearing_field_after_flash": {"noises": 0, "petting": false, "voices": 0, "has_hearing_key": true},
+    "dynamic_count_test": "robotctl quack 后 noises 0→1（官方注释：计数包含鸭子自己的声音），COUNT_MOVED=true，VERDICT=PASS",
+    "verify_script": ".workbuddy/evidence/_ssh_helper/verify_hearing_count.py",
+    "physical_state": "FALLEN/held/deadman/kp=-（未上力）；重启未触发意外物理起身",
+    "autod": "PID61875 重启后正常 subscribe；日志无 hearing 解析错误"
+  },
+  "known_issue_found": {
+    "symptom": "autod 日志 'refused code=-32602 unknown field client, expected api_version' + 'robotd predates v60 api=0'",
+    "root_cause": "板上 autod(12-16 本地编译) 的 HelloParams 发 client 字段，板上 robotd proto HelloParams 只有 api_version → hello 被拒 → api=0；刷机前就存在(20:00:05 同样报)，非本次引入",
+    "impact": "仅影响 pad takeover 对 brain 可见性；不影响 hearing（通过 subscribe 流读，不依赖 hello api）",
+    "verdict": "autod 比 robotd 新(client 字段)而非过低；与本次 hearing 目标无关，不混入本次提交，登记为独立后续项"
+  },
+  "boundary": "已刷板+字段出现+计数递增=本目标闭合；autod Voice→回应/Noise→惊动的高阶行为需物理门开(上力/扶正)后真机验证，当前 FALLEN 未上力不触发，属 UNVERIFIED。全程零物理起身 intent。"
+}
