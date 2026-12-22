@@ -398,3 +398,15 @@
 - **为什么错**：两层。①`/run` 属 root，非 root 守护进程不能 `mkdir /run/md-perception-ring`，改用 `/tmp/md-perception-ring`（可 `MD_RING_STATE_DIR` 覆盖）即可，无需引入 root 依赖；②mediad 的 `media.frame` 是按需供流（`capture.rs:134` 2s `wait_timeout_while` + `input-selector` 在 videotestsrc seed 与 v4l2src camera 之间切换），单次请求易撞冷启动超时，不是硬件坏。
 - **正确一手**：`v4l2-ctl -d /dev/video0 --set-fmt-video=width=1280,height=720,pixelformat=UYVY --stream-mmap --stream-count=1 --stream-to=/tmp/frame_v4l2.raw` 直接抓到 1843200B（1280×720×2），硬件/驱动完全正常；常驻服务持续 demand 后 round 5/6/7 `ok=True cam=1/1 imu=2/2 tof=5/5 mic=ON errors=[]`，stop/start 后 round 1 再次冷启动超时随后自恢。
 - **防错动作**：①判"硬件坏了"之前先用最底层工具（`v4l2-ctl` / `i2cdetect` / 原始 socket）排除硬件层，再查中间守护进程（mediad）的按需/冷启动机制；②按需供流型服务（`media.frame`、duck-detector）单次采样失败不能下结论，要用常驻或重试序列观察恢复；③守护进程运行时状态目录默认 `/tmp` 而非 `/run`，除非明确以 root 运行或用 systemd `RuntimeDirectory=`；④常驻循环对单路失败要记错并继续，不能因单轮失败退出，也不能伪绿。
+
+### 错误 77（2026-12-22 head_imu 上板）：`mdsudo.sh` 只给串联命令的第一条提权
+- **触发**：用 `./mdsudo.sh "printf ... >> /etc/robot/feetech-ft5/robotd.toml"` 追加配置，两次都报 `Permission denied`，尽管 `mdsudo.sh "cp -a ..."` 备份成功。
+- **为什么错**：`mdsudo.sh` 末尾是 `sudo -S -p '' $*`，`$*` 原样展开后 `;` 或 `|` 之后的命令在**非 root** 的远程 shell 中执行；`printf ... >> file` 的重定向同样由非 root shell 打开文件。之前刷板时的 `install` 权限拒绝也是同一根因。
+- **正确一手**：把整段命令包进 sudo 内的子 shell：`./mdsudo.sh "sh -c 'printf ... >> /etc/robot/feetech-ft5/robotd.toml'"`，用 `diff -u 备份 现文件` 核对写入结果。
+- **防错动作**：经 `mdsudo.sh` 写文件/重定向/多命令串联，一律用单个 `sh -c '...'` 包住，或拆成多条独立 `mdsudo.sh` 调用；绝不把 `;`/`|`/`>>` 裸写在参数里。
+
+### 错误 78（2026-12-22 head_imu 上板）：systemd `DeviceAllow=` 白名单挡住 root 进程的 i2c ioctl
+- **触发**：`head_imu.stream` 握手返回 `accepted:true` 但 `unavailable:"no LSM6DSV16X answered: /dev/i2c-0 0x6b: Operation not permitted (os error 1)"`；误以为 robotd 运行账号不在 `i2c` 组。
+- **为什么错**：robotd 本来就以 `User=root` 运行（无需加组），`radxa` 也已在 `i2c` 组；真因是 `robotd.service` 配了 `DeviceAllow=/dev/ttyS2 rw` 与 `DeviceAllow=char-alsa rw`，systemd 的设备白名单一旦非空即默认拒绝其他设备，root 进程也不豁免。
+- **正确一手**：root 手动 `os.open("/dev/i2c-3")+fcntl.ioctl(I2C_SLAVE,0x6a)` 读到 `WHO_AM_I=70`，排除硬件和 Unix 权限；`systemctl cat robotd` 看到 `DeviceAllow=` 白名单；加可回滚 drop-in `/etc/systemd/system/robotd.service.d/head-imu.conf` 写 `DeviceAllow=/dev/i2c-3 rw`，`daemon-reload && restart` 后 reader 日志 `head IMU found: LSM6DSV16X ... at="/dev/i2c-3 0x6a"`。
+- **防错动作**：root 进程报 EPERM 先查 systemd 沙箱（`systemctl cat` 的 `DeviceAllow`/`ProtectSystem`/`PrivateDevices`），不要凭"文件权限"猜；修法用 drop-in 而非改原 unit，保留回滚点。
