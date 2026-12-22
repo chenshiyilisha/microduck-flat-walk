@@ -1,0 +1,17 @@
+[Unit]
+Description=MicroDuck perception ring v3 daemon (camera/ToF/head-IMU/mic)
+After=robotd.service mediad.service tofd.service
+Wants=mediad.service tofd.service
+
+[Service]
+Type=simple
+User=radxa
+WorkingDirectory=/usr/local/lib/md-perception-ring
+ExecStart=/usr/bin/python3 -u /usr/local/lib/md-perception-ring/md_perception_ring_daemon.py --interval 5 --mic --mic-ms 1500
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
