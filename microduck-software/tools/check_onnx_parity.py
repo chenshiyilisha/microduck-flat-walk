@@ -76,8 +76,10 @@ def actor_forward(sd: dict[str, np.ndarray], obs: np.ndarray, eps: float, normal
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--checkpoint", type=pathlib.Path, required=True)
-    ap.add_argument("--onnx", type=pathlib.Path, required=True)
+    # Not argparse-required: --fixture mode verifies a deployed ONNX with NO checkpoint.
+    # The checkpoint-less path is rejected below for the normal mode.
+    ap.add_argument("--checkpoint", type=pathlib.Path, default=None)
+    ap.add_argument("--onnx", type=pathlib.Path, default=None)
     ap.add_argument("--samples", type=int, default=512)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tol", type=float, default=1e-4, help="max |onnx - reference| allowed")
@@ -85,8 +87,79 @@ def main() -> int:
     ap.add_argument("--control-min-ratio", type=float, default=20.0,
                     help="control (no normalizer) must diverge by at least this multiple of --tol")
     ap.add_argument("--out", type=pathlib.Path, default=None)
+    ap.add_argument("--emit-fixture", type=pathlib.Path, default=None,
+                    help="write a self-contained fixture (obs + reference actions + onnx sha) to this .npz; "
+                         "the deployed side can then re-check parity with --fixture and NO checkpoint")
+    ap.add_argument("--fixture", type=pathlib.Path, default=None,
+                    help="deployment-side check: compare --onnx output against a fixture emitted earlier "
+                         "(no checkpoint needed); --checkpoint is not required in this mode")
     args = ap.parse_args()
 
+    # ---- Deployment-side mode: fixture + ONNX, NO checkpoint needed ----
+    # Borrowed from Mini Pupper's policy.npz fixture_obs/fixture_act (POLICY_CONTRACT.md):
+    # the reference actions travel WITH the policy so the robot can verify its own copy.
+    if args.fixture is not None:
+        if args.checkpoint is not None:
+            raise SystemExit("--fixture mode must not be combined with --checkpoint")
+        if args.onnx is None:
+            raise SystemExit("--fixture mode needs --onnx")
+        fx = np.load(args.fixture, allow_pickle=False)
+        fobs = np.asarray(fx["obs"], dtype=np.float64)
+        fact = np.asarray(fx["ref_act"], dtype=np.float64)
+        if fobs.shape[0] == 0:
+            raise SystemExit("fixture has no observations")
+        sess = ort.InferenceSession(str(args.onnx), providers=["CPUExecutionProvider"])
+        inp = sess.get_inputs()[0]
+        out_names = [o.name for o in sess.get_outputs()]
+        static_batch = inp.shape[0] if isinstance(inp.shape[0], int) else fobs.shape[0]
+        chunks = []
+        for i in range(0, fobs.shape[0], static_batch):
+            chunk = fobs[i:i + static_batch]
+            if chunk.shape[0] != static_batch:
+                pad = np.repeat(fobs[i:i + 1], static_batch - chunk.shape[0], axis=0)
+                chunk = np.concatenate([chunk, pad], axis=0)
+            chunks.append(np.asarray(sess.run(out_names, {inp.name: chunk.astype(np.float32)})[0],
+                                     dtype=np.float64)[: fobs.shape[0] - i])
+        live = np.concatenate(chunks, axis=0)
+        d = np.abs(live - fact)
+        max_abs = float(d.max())
+        shape_ok = tuple(inp.shape[1:]) == (fobs.shape[1],)
+        fx_act_dim = int(fx["ref_act"].shape[1]) if fact.ndim == 2 else 1
+        em = json.loads(str(fx["meta_json"])) if "meta_json" in fx else {}
+        cur_sha = __import__("hashlib").sha256(args.onnx.read_bytes()).hexdigest()[:16]
+        rp = {
+            "mode": "fixture",
+            "onnx": str(args.onnx),
+            "onnx_sha256_16": cur_sha,
+            "fixture_onnx_sha256_16": em.get("onnx_sha256_16"),
+            "fixture_same_onnx": bool(em.get("onnx_sha256_16") == cur_sha),
+            "fixture_version": em.get("version"),
+            "obs_dim": int(fobs.shape[1]),
+            "act_dim": fx_act_dim,
+            "samples": int(fobs.shape[0]),
+            "max_abs": max_abs,
+            "tol": args.tol,
+            "gates": {
+                "output_shape_ok": bool(shape_ok),
+                "parity_ok": bool(max_abs <= args.tol),
+                "fixture_onnx_match": bool(em.get("onnx_sha256_16") == cur_sha),
+            },
+        }
+        rp["passed"] = all(rp["gates"].values())
+        print(json.dumps(rp, indent=2))
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(rp, indent=2) + "\n")
+        if not rp["passed"]:
+            print(f"[FAIL] {[k for k, v in rp['gates'].items() if not v]}", file=sys.stderr)
+            return 1
+        print(f"[OK] fixture parity max|onnx-ref|={max_abs:.3e} (tol {args.tol:g}); "
+              f"onnx sha16={cur_sha}")
+        return 0
+
+    if args.checkpoint is None or args.onnx is None:
+        raise SystemExit("normal parity mode needs --checkpoint and --onnx "
+                         "(or use --fixture --onnx for deployment-side check)")
     sd = load_actor(args.checkpoint)
     mean, std = sd["obs_normalizer._mean"], sd["obs_normalizer._std"]
     obs_dim = mean.shape[-1]
@@ -160,6 +233,26 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - opset is informational only
         report["opset"] = f"unreadable: {exc}"
     report["passed"] = all(report["gates"].values())
+
+    # Emit a self-contained fixture: fixed obs + reference actions + the ONNX hash it was checked against.
+    # Only emitted when parity AND control gates pass, so a broken export can never ship a green fixture.
+    if args.emit_fixture is not None:
+        if not report["passed"]:
+            raise SystemExit("refusing to emit fixture: parity/control gates failed")
+        args.emit_fixture.parent.mkdir(parents=True, exist_ok=True)
+        # meta as a JSON string (not an object array): deployment side loads with allow_pickle=False.
+        meta = {"version": "fixture-v1", "seed": args.seed,
+                "samples": args.samples, "obs_dim": obs_dim,
+                "norm_eps": args.norm_eps,
+                "onnx_sha256_16": report["onnx_sha256_16"],
+                "checkpoint": str(args.checkpoint),
+                "reference": "independent numpy forward (actor_state_dict only)"}
+        np.savez(
+            args.emit_fixture,
+            obs=obs.astype(np.float32),
+            ref_act=ref.astype(np.float32),
+            meta_json=np.array(json.dumps(meta, ensure_ascii=False)),
+        )
 
     print(json.dumps(report, indent=2))
     if args.out:
