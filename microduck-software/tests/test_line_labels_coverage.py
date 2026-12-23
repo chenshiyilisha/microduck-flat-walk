@@ -54,11 +54,14 @@ def test_every_label_points_at_a_real_file_and_a_real_risk_token():
 
 
 def test_b4_new_labels_are_all_registered():
-    """The 20 B4 entries must exist; count is derived, not hardcoded twice."""
+    """B4 entries must stay registered; a frozen count causes false CI reds."""
     labels = lc.load()
     new = [t for t in labels["tools"]
            if (t.get("evidence") or "").startswith("B4 补登记")]
-    assert len(new) == 20
+    # B4 landed 20 entries; later registrations of the same style are legal,
+    # so assert a derived lower bound + a representative B4 path instead of == 20.
+    assert len(new) >= 20
+    assert "tools/gate_p3_yaw.py" in {t["path"] for t in new}
     assert {t["line"] for t in new} == {"TRAINING", "META_GUARD", "BENCH", "L2_BGEN"}
     # heavy-dependency tools must NOT be META_GUARD (lean CI has no deps)
     heavy = {"tools/hd1910/verify_policy_inference.py",
