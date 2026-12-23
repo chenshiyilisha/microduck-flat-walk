@@ -1,0 +1,147 @@
+{
+  "method": "multi_pose_full_3d_horn_kabsch_two_gravity_references",
+  "mount": [
+    0.785635,
+    0.001063,
+    -0.617827,
+    0.032671
+  ],
+  "current_mount": [
+    0.749199,
+    -0.148117,
+    -0.604175,
+    -0.227453
+  ],
+  "angle_from_current_deg": 34.7835,
+  "singular_values": [
+    9.92305,
+    0.041479,
+    0.031078
+  ],
+  "condition_number": 319.3,
+  "observability": {
+    "singular_values": [
+      9.92305,
+      0.041479,
+      0.031078
+    ],
+    "condition_number": 319.3,
+    "up_spread_deg": 11.5525,
+    "rank3_observable": true
+  },
+  "calib_scores": {
+    "geom": {
+      "mean_deg": 1.4403,
+      "max_deg": 2.9509,
+      "per_pose_deg": [
+        0.4818,
+        0.709,
+        0.6757,
+        2.9509,
+        2.3843
+      ]
+    },
+    "imu": {
+      "mean_deg": 1.2983,
+      "max_deg": 2.6735,
+      "per_pose_deg": [
+        0.789,
+        0.3762,
+        0.3686,
+        2.2844,
+        2.6735
+      ]
+    }
+  },
+  "calib_in_service_scores": {
+    "geom": {
+      "mean_deg": 3.158,
+      "max_deg": 4.2037,
+      "per_pose_deg": [
+        1.4267,
+        4.2037,
+        2.2015,
+        4.0164,
+        3.9419
+      ]
+    },
+    "imu": {
+      "mean_deg": 3.3137,
+      "max_deg": 4.4426,
+      "per_pose_deg": [
+        2.2865,
+        3.974,
+        2.5996,
+        4.4426,
+        3.2656
+      ]
+    }
+  },
+  "verify_independent_solve": {
+    "mount": [
+      0.787764,
+      -0.012901,
+      -0.615425,
+      0.022637
+    ],
+    "observability": {
+      "singular_values": [
+        9.922605,
+        0.042467,
+        0.030456
+      ],
+      "condition_number": 325.8,
+      "up_spread_deg": 11.3746,
+      "rank3_observable": true
+    },
+    "angle_between_batches_deg": 2.0044
+  },
+  "verify_scores": {
+    "geom": {
+      "mean_deg": 1.9427,
+      "max_deg": 3.8874,
+      "per_pose_deg": [
+        1.5536,
+        1.5148,
+        1.5104,
+        1.2475,
+        3.8874
+      ]
+    },
+    "imu": {
+      "mean_deg": 1.5822,
+      "max_deg": 2.9453,
+      "per_pose_deg": [
+        1.0476,
+        0.7451,
+        0.8657,
+        2.3074,
+        2.9453
+      ]
+    }
+  },
+  "verify_in_service_scores": {
+    "geom": {
+      "mean_deg": 3.3988,
+      "max_deg": 4.7738,
+      "per_pose_deg": [
+        3.0334,
+        2.4975,
+        3.9302,
+        2.7591,
+        4.7738
+      ]
+    },
+    "imu": {
+      "mean_deg": 3.3847,
+      "max_deg": 4.8341,
+      "per_pose_deg": [
+        2.6372,
+        3.4595,
+        3.2635,
+        2.7293,
+        4.8341
+      ]
+    }
+  }
+}

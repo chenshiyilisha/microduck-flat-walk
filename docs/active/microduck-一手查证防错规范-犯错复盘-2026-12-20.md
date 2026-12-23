@@ -410,3 +410,98 @@
 - **为什么错**：robotd 本来就以 `User=root` 运行（无需加组），`radxa` 也已在 `i2c` 组；真因是 `robotd.service` 配了 `DeviceAllow=/dev/ttyS2 rw` 与 `DeviceAllow=char-alsa rw`，systemd 的设备白名单一旦非空即默认拒绝其他设备，root 进程也不豁免。
 - **正确一手**：root 手动 `os.open("/dev/i2c-3")+fcntl.ioctl(I2C_SLAVE,0x6a)` 读到 `WHO_AM_I=70`，排除硬件和 Unix 权限；`systemctl cat robotd` 看到 `DeviceAllow=` 白名单；加可回滚 drop-in `/etc/systemd/system/robotd.service.d/head-imu.conf` 写 `DeviceAllow=/dev/i2c-3 rw`，`daemon-reload && restart` 后 reader 日志 `head IMU found: LSM6DSV16X ... at="/dev/i2c-3 0x6a"`。
 - **防错动作**：root 进程报 EPERM 先查 systemd 沙箱（`systemctl cat` 的 `DeviceAllow`/`ProtectSystem`/`PrivateDevices`），不要凭"文件权限"猜；修法用 drop-in 而非改原 unit，保留回滚点。
+
+### 错误 80（2026-12-23 路线口径）：把总路线写成「P1 官方原样走通 → P2 硬件适配」，与硬件差异铁律自相矛盾
+- **触发**：按用户「项目整体方向是按照官方实现，但要注意硬件差异做适配」固化为三阶段时，把 P1 写成「以官方机制为准，原样 backport 到本板源码副本，先跑通」，P2 才是 fanhao 硬件适配。用户当场纠正：「P1 说原样走通不准确，由于硬件差异，不可能原样走通，必须要做适配，应该是跟 P2 一起」「原样走通应该是做适配之后走通」。
+- **为什么错**：「原样」与已验证的硬件差异事实直接冲突——本板 fanhao HD-1910-C001 + HAT U12 LSM6DSV16X 与官方 XL330/BAM 不同，官方机制落到本板必须同步适配才可能跑通；把适配排在「走通」之后，逻辑上等于先要一个不可能存在的状态。
+- **正确一手**：head_imu.stream 驱动源码虽原样拷官方 `e09f750d`，但必须叠加本板 `enabled` 开关 + `DeviceAllow=/dev/i2c-3 rw` drop-in 才出帧，且官方 MOUNT `[0.5,0.5,-0.5,-0.5]` 在本板把上向读成前向 1g（实测 `[9.644,0.370,0.996]` vs 理论 `[9.653,0.365,1.001]`），必须两姿态标定才算走通；65D mouth-family 同样须加 Family 双布局 + `deployment.rs` Contract 增量。
+- **防错动作**：①写「按官方走通」类路线时，一律写明「按官方机制 + 本板硬件适配之后走通」，禁用「原样」二字；②「走通」的完成门必须包含本板实测标定与物理门，不能只含协议握手/stream 计数；③适配与走通属同一阶段，不得拆成串行两阶段；④阶段划分改为两阶段：阶段一（官方骨架+fanhao 适配后真机 PASS）→ 阶段二（参考其他开源单变量强化），全文 `docs/active/microduck-fanhao开源方案适配基准-2026-12-23.md` §2。
+
+### 错误 81（2026-12-23 阶段一适配后走通研究）：把门判据自造扁平字段当成板上 wire 字段
+- **触发**：`md_perception_decision_bridge.py` 初版 `gate_ok()` 假定 `robot_state` 单帧内直接有 `policy_enabled / homed / fallen / move_source` 四个扁平字段；按阶段一「适配之后走通」核对真实 RPC 帧时才发现板上根本没有这种结构。
+- **为什么错**：一手 `b-v60-mouth-family-20261222/robotd/src/main.rs`：`robot.state` 帧 `proto::RobotState`（:4251-4276）只有 `autonomous`、`safety.fallen`、`movement`（`#[serde(rename="move")]`，源为 `move.source`）、`policy`；`policy_enabled` 与 `homed` 在 `robot.policies` 的 `PoliciesResult{enabled,homed,sitting}`（:6123-6141）；`robot.mode` 的 `ModeResult{mode,autonomous}`（:6188-6200）无 `enabled/homed`。把自造结构当 wire，上线后门判据会读不到字段（若写默认值则会误放行）。
+- **正确一手**：新增 `normalize_robot_state(state_frame, policies_frame, mode_frame)`，严格按三帧真实字段映射，缺字段一律 fail-closed（不发明默认值）；`fallen` 判 `is not False`；`move.source` 只认 `move` 不回退 `movement`（错误74同族）。
+- **防错动作**：①接 live RPC 前先逐字段回查 `proto::RobotState` / `PoliciesResult` / `ModeResult` 与 serde rename，禁凭 Rust 内部字段名猜 wire；②门判据缺任何一帧即阻断，禁止默认 True/False；③负对照必含「缺 policies 帧」「safety.fallen 嵌套」「move.source=pad」「旧 movement key 拒绝」。`--selftest` 由 12/12 扩至 18/18 ALL_PASS。
+
+### 错误 82（2026-12-23 版本基线）：长期以 control.48 为基线逐项 backport，未查 fanhao 最新 control.69 与公开源码，且 mouth 口径随版本漂移
+- **触发**：回答「control48 有新版吗」「control 是完全自己开发的吗」时一手核出：fanhao 官方 `native_update.py` 已将 control.48 标为「可直接升级的前一版」，最新 control.69 原生带 API 73 / `MODEL_API=3` / 65D `Family::Mouth` / `posture/emotion/idle_head/vetbook/head_imu`；公开源码在 `fanhao375/microduck` tag `replica-control.69`（commit `4d60c300`），且 `docs/replica-builds.md` 明写建在官方 Apache-2.0 daemon 之上。此前「fanhao 主线仓不开源 robotd Rust 源码」「官方 9 行为模块需逐个移植」「manifest 必须 mouth=robot」均以 control.48 为隐含基线，未查最新 publish 线。
+- **为什么错**：把「板上现役版本」当成「上游最新版本」，导致在旧基线上做大量重复 backport；又未把口径常量绑定到具体 commit sha，control.48 `policy.rs` 丢 action[9] ⇒ `mouth="robot"`，control.69 `control.rs` 15 维全驱动 ⇒ `mouth="policy"`，两者相反。
+- **正确一手**：`fanhao375/microduck-replica@master` `software/studio/deploy/native_update.py`、`controller_bundle.py`、release `microduck-software-v2026.12.20`；`fanhao375/microduck@replica-control.69` `docs/replica-builds.md`、`robotd/src/main.rs:94`（MODEL_API=3）、`robotd/src/control.rs:1117-1133`、`duck-control/src/deployment.rs`（仍硬编码 61/14）。
+- **防错动作**：①每次固件适配前先查上游最新 release/build manifest 与公开源码，再定基线；②「不开源/缺模块」类结论必须带版本与查询日期，翻案即登记；③口径常量（mouth 驱动方、model_api、API_VERSION）绑定 commit sha，跨版本复用前逐项复核；④升级顺序：先按官方最新源码做本板硬件差异增量，再交叉编译+单测，未上板不得称 PASS。
+
+### 错误 83（2026-12-23 control.69 刷板前配置核对）：新版本升级会静默吞掉本板历史增量修复（麦克风共享）
+- **触发**：准备 control.69 新版适配固件刷板前，用本板重构配置做 `robotd-params::Params::parse` 兼容测试，发现 control.69 的 `AudioParams` 没有 2026-12-13 加的 `capture_device: Option<String>`，配置里的 `"capture_device" = "md_mic_shared"` 被 `without_unknown_keys` 当成未知键裁剪（`ignored: [proximity] audio.capture_device safety.auto_recover`）；`capture_device()` 回退 `plughw:aic3104,0` 独占，会与 KWS / `md-perception-ring.service` 抢单一采集子设备，直接刷板等于把已修好的麦克风共存回退。
+- **为什么错**：错误 82 只查了「新版原生多了什么」，没反向核对「本板历史增量在新版是否还在」。把新版当整包升级基线，遗漏本板在旧线上累积的适配补丁。
+- **正确一手**：`b-v60-mouth-family-20261222/robotd-params/src/lib.rs:812,858-872` 与 `registry.rs:465` 的 `audio.capture_device` 增量；`b-control69-65d-20261223/robotd-params/src/lib.rs:2235-2245` 仅推导 `plughw:aic3104,0`；`lib.rs:4201,4623` `Params::parse` + `without_unknown_keys` 裁剪并 warn，不报 fatal 因而更隐蔽。
+- **防错动作**：①每次跨版本升级前，先列「本板相对上游的全部增量补丁清单」（capture_device、head_imu.enabled gate、DeviceAllow drop-in、65D Contract、MOUNT 标定等），逐项在新版树做存在性检查 + 单测 fixture；②未知键裁剪日志（warn）必须当升级阻断项读，不能只看到「robotd 能启动」就判兼容；③已经把 `audio.capture_device` 增量移植到 control.69 副本（`lib.rs` + `registry.rs`）并新增 `board_feetech_ft5_compat.rs` 3/3，含「必须为 md_mic_shared、不得被裁剪」断言与类型错误负对照。
+
+### 错误 84（2026-12-23 control.69 刷板前二次反向核对）：错误 83 的增量清单不全，漏掉已验证的 auto_recover 与 head clamp
+- **触发**：用户问「都准备好了？只差上板刷机了？」再逐项反向核对，发现错误 83 只补了 `audio.capture_device`，**漏掉本板在 control.48 线上自加且真机验证过的两项增量**：① `[safety] auto_recover = true`（`build_robotd_headclamp.sh` 插入 `SafetyParams.auto_recover` + 主循环 `AUTO_RECOVER_MAX=2`/3s 冷却，agent v3.5 侧躺零人手自恢复 6/7 轮依赖它）；② `robotd-side head clamp`（`robot.head` RPC 一刀切 `1.10/1.10/1.40/0.31`，坐后倒防护三层之一，真机 PASS）。control.69 原生 `SafetyParams`（`lib.rs:3340-3470`）与 `main.rs` 均无这两项；且 control.69 新增 `without_unknown_keys` 白名单裁剪，若仅把字段加进 struct 而不在 `registry.rs` 登记 `safety.auto_recover`，配置会被静默裁剪（错误 83 同族）。直接刷 `c168f3ec` 会同时回退麦克风共享、自恢复、头限位三项已验证能力。
+- **为什么错**：错误 83 的「本板增量清单」只从当次兼容性测试暴露的 ignored 键倒推，没有拿本板历次刷板脚本/生成器（`build_robotd_headclamp.sh`、`flash_autorecover.sh`、`flash_headclamp.sh`）反向枚举全部自加增量。
+- **正确一手**：`build_robotd_headclamp.sh:107-245` 五项插入点；`docs/active/microduck-起身失败根因与最优修法-2026-12-20.md`（auto_recover 固件 `6a1550dc` 与硬上限 2 次）；control.69 `main.rs:3319/5416/6985`、`robotd-params/src/lib.rs:3340/3397/3469`、`registry.rs:445-465`。
+- **防错动作**：①新增 `.workbuddy/evidence/_ssh_helper/port_autorecover_headclamp_c69.py`（`--selftest` 12/12，锚点唯一性校验+幂等+重复字段/大括号平衡负对照），把两项增量 + `registry.rs` 登记一次性补齐，写前备份 `*.bak-before-autorecover-headclamp`；②升级前反向枚举的不仅是配置键，还包括「本板全部刷板脚本/生成器插入的源码块」；③`board_feetech_ft5_compat.rs` 补 `params.safety.auto_recover == true` 与「不得出现在 ignored」断言；④移植脚本编写时连踩三次「addition 误把 anchor 自身重复一遍」（E0124 重复字段 / 重复默认行 / `the_registry_covers_every_key_exactly` 重复键），已固化为 `--selftest` 13/13 中的 `no_duplicate_struct_field`、`no_duplicate_default_line`、`no_duplicate_registry_key`、`braces_balanced` 四项负对照——**今后所有 `replace_once(anchor, anchor+addition)` 型补丁必须自带「锚点只出现一次 + 新增键唯一 + 括号平衡」自检**。
+
+### 错误 85（2026-12-23 上层导航 ONNX 管线）：本机 onnx 1.23 默认 IR v14 与 onnxruntime 1.31 上限 IR v13 不匹配
+- **触发**：`md_tof_nav_onnx.py` 自检用 `onnx.helper.make_model` 造合成 1343→3 测试模型，`onnx.checker.check_model` 通过，但 `ort.InferenceSession` 报 `Unsupported model IR version: 14, max supported IR version: 13`。
+- **为什么错**：`onnx 1.23.2` 默认输出 IR v14，`microduck-software/.venv-mjlab` 的 `onnxruntime 1.31.0` 最高只支持 IR v13；checker 通过≠目标 runtime 可加载。
+- **正确一手**：本机实测 `onnx 1.23.2` / `onnxruntime 1.31.0`；修法 `model.ir_version = 13` 后 `onnx.save_model(..., save_as_external_data=False)`。
+- **防错动作**：①所有本地生成/导出 ONNX 供 ort 推理前显式设 `ir_version` 并做一次 `InferenceSession` 加载自检；②`onnx.checker` 不能替代目标 runtime 加载验证；③真实上层导航 ONNX 导出时同样先核对目标板 ort 版本。
+
+### 错误 86（2026-12-23 上层导航 ONNX 接入）：二次 cap 把官方允许的负侧移/偏航钳成 0，且把 walker 单文件要求泛化到导航 ONNX
+- **触发**：端到端演练合成 ONNX 输出残差 `(0.2,-0.1,0.05)`，官方 `command_from_action` 产出 `(0.02,-0.007,0.0375)`，经桥 `cap_command` 后 `vy` 变成 `0.0`。另上一轮把 `README.md:8-19` 的 `save_as_external_data=False` 泛化为「所有 ONNX 必须单文件」。
+- **为什么错**：桥初版 `cap_command` 写 `max(0.0, min(req[i], CAP[i])) for i in range(3)`，把三维都当成非负摇杆量；官方 `nav_pad.py:109` 是 `np.clip(cmd, [0.0, -0.12, -0.75], CMD_LIMITS)`，**只有 vx 下界为 0，vy/vyaw 允许负值**（左转/侧移）。`README.md:8-19` 原文针对「Load the walker」，`README.md:30-36` 明确导航 ONNX 允许配套 `.onnx.data`。
+- **正确一手**：`nav_pad.py:104-115,109`、`padproxy_on_duck.py:45`、`README.md:8-19,30-36`。
+- **防错动作**：①`cap_command` 下界改为 `[0, -CAP[1], -CAP[2]]`；②对已过 `command_from_action` 的 ONNX 命令传 `limit_to_request=False`，避免二次按速度模长缩放；③自检加 `cap_allows_negative_lateral_yaw` 负对照，端到端演练断言 `vy<0` 保留；④`--check-onnx` 口径精确标注为 walker/bundle 单文件检查，导航 ONNX 按其导出实际配套 `.data`。
+
+### 错误 87（2026-12-23 多地形训练底座）：把「源码版本齐平」误当成「plant 齐平」，在役 65D 训练实际跑 XL330/BAM
+- **触发**：核查 `mr65d-src@5cb94ac` 与官方 develop 齐平、`apply_to_live.py --check` 报 `hd1910_kp8` 后，差点直接照在役训练命令起多地形行走训练。
+- **为什么错**：`apply_to_live.py` 只改 `site-packages/mjlab_microduck/robot/microduck_constants.py`（61D 安装版），而在役 65D 训练用 `PYTHONPATH=mr65d-src/src` 加载官方 65D 源码，其 `microduck_constants.py:187-201` 是 `motor_name="xl330"`/`kp_fw=200.0`。`params/env.yaml:141-157` 一手证实 `motor_name: xl330`、`kp_fw: 200.0`、`xl330m288t-MG`。
+- **正确一手**：在役 `logs/rsl_rl/sitstand_65d_2048s42/2026-12-23_09-51-16_microduck_sitstand/params/env.yaml:141-157`、`mr65d-src/.../microduck_constants.py:187-201`、`tools/hd1910/apply_to_live.py` docstring。
+- **防错动作**：①判断训练 plant 必读该 run 的 `params/env.yaml` 生效字段（`kp_fw`/`json_path`/`motor_name`），禁看 `apply_to_live.py --check` 或源码版本推全局；②65D 行走训练用独立适配副本，禁原地改 `mr65d-src`（在役训练 resume 会读到新文件）；③每轮训练前 `--check` 读回 `kp_fw=8.0` + `official_m6_stslaw.json` + ONNX `65→15`。
+
+### 错误 88（2026-12-23 65D+HD1910 兼容）：`bam-mg-rl` 的 `STS3215Actuator.q_target_smooth` 只在 `load_log()` 初始化
+- **触发**：65D 适配副本配 `bam-mg-rl` 与 `official_m6_stslaw.json`（`"actuator":"sts3215"`）跑冒烟，`reset()` 报 `AttributeError: 'STS3215Actuator' object has no attribute 'q_target_smooth'`。
+- **为什么错**：`bam-mg-rl/bam/feetech/actuator.py:49` 把 `q_target_smooth` 放在 `load_log()`，但 `bam/model.py:328-333 load_model_from_dict` 只调 `set_actuator` + `load_parameters_from_dict`，从不调 `load_log`；本板 live 61D plant 用的是 `bam-62bd8ce`（无该速度平滑），两者控制律不同。
+- **正确一手**：`bam-mg-rl/bam/feetech/actuator.py:49,80-87`、`bam-mg-rl/bam/model.py:328-333`、`tools/bam_params/hd1910/official_m6_stslaw.json:19`、`__editable___better_actuator_models_1_0_1_finder.py:9`。
+- **防错动作**：①65D+HD1910 训练固定搭配 `bam-62bd8ce`（与 live plant 控制律逐位一致；本板无 `per_joint_motors`，不依赖 `bam-mg-rl` 的 XL330-MG 参数）；②遇 `bam` 版本冲突先查 `MAPPING` 指向与控制律方法体，禁靠补属性绕过（补属性会引入 live 没有的速度平滑）。
+
+### 错误 89（2026-12-23 工具自检）：运行期改 `os.environ["PYTHONPATH"]` 不更新 `sys.path`；负对照自指假绿；官方 rough cfg 非全家族统一加固
+- **触发**：`md_rough_train_prep.py --check` 初版读回 `nconmax=35`/`mouth_command=false`（误命中 site-packages 61D），`--selftest` 因字符串 `"subprocess"` 出现在负对照代码自身而必然 FAIL；一刀切要求 5 个 rough 任务都 `nconmax=200` 导致官方 cfg 差异误判 FAIL。
+- **为什么错**：Python 启动时已初始化 `sys.path`，运行中改 `os.environ` 无效（错误 55 同族）；负对照断言文本包含被检关键词导致自指；官方只给 Velocity/VelStand rough 做了全套加固，SitStand 无 `spec_fn`，StandUp/GroundPick 仍是 35/10/20。
+- **正确一手**：`mr65d-src/src/mjlab_microduck/tasks/microduck_velocity_env_cfg.py:759-786` 与 `--check` 对 5 任务的实测读回。
+- **防错动作**：①进程内切包必须显式 `sys.path.insert` + `assert Path(mod.__file__).is_relative_to(expected)` fail-closed；②负对照关键字拆串避免自指；③核对判据按官方 cfg 实际家族差异分层，差异记入 notes 不掩盖。
+
+### 错误 90（2026-12-23 多地形坑修复）：`&&` 短路后仍读旧证据 JSON；VelStand 冒烟报错误看成 logger 问题
+- **触发**：给 3 个 rough cfg 补 `harden_rough_cfg` 后第一次执行核对，`--selftest` 因官方路径拼错抛异常，`&&` 链短路使 `--check` 未重跑，但随后用 `;` 分隔的 `python -c` 读到 14:24 的旧 `rough-prep-check-20261223.json`，输出旧加固值，险些误判「补丁没生效」。另 `Mjlab-VelStand-Rough-MicroDuck` 冒烟 RC=1 报 `wandb.errors.UsageError: No API key configured`，起初怀疑 `--agent.logger tensorboard` 未生效。
+- **为什么错**：①证据文件写入与读取未绑定本次命令退出码，陈旧文件被当新结果；②只看错误尾行没看完整栈——真因在 `tasks/distill.py:283` `PpoWithExpertBc.__init__` 加载官方 XL330 专家 BC 权重（`distill.py:73` wandb run `pollen-robotics/mjlab_microduck/69u48n8l` / HF bundle），与 logger 无关。
+- **正确一手**：`distill.py:69-95,250-295`、`microduck_velstand_env_cfg.py:996-1040`；VelStand 的 env cfg 已加固并生成 `env.yaml`（`kp_fw=8.0`/`200/30/50`），runner 因外部官方权重阻断。
+- **防错动作**：①核对命令必须用 `cmd > evidence.json && python -c ...` 同一 `&&` 链，禁止 `;` 后独立读文件；输出带 verdict/时间戳并与 RC 绑定；②任务启动失败先读完整栈定位真正抛错模块，禁凭末行猜参数；③本板 VelStand-Rough 只验 env cfg，runner 侧标 `BLOCKED_EXPERT_DEPENDENCY`（官方 XL330 权重不可套本板，亦不自造权重伪绿）。
+
+### 防错规则 91（2026-12-23 清理本地仓库）：删前必须以「仓库身份白名单 + 在役路径引用 + 训练进程」三道门判定
+- **背景**：用户要求删除本地拉取的无用仓库并给出 13 个保留仓库白名单；工作区有 39 个 git 仓库 + 大量解压源码/源码包，直接按目录名删会误删在役依赖（如 `.upstream/DuckBuddy`、`.upstream/control48-full`、`.upstream/Ley-WL-*` 上的已验证 ONNX、`bam-*`、`control69-replica-20261223`）。
+- **正确一手**：①用 `git -C <dir> remote get-url origin` 归一化 URL 匹配白名单（`git@github.com:`→`https://github.com/`），而非目录名；②扫 `.workbuddy/evidence/_ssh_helper` + `microduck-software/tools` + `archive` 中 `.py/.sh` 的 `.upstream/` 路径字面量统计在役引用；③查 Win32_Process 的 python 训练进程命令行确认运行中依赖；④`.workbuddy/evidence/` 下的模型与证据仓属证据资产不按「无用仓库」处理。
+- **防错动作**：清理脚本 `_ssh_helper/cleanup_unused_repos.py` 默认 dry-run，逐项列路径/上游/大小/理由，`--apply` 才删除并落盘 `unused-repos-cleanup-20261223.json` 审计（可据此重拉）；执行后再复核白名单全部副本存在 + 训练进程未受影响。
+
+### 错误 92（2026-12-23 落地 WorkBuddy 网关/IMU 细调）：falsy 回退放行非法端口；宽异常吞掉安全 guard；首窗 fade=0 丢弃修正
+- **触发**：`md_workbuddy_gateway.py` 首次自检 26/31、`md_imu_mount_calib.py` 首次自检 15/17。
+- **为什么错**：①`int(body.get("port") or DEFAULT_PORT)` 把 `0` 当 falsy 回退成合法默认端口，绕过 `0 < port < 65536` 校验；②`health()` 的 `except Exception` 把 `_request()` 抛出的 DNS-rebinding `PermissionError`（Host guard）吞成 `reachable:false`，安全拒绝被静默降级为网络故障；③`TiltTrim` 首窗 `fade=(now-active_since)/2.0=0`，头 2s 稳态窗口修正被完全丢弃。
+- **正确一手**：上游 `workbuddy.py:290-318` 端口校验与 `Host: localhost` guard；上游 `tilt_trim.py` 的 `IMU_TRIM_FADE_S` 语义。
+- **防错动作**：①校验数值参数必须区分 `None/""` 与 `0`，禁用 `x or DEFAULT` 做数值回退；②安全 guard 异常一律 `except PermissionError: raise` 显式透传，宽 `except Exception` 不得覆盖；③窗口淡入按已完成窗口数计，禁止首窗增益为 0；④自检失败先分「真缺陷 vs 测试构造错误」，本轮 5 项中 2 真缺陷 + 3 测试构造错（IPv6 peer、`0.20` JSON 序列化成 `0.2`、自然语言本应 NO_INTENT），不可全当测试问题放过。
+
+### 错误 93（2026-12-23 落地⑦下+NVIDIA 避障借鉴）：flag 用向量差判漏报；全无效网格 fail-open 被旧自检固化；MuJoCo 索引/未初始化 xmat/无 copy 三坑
+- **触发**：`md_perception_decision_bridge.py` 68/68 与 `md_static_hold_scan.py` 13/13 落地过程。
+- **为什么错**：①`HeadCommandGuard` 的 `expired` 用 `head != before` 判定，原 head 本就全零时漏报超期（真状态 `age_s=3.0>ttl=2.0` 却报 `expired=False`）；②`tof_evidence` 在 `complete=True` 但 `center_min_m=None`（全部格 status∉{5,9} 或地板剔除后无有效格）时 `brake=False/stale=False`，`cap_command` 据此放行 `vx=0.15`——**「缺测量≠自由空间」被违反**，且旧自检 `official_status0_not_obstacle` 还把 `vx=0.15` 固化为通过期望（翻案）；③`md_tof_floor_model` 自检辅助 `raises()` 返回值写反，制造 2 项假 FAIL；④`md_static_hold_scan` 把 `actuator_trnid[:,0]`（joint id 1..15）直接当 qpos 地址，漏掉 freejoint 的 7 个 qpos；`MjData` 刚创建时 `xmat` 全零，`trunk_tilt_deg` 初值误报 90° 使每步提前判摔倒；MuJoCo 3.7 `MjModel` 无 `copy()`/`to_binary()`；⑤`md_policy_swap_guard._policies_of` 只在 `state_frame["robot"]` 内找 policies，漏顶层 `policies`。
+- **正确一手**：`intents.rs` `0fef193d` L289-294（head 无 TTL、deadman 只守 twist）；`md_perception_decision_bridge.py` `93570db8` `tof_evidence`/`cap_command`；`scene.xml` 一手 `nq=22/nv=21/nu=15`，`actuator_trnid[:,0]=[1..15]`、`jnt_qposadr=[7..21]`、`actuator_gainprm=0.55`、`biasprm=[0,-0.55,0]`、`forcerange=±0.96`。
+- **防错动作**：①布尔 flag 直接由权威状态函数（`stale(now)`）得出，禁从「输出向量是否变化」反推；②任何「无有效观测」分支必须 fail-closed 并配负对照，复核旧自检是否把错误口径固化成期望（翻案即改期望）；③MuJoCo 索引一律 `jnt_qposadr[actuator_trnid[:,0]]`，读 `xmat`/`site_xpos` 前必 `mj_forward`，增益放大用 `ctrl = q + K(target-q)` 等效实现不改模型/不动 `forcerange`；④测试辅助函数（`raises` 等）先自测一次再信其 FAIL；⑤wire 帧解析同时兼容顶层和 `robot` 子对象，缺字段 fail-closed。
+
+### 错误 101（2026-12-23 未闭合项查资料）：把「单姿态 yaw 不可观」泛化成「五姿态也不可观」，主动锁死 yaw 自由度
+- **触发**：`md_calib_head_solve.py` 与 `mount_calibration.json` 写 `yaw_observable=false`，五姿态只用 up 轴最小旋转平均、保留 IMU_BASED 初值的 yaw。
+- **为什么错**：单重力向量确实不能绕世界竖直轴定 yaw；但多姿态下 FK-expected up 向量非共线（本板张角 11.55°），3×3 互协方差满秩，yaw 弱可观。把单姿态结论套到五姿态，导致在役 MOUNT 残留 ~34.8° yaw 偏差，五姿态最大残差 4.77°/4.83° 逼近 fanhao ≤5° 判据边缘。
+- **正确一手**：Kabsch（`algorithm.tamnd.com/kabsch-algorithm`、`control.education/facts/closed-form-rigid-alignment`）与 Davenport q-method（NASA NTRS 20180000027）；多位置 SVD 标定可观性（Measurement 2025、RINS 十位置）；ST LSM6DSV16X `DM00741844` §2.8 的 SFLP 6-axis yaw 漂移与固定 MOUNT 安装角是两回事。五姿态双参考 Kabsch 候选 `[0.785635,0.001063,-0.617827,0.032671]`，两批独立采数差 2.0044°、条件数 319–326、噪声 MC p95 0.318°，残差降至 2.95°/2.67°（calib）与 3.89°/2.95°（verify）。证据 `mount_yaw_observability_20261223.json`，报告 `microduck-未闭合项查资料闭合路径与历史回退审计-2026-12-23.md` §1。
+- **防错动作**：①写「不可观」必须绑定姿态数与激励张角，并用互协方差奇异值/条件数判定，禁从单姿态外推；②多姿态全 3D 旋转解必须过「已知 MOUNT 合成恢复 <0.01°」自检；③离线候选不等于已刷板，板 21:00 重启后证据闸门 `ROBOTD_RESTARTED` fail-closed、物理未扶正，禁止盲重签或盲刷。
+
+### 错误 102（2026-12-23 Kabsch/Horn 公式实现）：4×4 矩阵非对角元排列与四元数约定混用
+- **触发**：新写 `md_calib_head_solve_kabsch.py` 初版自推 Horn K 矩阵，合成恢复自检报 134.68° 误差（此前一度报 173.25° / 101.32°）。
+- **为什么错**：把 `Σ s u^T` 与 `Σ u s^T`、标量在前/在后、Hamilton/JPL 混在一起，非对角元 z 分量放错位置；并曾把传感器系向量重复乘旧 MOUNT。靠残差变小的「看起来合理」结果险些误判为有效。
+- **正确一手**：先查 `algorithm.tamnd.com/kabsch-algorithm`（含 stdlib Jacobi 实现）、`control.education/facts/closed-form-rigid-alignment`、`MOLAorg/mp2p_icp@develop optimal_tf_horn.cpp` 与 NASA NTRS 20180000027，再按 `H=Σ s u^T=UΣV^T, R=V diag(1,1,sign(det(VU^T))) U^T` 实现；`cal.matq(R)` 转标量在前四元数，不再乘旧 MOUNT。
+- **防错动作**：①任何旋转/坐标变换公式先查一手实现，再落代码；②必带「合成已知真值恢复 <0.01°」正对照 + 「official MOUNT >45°」「单姿态 rank-deficient」负对照；③自检失败先怀疑公式与坐标系，不得只调阈值放行。
