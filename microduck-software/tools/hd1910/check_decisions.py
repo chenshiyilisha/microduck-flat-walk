@@ -77,6 +77,18 @@ VALID_STATUS = {"DEFERRED", "REJECTED", "WITHDRAWN"}
 CAPTURED_EXAMPLE = "DECISION_HOSTIMU_GATE"  # used only to prove the regex works
 
 
+def non_decision_tokens(data: dict) -> set[str]:
+    """Explicit allow-list of DECISION_* result literals that are NOT decisions.
+
+    MARK matches any DECISION_<UPPERCASE>, so judge verdict tokens like
+    KWS_DECISION_GATE_OK / PORT_DECISION_JUDGE_OK are false positives. The
+    allow-list lives in decision_contract.json#non_decision_tokens (single
+    authority) with a per-token first-party citation, and the structural check
+    below refuses any overlap with real decision ids.
+    """
+    return set((data.get("non_decision_tokens") or {}).keys())
+
+
 def load(path: Path = CONTRACT) -> dict:
     return json.loads(io.open(path, encoding="utf-8").read())
 
@@ -154,11 +166,21 @@ def validate(data: dict, doc_marks: set[str] | None = None,
     if CAPTURED_EXAMPLE not in own:
         p.append("captured real case %s missing from decisions" % CAPTURED_EXAMPLE)
 
+    allowed = data.get("non_decision_tokens") or {}
+    if not allowed:
+        p.append("non_decision_tokens must not be empty (explicit allow-list of verdict literals)")
+    for tok, reason in allowed.items():
+        if tok in own:
+            p.append("non_decision_tokens must not overlap decision ids: %s" % tok)
+        if not MARK.fullmatch(tok) or not str(reason or "").strip():
+            p.append("non_decision_tokens entry needs valid token and citation: %s" % tok)
+
     schema = data.get("decision_schema") or {}
     min_reopen = int(schema.get("min_reopen_when_chars") or 12)
     if doc_marks is not None:
-        missing = sorted(doc_marks - own)   # a doc wrote "we won't do X" with no owner
-        extra = sorted(own - doc_marks)     # contract owns a marker no doc references
+        real_marks = set(doc_marks) - non_decision_tokens(data)
+        missing = sorted(real_marks - own)   # a doc wrote "we won't do X" with no owner
+        extra = sorted(own - real_marks)     # contract owns a marker no doc references
         if missing:
             p.append("DECISION_* markers in docs with no contract entry: %s" % missing)
         if extra:
@@ -256,7 +278,7 @@ def report(data: dict, docs: list[tuple[str, str]] | None = None,
         "live_hardware_accessed": False,
         "not_proof_of": data.get("scope", {}).get("not_proof_of", []),
         "decisions": sorted(d.get("id", "") for d in data.get("decisions", [])),
-        "doc_markers": sorted(marks),
+        "doc_markers": sorted(marks - non_decision_tokens(data)),
         "doc_files_scanned": len(docs),
         "scan_roots": walked,
         "scan_excluded": list(EXCLUDED_SCAN_ROOTS),
@@ -371,6 +393,16 @@ def selftest() -> int:
            data, injected_marks, [(owner_path, CAPTURED_EXAMPLE + " 本仓不搬")])))
     must_fail("负对照：docs 出现未登记 DECISION_* 必红",
               lambda _d: None, dset=injected_marks | {"DECISION_GHOST_MARKER"})
+    ck("正对照：结果字面量不误报（显式白名单）",
+       not validate(data, injected_marks | non_decision_tokens(data)))
+    must_fail("负对照：删掉结果字面量白名单必红",
+              lambda d: d.pop("non_decision_tokens"),
+              dset=injected_marks | non_decision_tokens(data))
+    overlap = copy.deepcopy(data)
+    overlap["decisions"].append({"id": "DECISION_GATE_OK"})
+    ck("负对照：白名单与决议 id 重叠必红",
+       any("non_decision_tokens must not overlap" in x
+           for x in validate(overlap, injected_marks)))
     must_fail("负对照：rule 抹掉 DECISION≠PENDING 语义必红",
               lambda d: d.update({"rule": "decisions are optional"}))
     must_fail("负对照：抹掉与 A2 正交声明必红", lambda d: d.update({"orthogonality": "none"}))

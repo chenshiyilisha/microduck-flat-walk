@@ -14,6 +14,11 @@
     "ship_verdict": "NOT_SHIPPABLE",
     "note": "决议台账是信息一致性门禁，不验证硬件、不消任何 A2 悬案、不作实机签收。"
   },
+  "non_decision_tokens": {
+    "DECISION_GATE_FAIL": "KWS 判决门负对照结果字面量 KWS_DECISION_GATE_FAIL，不是工程决议；见 docs/active/microduck-KWS声学判决门判据-2026-12-12.md:81",
+    "DECISION_GATE_OK": "KWS 判决门真判结果字面量 KWS_DECISION_GATE_OK 42/42，不是工程决议；见 docs/active/microduck-KWS声学判决门判据-2026-12-12.md:79",
+    "DECISION_JUDGE_OK": "门控在板判决结果字面量 PORT_DECISION_JUDGE_OK，不是工程决议；见 docs/active/microduck-刷机授权后一手核实门控已在板-取消刷机决策-2026-12-11.md:58"
+  },
   "decision_schema": {
     "required": ["id", "subject", "status", "statement", "rationale", "reopen_when", "watch_terms", "stale_terms", "resolution_marker", "decided_in", "source_refs", "conflicts_with", "negative_control"],
     "id_pattern": "DECISION_[A-Z_]+",
