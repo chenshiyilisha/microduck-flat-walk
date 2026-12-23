@@ -63,3 +63,15 @@
 - **工程边界**：常驻环 5 s/轮，而避障判据要求 `TOF_MAX_AGE_S=0.25`；因此常驻 `state.json` 只适合作证据采集与 plan-only，实时避障须由 ≥15 Hz 的直连 `tofd` 消费链完成，不能用 5 s 落盘状态驱动移动。
 
 更新后真实部署清单：control.69 三件套 ✅、常驻感知环与决策桥全套 ✅；仍未部署/未调试的是 MOUNT 两姿态标定（S2）、坐后倒 v3 真机探针、S5–S8 物理门后动作与 HD-1910 定版 `sitstand` ONNX（训练中，当前 3161/17600）。`ship_verdict=NOT_SHIPPABLE` 不变。
+
+## 7. 19:20-19:27 翻案：零人手自动扶正已跑通（回答「怎么还要手动扶正」）
+
+用户质疑「怎么还要手动扶正，不是有全自动控制调试吗」。**核对一手后翻案：上轮「需人工扶正」是沿用旧边界，程序化自动扶正链本就在板上，且已跑通。**
+
+- **源码事实**：`b-control69-65d-20261223/robotd/src/main.rs:5445-5483`，`[safety] auto_recover`（板上 `robotd.toml:28 = true`）在 `safety.fallen()`、`!driving`、`!snapshot.enabled`、`bringup == Bringup::Ready`、`!home_recovery`、`limp_fall == Idle`、陀螺静止（‖ω‖<0.5）、尝试 < `AUTO_RECOVER_MAX=2`、冷却 ≥3 s 时自动 `request_home_skill(stand_test)`。卡点只是重启后 `bringup=Limp`（未上力）使 `Ready` 门槛不满足；`robot.init` 无 tilt 门（不同于 `robot.enable`），一次 `robot.init` 上力 `HOME_RAMP=2s` 即进入 Ready，固件自动链随即接管。
+- **实机事实（try1，证据 `md_auto_bringup_try1_20261223.json`）**：0.43 s `robot.init` accepted → 2.13 s `auto-recover: fallen and still, requesting stand_test attempt=1` → 4.58 s `fallen=false` → 8.34 s 二次跌倒 → 11.24 s `auto-recover attempt=1` → 11.41 s `fallen=false` → 22.01 s 起 `tilt 4.8° / ready=true / homed=true / torque=true / home_recovery=false` 稳定至 45 s。首试因我误把 `policy_enabled=true` 写进成功判据而在 45 s 超时后发了 `robot.relax` 回滚（已登记为判据错误，非链失败）。
+- **实机事实（try2，证据 `md_auto_bringup_try2_20261223.json`）**：修正判据为「直立 ≤10° + `ready` + `homed` + `torque` + `!home_recovery`」后，**13.44 s `AUTO_BRINGUP_OK`**，2.12 s `auto-recover` 触发 `stand_test`、2.47 s `fallen=false`，末态 `tilt 4.87° / ready=true / homed=true / torque=true / voltage 7.4V`，零人手、零 `robot.enable`/`robot.do`/`autonomous` 调用。
+- **口径边界（勿混）**：这是「扶正到直立 HOME 保持态」，末态 `policy_enabled=False`；**不等于起身站住或行走**，起身保持率仍须等 HD-1910 定版策略（当前 `sitstand` 槽仍是 XL330 `65d-8303fc`）。
+- **直立上力态调试**：S3 复测 60 帧 `59.74 Hz`、Rodrigues 角差最大 `0.0276°`、`|a| 9.941–9.947`，判定仍 `FAIL`（静止低角速度下 `rate_ratio` 噪声底噪主导），与侧躺态结论一致，印证 `UNVERIFIED_FOR_STATIC` 且不判硬件故障；`md_policy_swap_guard` 直立态下 `robot.policies` 省略 `sitting` 字段，守卫返回 `REFUSE_UNKNOWN`（fail-closed 正确，当前也无定版 ONNX 可换）。
+- **固化**：新增 `_ssh_helper/md_auto_bringup.py`（7/7 守卫自检：仅一次 `robot.init` + `robot.relax` 回滚，AST 断言禁 `robot.enable`/`robot.do`/`autonomous`/`move`），纳入 `md_perception_board_deploy.py`（11 文件、25/25 自检、备份 `backup-20261223-192538`、新 PID 68514 2 轮 `ok=True`、物理姿态仍 `tilt 4.92°/ready/homed/torque`）。
+- **剩余需两次姿态/策略定版项**：MOUNT 两姿态标定需要两近正交静态重力向量（直立一姿态已有；下次侧躺→自动扶正过程同步采 `head_imu` 即可一次闭合，无需人工扶正，只需初始放倒姿态）；坐后倒 v3 与起身 N≥10 待 HD-1910 定版后按受控流程执行。`ship_verdict=NOT_SHIPPABLE` 不变。
