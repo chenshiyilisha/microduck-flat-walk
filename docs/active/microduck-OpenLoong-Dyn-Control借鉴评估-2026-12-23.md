@@ -32,13 +32,25 @@
 | **G. `LPF_Fst` 一阶低通（`fc, Ts` 参数化）** | `math/LPF_fst.cpp` blob `280efa6360a516dc:17-35` | **不采纳**：`md_tof_floor_model.py`/`md_tof_nav_onnx.py` 已有显式时间窗与 TTL，无需再叠低通引入延迟 |
 | **H. 楼梯场景 / 盲踩障碍 demo** | `demo/walk_wbc_staircase.cpp` blob `f31b395cb70727cc:25,45-54`；`README-zh.md` 行 7-9 | **不采纳**：本板多地形用 65D mjlab rough 加固 5/5 重训，非模型基步态规划 |
 
-## 3. 若采纳 A 的最小改动规格（单变量，暂未执行）
+## 3. 已落地（2026-12-23 17:25，单变量；提交 `c2da4ed`）
 
-1. 落点：坐后倒 v3 探针写盘器 + `md_perception_ring_v3.py` 记录器（**不动 65D obs、不动 control.69、不动在跑训练**）。
-2. 动作：定义每类帧的 `REQUIRED_FIELDS`（含 `ts_ns`、`age_s`、`valid`、`source`、`gate_ok`）；写盘前逐帧断言「字段齐全 + 类型正确 + `age_s <= TOF_MAX_AGE_S(0.25)`」；任一不满足 → 抛错并**不落盘**，避免半帧证据混入审计。
-3. 判据：负对照（删字段 / 把 `age_s` 调到 0.30）必须写盘失败；正对照全字段有效帧通过。与既有 17/17 总控一起跑，不降判据数。
-4. 价值：直接补强「坐后倒根因未闭合」与错误 90/93 的防复发护栏；代价约 1 个脚本 + 单测，零物理风险。
+1. 新增 `_ssh_helper/md_frame_completeness.py`（`--selftest` **15/15 ALL_PASS**，含 8 项负对照）：声明字段 + 类型/有限性 + `age_s<=0.25` + ToF 64 格与 `valid_count` 交叉校验；`FrameWriter.flush()` 全帧通过才原子落盘，任一半帧则整批拒写、不产生证据文件。`center_min_m=None` 显式标为 `nullable`（测量到的「无有效回波」≠ 缺字段）。
+2. 接入 `md_perception_ring_v3.py`（`--selftest` **19/19→22/22 ALL_PASS`）：ToF 帧入列前过 `validate_frame`，半帧/陈旧帧记入 `errors` 并跳过，使 `R["ok"]=False`；保留此前同文件未提交的 nav_pad 指标增量。
+3. 接入坐后倒板上探针 `probe_sit_backfall.py`：单文件自包含 `validate_results()`（skip/完整两类行各有声明字段 + 数值有限性），写 `/tmp/sit_backfall_result.json` 前校验，失败 `FRAME_COMPLETE FAIL` + RC=7 不落盘；离线函数正反对照 4/4 PASS。
+4. 接入上线全链 `md_board_online_flash_all.py` CHECKS：**17/17 → 18/18 ALL_PASS**；`--online-ready` 离线仍 `BOARD_NOT_READY` RC=2 零写入、终版 ARM ELF sha `f0a67a03…` 不变。
+5. 边界：未改 65D obs / control.69 / 训练底座 / 在跑训练；板离线、物理门未开，`ship_verdict=NOT_SHIPPABLE` 不变。
 
-## 4. 边界
+## 4. 65D 与训练底座要不要按这个思路补？——**不需要**
 
-本评估为**离线源码事实核对**，未编译、未上板、未改任何在役脚本或训练底座。板 `192.168.50.216` 离线、物理门未开、HD-1910 重训暂停等用户指令，`ship_verdict=NOT_SHIPPABLE` 不变。
+一手核对（65D+HD-1910 副本 `mr65d-src-hd1910`）：
+
+| 层 | 失效模式 | 已有防护 | 判决 |
+|---|---|---|---|
+| 65D obs | 同一步 `mjData` 同步计算，无异步缺字段/帧龄 | `tasks/mdp.py:1186-1235` `robot_state_is_nan`：非有限 `joint_pos/vel`、`root_link_pos/quat/lin_vel/ang_vel`、接触力传感器即刻终止该 env 并 reset，防 NaN 进 obs 触发 rsl_rl `check_nan`；`_RewardManager.compute` `:35-43` 与 advantages/returns `:58-59` 做 `nan_to_num` | **不补**：无「缺字段/陈旧」状态；改 obs 契约违 65D 铁律 |
+| 训练日志/导出 | 指标写盘、ONNX 输出 | `publish/manifest.py:366-369` 推理输出 `np.isfinite` 否则 `ManifestError`；`md_65d_manifest.py --check-onnx` 20/20 | **不补**：已有出口 fail-closed；训练热路径加冗余须按 AGENTS.md:2 重训，零收益 |
+
+OpenLoong `DataLogger::finishLine` 针对的是**异步遥测写盘**（多个独立模块各自往 DataBus 填字段，易漏填/填旧值），对应本板**上层感知环 + 真机证据 JSON**，正是本次落地范围；与训练底座的同步仿真状态是两类失效模式，不混用。
+
+## 5. 边界
+
+本评估与落地均为**离线源码事实核对**，未编译、未上板、未改任何在役脚本或训练底座。板 `192.168.50.216` 离线、物理门未开、HD-1910 重训暂停等用户指令，`ship_verdict=NOT_SHIPPABLE` 不变。
