@@ -37,6 +37,14 @@ FILES = {
     "md_head_exit_guard.py": "54ddeb4328e49b98ff9111678a3cbea6e094067d5c06d640fa7d57cf4eb40db4",
     "md_tof_floor_model.py": "3a6b03583c4d6bd6f798ab24d09f1c77706dd8b7a4b4513e1d0076892a91d85c",
     "md_auto_bringup.py": "888194ffd642ba2b6474b2ed7e80a1a6800c6c24f6cf8202e8bd7dfcf5d1b975",
+    # 12-23 19:4x: remaining research assets + real-time 15 Hz plan-only consumer
+    "md_realtime_intent_consumer.py": "1fdc8087c84a2527c23ead2bb9fccca7a64a517cb0f689f9a6075c39f93dd612",
+    "md_workbuddy_gateway.py": "ee86ea3b0348667f46444bf66fb62bc268da6c57c6a83804902602067be826e6",
+    "md_imu_mount_calib.py": "1d215261dc6f77823a49fabe18c251fbf26c7486df2b2d303bdf0bfb5c6762ad",
+    "md_head_imu_mount_adapt.py": "81b0935ed51ed3008a7175d46b9f6a542a43249215595ba2c9c33d6a04666bc0",
+    "md_head_imu_mount_cal.py": "64eff2b404cfc960759e04c8bb2499a756790d02b3e7574923053ffc617db334",
+    "md_policy_swap_guard.py": "bd0de206790967c0098f593fc1517bc8d9bfdd261f182a7d8e99bdf5a7c465eb",
+    "md_head_imu_pose_probe.py": "e158782255cb5ccd16d238e63507693178f4548645fa435fc39e2271e608b630",
 }
 RING_FIELDS = ("ranges_mm", "valid", "valid_count", "center_min_m", "age_s")
 
@@ -65,7 +73,14 @@ def selftest() -> dict:
         ck("compile_" + name, r.returncode == 0, r.stderr.strip()[:160])
     for name, expect in (("md_frame_completeness.py", "15/15"),
                          ("md_perception_ring_v3.py", "22/22"),
-                         ("md_perception_decision_bridge.py", "68/68")):
+                         ("md_perception_decision_bridge.py", "68/68"),
+                         ("md_realtime_intent_consumer.py", "13/13"),
+                         ("md_workbuddy_gateway.py", "32/32"),
+                         ("md_imu_mount_calib.py", "17/17"),
+                         ("md_head_imu_mount_adapt.py", "10/10"),
+                         ("md_head_imu_mount_cal.py", "5/5"),
+                         ("md_policy_swap_guard.py", "11/11"),
+                         ("md_auto_bringup.py", "7/7")):
         r = subprocess.run([sys.executable, str(HERE / name), "--selftest"],
                            capture_output=True, text=True)
         ck("unit_" + name, r.returncode == 0 and expect in (r.stdout + r.stderr),
@@ -126,7 +141,13 @@ def apply() -> dict:
                          f"&& python3 md_frame_completeness.py --selftest >/dev/null "
                          f"&& python3 md_perception_ring_v3.py --selftest >/dev/null "
                          f"&& python3 md_perception_decision_bridge.py --selftest >/dev/null "
-                         f"&& python3 md_auto_bringup.py --selftest >/dev/null")
+                         f"&& python3 md_auto_bringup.py --selftest >/dev/null "
+                         f"&& python3 md_realtime_intent_consumer.py --selftest >/dev/null "
+                         f"&& python3 md_workbuddy_gateway.py --selftest >/dev/null "
+                         f"&& python3 md_imu_mount_calib.py --selftest >/dev/null "
+                         f"&& python3 md_head_imu_mount_adapt.py --selftest >/dev/null "
+                         f"&& python3 md_head_imu_mount_cal.py --selftest >/dev/null "
+                         f"&& python3 md_policy_swap_guard.py --selftest >/dev/null")
         if rc != 0:
             c.ssh(f"rm -rf {stage}")
             raise RuntimeError(f"BOARD_COMPILE_OR_UNIT_FAIL rc={rc} err={(o + e)[-600:]}")
