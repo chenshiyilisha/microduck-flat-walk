@@ -1,0 +1,160 @@
+{
+  "verdict": "CONVERGED",
+  "method": "multi_pose_up_min_rotation_two_gravity_references",
+  "pose_names": [
+    "home",
+    "nod_down",
+    "nod_up",
+    "yaw_left",
+    "yaw_right"
+  ],
+  "n_poses": 5,
+  "old_mount": [
+    0.749199,
+    -0.148117,
+    -0.604175,
+    -0.227453
+  ],
+  "yaw_observable": false,
+  "yaw_note": "small gravity tilt cannot observe twist about world-up; yaw kept by minimum rotation",
+  "geom_solution": {
+    "verdict": "CALIBRATED_UP_MIN_ROTATION",
+    "mount": [
+      0.7619526856176893,
+      -0.11999531194351996,
+      -0.5901993877346063,
+      -0.23810483554364023
+    ],
+    "rust_line": "pub const MOUNT: [f32; 4] = [0.761953, -0.119995, -0.590199, -0.238105];",
+    "old_mount": [
+      0.749199,
+      -0.148117,
+      -0.604175,
+      -0.227453
+    ],
+    "delta_deg": 4.0783,
+    "per_pose_residual_deg": [
+      1.4267,
+      4.2037,
+      2.2015,
+      4.0164,
+      3.9419
+    ],
+    "max_residual_deg": 4.2037,
+    "mean_residual_deg": 3.158
+  },
+  "imu_solution": {
+    "verdict": "CALIBRATED_UP_MIN_ROTATION",
+    "mount": [
+      0.7568862998379211,
+      -0.12284456116880076,
+      -0.5966689895973055,
+      -0.2366821914759031
+    ],
+    "rust_line": "pub const MOUNT: [f32; 4] = [0.756886, -0.122845, -0.596669, -0.236682];",
+    "old_mount": [
+      0.749199,
+      -0.148117,
+      -0.604175,
+      -0.227453
+    ],
+    "delta_deg": 3.3236,
+    "per_pose_residual_deg": [
+      1.6923,
+      4.216,
+      2.1873,
+      3.7534,
+      3.6995
+    ],
+    "max_residual_deg": 4.216,
+    "mean_residual_deg": 3.1097
+  },
+  "geom_vs_imu_mount_deg": 1.0099,
+  "scores": {
+    "geom": {
+      "geom": {
+        "mean_deg": 3.158,
+        "max_deg": 4.2037,
+        "per_pose_deg": [
+          1.4267,
+          4.2037,
+          2.2015,
+          4.0164,
+          3.9419
+        ]
+      },
+      "imu": {
+        "mean_deg": 3.3137,
+        "max_deg": 4.4426,
+        "per_pose_deg": [
+          2.2865,
+          3.9741,
+          2.5996,
+          4.4426,
+          3.2656
+        ]
+      }
+    },
+    "imu": {
+      "geom": {
+        "mean_deg": 3.2736,
+        "max_deg": 4.6739,
+        "per_pose_deg": [
+          1.4735,
+          4.6739,
+          2.213,
+          3.4996,
+          4.508
+        ]
+      },
+      "imu": {
+        "mean_deg": 3.1097,
+        "max_deg": 4.216,
+        "per_pose_deg": [
+          1.6923,
+          4.216,
+          2.1873,
+          3.7534,
+          3.6995
+        ]
+      }
+    },
+    "current": {
+      "geom": {
+        "mean_deg": 4.9423,
+        "max_deg": 7.9679,
+        "per_pose_deg": [
+          3.012,
+          7.9679,
+          2.7885,
+          5.6829,
+          5.2604
+        ]
+      },
+      "imu": {
+        "mean_deg": 4.1453,
+        "max_deg": 7.3989,
+        "per_pose_deg": [
+          1.8016,
+          7.3989,
+          1.7952,
+          5.3986,
+          4.3321
+        ]
+      }
+    }
+  },
+  "worst_deg": {
+    "geom": 4.4426,
+    "imu": 4.6739,
+    "current": 7.9679
+  },
+  "best": "geom",
+  "mount": [
+    0.7619526856176893,
+    -0.11999531194351996,
+    -0.5901993877346063,
+    -0.23810483554364023
+  ],
+  "rust_line": "pub const MOUNT: [f32; 4] = [0.761953, -0.119995, -0.590199, -0.238105];"
+}

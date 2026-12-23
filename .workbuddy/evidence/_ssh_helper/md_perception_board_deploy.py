@@ -45,6 +45,15 @@ FILES = {
     "md_head_imu_mount_cal.py": "64eff2b404cfc960759e04c8bb2499a756790d02b3e7574923053ffc617db334",
     "md_policy_swap_guard.py": "bd0de206790967c0098f593fc1517bc8d9bfdd261f182a7d8e99bdf5a7c465eb",
     "md_head_imu_pose_probe.py": "e158782255cb5ccd16d238e63507693178f4548645fa435fc39e2271e608b630",
+    # 12-23 20:0x: HOME-pose head-chain FK + MOUNT calibration
+    "md_home_mount_calib.py": "840c1e943da1ffd8b5c7c853fb7530e974c469a20ba2457ac298c31144a6d925",
+    "md_home_mount_probe.py": "27ca7fa3952bb056c2c380b8067550a9a9ba0a118fadf91d6cd811cff02fa1cb",
+    # 12-23 21:xx: 5-pose robot.calibrationHead + dual-reference MOUNT + evidence gate
+    "md_mount_calibration_gate.py": "188851cd9186f9c59a24d639ca1e7401ed3e34268d281effe8679b178de8dc32",
+    "md_calib_head_multipose.py": "e45b6c4b38660fd7201577700e1880f98bda0d6cec35c80ed4954a751f3ee5f3",
+    "md_calib_head_solve.py": "4deeebdbaf4dc8b24031e621bb36fa33ee786dd8951a79f59f3c67aa48fa8269",
+    "md_geom_mount_solve.py": "c0a353a08f71550f49b59ee3339ce9346b531997f60feb209f7fd6b629819e61",
+    "md_mount_multipose_eval.py": "453447e42ffa94118b0ff7d18a02aae9ef44fe7e8a563fa6522085cff8524813",
 }
 RING_FIELDS = ("ranges_mm", "valid", "valid_count", "center_min_m", "age_s")
 
@@ -80,7 +89,9 @@ def selftest() -> dict:
                          ("md_head_imu_mount_adapt.py", "10/10"),
                          ("md_head_imu_mount_cal.py", "5/5"),
                          ("md_policy_swap_guard.py", "11/11"),
-                         ("md_auto_bringup.py", "7/7")):
+                         ("md_auto_bringup.py", "7/7"),
+                         ("md_home_mount_calib.py", "9/9"),
+                         ("md_mount_calibration_gate.py", "7/7")):
         r = subprocess.run([sys.executable, str(HERE / name), "--selftest"],
                            capture_output=True, text=True)
         ck("unit_" + name, r.returncode == 0 and expect in (r.stdout + r.stderr),
@@ -147,7 +158,9 @@ def apply() -> dict:
                          f"&& python3 md_imu_mount_calib.py --selftest >/dev/null "
                          f"&& python3 md_head_imu_mount_adapt.py --selftest >/dev/null "
                          f"&& python3 md_head_imu_mount_cal.py --selftest >/dev/null "
-                         f"&& python3 md_policy_swap_guard.py --selftest >/dev/null")
+                         f"&& python3 md_policy_swap_guard.py --selftest >/dev/null "
+                         f"&& python3 md_home_mount_calib.py --selftest >/dev/null "
+                         f"&& python3 md_mount_calibration_gate.py --selftest >/dev/null")
         if rc != 0:
             c.ssh(f"rm -rf {stage}")
             raise RuntimeError(f"BOARD_COMPILE_OR_UNIT_FAIL rc={rc} err={(o + e)[-600:]}")

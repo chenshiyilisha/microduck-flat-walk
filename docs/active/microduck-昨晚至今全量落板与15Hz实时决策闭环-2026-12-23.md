@@ -46,3 +46,35 @@
 - 板端 6 服务全 `active`：`robotd autod tofd mediad md-perception-ring md-perception-intent`；`robotctl autonomous` = `the duck on its own is off`。
 - 一键全链自检 `md_board_online_flash_all.py --selftest` **19/19 ALL_PASS**；板端资产部署器 `md_perception_board_deploy.py --selftest` **46/46 ALL_PASS**；实时消费链服务部署器 `md_realtime_consumer_service.py --selftest` PASS。
 - `ship_verdict = NOT_SHIPPABLE` 不变；训练后台不中断。
+
+## 6. 20:0x–20:50 续：HOME 运动学正解 + `robot.calibrationHead` + 五姿态双参考 MOUNT 闭合 + 证据绑定决策门
+
+> 本节翻案并闭合 §3/§4.2 的「MOUNT 未标定、不刷板」：§3 的 `policy_enabled=true` 下 `robot.head` 不驱动头颈舵机仍是**一手事实**；但其边界是 walk 态策略占用，而非 control.69 无法驱动头姿。按用户「l.69 无 RPC 可驱动第二姿态，加一个行不行」「HOME 态补本运动学正解，把 MOUNT 标定补上板」，在 HOME 保持态新增 commissioning-only 窄口并实机闭合。
+
+### 6.1 本板头链运动学正解与 fanhao 一手方法
+- 一手依据：`fanhao375/microduck-replica` `docs/HD1910-20261012-夜-IMU校准与首次迈步.md` §4.4/§4.5/§4.6（站 HOME 采 15 关节角 → MJCF STAND 脚平参考算「应有倾斜」→ 真机减应有得偏差 → `M′=C⊗M`；站立判据 ≤5°；摔过/碰动后同站姿读数可差 3.4°）。
+- control.69 `kinematics/src/head.rs` + alpha `robot_walk.xml` 头链给出纯 Python FK；板端 15 关节头关节为 `5:9`（`neck_pitch, head_pitch, head_yaw, head_roll`），mouth 在索引 9。工具 `md_home_mount_calib.py`（FK + MuJoCo 交叉验证 + 单姿态最小旋转解算，9/9 自检）。
+- 双参考重力：脚平几何重力 `geometric_gravity_trunk()` 与已校准 ID200 躯干 IMU `safety.gravity`；本板 ID200 相对脚平几何竖直约 4.05° 横向偏差 ⇒ 不能只用单点几何解算盲刷。单姿态下绕世界竖直轴 yaw **不可观**（22° yaw 差对 Wahba 打分仅 ~0.006），显式 `yaw_observable=false`、按最小旋转保留当前 yaw。
+
+### 6.2 新增 `robot.calibrationHead` commissioning-only 窄口 RPC
+- 协议 `duck-ipc-proto/src/lib.rs`：`ROBOT_CALIBRATION_HEAD = "robot.calibrationHead"`、`CalibrationHeadParams{neck_pitch,head_pitch,head_yaw,head_roll,ttl_ms:Option<u64>}`；备份 `lib.rs.bak-calibhead`。
+- 主循环 `robotd/src/main.rs`（备份 `main.rs.bak-calibhead`）：仅 Feetech、policy/autonomy off、零 move twist、upright HOME、`held` 且 TTL 未过期时覆盖 `targets[5..9]`；角度 clamp `(1.1,1.1,1.4,0.31)`，TTL `1..=2000 ms`；到点自动回 HOME 测姿。同时移除遮蔽 head clamp 的重复 `proto::Call::RobotHead(p) =>` arm。
+- 实机验证：头俯仰 `0.4357→0.7777 rad`、yaw `0→0.2961 rad`，TTL 到点自动回 HOME；五姿态 5/5 静态窗 `policy=held`、零 fallen、全部 RPC accepted。采数 `md_calib_head_multipose.py`（TTL 刷新线程贯穿 settle+采样，退出前恢复 HOME）。
+
+### 6.3 错误 97 与最终 MOUNT 数值
+- **错误 97**：`md_geom_mount_solve.py` 初版把刷前 official `MOUNT=[0.5,0.5,-0.5,-0.5]` 当在役基准，解出 `GEOM_3p27` 反向偏 ~87.4697°。修复 `active_mount_from_source()` 直接读本板 `head_imu.rs` 在役 MOUNT、`--current-mount auto`、补传感器系回代与负对照（4/4 自检）。
+- 单姿态几何解 `[0.738262,-0.166883,-0.617376,-0.214397]` 经 6 窗静态实测劣于 `IMU_BASED [0.749199,-0.148117,-0.604175,-0.227453]`（mean vs geom 7.2375°/vs imu 4.8692° vs 4.0176°/1.7949°），先回退再上多姿态。
+- **最终五姿态双参考收敛（fanhao ≤5° 判据）**：`MOUNT = [0.761953, -0.119995, -0.590199, -0.238105]`，`yaw_observable=false`。独立五姿态复验（固定采集态基准）：最终 MOUNT 最大残差 `geom 4.7738° / imu 4.8341°`、均值 `3.40°/3.38°`，旧值 `6.3677°/7.4144°`、官方值约 `89°`；`geom_vs_imu_mount_deg=1.0099`。证据 `calib_head_multipose_board_20261223.json`、`calib_head_solve_20261223.json`、`calib_head_verify_board_20261223.json`。
+- 刷板并回读：ARM ELF `robotd` `aec7eb716a56b64453e150c425477fb86b4ca0db2757fdc7c2368da51309434d`（`9000960 B`），PID `135305`，`/proc/135305/exe` 与 `/opt/robot/fanhao/robotd` sha 一致；旧 `f0a67a03`、`c168f3ec`、`8d0d1bbe` 作废。
+
+### 6.4 证据绑定 MOUNT 闸门 + 决策门接入
+- `md_mount_calibration_gate.py`（本地 7/7、板端无源码树 6/6）绑定 `exe_sha/disk_sha/pid_start`、`residual_vs_imu_deg<=5`、`residual_vs_geom_deg`、`yaw_observable=false`；robotd 重启或 sha 不匹配即拒绝宣布 `mount_calibrated=true`。证据 `mount_calibration_board_20261223.json` 已安装 `/usr/local/lib/md-perception-ring/mount_calibration.json`，板端 `--check --json` `ok=true`、`3.3847°/3.3988°`、`exe_sha=aec7eb71…`。
+- `md-perception-intent.service` 改为 `ExecStart=/bin/sh -c 'cd /usr/local/lib/md-perception-ring && if /usr/bin/python3 md_mount_calibration_gate.py --check >/dev/null 2>&1; then exec ... md_realtime_intent_consumer.py --hz 15 --plan-only --mount-calibrated --json; else exec ... --hz 15 --plan-only --json; fi'`（unit sha `7284504b32ccd68a`，备份 `.bak-20261223-204509/204612`）。`md_realtime_consumer_service.py` 加固：闸门口断言、显式 `systemctl restart`、日志匹配 `sh[pid]`。
+- 重启后 journal（PID 154250，20:46:38）：`verdict=GATE_BLOCKED`、`reasons=["autonomous=false","fallen_unknown_or_true","pad_driving"]`、`emit=plan_only`、`rpc_frames=[robot.move{0,0,0}, robot.mouth{open:0}]`——`head_imu_MOUNT_uncalibrated` 已消除，物理门仍全关。
+
+### 6.5 全量落板与验收
+- `md_perception_board_deploy.py` 纳入 5 个新脚本（`md_mount_calibration_gate 188851cd`、`md_calib_head_multipose e45b6c4b`、`md_calib_head_solve 4deeebdb`、`md_geom_mount_solve c0a353a0`、`md_mount_multipose_eval 453447e4`，共 25 文件）并同步 `md_home_mount_calib.py 840c1e94`；本地自检 **62/62**，板端编译+单测硬中止、备份 `backup-20261223-204350`、原子替换、sha 全量回读、`RING_DAEMON` 2 轮 `ok=True cam=1/1 imu=2/2 tof=5/5 mic=ON errors=[]`。
+- `md_board_online_flash_all.py` / `md_board_online_runbook.py` 终版 ELF 期望值更新为 `aec7eb71 / 9000960 B`，新增 3 项部署自检；离线全链 **`ALL_PASS 22/22`**。`run_full_validation.sh` 在 `[0] 连板+预检` 因 `BAT_V=6.69<7.0` 正确中止（充电护栏，非工具失败）。
+- 板端 7 服务全 `active`（`robotd autod tofd mediad padd md-perception-ring md-perception-intent`），`robotctl autonomous` = `the duck on its own is off`。
+- 后台 HD-1910 65D sitstand 训练未中断，`model_5750.pt` / 17600（20:43 落盘）。
+- **边界不变**：`ship_verdict=NOT_SHIPPABLE`；`yaw_observable=false`；物理自主执行门未开；坐后倒 v3、起身 N≥10、HD-1910 定版 sitstand ONNX、L2/L3 与上层导航真权重、`posture.rs` 阈值重标仍未闭合。

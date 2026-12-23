@@ -1,0 +1,19 @@
+{
+  "mount": [
+    0.761953,
+    -0.119995,
+    -0.590199,
+    -0.238105
+  ],
+  "exe_sha": "aec7eb716a56b64453e150c425477fb86b4ca0db2757fdc7c2368da51309434d",
+  "disk_sha": "aec7eb716a56b64453e150c425477fb86b4ca0db2757fdc7c2368da51309434d",
+  "pid_start": "719244",
+  "residual_vs_imu_deg": 3.3847,
+  "residual_vs_geom_deg": 3.3988,
+  "yaw_observable": false,
+  "method": "multi_pose_up_min_rotation_two_gravity_references",
+  "pose_count": 5,
+  "calibration_evidence": "calib_head_multipose_board_20261223.json",
+  "verification_evidence": "calib_head_verify_board_20261223.json",
+  "limit": "tilt only; yaw about world-up unobservable at small gravity tilt"
+}

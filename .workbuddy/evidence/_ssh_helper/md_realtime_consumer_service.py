@@ -37,6 +37,8 @@ def check_unit(text):
         return False, "forbidden physical emission flag"
     if "/usr/local/lib/md-perception-ring/md_realtime_intent_consumer.py" not in text:
         return False, "wrong ExecStart path"
+    if "md_mount_calibration_gate.py --check" not in text:
+        return False, "missing evidence-bound mount calibration gate"
     return True, "ok"
 
 
@@ -88,6 +90,7 @@ def main():
             f"[ ! -f {DEST} ] || cp -p {DEST} {backup}; "
             f"mv -f {stage} {DEST}; "
             f"systemctl daemon-reload; systemctl enable --now {UNIT}; "
+            f"systemctl restart {UNIT}; "
             f"systemctl is-active {UNIT}; systemctl show {UNIT} -p MainPID --value")
         installed = True
         if rc != 0 or "active" not in o:
@@ -97,7 +100,8 @@ def main():
         for _ in range(15):
             lrc, lo, _ = c.ssh(f"journalctl -u {UNIT} -n 40 --no-pager")
             lines = [x for x in lo.splitlines()
-                     if f"python3[{pid}]" in x and "GATE_BLOCKED" in x]
+                     if (f"python3[{pid}]" in x or f"sh[{pid}]" in x)
+                     and "GATE_BLOCKED" in x]
             if len(lines) >= 2:
                 break
             time.sleep(1)

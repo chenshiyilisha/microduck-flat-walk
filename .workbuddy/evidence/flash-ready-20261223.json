@@ -1,0 +1,146 @@
+{
+  "verdict": "ALL_PASS",
+  "passed": 22,
+  "total": 22,
+  "ts": "2026-12-23T20:49:54+0800",
+  "checks": [
+    {
+      "name": "control69_flash",
+      "ok": true,
+      "rc": 0,
+      "tail": "SELFTEST 21/21 ALL_PASS"
+    },
+    {
+      "name": "control69_clients",
+      "ok": true,
+      "rc": 0,
+      "tail": "SELFTEST 8/8 ALL_PASS"
+    },
+    {
+      "name": "board_online_runbook",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 26/26"
+    },
+    {
+      "name": "manifest_65d",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 20/20"
+    },
+    {
+      "name": "perception_ring_v3",
+      "ok": true,
+      "rc": 0,
+      "tail": "SELFTEST 22/22 ALL_PASS"
+    },
+    {
+      "name": "frame_completeness",
+      "ok": true,
+      "rc": 0,
+      "tail": "SELFTEST 15/15 ALL_PASS"
+    },
+    {
+      "name": "active_perception_l1",
+      "ok": true,
+      "rc": 0,
+      "tail": "SELFTEST 14/14"
+    },
+    {
+      "name": "active_perception_stack_l2_l3",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 22/22"
+    },
+    {
+      "name": "decision_bridge",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 68/68"
+    },
+    {
+      "name": "tof_nav_onnx",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 17/17"
+    },
+    {
+      "name": "workbuddy_gateway",
+      "ok": true,
+      "rc": 0,
+      "tail": "SELFTEST 32/32 ALL_PASS"
+    },
+    {
+      "name": "imu_mount_calib",
+      "ok": true,
+      "rc": 0,
+      "tail": "SELFTEST 17/17 ALL_PASS"
+    },
+    {
+      "name": "hd1910_training_extras",
+      "ok": true,
+      "rc": 0,
+      "tail": "SELFTEST 21/21 ALL_PASS"
+    },
+    {
+      "name": "head_exit_guard",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 11/11"
+    },
+    {
+      "name": "tof_floor_model",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 17/17"
+    },
+    {
+      "name": "hd1910_static_hold_scan",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 13/13"
+    },
+    {
+      "name": "reward_prereqs",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 7/7"
+    },
+    {
+      "name": "policy_swap_guard",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 11/11"
+    },
+    {
+      "name": "perception_board_deploy",
+      "ok": true,
+      "rc": 0,
+      "tail": "{\"ok\":true,\"checks\":62,\"passed\":62,\"failed\":[]}"
+    },
+    {
+      "name": "realtime_consumer_service",
+      "ok": true,
+      "rc": 0,
+      "tail": "{\"ok\": true, \"detail\": \"ok\", \"sha\": \"7284504b32ccd68a\", \"script_sha\": \"1fdc8087c84a2527\"}"
+    },
+    {
+      "name": "mount_calibration_gate",
+      "ok": true,
+      "rc": 0,
+      "tail": "ALL_PASS 7/7"
+    },
+    {
+      "name": "final_arm_elf_sha",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "sha": "aec7eb716a56b64453e150c425477fb86b4ca0db2757fdc7c2368da51309434d",
+        "size": 9000960,
+        "expected_sha": "aec7eb716a56b64453e150c425477fb86b4ca0db2757fdc7c2368da51309434d",
+        "expected_size": 9000960
+      }
+    }
+  ],
+  "next_command": "python E:\\WorkBuddyData\\WorkBuddy\\2026-10-23-08-26-15\\.workbuddy\\evidence\\_ssh_helper/md_board_online_flash_all.py --online-ready"
+}

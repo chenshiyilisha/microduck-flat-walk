@@ -22,8 +22,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 WS = "E:/WorkBuddy/2026-10-23-08-26-15"
 LOCAL_ELF = WS + "/.workbuddy/evidence/b-control69-65d-20261223/target/aarch64-unknown-linux-gnu/release/robotd"
-EXPECTED_SHA = "f0a67a03c0132b39209bad8e23b92a41bce0518203339e3ea663ecd9d108c83f"
-EXPECTED_SIZE = 8991152
+EXPECTED_SHA = "aec7eb716a56b64453e150c425477fb86b4ca0db2757fdc7c2368da51309434d"
+EXPECTED_SIZE = 9000960
 MJLAB_PY = WS + "/microduck-software/.venv-mjlab/Scripts/python.exe"
 EVIDENCE = WS + "/.workbuddy/evidence/flash-ready-20261223.json"
 
@@ -46,6 +46,9 @@ CHECKS = [
     ("hd1910_static_hold_scan", [MJLAB_PY, HERE + "/md_static_hold_scan.py", "--selftest"]),
     ("reward_prereqs", [MJLAB_PY, HERE + "/md_reward_prereqs.py", "--selftest"]),
     ("policy_swap_guard", [sys.executable, HERE + "/md_policy_swap_guard.py", "--selftest"]),
+    ("perception_board_deploy", [sys.executable, HERE + "/md_perception_board_deploy.py", "--selftest"]),
+    ("realtime_consumer_service", [MJLAB_PY, HERE + "/md_realtime_consumer_service.py", "--selftest"]),
+    ("mount_calibration_gate", [sys.executable, HERE + "/md_mount_calibration_gate.py", "--selftest"]),
 ]
 
 
@@ -77,10 +80,11 @@ def selftest():
         try:
             parsed = json.loads(out)
             ok = rc == 0 and (parsed.get("all_pass") is True
-                              or parsed.get("verdict") == "ALL_PASS")
+                              or parsed.get("verdict") == "ALL_PASS"
+                              or parsed.get("ok") is True)
             if parsed.get("selftest"):
                 tail = "SELFTEST %s" % parsed["selftest"]
-            elif parsed.get("passed") is not None:
+            elif parsed.get("passed") is not None and parsed.get("total") is not None:
                 tail = "%s %d/%d" % (parsed.get("verdict", ""), parsed["passed"], parsed["total"])
         except Exception:
             ok = rc == 0 and "ALL_PASS" in out

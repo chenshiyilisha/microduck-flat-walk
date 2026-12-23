@@ -20,7 +20,7 @@ MJLAB_PY = "E:/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scri
 MDSSH = HELPER + "/mdssh.sh"
 PREFLIGHT_SHA_WARNING = (
     "ExecStart 与 /proc/<pid>/exe sha 必须先与现役基线核对；升级 control.69 后以终版 sha "
-    "f0a67a03 为落盘/运行一致判据，不一致先停，勿刷"
+    "aec7eb71 为落盘/运行一致判据，不一致先停，勿刷"
 )
 
 STEPS = [
@@ -31,7 +31,7 @@ STEPS = [
      "desc": "复测 head_imu.stream 实收帧率：取 60 帧按 seq/t_ns 间隔算 Hz（verify_head_imu_stream.py 取 5 帧即退出）",
      "cmd": "bash %s/mdssh.sh 'python3 /tmp/verify_head_imu_stream.py --frames 60 --dump-frames /tmp/head_imu_frames.json' && cp <board:/tmp/head_imu_frames.json> ./head_imu_frames.json" % HELPER},
     {"id": "S0b", "tag": "control69_upgrade", "guard": ["read_state_before_write", "backup", "execstart", "proc_exe_sha", "compile_abort"],
-     "desc": "control.69 新版适配固件已离线编译（ARM aarch64 ELF sha f0a67a03，8991152 B，65D Family::Mouth + 本板 head_imu gate + audio.capture_device 麦克风共享 + [safety] auto_recover + robotd-side head clamp；host 单测 456/0、params 全套绿）；默认只备份+落盘不重启，物理门全过后 --restart --physical-gate-ok 回读 /proc/<pid>/exe sha",
+     "desc": "control.69 新版适配固件已离线编译（ARM aarch64 ELF sha aec7eb71，9000960 B，65D Family::Mouth + 本板 head_imu gate + audio.capture_device 麦克风共享 + [safety] auto_recover + robotd-side head clamp + robot.calibrationHead commissioning RPC + 五姿态双参考收敛 MOUNT [0.761953,-0.119995,-0.590199,-0.238105]；host 单测全绿）；默认只备份+落盘不重启，物理门全过后 --restart --physical-gate-ok 回读 /proc/<pid>/exe sha",
      "cmd": "python %s/md_control69_flash.py --preflight && python %s/md_control69_flash.py --apply && python %s/md_control69_flash.py --restart --physical-gate-ok" % (HELPER, HELPER, HELPER)},
     {"id": "S2", "tag": "R1_mount", "guard": ["backup", "dry_run", "unique_match", "compile_abort", "execstart", "proc_exe_sha"],
      "desc": "物理扶正采水平+90°点头两姿态 -> md_head_imu_mount_adapt.py 解算 MOUNT 并 dry-run -> 唯一匹配改 control.69 副本 -> WSL 交叉编译 -> 按 fanhao ExecStart 刷板 -> 验帧",
@@ -126,7 +126,7 @@ def selftest():
     add("s7_nav_onnx_1343_guard", "nav_onnx_1343" in s7["guard"]
         and "md_tof_nav_onnx.py --selftest" in s7["cmd"]
         and "--nav-onnx" in s7["desc"])
-    add("preflight_warning_uses_final_sha", "f0a67a03" in PREFLIGHT_SHA_WARNING
+    add("preflight_warning_uses_final_sha", "aec7eb71" in PREFLIGHT_SHA_WARNING
         and "8d0d1bbe" not in PREFLIGHT_SHA_WARNING)
     add("s7_active_gaze_l1_selftest", "active_gaze_l1" in s7["guard"]
         and "md_active_perception_l1.py --selftest" in s7["cmd"]
