@@ -521,6 +521,30 @@
       "line": "TRAINING",
       "risk_tokens": [],
       "evidence": "补训空档研究④(S1阈值0.95来源审计):核查0.95无P3门那样的sem/CV量化依据(属预注册约定值非统计最优),temp副本扫描0.90/0.95/1.00三档verdict全FAIL(stable)⇒依据缺失但不影响3seed判决。subn计数防扫描值恰等于原值的误判。selftest 3对照。不改真实gate阈值、不占GPU、不读robotd部署档、不作整机签收。"
+    },
+    {
+      "path": "tools/hd1910/check_seed_independence.py",
+      "line": "TRAINING",
+      "risk_tokens": [],
+      "evidence": "B3/Isaac Sim借鉴落地：多-seed初态独立性核对（组合指纹含关节/grav/高度，含负对照），依赖 mjlab/torch，属训练仿真评测线；只读不碰硬件、不作整机签收"
+    },
+    {
+      "path": "tools/hd1910/proven_reach.py",
+      "line": "TRAINING",
+      "risk_tokens": [],
+      "evidence": "Mini Pupper借鉴落地：真机日志99.5分位可达域与四条件堵转判据工具，阈值参数化无MD-300默认，含自检负对照；离线判据线，不读robotd部署档、不作整机签收"
+    },
+    {
+      "path": "tools/hd1910/walk_verdict.py",
+      "line": "TRAINING",
+      "risk_tokens": [],
+      "evidence": "Isaac Sim借鉴落地：预注册双轴walk判决器，摔倒run速度记n/a剔除，补judge_summary.py缺口；纯离线读rollout JSON，不碰硬件、不作整机签收"
+    },
+    {
+      "path": "tools/md_kws_command_words.py",
+      "line": "TRAINING",
+      "risk_tokens": [],
+      "evidence": "L3命令词表生成器：从g2p.dict+tokens.txt离线生成ppinyin关键词表，含正负对照；纯离线准备态、不连板不刷机、不作整机签收"
     }
   ],
   "known_gaps": [
