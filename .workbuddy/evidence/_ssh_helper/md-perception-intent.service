@@ -1,0 +1,17 @@
+[Unit]
+Description=MicroDuck real-time 15Hz ToF perception -> decision consumer (plan-only, zero physical intent)
+After=robotd.service tofd.service md-perception-ring.service
+Wants=tofd.service
+
+[Service]
+Type=simple
+User=radxa
+WorkingDirectory=/usr/local/lib/md-perception-ring
+ExecStart=/usr/bin/python3 -u /usr/local/lib/md-perception-ring/md_realtime_intent_consumer.py --hz 15 --plan-only --json
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

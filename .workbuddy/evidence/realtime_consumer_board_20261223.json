@@ -1,0 +1,39 @@
+{
+  "frames": 45,
+  "elapsed_s": 3.009,
+  "hz": 14.95,
+  "emit_mode": "plan_only",
+  "last": {
+    "t": 1798026192.5490935,
+    "seq": 58518,
+    "verdict": "GATE_BLOCKED",
+    "reasons": [
+      "autonomous=false",
+      "fallen_unknown_or_true",
+      "pad_driving",
+      "head_imu_MOUNT_uncalibrated"
+    ],
+    "emit": "plan_only",
+    "tof_reason": "tof_no_valid_cells",
+    "center_min_m": null,
+    "age_s": 0.000260171,
+    "rpc_frames": [
+      {
+        "jsonrpc": "2.0",
+        "method": "robot.move",
+        "params": {
+          "vx": 0.0,
+          "vy": 0.0,
+          "vyaw": 0.0
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "robot.mouth",
+        "params": {
+          "open": 0.0
+        }
+      }
+    ]
+  }
+}
