@@ -50,3 +50,16 @@
 - `robotctl version` 尚有一条 `configd speaks API v37 and this robotctl speaks v73` 告警——`configd` 不在 control.69 三件套内，未刷，属已知非阻塞差异。
 - 板上 65D `sitstand` 槽仍是 XL330 中途导出 `65d-8303fc`（`deployment_verified:false`），须等 HD-1910 重训定版后按 `md_policy_swap_guard.py` 换装。
 - `ship_verdict = NOT_SHIPPABLE` 不变；训练后台运行，非用户指令不中断。
+
+## 6. 19:08 补部署：常驻感知环升级 + 板端全套调试（实机事实）
+
+上节 18:59 把新版 `md_perception_ring_v3.py`（含逐帧完整性闸门 + 官方 nav_pad 8×8 指标）只上传到 `/tmp` 验证，板上的 `md-perception-ring.service` 常驻进程仍跑 12-22 旧版 `a56b0644…`——**属"未真正部署到板"的缺口，本轮已闭合**。
+
+- 新增固化脚本 `_ssh_helper/md_perception_board_deploy.py`（本地自检 23/23、板上预检、备份→暂存→板端 `py_compile` + 单测硬中止→原子替换→重启服务→sha 回读 + journal 2 轮 `ok=True` + state.json 新字段回读，失败自动回滚）。
+- 常驻目录 `/usr/local/lib/md-perception-ring/` 升级 10 个文件（5 主件 + 5 依赖）：`md_perception_ring_v3.py aa5ee002…`、`md_frame_completeness.py 9adf08ed…`、`md_perception_decision_bridge.py 93570db8…`、`verify_head_imu_stream.py 12a7eee4…`、`probe_sit_backfall.py 4bca684e…`、`md_active_perception_l1.py 6c4c987c…`、`md_active_perception_stack.py c07e3d39…`、`md_tof_nav_onnx.py 35eae20f…`、`md_head_exit_guard.py 54ddeb43…`、`md_tof_floor_model.py 3a6b0358…`。备份 `backup-20261223-190918`；新 PID `49181`，`RING_DAEMON round=1,2 ok=True cam=1/1 imu=2/2 tof=5/5 mic=ON errors=[]`。
+- `state.json` 已有新字段 `age_s / ranges_mm / valid / valid_count / center_min_m`，证明逐帧完整性闸门与官方 ToF 8×8 口径已在常驻环生效；`state_ok=true`、`state_errors=[]`。
+- **板端单测（python3 3.13，纯标准库）**：`md_frame_completeness 15/15`、`md_perception_ring_v3 22/22`、`md_perception_decision_bridge 68/68`、`md_active_perception_l1 14/14` 全绿；`md_tof_nav_onnx 12/14`、`md_active_perception_stack 16/18` 的 4 项失败全是板上无 `onnx`/`onnxruntime` + 未提供 `model.rs`（环境边界，非部署缺陷）。同 6 套在 host `.venv-mjlab` 为 17/17、14/14、22/22、68/68 ALL_PASS。
+- **S7 plan-only 复测（19:09 真实三帧 + 常驻 state.json）**：证据 `board_s7_state/policies/mode/busStatus/ring_20261223.json` 与 `board_s7_active_20261223.json`、`board_s7_fixed_20261223.json`。两路均 `verdict=GATE_BLOCKED`、6 条原因（`autonomous=false / policy_enabled=false / homed=false / fallen_unknown_or_true / pad_driving / head_imu_MOUNT_uncalibrated`），`rpc_frames` 仅 `robot.move{0,0,0}` + `robot.mouth{open:0}`；`tof_metrics.reason=tof_no_valid_cells`（64 格全无有效回波，fail-closed 正确）且 `total_age_s=1.037 > 0.25`。
+- **工程边界**：常驻环 5 s/轮，而避障判据要求 `TOF_MAX_AGE_S=0.25`；因此常驻 `state.json` 只适合作证据采集与 plan-only，实时避障须由 ≥15 Hz 的直连 `tofd` 消费链完成，不能用 5 s 落盘状态驱动移动。
+
+更新后真实部署清单：control.69 三件套 ✅、常驻感知环与决策桥全套 ✅；仍未部署/未调试的是 MOUNT 两姿态标定（S2）、坐后倒 v3 真机探针、S5–S8 物理门后动作与 HD-1910 定版 `sitstand` ONNX（训练中，当前 3161/17600）。`ship_verdict=NOT_SHIPPABLE` 不变。
