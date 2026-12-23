@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Deploy perception ring v3 (with frame completeness gate) + decision bridge onto board.
+
+No robotd write, no intent, no physical action. Autonomous must be OFF (fail-closed).
+  --selftest   local file sha / py_compile / unit selftests
+  --preflight  board read-only sha + service + autonomous gate
+  --apply      backup -> upload staged -> py_compile -> atomic replace -> restart ring
+               -> sha readback + journal ok rounds + state.json new-field verify (rollback on fail)
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import md_control69_clients as c  # noqa: E402  (paramiko ssh/sudo_sh/password)
+
+REMOTE_DIR = "/usr/local/lib/md-perception-ring"
+SERVICE = "md-perception-ring.service"
+
+FILES = {
+    "md_perception_ring_v3.py": "aa5ee0023bacbfd70e70b23dcc7e922bb09d6fa8f89e1421dfe9dcf53782de5f",
+    "md_frame_completeness.py": "9adf08ed334676c9ae44a14c62af0c4de5196bc3a46543c983f401d31f28c4a7",
+    "md_perception_decision_bridge.py": "93570db8d7cc26e8348842431136f7d000384f90a4c476c251c2b53d0bf4224c",
+    "verify_head_imu_stream.py": "12a7eee4d8ecb53380e3c4fd5094f97d674d8e22860bea5116e05f7095079bac",
+    "probe_sit_backfall.py": "4bca684e5988b10cf6f21755b16e36957f65c1705af2f08859cd99a6045bd3fb",
+    "md_active_perception_l1.py": "6c4c987cd4b3981bc0f7eef72d46e6f7f1ffe220a70872cc652c76a7d166f3e2",
+    "md_active_perception_stack.py": "c07e3d39730e3835f52146fcfea1036107fb56f59dc25a4eba75a9f2e24d2434",
+    "md_tof_nav_onnx.py": "35eae20ffc4d596d0b1e8beadfe4087eb5043031030e39d0d87f341a724371d9",
+    "md_head_exit_guard.py": "54ddeb4328e49b98ff9111678a3cbea6e094067d5c06d640fa7d57cf4eb40db4",
+    "md_tof_floor_model.py": "3a6b03583c4d6bd6f798ab24d09f1c77706dd8b7a4b4513e1d0076892a91d85c",
+}
+RING_FIELDS = ("ranges_mm", "valid", "valid_count", "center_min_m", "age_s")
+
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def selftest() -> dict:
+    checks = []
+
+    def ck(name, cond, detail=""):
+        checks.append({"name": name, "ok": bool(cond), "detail": detail})
+
+    for name, want in FILES.items():
+        p = HERE / name
+        got = sha256_file(p) if p.exists() else None
+        ck("sha_" + name, got == want, f"want={want[:16]} got={(got or 'MISSING')[:16]}")
+    for name in FILES:
+        r = subprocess.run([sys.executable, "-m", "py_compile", str(HERE / name)],
+                           capture_output=True, text=True)
+        ck("compile_" + name, r.returncode == 0, r.stderr.strip()[:160])
+    for name, expect in (("md_frame_completeness.py", "15/15"),
+                         ("md_perception_ring_v3.py", "22/22"),
+                         ("md_perception_decision_bridge.py", "68/68")):
+        r = subprocess.run([sys.executable, str(HERE / name), "--selftest"],
+                           capture_output=True, text=True)
+        ck("unit_" + name, r.returncode == 0 and expect in (r.stdout + r.stderr),
+           (r.stdout + r.stderr).strip().splitlines()[-1:] and
+           (r.stdout + r.stderr).strip().splitlines()[-1][:160])
+    ok = all(x["ok"] for x in checks)
+    return {"ok": ok, "checks": len(checks), "passed": sum(x["ok"] for x in checks),
+            "failed": [x for x in checks if not x["ok"]]}
+
+
+def preflight() -> dict:
+    out = {"online": False, "autonomous": None, "service": None, "sha": {}, "errors": [], "ok": False}
+    p = subprocess.run(["ping", "-n", "1", "-w", "1200", c.BOARD], capture_output=True)
+    if p.returncode != 0:
+        out["errors"].append("BOARD_OFFLINE")
+        return out
+    out["online"] = True
+    out["autonomous"] = not c.autonomous_off()
+    if out["autonomous"]:
+        out["errors"].append("AUTONOMOUS_ON_REFUSE")
+    rc, o, _ = c.ssh(f"systemctl is-active {SERVICE}; systemctl show {SERVICE} -p MainPID --value")
+    out["service"] = o.strip().splitlines()[0] if o.strip() else None
+    out["pid"] = o.strip().splitlines()[-1] if o.strip() else None
+    rc, o, _ = c.ssh("sha256sum " + " ".join(f"{REMOTE_DIR}/{n}" for n in FILES))
+    for line in o.splitlines():
+        m = re.match(r"^\s*([0-9a-fA-F]{64})\s+(\S+)$", line)
+        if m:
+            out["sha"][Path(m.group(2)).name] = m.group(1)
+    out["stale"] = [n for n, want in FILES.items() if out["sha"].get(n) != want]
+    out["ok"] = not out["errors"] and out["service"] == "active"
+    return out
+
+
+def apply() -> dict:
+    st = selftest()
+    if not st["ok"]:
+        raise RuntimeError("LOCAL_SELFTEST_FAIL: " + json.dumps(st["failed"], ensure_ascii=False))
+    pf = preflight()
+    if pf["errors"]:
+        raise RuntimeError("PREFLIGHT_REFUSE: " + ",".join(pf["errors"]))
+    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stage = f"{REMOTE_DIR}/.stage-{ts}"
+    backup = f"{REMOTE_DIR}/backup-{ts}"
+    import paramiko
+
+    cl = paramiko.SSHClient()
+    cl.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    cl.connect(c.BOARD, username=c.USER, password=c.password(), timeout=12,
+               allow_agent=False, look_for_keys=False)
+    try:
+        sftp = cl.open_sftp()
+        sftp.mkdir(stage)
+        for name in FILES:
+            sftp.put(str(HERE / name), f"{stage}/{name}")
+        sftp.close()
+        # 编译失败硬中止：不碰在役文件
+        rc, o, e = c.ssh(f"cd {stage} && python3 -m py_compile {' '.join(FILES)} "
+                         f"&& python3 md_frame_completeness.py --selftest >/dev/null "
+                         f"&& python3 md_perception_ring_v3.py --selftest >/dev/null "
+                         f"&& python3 md_perception_decision_bridge.py --selftest >/dev/null")
+        if rc != 0:
+            c.ssh(f"rm -rf {stage}")
+            raise RuntimeError(f"BOARD_COMPILE_OR_UNIT_FAIL rc={rc} err={(o + e)[-600:]}")
+        # 备份 + 原子替换
+        rc, o, e = c.ssh(
+            f"mkdir -p {backup} && "
+            + " && ".join(f"[ ! -f {REMOTE_DIR}/{n} ] || cp -p {REMOTE_DIR}/{n} {backup}/{n}"
+                          for n in FILES)
+            + " && "
+            + " && ".join(f"cp -p {stage}/{n} {REMOTE_DIR}/{n}.new && "
+                          f"mv -f {REMOTE_DIR}/{n}.new {REMOTE_DIR}/{n}" for n in FILES)
+            + f" && rm -rf {stage} && echo INSTALLED"
+        )
+        if rc != 0 or "INSTALLED" not in o:
+            raise RuntimeError(f"INSTALL_FAIL rc={rc} {(o + e)[-600:]}")
+        try:
+            rc, o, e = c.sudo_sh(f"systemctl restart {SERVICE} && systemctl is-active {SERVICE}")
+            if rc != 0 or "active" not in o:
+                raise RuntimeError(f"RESTART_FAIL rc={rc} {(o + e)[-600:]}")
+            # sha 回读
+            rc, o, _ = c.ssh("sha256sum " + " ".join(f"{REMOTE_DIR}/{n}" for n in FILES))
+            shas = {}
+            for line in o.splitlines():
+                m = re.match(r"^\s*([0-9a-fA-F]{64})\s+(\S+)$", line)
+                if m:
+                    shas[Path(m.group(2)).name] = m.group(1)
+            mismatch = [n for n, want in FILES.items() if shas.get(n) != want]
+            if mismatch:
+                raise RuntimeError("SHA_READBACK_MISMATCH: " + ",".join(mismatch))
+            # 等新进程至少 2 轮 ok=True
+            rc, o, _ = c.ssh(f"systemctl show {SERVICE} -p MainPID --value")
+            new_pid = o.strip().splitlines()[0]
+            rounds = []
+            for _ in range(20):
+                rc, o, _ = c.ssh(rf"journalctl -u {SERVICE} -n 60 --no-pager | "
+                                 rf"grep 'python3\[{new_pid}\]' | grep 'RING_DAEMON' | tail -3")
+                rounds = [l for l in o.splitlines() if "ok=True" in l and "errors=[]" in l]
+                if len(rounds) >= 2:
+                    break
+                time.sleep(1)
+            if len(rounds) < 2:
+                raise RuntimeError("RING_DAEMON_NO_OK_ROUNDS")
+            rc, o, _ = c.ssh("cat /tmp/md-perception-ring/state.json")
+            state = json.loads(o)
+            tof_entries = state.get("tof") or []
+            missing = [f for f in RING_FIELDS if not (tof_entries and f in tof_entries[0])]
+            if missing:
+                raise RuntimeError("STATE_NEW_FIELDS_MISSING: " + ",".join(missing))
+            return {"ok": True, "backup": backup, "new_pid": new_pid,
+                    "rounds": rounds[-2:], "sha": {k: v[:16] for k, v in shas.items()},
+                    "state_tof_keys": sorted(tof_entries[0].keys()),
+                    "state_ok": state.get("ok"), "state_errors": state.get("errors")}
+        except Exception as exc:
+            # 回滚文件 + 重启服务
+            c.ssh(" && ".join(f"[ ! -f {backup}/{n} ] || cp -p {backup}/{n} {REMOTE_DIR}/{n}"
+                              for n in FILES))
+            c.sudo_sh(f"systemctl restart {SERVICE}")
+            raise RuntimeError(f"POST_INSTALL_VERIFY_FAIL_ROLLED_BACK: {exc}")
+    finally:
+        cl.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--preflight", action="store_true")
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        r = selftest()
+    elif a.preflight:
+        r = preflight()
+    elif a.apply:
+        r = apply()
+    else:
+        ap.print_help()
+        return 2
+    print(json.dumps(r, ensure_ascii=False, indent=2) if a.json else
+          json.dumps(r, ensure_ascii=False, separators=(",", ":")))
+    return 0 if r.get("ok") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
