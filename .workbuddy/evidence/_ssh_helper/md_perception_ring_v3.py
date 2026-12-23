@@ -31,6 +31,9 @@ import subprocess
 import sys
 import time
 
+# OpenLoong DataLogger::finishLine 模式：逐帧声明字段齐全 + 帧龄不过期才写入证据
+from md_frame_completeness import FrameIncompleteError, TOF_FRAME_SCHEMA, validate_frame
+
 MEDIA_SOCK = "/run/mediad/media.sock"
 TOF_SOCK = "/run/tofd/tof.sock"
 I2C_BUS = "/dev/i2c-3"
@@ -40,6 +43,12 @@ MIC_RATE = 16000
 TOF_STATUS_VALID = (5, 9)
 NEAR_MM = 250
 STALE_NS = 500_000_000
+# 官方 IsaacLab ToF 避障一手口径（.upstream/isaaclab-microduck-tof-nav-20261223/
+# scripts/deploy/microduck_tof_nav/nav_pad.py:88-97,212-216,221-225）：
+# status∈{5,9} 且 0.12–4.0 m；中心四列排除底两行(6,7)做 0.20 m 刹车。
+TOF_MIN_MM, TOF_MAX_MM = 120, 4000
+BRAKE_IGNORE_ROWS = (6, 7)
+BRAKE_CENTER_COLS = 4
 
 # ---- i2c SMBUS/IOCTL（一手：tof/vendor/platform.c 同款 I2C_RDWR）----
 # fcntl 仅板上用（Linux），try 导入让本地 selftest 可跑（selftest 不碰 i2c 硬件函数）。
@@ -190,6 +199,31 @@ def tof_zones(fr):
             "near_center": zmin(0, rows-2, mid-1, mid+1),
             "floor": zmin(rows-2, rows, 0, cols)}
 
+def tof_metrics(fr, now_ns=None):
+    """Official nav_pad-compatible raw ToF evidence: valid mask + centred clearance + age.
+
+    Returns None when the frame is not 8x8 (no invented defaults). `ranges_mm` keeps raw
+    readings for audit; `valid` is the official mask (status {5,9} AND 0.12-4.0 m);
+    `center_min_m` is the nearest valid reading in cols [2:6], rows except (6,7).
+    """
+    if not fr or fr.get("rows") != 8 or fr.get("cols") != 8:
+        return None
+    d, st = fr["distance_mm"], fr["status"]
+    if len(d) != 64 or len(st) != 64:
+        return None
+    now_ns = time.time_ns() if now_ns is None else now_ns
+    valid = [int(s in TOF_STATUS_VALID and isinstance(v, (int, float))
+                 and not isinstance(v, bool) and TOF_MIN_MM <= v <= TOF_MAX_MM)
+             for v, s in zip(d, st)]
+    mid = 4
+    c0, c1 = mid - BRAKE_CENTER_COLS // 2, mid + BRAKE_CENTER_COLS // 2  # [2:6]
+    vals = [d[r * 8 + c] / 1000.0 for r in range(8) if r not in BRAKE_IGNORE_ROWS
+            for c in range(c0, c1) if valid[r * 8 + c]]
+    recv_ns = fr.get("recv_ns") or 0
+    return {"age_s": max(0.0, (now_ns - recv_ns) / 1e9) if recv_ns else None,
+            "ranges_mm": list(d), "valid": valid, "valid_count": sum(valid),
+            "center_min_m": min(vals) if vals else None}
+
 def fresh(recv_ns, now_ns, stale_ns=STALE_NS):
     return "fresh" if recv_ns and now_ns - recv_ns <= stale_ns else "stale"
 
@@ -317,6 +351,54 @@ def selftest():
     ck("fresh_100ms", fresh(2_000_000_000, 2_100_000_000) == "fresh", "100ms=fresh")
     ck("stale_600ms", fresh(2_000_000_000, 2_600_000_000) == "stale", "600ms=stale")
     ck("reject_other_method", tof_frame(b'{"method":"robot.state"}') is None, "非tof.frame被拒")
+    # 官方 nav_pad 中心刹车口径（status/量程/底两行/中心四列/帧龄）
+    def _mk(d_vals, st_vals, recv_ns=2_000_000_000):
+        return tof_frame(json.dumps({"method": "tof.frame", "params": {
+            "seq": 9, "rows": 8, "cols": 8, "distance_mm": d_vals,
+            "status": st_vals}}).encode(), recv_ns)
+    m5 = tof_metrics(_mk([1000]*64, [5]*64), 2_250_000_000)
+    ck("metrics_age_and_clear", m5 and abs(m5["age_s"] - 0.25) < 1e-6
+       and m5["center_min_m"] == 1.0 and m5["valid_count"] == 64, "age=0.25s center=1.0m")
+    d_near = [1000]*64; d_near[0*8+3] = 180
+    m_near = tof_metrics(_mk(d_near, [5]*64), 2_100_000_000)
+    ck("metrics_center_brake_180mm", m_near and abs(m_near["center_min_m"] - 0.18) < 1e-9,
+       "中心四列180mm→0.18m")
+    d_floor = [1000]*64; d_floor[6*8+3] = 180; d_floor[7*8+3] = 150
+    m_floor = tof_metrics(_mk(d_floor, [5]*64), 2_100_000_000)
+    ck("metrics_ignore_floor_rows", m_floor and m_floor["center_min_m"] == 1.0,
+       "底两行(6,7)排除在障碍外")
+    d_side = [1000]*64; d_side[2*8+1] = 150
+    m_side = tof_metrics(_mk(d_side, [5]*64), 2_100_000_000)
+    ck("metrics_outside_center_ignored", m_side and m_side["center_min_m"] == 1.0,
+       "中心四列外不算刹车")
+    m_badst = tof_metrics(_mk(d_near, [0]*64), 2_100_000_000)
+    ck("metrics_status0_invalid", m_badst and m_badst["center_min_m"] is None
+       and m_badst["valid_count"] == 0, "status=0 不产生有效距离")
+    d_range = [100]*64
+    m_range = tof_metrics(_mk(d_range, [5]*64), 2_100_000_000)
+    ck("metrics_min_range_guard", m_range and m_range["center_min_m"] is None,
+       "<0.12m 超量程下限判无效")
+    d_far = [4500]*64
+    m_far = tof_metrics(_mk(d_far, [5]*64), 2_100_000_000)
+    ck("metrics_max_range_guard", m_far and m_far["center_min_m"] is None,
+       ">4.0m 超量程上限判无效")
+    ck("metrics_reject_non8x8", tof_metrics(None) is None, "缺帧返回None不造默认")
+    # OpenLoong DataLogger::finishLine 逐帧完整性闸门（半帧/陈旧帧拒收）
+    _good = {"seq": 9, "freshness": "fresh", "zones": {}, "decision": "IDLE",
+             "age_s": 0.10, "ranges_mm": [1000]*64, "valid": [1]*64,
+             "valid_count": 64, "center_min_m": 1.0, "status_hist": {"5": 64}}
+    def _rejects_frame(fr):
+        try:
+            validate_frame(fr, TOF_FRAME_SCHEMA)
+            return False
+        except FrameIncompleteError:
+            return True
+    ck("frame_complete_pass", validate_frame(_good, TOF_FRAME_SCHEMA)["valid_count"] == 64,
+       "声明字段齐全通过")
+    ck("frame_complete_reject_stale", _rejects_frame(dict(_good, age_s=0.30)),
+       "age_s=0.30 半帧/陈旧帧拒收")
+    ck("frame_complete_reject_missing", _rejects_frame({k: v for k, v in _good.items() if k != "valid"}),
+       "缺 valid 字段拒收")
     ok_mag = lambda m: 0.5 < m < 1.5
     ck("imu_gravity_sanity", ok_mag(0.99) and not ok_mag(0.0), "|g|≈1 合理,0 不合理")
     # 麦克风 SoundSentry 判据（不连板，合成信号）
@@ -387,9 +469,21 @@ def run(cam_n, tof_n, imu_n, quack_on_avoid, mic, mic_ms):
             z = tof_zones(fr)
             near = [v for k, v in z.items() if k.startswith("near") and v is not None]
             decision = "AVOID" if any(v <= NEAR_MM for v in near) else "IDLE"
-            R["tof"].append({"seq": fr["seq"], "freshness": fresh(recv_ns, time.time_ns()),
-                             "zones": z, "decision": decision,
-                             "status_hist": {str(k): fr["status"].count(k) for k in sorted(set(fr["status"]))}})
+            m = tof_metrics(fr, time.time_ns())
+            rec = {"seq": fr["seq"], "freshness": fresh(recv_ns, time.time_ns()),
+                   "zones": z, "decision": decision,
+                   "age_s": m["age_s"] if m else None,
+                   "ranges_mm": m["ranges_mm"] if m else None,
+                   "valid": m["valid"] if m else None,
+                   "valid_count": m["valid_count"] if m else None,
+                   "center_min_m": m["center_min_m"] if m else None,
+                   "status_hist": {str(k): fr["status"].count(k) for k in sorted(set(fr["status"]))}}
+            try:
+                validate_frame(rec, TOF_FRAME_SCHEMA)
+            except FrameIncompleteError as e:
+                R["errors"].append("tof_frame: %s" % str(e)[:200])
+                continue
+            R["tof"].append(rec)
     except Exception as e:
         R["errors"].append("tof: %s: %s" % (type(e).__name__, str(e)[:200]))
     finally:
@@ -435,7 +529,9 @@ def main():
                     f.get("ok"), f.get("who_am_i"), f.get("accel_g"), f.get("gyro_dps"),
                     f.get("gravity_mag_g", 0), f.get("tilt_from_vertical_deg", 0)))
             for t in r["tof"]:
-                print("[tof] seq=%s %s zones=%s decision=%s" % (t["seq"], t["freshness"], t["zones"], t["decision"]))
+                print("[tof] seq=%s %s zones=%s decision=%s center_min_m=%s age_s=%s" % (
+                    t["seq"], t["freshness"], t["zones"], t["decision"],
+                    t.get("center_min_m"), t.get("age_s")))
             if r["mic"]:
                 m = r["mic"]
                 print("[mic] ok=%s frames=%d peak_rms=%.5f floor=%.5f events=%s%s" % (
