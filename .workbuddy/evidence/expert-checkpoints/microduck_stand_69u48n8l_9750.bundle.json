@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "microduck_stand/69u48n8l_9750",
+  "task_id": "Mjlab-StandUp-Flat-MicroDuck",
+  "experiment_name": "microduck_stand",
+  "iteration": 9750,
+  "checkpoint_file": "model_9750.pt",
+  "checkpoint_sha256": "12bfcfddcdb4270e4cbbfb43554d0b14fbdad01263699cd97424e48e76b302fe",
+  "source": {
+    "wandb_run": "pollen-robotics/mjlab_microduck/69u48n8l",
+    "run_name": "2026-08-21_14-09-19_microduck_stand",
+    "created": "2026-08-21T12:09:24Z"
+  },
+  "code": {
+    "repo": "pollen-robotics/microduck_rl",
+    "commit": "85105f4b135e548f4df791227d2eed12de0bef2c",
+    "on_remote": false,
+    "uncommitted_diff": null
+  },
+  "command": [
+    "uv",
+    "run",
+    "train",
+    "Mjlab-StandUp-Flat-MicroDuck",
+    "--agent.resume",
+    "True",
+    "--wandb-run-path",
+    "pollen-robotics/mjlab_microduck/66kx3731",
+    "--wandb-checkpoint-name",
+    "model_2500.pt",
+    "--env.scene.num-envs",
+    "4096",
+    "--agent.max_iterations",
+    "10000"
+  ],
+  "loaded_from": {
+    "wandb_run": "pollen-robotics/mjlab_microduck/66kx3731",
+    "checkpoint": 2500
+  },
+  "teachers": {},
+  "onnx": [
+    {
+      "repo": "pollen-robotics/microduck-policies",
+      "file": "alpha_stand.onnx",
+      "revision": "665ae4eb20bfe13bca1ef4ea6d4bb6b4a096e448",
+      "sha256": "1569268713e40deea795dd2922dba50d3621e15a872855408b6b1b125b1c094b",
+      "verified": "actor weights bit-exact"
+    }
+  ]
+}

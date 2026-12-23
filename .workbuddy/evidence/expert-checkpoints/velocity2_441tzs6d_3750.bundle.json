@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "velocity2/441tzs6d_3750",
+  "task_id": "Mjlab-Velocity2-Rough-Backlash-MicroDuck",
+  "experiment_name": "velocity2",
+  "iteration": 3750,
+  "checkpoint_file": "model_3750.pt",
+  "checkpoint_sha256": "702c01bd02aeda1d7869390342e00298193e7071d475f3776e0a6eedfc5c8209",
+  "source": {
+    "wandb_run": "pollen-robotics/mjlab_microduck/441tzs6d",
+    "run_name": "BEST_backlash_rough_level_head_2026-08-21_10-24-10_velocity2",
+    "created": "2026-08-21T08:24:21Z"
+  },
+  "code": {
+    "repo": "pollen-robotics/microduck_rl",
+    "commit": "2f1f76bc6abb4df32ebf46510215b3d2c497c2b9",
+    "on_remote": false,
+    "uncommitted_diff": null
+  },
+  "command": [
+    "uv",
+    "run",
+    "train",
+    "Mjlab-Velocity2-Rough-Backlash-MicroDuck",
+    "--env.scene.num-envs",
+    "4096",
+    "--agent.max-iterations",
+    "10000"
+  ],
+  "loaded_from": null,
+  "teachers": {},
+  "onnx": [
+    {
+      "repo": "pollen-robotics/microduck-policies",
+      "file": "alpha_walking.onnx",
+      "revision": "665ae4eb20bfe13bca1ef4ea6d4bb6b4a096e448",
+      "sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c",
+      "verified": "actor weights bit-exact"
+    }
+  ]
+}
