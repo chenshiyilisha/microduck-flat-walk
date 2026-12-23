@@ -505,3 +505,9 @@
 - **为什么错**：把 `Σ s u^T` 与 `Σ u s^T`、标量在前/在后、Hamilton/JPL 混在一起，非对角元 z 分量放错位置；并曾把传感器系向量重复乘旧 MOUNT。靠残差变小的「看起来合理」结果险些误判为有效。
 - **正确一手**：先查 `algorithm.tamnd.com/kabsch-algorithm`（含 stdlib Jacobi 实现）、`control.education/facts/closed-form-rigid-alignment`、`MOLAorg/mp2p_icp@develop optimal_tf_horn.cpp` 与 NASA NTRS 20180000027，再按 `H=Σ s u^T=UΣV^T, R=V diag(1,1,sign(det(VU^T))) U^T` 实现；`cal.matq(R)` 转标量在前四元数，不再乘旧 MOUNT。
 - **防错动作**：①任何旋转/坐标变换公式先查一手实现，再落代码；②必带「合成已知真值恢复 <0.01°」正对照 + 「official MOUNT >45°」「单姿态 rank-deficient」负对照；③自检失败先怀疑公式与坐标系，不得只调阈值放行。
+
+### 错误 103（2026-12-23 缺件查资料）：把「官方 XL330 专家权重不可达」误当根因，下载 XL330 61D/14D 权重作本板候选
+- **触发**：审计 #3 `BLOCKED_EXPERT_DEPENDENCY` 时，查到 `hf-mirror.com` 可下载官方 `pollen-robotics/microduck-training` 两个 teacher bundle 并按 `checkpoint_sha256` 校验通过，一度把 61D/14D XL330 权重当作可闭合资产。
+- **为什么错**：只查了「文件是否存在 + sha 是否对」，漏了 plant 身份契约。本板 control.69 是 `Family::Mouth` 65D/15D（`duck-ipc-proto/src/lib.rs:747-757`）、HD-1910-C001 kp_fw=8；官方 69u48n8l/441tzs6d 是 XL330/BAM kp_fw=200 的 61D/14D 权重（用户 12-23 明确「XL330不能用，需要改成hd1910」）。
+- **正确一手**：`distill.py:69-95` 的 `hf_checkpoint` 契约 + `hf-mirror` `bundle.json` `checkpoint_sha256` + `actor_state_dict` 实测形状 `(1,61)/(512,61)/(14,)` + `md_rough_train_prep.py --check-run` 判 `FOR_THIS_BOARD` 需 `kp_fw=8.0` + `official_m6_stslaw.json`。
+- **防错动作**：①任何 teacher/策略权重入链前必须过 `md_hd1910_teacher_gate.py`（65D/15D + kp8 + 禁 `pollen-robotics` spec），sha 正确不等于 plant 适配；②`distill.py` 默认 XL330 教师已清为 None 且 `_resolve_checkpoint` 硬拒 `pollen-robotics`，从此代码层防复发；③官方 XL330 权重已删除，仅留 `bundle.json` 作排除证据。
