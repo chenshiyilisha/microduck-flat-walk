@@ -1,0 +1,52 @@
+# control.69 板在线部署与实测（2026-12-23 18:40–19:02）
+
+> 口径：源码事实 / 实机事实 / 判据边界分列；板 `192.168.50.216` 本轮在线，训练后台续跑中。翻案即登记。
+
+## 1. 触发与训练状态
+
+- 用户指令：「把训练任务挂到后台，板子上线了，该部署的部署，该测试的测试，全自动控制，不要让我插手」。
+- **训练已挂后台并确认推进**：从 `model_2500.pt` 同配方续跑（增量 15100，总目标 17600），日志 `.workbuddy/evidence/sitstand_65d_hd1910_retrain/resume_from_2500_20261223_1840.log`，新 run `microduck-software/logs/rsl_rl/sitstand_65d_hd1910_retrain/2026-12-23_18-41-22_microduck_sitstand/`。19:00 实测 `Learning iteration 2996/17600`、GPU 55% / 4107 MiB、`model_2750.pt` + `model_3000.pt` + ONNX 已落盘（`save_interval: 250`）。
+- 补正：续训会新建 run 目录，不能只在旧 run `2026-12-23_14-47-01_microduck_sitstand` 下找新 checkpoint（曾误判「无新 ckpt」）。
+
+## 2. 板在线预检失效根因与修复（错误 94，登记防再犯）
+
+板实测 `ping` 3 ms 通、SSH 通，但原预检误报 `BOARD_NOT_READY`，逐一手定位出 5 处 Windows/协议适配 bug，**全部是门禁失效而非放宽门禁**：
+
+| # | 症状 | 一手根因 | 修复 |
+|---|---|---|---|
+| 1 | `md_board_online_runbook.py` 判 `BOARD_OFFLINE` `"ping failed / loss"` | Windows 中文 `ping` 输出为 GBK/MBCS，脚本 `decode("utf-8","replace")` 把「丢失 = 0」变乱码 | 严格 UTF-8 失败后回退 `mbcs/gbk/cp936`，并加 `returncode` 判据 |
+| 2 | 同脚本 `ssh failed: [WinError 193]` | `subprocess.run([MDSSH, cmd])` 在 Windows 直接 exec `.sh` | 改 `["bash", MDSSH, cmd]` |
+| 3 | `md_control69_flash.py` 判 `EXECSTART_UNPARSEABLE` | systemd 返回结构化 `{ path=/opt/robot/fanhao/robotd ; argv[]=... }`，`parse_exec_start` 只取首 token `path=/opt/...` | 正则 `(?:^|[;{\s])path=(\S+)` 提取，自检补 `execstart_systemd_path` |
+| 4 | `pid` 空导致 `UNKNOWN_NO_EXE_SHA` | `pgrep -f '^/opt/robot/fanhao/robotd$'` 不匹配带 argv 的真实进程 | 改 `systemctl show robotd -p MainPID --value`（`collect_preflight` 与 `build_restart_script` 两处） |
+| 5 | `do_apply` `AttributeError: 'ChannelFile' object has no attribute 'strip'` | `c.exec_command` 返回的 ChannelFile 未 `.read()` 就传 `parse_sha256_line` | 补 `.read().decode("utf-8","replace")` |
+
+另修一处**安全门禁假阴性**：`autonomous` 原用 `robotctl state`（fanhao v60 无此子命令，恒 false），改为 `robotctl autonomous | grep -q 'is off'`，采集失败按 `ON` 拒绝（fail-closed）。
+
+`md_board_online_flash_all.py` 内调用 `md_control69_flash.py` 统一改用 `MJLAB_PY`（`.venv-mjlab/Scripts/python.exe` 才有 paramiko）。自检 18/18 → **19/19 ALL_PASS**；`--preflight` = `BOARD_READY` / `guard_ok=True` / `autonomous=False`。
+
+## 3. 部署结果（实机事实，全部备份 + 回读 sha）
+
+| 组件 | 刷前 sha | 刷后 sha | 运行进程回读 |
+|---|---|---|---|
+| `robotd` `/opt/robot/fanhao/robotd` | `1ab0d676…`（fanhao 原版 build `4734cbb`） | `f0a67a03c0132b39209bad8e23b92a41bce0518203339e3ea663ecd9d108c83f`（8991152 B） | `/proc/28699/exe` = `f0a67a03…` ✅ `FLASH_APPLIED_OK` |
+| `robotctl` `/opt/robot/daemon/current/bin/robotctl` | `640c0216…`（v60，4501744 B） | `303c343797e3401f38f7fcbbdcfa2c6ce8f8cd62246e8e3d7e460172e5b37661`（6459648 B） | `/usr/local/bin/robotctl` 软链跟随，`version` 显示 0.23.2、不再报 robotd API 告警 |
+| `autod` `/opt/robot/autod/autod` | `c4ffb2b2…`（API 78） | `f745702632326e5a909959a08834b5863a35f305b5d8997502c48a3e70ffa70f`（3870144 B，API 73） | `/proc/34878/exe` = `f7457026…` ✅ `active` |
+| `autod.service` ExecStart | 含 `--autonomous-source board --head-pitch-sign direct` | `/opt/robot/autod/autod --socket /run/robotd.sock --config /etc/robot/feetech-ft5/robotd.toml` | 两禁止参数已移除；`robotctl autonomous` 只读返回 `the duck on its own is off` |
+
+- 备份：本地 `.workbuddy/evidence/control69-flash-backups/`（`robotd.before-control69-20261223-185042`、`robotctl/autod/autod.service.before-control69-20261223-185547`）与板端同名 `.bak-control69-*`；部署脚本 `_ssh_helper/md_control69_clients.py`（8/8 自检、只读 preflight、autonomous fail-closed、sha 不匹配自动回滚）。
+- 物理门实测在读状态后确认：侧躺 `tilt_deg=86.05°`、`policy_enabled=False`、`homed=False`、`active_model=None`、`autonomous=false`，故 `robotd`/`autod` 重启无物理起身风险；全程未执行 `robotctl autonomous on`、未发任何代理物理 intent。
+
+## 4. 板上只读实测（plan-only，零物理动作）
+
+1. **S1 head_imu.stream 60 帧实测**：上传 `_ssh_helper/verify_head_imu_stream.py`，实收 60 帧、span 0.9925 s、**59.44 Hz**（seq/t_ns 均推进，`verdict=PASS`）；证据 `.workbuddy/evidence/head_imu_frames_20261223.json`。
+2. **S3 头 IMU 一致性判据**：`md_head_imu_consistency.py --check` 返回 `FAIL`（59 对中 5 对通过，53 对 `rate_ratio > 0.4`，1 对 `invalid_dt`）。但实测 `|accel|` 9.7136–9.7217 m/s²、Rodrigues 角差最大 **0.0281°**（远小于 6° 乱跳阈值）⇒ **没有 IMU 乱跳**；失败是静止低角速度下 `rate_ratio = ‖observed−expected‖/max(‖expected‖,‖observed‖,1e-3)` 被噪声底噪主导（判据适用边界），另有 1 对时间戳非严格单调。**不放宽判据、不判 PASS**，标 `UNVERIFIED_FOR_STATIC`，待扶正后带姿态动态复测。
+3. **ToF 实况**：`probe_tofd_live.sh` 实测 `VL53L5CX` 8×8 @15 Hz（3 s 46 帧）、status `{5}`、距离 25–44 mm（板侧躺贴地近距），`tofd` 0.15.1 正常出帧。
+4. **感知环 + 逐帧完整性闸门**：板端实跑 `md_perception_ring_v3.py --camera 0 --tof 3 --imu 0 --json`（`RING_RC=0`），3 帧均 `freshness=fresh`、全字段齐全通过 `md_frame_completeness.validate_frame`；`valid_count=0`、`center_min_m=null` 是全无效回波的显式 nullable；`decision=AVOID`（中心四列排底两行 <0.20 m 官方刹车护栏生效）。证据 `.workbuddy/evidence/board_ring_state_20261223.json`。
+5. **感知决策桥 plan-only A/B**：以真实 `robot.busStatus` / `robot.policies` / `robot.mode` + 真实 ToF 环状态驱动，`gate_ok=False`，原因 `['autonomous=false','homed=false','fallen_unknown_or_true','pad_driving','head_imu_MOUNT_uncalibrated']`；`active_gaze=True` 与 `--no-active-gaze` 两路均输出零命令 `robot.move{vx:0,vy:0,vyaw:0}` + `robot.mouth{open:0}`，fail-closed 生效。
+
+## 5. 边界（UNVERIFIED ≠ PASS）
+
+- **MOUNT 两姿态标定 / S2、坐后倒 v3 探针 / S5–S8 物理门后动作**：板侧躺 86.05°、无人扶正、未上力，无法自动闭合；不伪造水平/90°数据。
+- `robotctl version` 尚有一条 `configd speaks API v37 and this robotctl speaks v73` 告警——`configd` 不在 control.69 三件套内，未刷，属已知非阻塞差异。
+- 板上 65D `sitstand` 槽仍是 XL330 中途导出 `65d-8303fc`（`deployment_verified:false`），须等 HD-1910 重训定版后按 `md_policy_swap_guard.py` 换装。
+- `ship_verdict = NOT_SHIPPABLE` 不变；训练后台运行，非用户指令不中断。
