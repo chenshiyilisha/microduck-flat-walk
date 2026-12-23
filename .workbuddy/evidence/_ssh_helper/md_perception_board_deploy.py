@@ -36,6 +36,7 @@ FILES = {
     "md_tof_nav_onnx.py": "35eae20ffc4d596d0b1e8beadfe4087eb5043031030e39d0d87f341a724371d9",
     "md_head_exit_guard.py": "54ddeb4328e49b98ff9111678a3cbea6e094067d5c06d640fa7d57cf4eb40db4",
     "md_tof_floor_model.py": "3a6b03583c4d6bd6f798ab24d09f1c77706dd8b7a4b4513e1d0076892a91d85c",
+    "md_auto_bringup.py": "888194ffd642ba2b6474b2ed7e80a1a6800c6c24f6cf8202e8bd7dfcf5d1b975",
 }
 RING_FIELDS = ("ranges_mm", "valid", "valid_count", "center_min_m", "age_s")
 
@@ -124,7 +125,8 @@ def apply() -> dict:
         rc, o, e = c.ssh(f"cd {stage} && python3 -m py_compile {' '.join(FILES)} "
                          f"&& python3 md_frame_completeness.py --selftest >/dev/null "
                          f"&& python3 md_perception_ring_v3.py --selftest >/dev/null "
-                         f"&& python3 md_perception_decision_bridge.py --selftest >/dev/null")
+                         f"&& python3 md_perception_decision_bridge.py --selftest >/dev/null "
+                         f"&& python3 md_auto_bringup.py --selftest >/dev/null")
         if rc != 0:
             c.ssh(f"rm -rf {stage}")
             raise RuntimeError(f"BOARD_COMPILE_OR_UNIT_FAIL rc={rc} err={(o + e)[-600:]}")
