@@ -81,6 +81,12 @@ def default_bc_cfg() -> dict:
         "coef": 1.0,               # MSE weight (actions in rad)
         "learning_rate": 3e-4,     # dedicated Adam (PPO's adaptive-KL LR must not throttle the BC)
         "gate_tilt_deg": 35.0,     # stand expert teaches frames with tilt > this
+        # BOARD ADAPTATION (2026-12-23): PR#54 dynamic-fall BC gate. A fallen frame is
+        # cloned only while |base_ang_vel| < 3 rad/s (obs [0:3]); fast tumbles (3.5-5.5 rad/s)
+        # belong to PPO + recovery rewards, otherwise the stand expert (trained from calm
+        # HOME-pose spawns) undoes PPO's roll-over motion every iteration. Flat 4000it:
+        # face-up recovery 78-79% -> 92-94%, time-to-up 2.5 -> 1.5-1.7s. Set None to disable.
+        "dynamic_fall_ang_vel_max": 3.0,
         "epochs": 5,               # × mini_batches = up to 20 BC steps/iter
         "mini_batches": 4,
         "min_mini_batch": 512,     # never take a full 20-step pass on a handful of frames
@@ -358,6 +364,15 @@ class PpoWithExpertBc(PPO):
                  "expert_bc_turn_free_frac": turn_free.float().mean().item()}
         tilted = fallen_mask_from_obs(flat, gsl, cfg.get("expert_mask_tilt_deg", 75.0)) & fallen  # expert_mask_cols rows
         fallen = fallen | body_teach
+        # PR#54 dynamic-fall BC gate: fast-rotating fallen frames are left to PPO so the
+        # stand expert cannot overwrite the roll-over trajectory being discovered.
+        dyn_max = cfg.get("dynamic_fall_ang_vel_max")
+        if dyn_max is not None:
+            a0, a1 = layout.OBS["ang_vel"]
+            omega = flat[:, a0:a1].norm(dim=-1)
+            dynamic = omega > dyn_max
+            stats["expert_bc_dynamic_ppo_frac"] = (fallen & dynamic).float().mean().item()
+            fallen = fallen & ~dynamic
         if fallen.sum().item() < cfg["min_samples"]:
             fallen = torch.zeros_like(fallen)  # too few fallen frames: anchor-only pass (or nothing)
         use = fallen | upright
