@@ -625,3 +625,9 @@
 - **为什么错**：`gz<-0.5` 恒真，后倒判据 `tilt>60 且 gz<-0.5 持续>=1s` 实际只剩 `tilt>60`，任何历史坐后倒探针的 gz 读数都不是实测重力。
 - **正确一手**：板端 `robot.busStatus` 实测键表；`verify_head_imu_stream.py:70-80` 一手通知 `method=="head_imu.frame"`、数据在 `params.accel`（MOUNT 已四批合并校准）。
 - **防错动作**：固化 `probe_sit_backfall_id30.py`（11/11），改从 `head_imu.frame.params.accel` 归一化取 gz（板端实测直立 `gz=0.9915`），逐帧补 ID30 `goal_raw/position_raw/load_raw/gap_raw`，并加定版 sitstand sha 门（当前 `BLOCKED: NO_APPROVED_SITSTAND_SHA`）。另记一手：`main.rs:3902,5126` `if feetech { home() } else { ramp_target() }` ⇒ `posture at torque on` 在本板是死分支，不可指望它采坐姿 posture 日志。
+
+### 错误 123（2026-12-25 G4 S3 导出漏教师环境变量，被 fail-closed 守卫正确拦下）：base_env 清变量波及 export
+- **触发**：`md_official_stack_chain.py` S2→S3→S4 全链 00:03 `CHAIN_DONE`，S2/S4 G4 均 PASS，唯 S3 G4 rc=1：`ValueError: BOARD_ADAPT_MISSING_STAND_TEACHER`（`tasks/distill.py:324`）。
+- **为什么错**：链路 `base_env()` 为防串味主动 `pop` 掉 `MICRODUCK_STAND_TEACHER_PATH`/`MICRODUCK_WALK_ANCHOR_PATH`/`MICRODUCK_WARM_START`；但 `export.py` 重建 runner 时 `tasks/__init__.py:104` 会实例化 `PpoWithExpertBc`，S3 的板级 fail-closed 守卫同样要求教师/anchor 环境变量。训练用了 `s3_env()`，导出却用了 `base_env()`。
+- **正确一手**：`md_official_adapted_pipeline.py:89-92` `env_prefix()` 继承 `os.environ`；`tasks/distill.py:324` fail-closed 报错；`md_official_stack_chain.py:155-168` `base_env`/`s3_env`。
+- **防错动作**：`g4_export()` 增 `env` 参数，S3 G4 传 `s3_env(s2_teacher, s1b_anchor)`；自检 26→28/28（新增 `s3_g4_uses_teacher_env`/`g4_export_env_param`）。补跑后 S3 G4 PASS（`FOR_THIS_BOARD_HD1910_65D reasons=[]`、`PASS_65D_15`、`onnx_check PASS`），链状态 `g4_S3_ok=true`。训推一致原则：凡重建 runner 的 CLI（train/export/eval）都走同一 env 构造器。
