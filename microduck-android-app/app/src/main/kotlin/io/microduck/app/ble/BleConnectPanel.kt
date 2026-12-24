@@ -41,7 +41,7 @@ import java.util.Locale
  *
  * ⚠️ **边界（项目铁律 UNVERIFIED != PASS）**：本面板的**权限流程 / 拒绝降级 / 候选判别 /
  * 失败提示**能在无整机环境下用 Android 真机验证；但 `AndroidBleGattLink` 的真 GATT I/O
- * （bonding / CCCD / onCharacteristicWrite 串行 / MTU）**未上板验收**，点连接若失败必须如实
+ * （bonding / CCCD / onCharacteristicWrite 串行 / MTU）**本轮板不在线，活体仍 UNVERIFIED**，点连接若失败必须如实
  * 显示失败，绝不能显示「已连接」。core 侧 `BleTransport` 协议编排已用 FakeGattLink 在 JVM 真测。
  *
  * ── 一手依据 ──

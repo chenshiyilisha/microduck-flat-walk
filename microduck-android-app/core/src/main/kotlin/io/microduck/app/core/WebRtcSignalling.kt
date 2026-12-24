@@ -23,7 +23,8 @@ import com.google.gson.JsonParser
  * ── 安全边界（本实现刻意收紧）──
  * 官方协议允许 consumer 通过 `control` datachannel 发与 BLE 相同的 JSON-RPC（会驱动机器人）。
  * 本客户端**只接视频**：[DATA_CHANNEL_RPC_ALLOWED] 恒 false，任何写或读 RPC 都不从数据通道发。
- * 驾驶仍走已鉴权的 BLE/JSON-RPC 通道（PIN + Noise），视频只是观察面。
+ * 驾驶走 TCP relay 上的 JSON-RPC 或 UDP netpad `:4210`，不走 BLE `robot.move`
+ * （control.69 BLE 拒绝），视频只是观察面。
  * 信令零鉴权 + ws:// 明文 ⇒ 仅 debug 构建、仅受控 LAN 可用；release 明文全禁。
  *
  * ── 互操作状态 ──
@@ -33,7 +34,7 @@ import com.google.gson.JsonParser
 object WebRtcSignalling {
     const val SIGNALLING_PORT = 8443
     const val ROLE_CONSUMER = "consumer"
-    /** 本 App 永不在 WebRTC 数据通道上发任何 RPC（含只读），驾驶只能走 BLE。 */
+    /** 本 App 永不在 WebRTC 数据通道上发任何 RPC（含只读）。驾驶走 TCP relay 或 UDP netpad。 */
     const val DATA_CHANNEL_RPC_ALLOWED = false
     const val SECURITY_NOTICE =
         "WebRTC 信令零鉴权且为明文 ws://：同网段任何人可查看画面或驾驶。仅受控 LAN 使用。"

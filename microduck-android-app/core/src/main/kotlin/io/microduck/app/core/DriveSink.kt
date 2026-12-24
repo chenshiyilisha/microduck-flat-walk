@@ -40,9 +40,11 @@ interface DriveSink {
  *    `apply_intent(&intents, &call)`，其中 `RobotMove(p) => intents.set_twist([p.vx,p.vy,p.vyaw])`。
  *  - `apply_intent` 注释（:3522）明确 request 路径（带 id）也接受，即跨版本兼容。
  *
- * ⚠️ **BLE 后端不能用**：fanhao BLE 低频白名单把 `robot.move` 挡在外面
- *    （Wire.kt `RpcCode.PERMISSION_DENIED=14` 注释）。驾驶在真机上走 netpad 或 WebRTC，
- *    本 sink 用于 TCP 仿真 / 真固件活体验证 / WebRTC datachannel。
+ * ⚠️ **BLE 后端不能用**：control.69 `btd/src/route.rs` 对 `RobotMove` 回 false
+ *    （Wire.kt `RpcCode.PERMISSION_DENIED=14`）。本板驾驶走 UDP netpad `:4210`
+ *    （默认关）或 PC 侧 unix→TCP relay 上的 JSON-RPC；**不是** BLE `robot.move`，
+ *    也不是 WebRTC datachannel（本 App `DATA_CHANNEL_RPC_ALLOWED=false`）。
+ *    App TCP `:7788` 是 PC relay，不是板 LAN 身份。
  */
 class JsonRpcDriveSink(private val session: RobotSession) : DriveSink {
     override val name: String = "JSON-RPC robot.move"

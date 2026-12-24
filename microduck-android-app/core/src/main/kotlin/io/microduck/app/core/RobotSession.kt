@@ -187,6 +187,10 @@ class RobotSession(
         lastTarget = target
         lastConnectError = null
         helloDegradedReason = null
+        helloApiVersion = null
+        helloDaemonVersion = null
+        helloRevision = null
+        helloRevisionKeyPresent = false
         detachTransportCallbacks()
         val linked = transport.connect(target)
         if (linked.isFailure) {
@@ -219,9 +223,29 @@ class RobotSession(
     var helloDegradedReason: String? = null
         private set
 
+    /**
+     * hello 回执里的对端版本。control.69 `HelloResult{api_version, daemon_version?, revision?}`。
+     * 缺席保持 null；hello 降级时不伪造。revision 键在且为 JSON null = 非 CI 构建，
+     * 不是「没读到」。
+     */
+    @Volatile
+    var helloApiVersion: Int? = null
+        private set
+    @Volatile
+    var helloDaemonVersion: String? = null
+        private set
+    @Volatile
+    var helloRevision: String? = null
+        private set
+    @Volatile
+    var helloRevisionKeyPresent: Boolean = false
+        private set
+
     /** 握手 hello →（仅 BLE 时）system.authenticate → READY。成功即 afterReconnect（首次为空操作）。 */
     private fun handshake(): Boolean {
         transition(State.HELLO)
+        // 只发 api_version：control.69 虽接受可选 client，旧板 deny_unknown_fields
+        // 可能把多键判 INVALID_PARAMS。活体确认 API≥60 之前不带 client。
         val helloResp = transport.request(
             newRequest(Method.HELLO, mapOf("api_version" to Wire.API_VERSION))
         ).getOrElse {
@@ -246,6 +270,10 @@ class RobotSession(
         readResult(helloResp)?.let {
             serial = str(it, "serial") ?: serial   // 真 robotd 的 HelloResult 无 serial（只有
                                                   // api_version/daemon_version/revision）；保留旧值。
+            helloApiVersion = int(it, "api_version")
+            helloDaemonVersion = str(it, "daemon_version")
+            helloRevisionKeyPresent = it.has("revision")
+            helloRevision = str(it, "revision")
         }
 
         if (requireAuth) {
@@ -344,7 +372,13 @@ class RobotSession(
         val line = newRequest(method, params)
         synchronized(stateLock) { subscriptions[key] = line }
         val h = addFrameListener { o, m -> if (streamMethod == null || m == streamMethod) onFrame(o) }
-        if (state == State.READY) transport.request(line)
+        if (state == State.READY) {
+            // 必须看回执：control.69 BLE 拒 robot.subscribe / tof.stream（route.rs），
+            // 旧实现丢掉 Result，UI 只会显示「无状态帧」，看不出该换 TCP/UDP。
+            transport.request(line).onSuccess { resp ->
+                errorOf(resp)?.let { handleError(method, it) }
+            }
+        }
         return Disposable {
             h.dispose()
             synchronized(stateLock) { subscriptions.remove(key) }
@@ -438,7 +472,16 @@ class RobotSession(
             pendingReplay.clear()
             subs to replay
         }
-        subLines.forEach { line -> transport.request(line) }
+        subLines.forEach { line ->
+            transport.request(line).onSuccess { resp ->
+                errorOf(resp)?.let { err ->
+                    val method = try {
+                        JsonParser.parseString(line).asJsonObject.get("method").asString
+                    } catch (_: Exception) { "" }
+                    if (method.isNotEmpty()) handleError(method, err)
+                }
+            }
+        }
         toReplay.forEach { transport.request(it.line) }
     }
 
@@ -522,7 +565,7 @@ class RobotSession(
     /** 只读方法白名单：断连重连后可安全重放。写类一律不自动重放。 */
     private fun isReadOnly(method: String): Boolean = method in setOf(
         Method.HELLO, Method.SYSTEM_INFO, Method.ROBOT_HEALTH, Method.ROBOT_STATE,
-        Method.ROBOT_POLICIES, Method.ROBOT_MODEL, Method.NET_STATUS, Method.NET_SCAN,
+        Method.ROBOT_POLICIES, Method.ROBOT_MODE, Method.ROBOT_MODEL, Method.NET_STATUS, Method.NET_SCAN,
         Method.UPDATE_STATUS, Method.UPDATE_CHECK, Method.SYSTEM_LOGS,
         // A4：控制者归属只读查询，断链恢复后应可安全重放（replayable）。
         Method.ROBOT_REMOTE_SESSION_ACTIVE, Method.ROBOT_MODEL_API,
@@ -530,6 +573,8 @@ class RobotSession(
         Method.SYSTEM_SERVICES, Method.UPDATE_LIST_INSTALLED, Method.UPDATE_LOG,
         // robot.skills 是只读技能表（无参、BLE 放行），可安全重放；写类 setSkill/removeSkill 不进。
         Method.ROBOT_SKILLS,
+        // 本板只读：手柄状态 / 扬声器音量。写类 pad.pair / robot.setVolume 不进。
+        Method.PAD_STATUS, Method.PAD_BINDINGS, Method.ROBOT_VOLUME,
         // 固件 OTA 只读：单跑 transcript（写操作 apply/rollback/select 刻意不在白名单，绝不重放）。
         Method.UPDATE_SHOW,
     )

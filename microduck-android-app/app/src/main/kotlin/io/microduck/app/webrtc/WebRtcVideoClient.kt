@@ -34,7 +34,8 @@ import java.util.concurrent.TimeUnit
  * **Not fine in a home**"。主线 (`pollen-main/docs/design/remote-webrtc.md:3-8`) 已把信令改
  * loopback-only，LAN 直连反而连不上。因此：
  *  · 本类只做 consumer —— 只收视频，[onDataChannel] 明确忽略控制通道，不注册任何消息处理；
- *  · 驾驶继续走已鉴权的 BLE JSON-RPC，不从数据通道发命令（[WebRtcSignalling.DATA_CHANNEL_RPC_ALLOWED]=false）；
+ *  · 驾驶走 UDP netpad :4210 或 PC relay JSON-RPC，不从数据通道发命令（[WebRtcSignalling.DATA_CHANNEL_RPC_ALLOWED]=false）；
+ *    control.69 BLE 拒绝 robot.move / robot.subscribe，不能把驾驶写成 BLE；
  *  · 只在 debug 构建 + 受控 LAN 可用（release 的 network_security_config 全禁明文）；
  *  · 连不上时如实报失败，不伪装成"已连接"，不回放占位画面。
  *

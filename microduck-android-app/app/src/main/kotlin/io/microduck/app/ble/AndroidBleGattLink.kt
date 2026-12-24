@@ -23,9 +23,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * [GattLink] 的 Android 实现 —— 唯一触碰 `android.bluetooth.*` 的地方。
  *
- * ⚠️ **状态：可编译骨架，未在真机验证**（本机无 Android 真机 / 无整机）。
- * core 侧 [io.microduck.app.core.BleTransport] 协议编排已用 FakeGattLink 在 JVM 真测 103/0；
- * 本类的 GATT I/O（bonding / CCCD / onCharacteristicWrite 时序 / MTU）须整机落地后上板验收。
+ * ⚠️ **本轮板不在线**：历史 2026-11-18 / 12-03 有过 BLE 配网真机记录，但不能当成此刻 GATT PASS。
+ * core 侧 [io.microduck.app.core.BleTransport] 协议编排已用 FakeGattLink 在 JVM 真测；
+ * 本轮活体 GATT / hello / subscribe 一律 UNVERIFIED。
  *
  * ── 一手依据（全部查证，见 README 踩坑条）──
  *  1. 单操作串行：Android GATT 一次只允许一个 outstanding 操作，须等对应回调再发下一个，

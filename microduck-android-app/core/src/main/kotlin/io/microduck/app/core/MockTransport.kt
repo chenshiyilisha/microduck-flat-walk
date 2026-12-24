@@ -39,6 +39,12 @@ class MockTransport(
     private val disconnectCbs = mutableListOf<() -> Unit>()
     private val faults = java.util.ArrayDeque<Fault>()
     /**
+     * 粘性拒绝：指定方法每次都回 PERMISSION_DENIED=14。
+     * 用来模拟 control.69 BLE 白名单拒 `robot.subscribe` / `robot.move`；
+     * 一次性 Fault 会被 hello 吃掉，测不到建链后的自动订阅。
+     */
+    @Volatile var stickyDenied: Set<String> = emptySet()
+    /**
      * 活跃「逻辑订阅 lane」，断连清空、重连重订阅。用 Set：
      * 一手依据 robotd:4759「Subscribing again replaces the rate rather than opening a second stream」
      * ⇒ 重复订阅是替换速率、不叠加第二条流，lane 数不随重连增长。
@@ -103,6 +109,13 @@ class MockTransport(
 
             requestLog.add(req.method)
             rawLog.add(line)
+
+            if (req.method in stickyDenied) {
+                return@synchronized RequestOutcome(
+                    Result.success(err(RpcCode.PERMISSION_DENIED, "BLE whitelist")),
+                    false,
+                )
+            }
 
             val fault = faults.pollFirst()
             if (fault != null) {
@@ -176,7 +189,35 @@ class MockTransport(
             Method.ROBOT_INIT -> ok(mapOf("accepted" to true))
             Method.SYSTEM_INFO -> ok(mapOf("name" to "duck-mock", "serial" to "MOCK0001"))
             // 一手 result 形状：policies 是 PoliciesResult{...,skills:[]}；services 是顶层数组。
-            Method.ROBOT_POLICIES -> ok(mapOf("skills" to listOf("walk", "p8head_2999")))
+            Method.ROBOT_POLICIES -> ok(mapOf(
+                "skills" to listOf("walk", "p8head_2999"),
+                "mode" to "walk",
+                "enabled" to true,
+                "slots" to listOf(
+                    mapOf("slot" to "walk", "path" to "p8head_2999.onnx", "origin" to "local", "overridden" to true),
+                    mapOf("slot" to "stand", "overridden" to false),
+                ),
+                // sitting/homed/change_error 故意缺席：Mock 也不把 Option 填成 false。
+            ))
+            // control.69 ModeResult：autonomous=false 时省略该键。Mock 同样省略，不当成「开」。
+            Method.ROBOT_MODE -> ok(mapOf("mode" to "walk"))
+            // pad.status：空 pads 是「没有已绑定手柄」，不是未读到。Mock 不造假手柄。
+            Method.PAD_STATUS -> ok(mapOf(
+                "pads" to emptyList<Any>(),
+                // control.69 PadStatusResult.driver 是 UnitState 枚举，serde 成 "active" 这类字符串，
+                // 不是 ServiceUnit 对象。Mock 必须同形，否则解析器会把真机形状测漏。
+                "driver" to "active",
+            ))
+            // pad.bindings：空 skill = 关闭。Mock 不造假已绑定技能。
+            Method.PAD_BINDINGS -> ok(mapOf(
+                "bindings" to listOf(
+                    mapOf("button" to "A", "skill" to "", "overridden" to false),
+                    mapOf("button" to "B", "skill" to "sit_toggle", "overridden" to true),
+                ),
+            ))
+            // robot.volume：volume=0 是合法静音；Mock 给非零，避免和「未读到」混淆。
+            // applies=true 对齐本板 AIC3104，不代表真机已对拍。
+            Method.ROBOT_VOLUME -> ok(mapOf("volume" to 40, "applies" to true))
             Method.SYSTEM_SERVICES -> okArray(listOf(
                 mapOf("unit" to "robotd.service", "state" to "active",
                     "identity" to mapOf("version" to "0.15.1", "revision" to "mock")),

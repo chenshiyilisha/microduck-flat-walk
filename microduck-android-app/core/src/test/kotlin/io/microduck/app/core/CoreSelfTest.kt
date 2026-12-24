@@ -39,6 +39,11 @@ object CoreSelfTest {
         val helloLine = t.rawLog().first { it.contains("\"hello\"") }
         check("负对照:hello 带 api_version=40", helloLine.contains("\"api_version\":40")) { helloLine }
         check("负对照:hello 不是 39/0", !helloLine.contains("\"api_version\":39") && !helloLine.contains("\"api_version\":0"))
+        check("负对照:hello 不带 client（活体确认 API≥60 前）", !helloLine.contains("\"client\"")) { helloLine }
+        check("hello 回执 api_version 读回", s.helloApiVersion == Wire.API_VERSION) { "got=${s.helloApiVersion}" }
+        check("hello 回执 revision 读回", s.helloRevision == "mock-rev") { "got=${s.helloRevision}" }
+        check("hello revision 键存在", s.helloRevisionKeyPresent)
+        check("🔑 负对照:Mock 未给 daemon_version 保持未读到", s.helloDaemonVersion == null)
         // 负对照：错 PIN 必须进 FAILED，不能假绿进 READY
         val t2 = MockTransport()
         val s2 = RobotSession(t2, pin = "999999", backoffBaseMs = 10)
@@ -70,6 +75,7 @@ object CoreSelfTest {
         check("降级:auth 仍执行（授权链未跳过）", t.countOf(Method.SYSTEM_AUTHENTICATE) == 1) { "log=${t.log()}" }
         check("降级:lastConnectError 不置失败", s.lastConnectError == null) { "err=${s.lastConnectError}" }
         check("降级:降级原因如实记录", s.helloDegradedReason == updaterDown) { "reason=${s.helloDegradedReason}" }
+        check("🔑 负对照:hello 降级不伪造对端版本", s.helloApiVersion == null && s.helloRevision == null)
         check("降级:发 HelloDegraded 事件", degradeEvents.size == 1 && degradeEvents[0] == updaterDown) { "events=$degradeEvents" }
         // 正向 2（关键目标）：降级后进 READY，net.connect 写操作能真正发出
         val netResult = s.call(Method.NET_CONNECT, mapOf("ssid" to "Home"), replayable = false)
@@ -172,6 +178,21 @@ object CoreSelfTest {
         t.pushFrame("{\"jsonrpc\":\"2.0\",\"method\":\"robot.state\",\"params\":{\"vx\":0.3}}")
         check("恢复后通知仍能收到", subFrames >= 1) { "frames=$subFrames" }
         s.close()
+
+        // 重连后重订阅也必须看回执：control.69 BLE 拒 subscribe 不能静默。
+        val tDeny = MockTransport()
+        val sDeny = RobotSession(tDeny, backoffBaseMs = 10, backoffMaxMs = 20)
+        val evDeny = mutableListOf<RobotSession.Event>()
+        sDeny.onEvent { evDeny.add(it) }
+        sDeny.connect(ConnectTarget.Mock)
+        sDeny.subscribe(Method.ROBOT_SUBSCRIBE, mapOf("hz" to 5), streamMethod = Method.ROBOT_STATE) { }
+        tDeny.stickyDenied = setOf(Method.ROBOT_SUBSCRIBE)
+        tDeny.simulateDisconnect()
+        check("拒订阅场景仍能重连 READY", sDeny.awaitReady(2_000)) { "state=${sDeny.state}" }
+        check("🔑 重连重订阅被拒触发 PermissionDenied", waitFor(2000) {
+            evDeny.any { it is RobotSession.Event.PermissionDenied && it.method == Method.ROBOT_SUBSCRIBE }
+        }) { "ev=$evDeny" }
+        sDeny.close()
     }
 
     // ---- 4. 幂等重放：只读重连后重放一次，写类不重放（负对照：写类重放会重复执行 → 必须红）----
@@ -1077,6 +1098,13 @@ object CoreSelfTest {
         ).asJsonObject)
         check("startup_failures>0 提示舵机可能未上电", busBad.summary().contains("舵机可能未上电"))
         check("负对照:startup_failures=0 不误报", !h.summary().contains("舵机可能未上电"))
+        check("🔑 负对照:goal_pwm 缺席保持未读到，不是 0",
+            noBattery.goalPwm == null && noBattery.goalPwmText().contains("未读到") &&
+                !noBattery.goalPwmText().contains("0 / 885"))
+        val pwm = HealthSnapshot.from(JsonParser.parseString(
+            """{"healthy":true,"goal_pwm":400}""",
+        ).asJsonObject)
+        check("goal_pwm 读回且满量程 885", pwm.goalPwm == 400 && pwm.goalPwmText().contains("400 / 885"))
     }
 
     /**
@@ -1394,6 +1422,61 @@ object CoreSelfTest {
             val s = StateSnapshot.from(JsonParser.parseString("""{"joints":[$arr15]}""").asJsonObject)
             s.jointsText().contains("15/15") && s.jointsText().contains("实测角")
         })
+        // 2026-12-24：control.69 只读增量 source / hearing / mouth
+        check("move.source / hearing / 嘴角解析", run {
+            val arr15 = (0 until 15).joinToString(",") { if (it == 9) "0.35" else "0.0" }
+            val s = StateSnapshot.from(JsonParser.parseString(
+                """{"joints":[$arr15],"move":{"requested":[0,0,0],"applied":[0,0,0],"source":"padd"},
+                    "hearing":{"petting":true,"noises":2,"voices":1}}""",
+            ).asJsonObject)
+            s.moveSource == "padd" && s.mouthRad == 0.35 &&
+                s.hearing?.petting == true && s.hearing?.noises == 2 && s.hearing?.voices == 1 &&
+                s.sourceText().contains("padd") && s.hearingText().contains("抚摸中") &&
+                s.mouthText().contains("20")
+        })
+        check("🔑 负对照:缺 source/hearing 不是空驾驶者/未抚摸/零次", run {
+            val s = StateSnapshot.from(JsonParser.parseString(
+                """{"move":{"requested":[0,0,0],"applied":[0,0,0]}}""",
+            ).asJsonObject)
+            s.moveSource == null && s.hearing == null && s.mouthRad == null &&
+                s.sourceText().contains("未读到") && s.hearingText().contains("未监听") &&
+                !s.hearingText().contains("未抚摸") && s.mouthText().contains("未读到")
+        })
+        check("🔑 负对照:hearing 空对象字段保持 null，不填 0/false", run {
+            val s = StateSnapshot.from(JsonParser.parseString("""{"hearing":{}}""").asJsonObject)
+            s.hearing != null && s.hearing?.petting == null &&
+                s.hearing?.noises == null && s.hearing?.voices == null &&
+                s.hearingText().contains("未读到") && !s.hearingText().contains("噪声 0")
+        })
+        check("🔑 负对照:短 joints 不取嘴角", run {
+            val s = StateSnapshot.from(JsonParser.parseString("""{"joints":[0.1,0.2,0.3]}""").asJsonObject)
+            s.joints == null && s.mouthRad == null
+        })
+        check("负对照:电流路数≠15 不当成全机", st.currentText().contains("路数≠15"))
+        check("control.69:autonomous true / picked_up / head_imu FK", run {
+            val s = StateSnapshot.from(JsonParser.parseString(
+                """{"autonomous":true,"safety":{"picked_up":true},
+                    "frames":{"head_imu":{"pos":[0.01,0.02,0.03]}}}""",
+            ).asJsonObject)
+            s.autonomous == true && s.autonomousKeyPresent && s.pickedUp == true &&
+                s.headImuPos == listOf(0.01, 0.02, 0.03) && s.framesPresent &&
+                s.autonomousText() == "开" && s.pickedUpText().contains("被抱起") &&
+                s.headImuText().contains("LSM6") && s.headImuText().contains("非本板")
+        })
+        check("🔑 负对照:autonomous/picked_up/frames 缺席不当成开/未抱起/已标定", run {
+            val s = StateSnapshot.from(JsonParser.parseString("""{"safety":{"fallen":false}}""").asJsonObject)
+            s.autonomous == null && !s.autonomousKeyPresent && s.pickedUp == null &&
+                s.headImuPos == null && !s.framesPresent &&
+                s.autonomousText().contains("不当成开") && s.autonomousText() != "开" &&
+                s.pickedUpText().contains("未读到") && !s.pickedUpText().contains("未抱起") &&
+                s.headImuText().contains("未读到")
+        })
+        check("🔑 负对照:picked_up=false 才显示未抱起", run {
+            val s = StateSnapshot.from(JsonParser.parseString(
+                """{"safety":{"picked_up":false}}""",
+            ).asJsonObject)
+            s.pickedUp == false && s.pickedUpText() == "未抱起"
+        })
     }
 
     // ---- 25. 连接输入解析：静默回落的负对照（旧实现 ?: 7788 会全部假绿）----
@@ -1518,6 +1601,7 @@ object CoreSelfTest {
         val expectedCommands = setOf(
             "help", "status", "scan", "connect", "mock", "rpc", "disconnect", "monitor",
             "gatttrace", "rootcause", "wifidiag", "snapshot",
+            "ui", "page", "tap", "scroll",
             "arm_estop", "disarm_estop", "write",
         )
         check("命令集与登记清单完全一致（新增命令须同步登记）",
@@ -1539,6 +1623,13 @@ object CoreSelfTest {
             p.FORBIDDEN_METHODS.filter { p.isRpcAllowed(it) }.toString()
         }
         check("system.info 被放行", p.isRpcAllowed(Method.SYSTEM_INFO))
+        check("robot.mode 只读放行", p.isRpcAllowed(Method.ROBOT_MODE))
+        check("pad.status 只读放行", p.isRpcAllowed(Method.PAD_STATUS))
+        check("pad.bindings 只读放行", p.isRpcAllowed(Method.PAD_BINDINGS))
+        check("robot.volume 只读放行", p.isRpcAllowed(Method.ROBOT_VOLUME))
+        check("负对照:pad.bind 不进白名单", !p.isRpcAllowed("pad.bind"))
+        check("负对照:pad.pair 不进白名单", !p.isRpcAllowed("pad.pair"))
+        check("负对照:robot.setVolume 不进白名单", !p.isRpcAllowed("robot.setVolume"))
         check("负对照:robot.move 被拒", !p.isRpcAllowed(Method.ROBOT_MOVE))
         check("负对照:net.connect 被拒", !p.isRpcAllowed(Method.NET_CONNECT))
         check("负对照:system.authenticate 被拒", !p.isRpcAllowed(Method.SYSTEM_AUTHENTICATE))
@@ -1551,7 +1642,7 @@ object CoreSelfTest {
         check("TAG 固定", p.TAG == "MicroDuckAiDebug") { p.TAG }
         check("显式组件名格式正确", Regex("""^[\w.]+/\.[\w.]+$""").matches(p.COMPONENT)) { p.COMPONENT }
         check("结果 schema 为正整数", p.RESULT_SCHEMA > 0)
-        val waits = listOf(p.SCAN_WINDOW_MS, p.CONNECT_GATT_TIMEOUT_MS, p.CONNECT_WAIT_MS, p.MOCK_WAIT_MS)
+        val waits = listOf(p.SCAN_WINDOW_MS, p.CONNECT_GATT_TIMEOUT_MS, p.CONNECT_WAIT_MS, p.MOCK_WAIT_MS, p.UI_WAIT_MS)
         check("goAsync 预算内所有等待都 >0 且 <=10s", waits.all { it in 1..10_000L }) { waits.toString() }
 
         // 跨文件：debug Receiver 必须真的调用这两个判定函数（否则白名单会另写一份悄悄漂移）。
@@ -2667,6 +2758,15 @@ object CoreSelfTest {
         check("remoteSessionActive 判为只读(断链可重放)",
             m.invoke(s, Method.ROBOT_REMOTE_SESSION_ACTIVE) as Boolean)
         check("modelApi 判为只读", m.invoke(s, Method.ROBOT_MODEL_API) as Boolean)
+        check("robot.mode 方法名照抄一手 control.69", Method.ROBOT_MODE == "robot.mode")
+        check("robot.mode 判为只读(断链可重放)", m.invoke(s, Method.ROBOT_MODE) as Boolean)
+        check("pad.status 方法名照抄一手 control.69", Method.PAD_STATUS == "pad.status")
+        check("robot.volume 方法名照抄一手 control.69", Method.ROBOT_VOLUME == "robot.volume")
+        check("pad.status 判为只读", m.invoke(s, Method.PAD_STATUS) as Boolean)
+        check("robot.volume 判为只读", m.invoke(s, Method.ROBOT_VOLUME) as Boolean)
+        check("pad.bindings 方法名照抄一手 control.69", Method.PAD_BINDINGS == "pad.bindings")
+        check("pad.bindings 判为只读", m.invoke(s, Method.PAD_BINDINGS) as Boolean)
+        check("负对照:pad.bind 不是只读", !(m.invoke(s, "pad.bind") as Boolean))
         check("负对照:robot.move 不是只读", !(m.invoke(s, Method.ROBOT_MOVE) as Boolean))
         check("负对照:robot.loadPolicy 不是只读", !(m.invoke(s, Method.ROBOT_LOAD_POLICY) as Boolean))
         s.close()
@@ -3034,6 +3134,84 @@ object CoreSelfTest {
         // 🔴 一手 PoliciesResult 字段名是 skills（lib.rs:2395），旧候选键会恒空。
         check("一手:policies.skills 字段",
             DiagnosticsSnapshot.parsePolicies(obj("""{"skills":["walk","bow"]}""")) == listOf("walk", "bow"))
+        check("control.69:policies sitting/homed/enabled 解析", run {
+            val st = DiagnosticsSnapshot.parsePolicyStatus(obj(
+                """{"mode":"walk","enabled":true,"skills":["walk"],"homed":true,"sitting":false}"""))
+            st.mode == "walk" && st.enabled == true && st.homed == true && st.sitting == false
+        })
+        check("🔑 负对照:sitting/homed 缺席保持 null，不填 false", run {
+            val st = DiagnosticsSnapshot.parsePolicyStatus(obj("""{"skills":["walk"]}"""))
+            st.sitting == null && st.homed == null && st.enabled == null &&
+                DiagnosticsSnapshot.sittingText(st.sitting) == "未读到" &&
+                !st.slotsPresent
+        })
+        check("control.69:policies.slots 空 path 是空槽，不是未读到", run {
+            val st = DiagnosticsSnapshot.parsePolicyStatus(obj(
+                """{"slots":[{"slot":"walk","path":"a.onnx","origin":"local","overridden":true},{"slot":"stand","overridden":false}]}"""))
+            st.slotsPresent && st.slots.size == 2 &&
+                DiagnosticsSnapshot.slotText(st.slots[0]).contains("a.onnx") &&
+                DiagnosticsSnapshot.slotText(st.slots[1]).contains("空槽")
+        })
+        check("🔑 负对照:change_error 缺席保持 null", run {
+            DiagnosticsSnapshot.parsePolicyStatus(obj("""{"mode":"walk"}""")).changeError == null
+        })
+        check("control.69:robot.mode 解析 walk + autonomous true", run {
+            val m = DiagnosticsSnapshot.parseMode(obj("""{"mode":"walk","autonomous":true}"""))
+            m?.mode == "walk" && m.autonomous == true && m.autonomousKeyPresent
+        })
+        check("🔑 负对照:autonomous 缺键保持 null，不填 false/开", run {
+            val m = DiagnosticsSnapshot.parseMode(obj("""{"mode":"walk"}"""))
+            m?.mode == "walk" && m.autonomous == null && !m.autonomousKeyPresent &&
+                DiagnosticsSnapshot.autonomousText(m).contains("未上报") &&
+                DiagnosticsSnapshot.autonomousText(m) != "开"
+        })
+        check("负对照:空 mode 对象视为未读到", DiagnosticsSnapshot.parseMode(obj("{}")) == null)
+        check("control.69:pad.status 空数组=没有已绑定手柄，driver 是字符串", run {
+            val p = DiagnosticsSnapshot.parsePad(obj("""{"pads":[],"driver":"active"}"""))
+            p?.padCount == 0 && p.driver == "active" &&
+                DiagnosticsSnapshot.padText(p).contains("没有已绑定手柄")
+        })
+        check("🔑 负对照:pads 缺键保持未读到，不填 0 只", run {
+            val p = DiagnosticsSnapshot.parsePad(obj("""{"driver":"inactive"}"""))
+            p?.padCount == null && DiagnosticsSnapshot.padText(p).contains("未读到") &&
+                !DiagnosticsSnapshot.padText(p).contains("没有已绑定手柄")
+        })
+        check("control.69:手柄电量缺席不是 0", run {
+            val p = DiagnosticsSnapshot.parsePad(obj(
+                """{"pads":[{"mac":"aa","name":"Pad","paired":true,"trusted":true,"connected":true}],"driver":"active"}"""))
+            p?.pads?.size == 1 &&
+                DiagnosticsSnapshot.padDetailText(p!!.pads[0]).contains("电量未读到") &&
+                !DiagnosticsSnapshot.padDetailText(p.pads[0]).contains("0%")
+        })
+        check("control.69:手柄电量是档位不是百分比", run {
+            val p = DiagnosticsSnapshot.parsePad(obj(
+                """{"pads":[{"mac":"aa","name":"Pad","paired":true,"trusted":true,"connected":true,"battery":{"level":"low","charging":false}}],"driver":"active"}"""))
+            val text = DiagnosticsSnapshot.padDetailText(p!!.pads[0])
+            text.contains("电量档 low") && text.contains("未充电") && !text.contains("%")
+        })
+        check("control.69:pad.bindings 空 skill 是关闭", run {
+            val b = DiagnosticsSnapshot.parsePadBindings(obj(
+                """{"bindings":[{"button":"A","skill":"","overridden":false}]}"""))
+            b?.size == 1 && DiagnosticsSnapshot.padBindingText(b!![0]).contains("关闭")
+        })
+        check("🔑 负对照:bindings 缺键保持未读到",
+            DiagnosticsSnapshot.parsePadBindings(obj("{}")) == null)
+        check("control.69:robot.volume 0 是静音，applies 分开展示", run {
+            val v = DiagnosticsSnapshot.parseVolume(obj("""{"volume":0,"applies":false}"""))
+            v?.volume == 0 && v.applies == false &&
+                DiagnosticsSnapshot.volumeText(v).contains("静音 0") &&
+                DiagnosticsSnapshot.volumeText(v).contains("混音器未吃")
+        })
+        check("🔑 负对照:volume 缺键保持未读到，不填 0", run {
+            DiagnosticsSnapshot.parseVolume(obj("""{"applies":true}"""))?.volume == null &&
+                DiagnosticsSnapshot.parseVolume(obj("{}")) == null &&
+                DiagnosticsSnapshot.volumeText(null).contains("未读到")
+        })
+        check("BoardLanAddress 只认当场 IPv4", BoardLanAddress.usable("10.0.0.7") == "10.0.0.7")
+        check("🔑 负对照:0.0.0.0 / 空 / host:7788 不当板地址",
+            BoardLanAddress.usable("0.0.0.0") == null &&
+                BoardLanAddress.usable("") == null &&
+                BoardLanAddress.usable("192.168.1.5:7788") == null)
         // 🔴 一手 SkillsResult{skills:[{name,...}],built_in:[]}（lib.rs:4378）
         val skills = DiagnosticsSnapshot.parseSkills(JsonParser.parseString(
             """{"skills":[{"name":"polite-bow","duration":2.0}],"built_in":["ground_pick","sit_toggle"]}"""))
@@ -3055,6 +3233,24 @@ object CoreSelfTest {
         check("Mock 连接", repo.connect("mock"))
         repo.refreshDiagnostics()
         check("Mock 下诊断保持空快照（不伪造实机读数）", repo.snapshot().diagnostics.isEmpty)
+
+        // BLE 拒 robot.subscribe：必须回显原因，不能只剩「无状态帧」
+        val denied = MockTransport().also { it.stickyDenied = setOf(Method.ROBOT_SUBSCRIBE) }
+        val repoDenied = RobotRepository { _ -> denied }
+        check("拒订阅仍能完成握手", repoDenied.connectWith(denied, ConnectTarget.Mock))
+        check("🔑 robot.subscribe 被拒后原因上屏", waitFor(2000) {
+            repoDenied.snapshot().subscribeBlockedReason?.contains("robot.subscribe") == true
+        }) { "reason=${repoDenied.snapshot().subscribeBlockedReason}" }
+        check("负对照:拒订阅后不伪造状态帧", repoDenied.snapshot().lastState == null &&
+            repoDenied.snapshot().stateFrameCount == 0)
+        repoDenied.disconnect()
+
+        val okRepo = RobotRepository()
+        check("正对照:Mock 默认可订阅", okRepo.connect("mock"))
+        check("负对照:正常 Mock 不报 subscribe 被拒", waitFor(2000) {
+            okRepo.snapshot().connected
+        }.also { Thread.sleep(250) } && okRepo.snapshot().subscribeBlockedReason == null)
+        okRepo.disconnect()
     }
 
     private fun testNetProvisioning() {

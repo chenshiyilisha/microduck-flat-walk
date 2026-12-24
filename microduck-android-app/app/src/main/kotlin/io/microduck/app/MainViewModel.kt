@@ -90,6 +90,10 @@ class MainViewModel(
         val remoteSessionActive: Boolean? = null,
         val modelApiText: String = "—",
         val peerApiVersion: Int? = null,
+        val helloApiVersion: Int? = null,
+        val helloDaemonVersion: String? = null,
+        val helloRevision: String? = null,
+        val helloRevisionKeyPresent: Boolean = false,
         // ── A3/A6/A7 只读诊断（来自 RobotRepository.Snapshot，用户点刷新驱动）──
         val diagnostics: DiagnosticsSnapshot = DiagnosticsSnapshot(),
         // ── A2 Wi-Fi 配网（来自 RobotRepository.Snapshot，用户操作驱动）──
@@ -105,6 +109,8 @@ class MainViewModel(
         val provisionedIpSeq: Long = 0L,
         // ── 固件 OTA（来自 RobotRepository.Snapshot，用户操作驱动）──
         val firmware: FirmwareSnapshot = FirmwareSnapshot(),
+        /** robot.subscribe 被拒原因；null = 未拒绝。 */
+        val subscribeBlockedReason: String? = null,
         // ── 驱动参数（来自 SessionHolder，用户输入驱动）──
         val mode: ControlMode = ControlMode.MANUAL,
         val channelIndex: Int = 0,
@@ -177,6 +183,10 @@ class MainViewModel(
                     remoteSessionActive = snap.remoteSessionActive,
                     modelApiText = snap.modelApiText,
                     peerApiVersion = snap.peerApiVersion,
+                    helloApiVersion = snap.helloApiVersion,
+                    helloDaemonVersion = snap.helloDaemonVersion,
+                    helloRevision = snap.helloRevision,
+                    helloRevisionKeyPresent = snap.helloRevisionKeyPresent,
                     diagnostics = snap.diagnostics,
                     net = snap.net,
                     netBusy = snap.netBusy,
@@ -184,6 +194,7 @@ class MainViewModel(
                     provisionedIp = snap.provisionedIp,
                     provisionedIpSeq = snap.provisionedIpSeq,
                     firmware = snap.firmware,
+                    subscribeBlockedReason = snap.subscribeBlockedReason,
                 )
             }
         }

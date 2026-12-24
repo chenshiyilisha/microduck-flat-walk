@@ -46,6 +46,7 @@ class DriveViewModel(
         val linkLevel: Int = 0,
         val linkState: LinkState = LinkState.UNKNOWN,
         val connectError: String = "",
+        val subscribeBlockedReason: String? = null,
         // ── 状态帧（来自 RobotRepository.Snapshot）──
         val lastState: StateSnapshot? = null,
         val stateFrameCount: Int = 0,
@@ -78,6 +79,7 @@ class DriveViewModel(
                     linkLevel = snap.linkLevel,
                     linkState = snap.linkState,
                     connectError = snap.connectError,
+                    subscribeBlockedReason = snap.subscribeBlockedReason,
                     lastState = snap.lastState,
                     stateFrameCount = snap.stateFrameCount,
                     stateHz = snap.stateHz,
