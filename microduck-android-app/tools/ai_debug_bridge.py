@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PC 侧「AI 控制 App」调试桥 —— 发一条 adb 显式广播，取回一条结构化 Logcat JSON。
+PC 侧「AI 控制 App」调试桥 —— 发一条 adb 显式广播，取回一条结构化 JSON。
 
 设计目标（2026-11-14 真机排障复盘）：App 失败原因原本被 UI 与 logcat 同时吞掉，
 AI 只能靠 uiautomator 猜。这里让 AI 可以直接：
@@ -13,6 +13,14 @@ AI 只能靠 uiautomator 猜。这里让 AI 可以直接：
     python tools/ai_debug_bridge.py --cmd mock
     python tools/ai_debug_bridge.py --cmd disconnect
     python tools/ai_debug_bridge.py --cmd help
+    python tools/ai_debug_bridge.py --cmd ui
+    python tools/ai_debug_bridge.py --cmd page --arg 健康
+    python tools/ai_debug_bridge.py --cmd tap --arg 展开判据清单
+    python tools/ai_debug_bridge.py --cmd scroll --arg down
+
+回执优先 Logcat TAG `MicroDuckAiDebug`；机型过滤 logcat 时改读
+`run-as io.microduck.app cat files/ai_debug_last.json`。空 logcat ≠ 通道失败。
+六层一句话入口：`.workbuddy/evidence/_ssh_helper/md_android_app_ai.py`。
 
 🔴 零应答排障顺序（项目 SOP 规则 12/18：先机械验证最前置前提）：
   ① adb 在不在、设备在不在线（PnP Code 45 假掉线要重插线，adb 层操作无效）
@@ -44,6 +52,8 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
 POLICY_SRC = BASE / "core/src/main/kotlin/io/microduck/app/core/AiDebugPolicy.kt"
 TERMINAL_PHASES = {None, "", "result", "timeout"}
+LAST_RESULT_FILE = "files/ai_debug_last.json"
+UI_CMDS = ("ui", "page", "tap", "scroll")
 
 
 class BridgeError(Exception):
@@ -200,6 +210,45 @@ def logcat_dump(serial: str | None, tag: str, tail: int = 800) -> str:
                timeout=15.0)
 
 
+def read_last_result_file(serial: str | None) -> str:
+    """vivo 等机型会把 MicroDuckAiDebug 从 logcat 滤掉；debug 包另写应用私有回执。"""
+    try:
+        return adb(serial, "exec-out", "run-as", "io.microduck.app", "cat", LAST_RESULT_FILE,
+                   timeout=8.0)
+    except BridgeError:
+        return ""
+
+
+def parse_last_result_file(raw: str, schema: int) -> dict | None:
+    text = (raw or "").strip()
+    if not text.startswith("{"):
+        return None
+    try:
+        obj = json.loads(text.splitlines()[0])
+    except (ValueError, TypeError, IndexError):
+        return None
+    if isinstance(obj, dict) and obj.get("v") == schema:
+        return obj
+    return None
+
+
+def wait_result(serial: str | None, policy: dict, rid: str, timeout: float) -> tuple[dict | None, str]:
+    """等终态回执：logcat 或 ai_debug_last.json 任一命中本 rid 即可。空 logcat 不能当失败。"""
+    deadline = time.time() + timeout
+    last_raw = ""
+    while time.time() < deadline:
+        last_raw = logcat_dump(serial, policy["TAG"])
+        hit = pick_result(parse_logcat_lines(last_raw, policy["RESULT_SCHEMA"]), rid)
+        if hit is None:
+            file_obj = parse_last_result_file(read_last_result_file(serial), policy["RESULT_SCHEMA"])
+            if file_obj is not None:
+                hit = pick_result([file_obj], rid)
+        if hit is not None:
+            return hit, last_raw
+        time.sleep(0.3)
+    return None, last_raw
+
+
 # ---------------------------------------------------------------- 前置检查
 
 def precheck(serial: str | None, policy: dict) -> dict:
@@ -245,14 +294,8 @@ def probe_help(serial: str | None, policy: dict, rid: str, timeout: float = 6.0)
         return None
     if "Broadcast" not in sent:
         return None
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        raw = logcat_dump(serial, policy["TAG"])
-        hit = pick_result(parse_logcat_lines(raw, policy["RESULT_SCHEMA"]), rid)
-        if hit is not None:
-            return hit
-        time.sleep(0.3)
-    return None
+    hit, _raw = wait_result(serial, policy, rid, timeout)
+    return hit
 
 
 # ---------------------------------------------------------------- 自检（带负对照）
@@ -272,6 +315,7 @@ def selftest() -> int:
     ck("单一权威读回显式组件", p["COMPONENT"] == "io.microduck.app/.AiDebugReceiver", p["COMPONENT"])
     ck("单一权威读回命令表", set(p["COMMANDS"]) >=
        {"help", "status", "scan", "connect", "mock", "rpc", "disconnect"}, str(p["COMMANDS"]))
+    ck("单一权威读回 UI 命令", set(p["COMMANDS"]) >= set(UI_CMDS), str(p["COMMANDS"]))
     ck("schema 为正整数", isinstance(p["RESULT_SCHEMA"], int) and p["RESULT_SCHEMA"] > 0)
     ck("写类命令已登记（write/arm_estop/disarm_estop）",
        {"write", "arm_estop", "disarm_estop"}.issubset(set(p["COMMANDS"])), str(p["COMMANDS"]))
@@ -325,6 +369,15 @@ def selftest() -> int:
     ck("无 phase 的普通响应是终态",
        pick_result([{"v": 1, "rid": "r", "cmd": "status", "ok": True}], "r") is not None)
 
+    file_hit = parse_last_result_file('{"v":1,"rid":"file-ok","cmd":"ui","ok":true}', 1)
+    ck("文件回执可解析", (file_hit or {}).get("rid") == "file-ok")
+    ck("负对照:空 logcat 时错 rid 文件不能冒充",
+       pick_result([parse_last_result_file('{"v":1,"rid":"other","cmd":"ui","ok":true}', 1) or {}],
+                   "file-ok") is None)
+    ck("负对照:空文件不是回执", parse_last_result_file("", 1) is None)
+    ck("负对照:错 schema 文件拒收",
+       parse_last_result_file('{"v":99,"rid":"file-ok","cmd":"ui","ok":true}', 1) is None)
+
     # 检查器自身负对照：把源码里 COMPONENT 改坏，提取结果必须跟着变；删掉常量必须返回 None。
     src = read_policy_source()
     mutated = src.replace(f'const val COMPONENT = "{p["COMPONENT"]}"',
@@ -358,7 +411,9 @@ def jdump(obj: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="MicroDuck debug-only AI 控制桥（adb 广播 + Logcat JSON）")
-    ap.add_argument("--cmd", choices=None, help="status/scan/connect/mock/rpc/disconnect/help")
+    ap.add_argument("--cmd", choices=None,
+                    help="status/scan/connect/mock/rpc/disconnect/help/ui/page/tap/scroll/...")
+    ap.add_argument("--list", action="store_true", help="列出策略白名单命令")
     ap.add_argument("--arg", help="connect 用的 BLE MAC 地址")
     ap.add_argument("--method", help="rpc 用的只读方法名")
     ap.add_argument("--params-json", help="rpc / write 用的 JSON 对象参数（可省略）")
@@ -372,8 +427,18 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.selftest:
         return selftest()
+    if args.list:
+        try:
+            policy = load_policy()
+        except BridgeError as e:
+            print(jdump({"ok": False, "reason": e.reason, "next": e.next_step}))
+            return 2
+        print(jdump({"ok": True, "commands": policy["COMMANDS"],
+                     "ui": list(UI_CMDS), "receipt_file": LAST_RESULT_FILE,
+                     "evidence": "COLLECTED_ONLY_NOT_PASS"}))
+        return 0
     if not args.cmd and not args.precheck:
-        ap.error("需要 --cmd / --precheck / --selftest 之一")
+        ap.error("需要 --cmd / --precheck / --selftest / --list 之一")
 
     try:
         policy = load_policy()
@@ -410,20 +475,16 @@ def main(argv: list[str] | None = None) -> int:
                          "adb_stdout": sent.strip()[:300],
                          "next": "跑 --precheck：确认装的是 debug 变体且组件存在"}))
             return 3
-        deadline = time.time() + args.timeout
-        last_raw = ""
-        while time.time() < deadline:
-            last_raw = logcat_dump(args.serial, policy["TAG"])
-            hit = pick_result(parse_logcat_lines(last_raw, policy["RESULT_SCHEMA"]), rid)
-            if hit is not None:
-                print(jdump(hit))
-                return 0
-            time.sleep(0.4)
+        hit, last_raw = wait_result(args.serial, policy, rid, args.timeout)
+        if hit is not None:
+            print(jdump(hit))
+            return 0
         print(jdump({"v": policy["RESULT_SCHEMA"], "rid": rid, "cmd": args.cmd,
                      "ok": False, "reason": "NO_REPLY",
                      "next": "按序查：① --precheck 看 Receiver 是否存在 ② App 是否 stopped（本桥已带 -f 32）"
-                             " ③ logcat 是否被过滤 ④ 换 --cmd status 验证通道本身",
-                     "logcat_tail": last_raw[-400:]}))
+                             " ③ logcat 空时改读 run-as files/ai_debug_last.json ④ 换 --cmd status 验证通道本身",
+                     "logcat_tail": last_raw[-400:],
+                     "file_tail": read_last_result_file(args.serial)[-200:]}))
         return 3
     except BridgeError as e:
         print(jdump({"ok": False, "reason": e.reason, "next": e.next_step}))

@@ -34,7 +34,7 @@ PATHS = {
     "ble_service": APP / "src/main/kotlin/io/microduck/app/ble/DuckBleService.kt",
 }
 
-NEW_CMDS = ("gatttrace", "rootcause", "wifidiag", "snapshot")
+NEW_CMDS = ("gatttrace", "rootcause", "wifidiag", "snapshot", "ui", "page", "tap", "scroll")
 
 
 def load(srcs: dict[str, str] | None = None) -> dict[str, str]:

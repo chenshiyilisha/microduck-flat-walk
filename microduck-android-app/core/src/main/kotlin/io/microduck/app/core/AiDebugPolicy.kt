@@ -60,6 +60,8 @@ object AiDebugPolicy {
     const val CONNECT_GATT_TIMEOUT_MS = 6_000L
     const val CONNECT_WAIT_MS = 8_000L
     const val MOCK_WAIT_MS = 3_000L
+    /** UI 切页/点击必须回主线程；低于 goAsync 约 10 s 预算。 */
+    const val UI_WAIT_MS = 2_000L
     /** Logcat 单条上限（Android 约 4 KiB/条），超出即截断，避免 JSON 被逐段切开。 */
     const val MAX_RESULT_CHARS = 3_200
 
@@ -74,6 +76,8 @@ object AiDebugPolicy {
         //  wifidiag    = 本机 Wi-Fi SSID/定位开关/权限诊断（定位"取手机网络"读不到）
         //  snapshot    = 会话+监控+网络+更新聚合快照，一次拿全少往返
         "gatttrace", "rootcause", "wifidiag", "snapshot",
+        // 2026-12-24：按控件名操控本 App UI，省掉截图/uiautomator。只动界面，不写板。
+        "ui", "page", "tap", "scroll",
         // 2026-12-03：受运行时治理层（AiWriteGovernance）控制的写类命令。
         // 注意：本命令**不是**放行写方法；每条写都要过 catalog + 客观证据 + JIT + 审计。
         // 默认物理条件（板离线/零位未重校/五项 FAIL）下必拒，见治理层 selftest。
@@ -102,6 +106,8 @@ object AiDebugPolicy {
         Method.SYSTEM_INFO,
         Method.ROBOT_HEALTH,
         Method.ROBOT_POLICIES,
+        // 只读模式/自主开关读回。BLE 放行；写类 robot.autonomous / setMode 不进。
+        Method.ROBOT_MODE,
         // 只读技能表（名字 + 内建动作），无参、BLE 放行；写类 setSkill/removeSkill 不进。
         Method.ROBOT_SKILLS,
         Method.ROBOT_MODEL,
@@ -110,6 +116,10 @@ object AiDebugPolicy {
         Method.NET_STATUS,
         Method.UPDATE_STATUS,
         Method.SYSTEM_LOGS,
+        // 本板只读：手柄 / 音量。写类 pad.pair、robot.setVolume 不进。
+        Method.PAD_STATUS,
+        Method.PAD_BINDINGS,
+        Method.ROBOT_VOLUME,
     )
 
     /**

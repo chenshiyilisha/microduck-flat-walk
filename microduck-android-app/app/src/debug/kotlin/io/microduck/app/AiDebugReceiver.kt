@@ -71,6 +71,7 @@ class AiDebugReceiver : BroadcastReceiver() {
 
     private val gson = Gson()
     private val macRe = Regex("^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
+    @Volatile private var appCtx: Context? = null
 
     private data class Command(
         val rid: String,
@@ -103,6 +104,7 @@ class AiDebugReceiver : BroadcastReceiver() {
             action = intent.action,
             evidenceJson = intent.getStringExtra(AiDebugPolicy.EXTRA_EVIDENCE_JSON),
         )
+        appCtx = context.applicationContext
         val pending = goAsync()
         Thread({
             try {
@@ -143,6 +145,10 @@ class AiDebugReceiver : BroadcastReceiver() {
             "rootcause" -> doRootCause(o)
             "wifidiag" -> doWifiDiag(ctx, o)
             "snapshot" -> doSnapshot(ctx, c)
+            "ui" -> doUiDump(o)
+            "page" -> doPage(o, c.arg)
+            "tap" -> doTap(o, c.arg)
+            "scroll" -> doScroll(o, c.arg)
             "arm_estop" -> doEstop(o, true)
             "disarm_estop" -> doEstop(o, false)
             "write" -> doWrite(c)
@@ -163,7 +169,35 @@ class AiDebugReceiver : BroadcastReceiver() {
             "[--es params_json <JSON>]")
         o.addProperty("scan_window_tip", "scan 可传 --es arg <ms>（≤${AiDebugPolicy.SCAN_WINDOW_MAX_MS}）加长抓间歇广播")
         o.addProperty("note", "release 不含本组件；本通道只回观测值，不写 PASS；App 前台时广播最稳")
+        o.addProperty(
+            "ui_usage",
+            "cmd=ui 读当前页；cmd=page --es arg 健康；cmd=tap --es arg <clicks 名>；cmd=scroll --es arg down|up。不用截图。",
+        )
         emit(o)
+    }
+
+    /** UI 观测/操控：结果来自 AiUiBridge，恒 COLLECTED，不写 PASS。 */
+    private fun doUiDump(o: JsonObject) = emitUi(o, AiUiBridge.snapshot())
+    private fun doPage(o: JsonObject, arg: String?) = emitUiAfterSettle(o, AiUiBridge.page(arg))
+    private fun doTap(o: JsonObject, arg: String?) = emitUiAfterSettle(o, AiUiBridge.tap(arg))
+    private fun doScroll(o: JsonObject, arg: String?) = emitUiAfterSettle(o, AiUiBridge.scroll(arg))
+
+    private fun emitUi(o: JsonObject, result: AiUiBridge.Result) {
+        result.fields.forEach { (k, v) -> o.putNullable(k, v) }
+        if (!result.ok) o.fail(result.reason ?: "UI_FAILED", result.next)
+        emit(o)
+    }
+
+    /** 切页/点击/滚动后等一帧再 dump，避免读到切换前的旧控件。 */
+    private fun emitUiAfterSettle(o: JsonObject, action: AiUiBridge.Result) {
+        if (!action.ok) {
+            emitUi(o, action)
+            return
+        }
+        Thread.sleep(280)
+        val snap = AiUiBridge.snapshot()
+        val merged = snap.fields + action.fields.filterKeys { it in setOf("requested_page", "tapped", "click_handled", "scrolled") }
+        emitUi(o, snap.copy(fields = merged, ok = snap.ok, reason = snap.reason, next = snap.next))
     }
 
     /**
@@ -836,17 +870,32 @@ class AiDebugReceiver : BroadcastReceiver() {
     /** 结果只写 Logcat 固定 TAG 的**单行 JSON**；过长则回退成一条小错误行，绝不切坏 JSON。 */
     private fun emit(o: JsonObject) {
         val line = gson.toJson(o)
-        if (line.length <= AiDebugPolicy.MAX_RESULT_CHARS) {
-            Log.i(AiDebugPolicy.TAG, line)
-            return
+        val out = if (line.length <= AiDebugPolicy.MAX_RESULT_CHARS) {
+            line
+        } else {
+            val small = JsonObject()
+            small.addProperty(AiDebugPolicy.Field.SCHEMA, AiDebugPolicy.RESULT_SCHEMA)
+            small.addProperty(AiDebugPolicy.Field.RID, o.get(AiDebugPolicy.Field.RID)?.asString ?: "")
+            small.addProperty(AiDebugPolicy.Field.CMD, o.get(AiDebugPolicy.Field.CMD)?.asString ?: "")
+            small.addProperty(AiDebugPolicy.Field.OK, false)
+            small.addProperty(AiDebugPolicy.Field.REASON, "RESULT_TOO_LARGE")
+            gson.toJson(small)
         }
-        val small = JsonObject()
-        small.addProperty(AiDebugPolicy.Field.SCHEMA, AiDebugPolicy.RESULT_SCHEMA)
-        small.addProperty(AiDebugPolicy.Field.RID, o.get(AiDebugPolicy.Field.RID)?.asString ?: "")
-        small.addProperty(AiDebugPolicy.Field.CMD, o.get(AiDebugPolicy.Field.CMD)?.asString ?: "")
-        small.addProperty(AiDebugPolicy.Field.OK, false)
-        small.addProperty(AiDebugPolicy.Field.REASON, "RESULT_TOO_LARGE")
-        Log.i(AiDebugPolicy.TAG, gson.toJson(small))
+        Log.i(AiDebugPolicy.TAG, out)
+        writeLastResult(out)
+    }
+
+    /**
+     * 同步落一份到应用私有文件，给 logcat 被机型过滤时的 adb 读回。
+     * 路径：`run-as io.microduck.app cat files/ai_debug_last.json`。仍是 COLLECTED，不是 PASS。
+     */
+    private fun writeLastResult(line: String) {
+        val ctx = appCtx ?: return
+        try {
+            java.io.File(ctx.filesDir, "ai_debug_last.json").writeText(line)
+        } catch (_: Throwable) {
+            // 文件失败不影响 Logcat 主出口
+        }
     }
 
     /** 参数只允许 JSON 对象；标量/null/嵌套对象原样交给 Gson，绝不拼字符串。 */
