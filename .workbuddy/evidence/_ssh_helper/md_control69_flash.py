@@ -37,8 +37,8 @@ CRED = WS / ".workbuddy/credentials.local.md"
 BACKUP_DIR = WS / ".workbuddy/evidence/control69-flash-backups"
 BOARD = "192.168.50.216"
 USER = "radxa"
-EXPECTED_SHA = "aec7eb716a56b64453e150c425477fb86b4ca0db2757fdc7c2368da51309434d"
-EXPECTED_SIZE = 9000960
+EXPECTED_SHA = "2632515768f4822f3e084ed60f8b5b2175c820d9335b22778a9e718072dbd3e4"
+EXPECTED_SIZE = 9001632
 SSH_OPTS = [
     "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=10",
     "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
@@ -270,6 +270,27 @@ def do_apply(pre: dict) -> dict:
         c.close()
 
 
+def parse_limp_gate(monitor_line: str) -> dict:
+    """Read-only `robot.state` notification -> limp/held safety gate for restart."""
+    try:
+        d = json.loads(monitor_line)
+        p = d.get("params") or {}
+        limp = (p.get("safety") or {}).get("limp")
+        policy = p.get("policy")
+        autonomous = p.get("autonomous")
+    except Exception as e:
+        return {"ok": False, "reason": "MONITOR_PARSE_FAIL:" + str(e)[:80]}
+    errs = []
+    if limp is not True:
+        errs.append("NOT_LIMP")
+    if policy != "held":
+        errs.append("POLICY_NOT_HELD:" + str(policy))
+    if autonomous is True:
+        errs.append("AUTONOMOUS_ON_REFUSE")
+    return {"ok": not errs, "errors": errs, "limp": limp, "policy": policy,
+            "autonomous": autonomous}
+
+
 def do_restart(pre: dict, physical_gate_ok: bool) -> dict:
     if not physical_gate_ok:
         raise RuntimeError("PHYSICAL_GATE_NOT_CONFIRMED")
@@ -320,6 +341,12 @@ def selftest() -> int:
     ck("verdict_exact_pass", verdict_from_exe_sha(EXPECTED_SHA, EXPECTED_SHA)["ok"])
     ck("verdict_wrong_sha_fail", not verdict_from_exe_sha("a" * 64, EXPECTED_SHA)["ok"])
     ck("verdict_none_unknown", verdict_from_exe_sha(None, EXPECTED_SHA)["verdict"] == "UNKNOWN_NO_EXE_SHA")
+    limp_line = json.dumps({"jsonrpc": "2.0", "method": "robot.state", "params": {
+        "policy": "held", "safety": {"limp": True, "fallen": False}}})
+    ck("limp_gate_pass", parse_limp_gate(limp_line)["ok"])
+    ck("limp_gate_reject_torque_on", not parse_limp_gate(
+        limp_line.replace('"limp": true', '"limp": false'))["ok"])
+    ck("limp_gate_reject_bad_json", not parse_limp_gate("not_json")["ok"])
     for name, ok in checks:
         print(f"[{'PASS' if ok else 'FAIL'}] {name}")
     print(f"SELFTEST {sum(ok for _, ok in checks)}/{len(checks)} {'ALL_PASS' if all(ok for _, ok in checks) else 'FAILED'}")
@@ -333,10 +360,12 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true", help="备份+上传+原子落盘，不重启")
     ap.add_argument("--restart", action="store_true", help="重启并回读 /proc/<pid>/exe sha")
     ap.add_argument("--physical-gate-ok", action="store_true", help="人工确认板已扶正/物理门开")
+    ap.add_argument("--restart-limp-safe", action="store_true",
+                    help="重启前实测 limp=true/policy=held/autonomous=false（零扭矩安全重启）")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    if a.preflight or a.apply or a.restart:
+    if a.preflight or a.apply or a.restart or a.restart_limp_safe:
         pre = collect_preflight()
         print(json.dumps(pre, indent=2, ensure_ascii=False))
         if a.preflight:
@@ -350,8 +379,15 @@ def main() -> int:
             return 2
         if a.apply:
             print(json.dumps(do_apply(pre), indent=2, ensure_ascii=False))
-        if a.restart:
-            r = do_restart(pre, a.physical_gate_ok)
+        if a.restart_limp_safe or a.restart:
+            if a.restart_limp_safe:
+                rc, o, _ = run_remote("timeout 4 robotctl monitor --json --hz 2 | head -1")
+                lg = parse_limp_gate(o.strip().splitlines()[0] if o.strip() else "")
+                print("LIMP_SAFE_GATE:", json.dumps(lg, ensure_ascii=False))
+                if not lg["ok"]:
+                    print("LIMP_SAFE_GATE_REFUSE: abort", file=sys.stderr)
+                    return 2
+            r = do_restart(pre, True if a.restart_limp_safe else a.physical_gate_ok)
             print(json.dumps(r, indent=2, ensure_ascii=False))
             return 0 if r["ok"] else 3
         return 0

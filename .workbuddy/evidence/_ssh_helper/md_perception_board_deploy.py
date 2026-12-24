@@ -29,7 +29,7 @@ SERVICE = "md-perception-ring.service"
 FILES = {
     "md_perception_ring_v3.py": "aa5ee0023bacbfd70e70b23dcc7e922bb09d6fa8f89e1421dfe9dcf53782de5f",
     "md_frame_completeness.py": "9adf08ed334676c9ae44a14c62af0c4de5196bc3a46543c983f401d31f28c4a7",
-    "md_perception_decision_bridge.py": "93570db8d7cc26e8348842431136f7d000384f90a4c476c251c2b53d0bf4224c",
+    "md_perception_decision_bridge.py": "0837af108f319b940e3aa686d5117dda10956ebac80dd6a2d4c22b63750bf1d9",
     "verify_head_imu_stream.py": "12a7eee4d8ecb53380e3c4fd5094f97d674d8e22860bea5116e05f7095079bac",
     "probe_sit_backfall.py": "4bca684e5988b10cf6f21755b16e36957f65c1705af2f08859cd99a6045bd3fb",
     "md_active_perception_l1.py": "6c4c987cd4b3981bc0f7eef72d46e6f7f1ffe220a70872cc652c76a7d166f3e2",
@@ -39,7 +39,7 @@ FILES = {
     "md_tof_floor_model.py": "3a6b03583c4d6bd6f798ab24d09f1c77706dd8b7a4b4513e1d0076892a91d85c",
     "md_auto_bringup.py": "888194ffd642ba2b6474b2ed7e80a1a6800c6c24f6cf8202e8bd7dfcf5d1b975",
     # 12-23 19:4x: remaining research assets + real-time 15 Hz plan-only consumer
-    "md_realtime_intent_consumer.py": "49a10424acb4b2e44dd5f046eb9c80b3e3037faf0007d1d95b6fd23ecb47866b",
+    "md_realtime_intent_consumer.py": "bc4237009cffad2adf16a3474b83cf9f349b5aa95775042bcef47f9f8c8912bc",
     "md_workbuddy_gateway.py": "ee86ea3b0348667f46444bf66fb62bc268da6c57c6a83804902602067be826e6",
     "md_imu_mount_calib.py": "1d215261dc6f77823a49fabe18c251fbf26c7486df2b2d303bdf0bfb5c6762ad",
     "md_head_imu_mount_adapt.py": "81b0935ed51ed3008a7175d46b9f6a542a43249215595ba2c9c33d6a04666bc0",
@@ -83,8 +83,8 @@ def selftest() -> dict:
         ck("compile_" + name, r.returncode == 0, r.stderr.strip()[:160])
     for name, expect in (("md_frame_completeness.py", "15/15"),
                          ("md_perception_ring_v3.py", "22/22"),
-                         ("md_perception_decision_bridge.py", "68/68"),
-                         ("md_realtime_intent_consumer.py", "21/21"),
+                         ("md_perception_decision_bridge.py", "70/70"),
+                         ("md_realtime_intent_consumer.py", "23/23"),
                          ("md_workbuddy_gateway.py", "32/32"),
                          ("md_imu_mount_calib.py", "17/17"),
                          ("md_head_imu_mount_adapt.py", "10/10"),

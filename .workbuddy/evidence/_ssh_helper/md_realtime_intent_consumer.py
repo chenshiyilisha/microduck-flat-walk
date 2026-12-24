@@ -41,6 +41,9 @@ OFFICIAL_NOTIFY_METHODS = frozenset(("robot.move", "robot.head", "robot.pose", "
 DEFAULT_HZ = 15.0
 STATE_REFRESH_S = 0.5
 STOP = False
+# Testability seam: default is the real socket.socket; a local mock harness may
+# inject a loopback shim without monkeypatching the global socket module.
+SOCKET_FACTORY = socket.socket
 
 
 def _handle_sig(signum, _frame):
@@ -50,7 +53,7 @@ def _handle_sig(signum, _frame):
 
 def rpc_read(sock_path, method, timeout=1.0):
     """One read-only JSON-RPC request; returns parsed object or None."""
-    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s = SOCKET_FACTORY(socket.AF_UNIX, socket.SOCK_STREAM)
     s.settimeout(timeout)
     try:
         s.connect(sock_path)
@@ -101,7 +104,7 @@ class RobotStateSubscriber:
 
     def connect(self):
         self.close()
-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s = SOCKET_FACTORY(socket.AF_UNIX, socket.SOCK_STREAM)
         s.settimeout(1.0)
         s.connect(self.sock_path)
         s.sendall((json.dumps({"jsonrpc": "2.0", "id": 1, "method": "robot.subscribe",
@@ -130,6 +133,11 @@ class RobotStateSubscriber:
         s.settimeout(0.0)
         self.sock = s
         self.buf = raw.split(b"\n", 1)[1]
+        # A new subscription is a new stream: do not compare its `t` against the
+        # previous stream's counter (robotd restart / t reset would lock out all frames).
+        self.t = None
+        self.frame = None
+        self.recv_ns = None
         self.reason = "subscribed"
         return True
 
@@ -186,7 +194,9 @@ class RobotStateSubscriber:
                         self.reason = "subscribe_closed"
                         break
                     self.buf += chunk
-            except socket.timeout:
+            except (socket.timeout, BlockingIOError):
+                # settimeout(0.0) raises BlockingIOError (an OSError subclass) when no
+                # notification is buffered yet; that is normal idle, NOT a dead link.
                 pass
             except OSError:
                 self.close()
@@ -195,14 +205,17 @@ class RobotStateSubscriber:
                 line, self.buf = self.buf.split(b"\n", 1)
                 if line:
                     self.ingest(line)
-        return self.snapshot(now)
+        # Use a FRESH clock for snapshot: `now` was captured before recv() in the
+        # 15 Hz loop, so passing it through would make recv_ns > now (negative age)
+        # and reject every freshly arrived notification (error 120).
+        return self.snapshot()
 
     def snapshot(self, now=None):
         now = time.time() if now is None else now
         if self.frame is None or self.recv_ns is None:
             return None
         age = now - self.recv_ns / 1e9
-        if not 0 <= age <= self.max_age_s:
+        if not -0.05 <= age <= self.max_age_s:
             self.reason = "state_stale"
             return None
         return self.frame
@@ -341,6 +354,11 @@ def selftest():
     ck("ingest_rejects_wrong_method",
        not sub.ingest(json.dumps({"method": "robot.policies", "params": frame}), t0_ns))
     ck("snapshot_rejects_stale", sub.snapshot(t0_s + 1.0) is None)
+    # Error 120: loop `now` is sampled before recv(), so recv_ns can exceed `now`.
+    sub_clock = RobotStateSubscriber(max_age_s=0.5)
+    sub_clock.ingest(json.dumps({"method": "robot.state", "params": frame}), time.time_ns())
+    ck("snapshot_tolerates_recv_after_now", sub_clock.snapshot(time.time() - 0.01) is not None)
+    ck("snapshot_still_rejects_too_old", sub_clock.snapshot(time.time() - 1.0) is None)
     sub_bad = RobotStateSubscriber(max_age_s=0.5)
     sub_bad.ingest(json.dumps({"method": "robot.state", "params": {
         "t": 1.0, "safety": {"fallen": True}, "move": {"source": "pad"}}}), t0_ns)
