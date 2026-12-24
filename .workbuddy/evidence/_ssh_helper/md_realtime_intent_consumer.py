@@ -12,7 +12,8 @@ without rewriting them:
 IRON GUARDRAILS:
   - Default is --plan-only: NEVER writes /run/robotd.sock, never sends any intent.
   - --emit requires BOTH --approve AND gate_ok=True AND only official notify methods.
-  - robot.state/policies/mode are read-only; physical gate (autonomous) is never flipped.
+  - robot.subscribe (robot.state notifications) / policies / mode are read-only;
+    physical gate (autonomous) is never flipped.
   - A missing/incomplete/stale ToF frame always yields zero motion (missing != free space).
 """
 import argparse
@@ -71,13 +72,162 @@ def rpc_read(sock_path, method, timeout=1.0):
     return None
 
 
+class RobotStateSubscriber:
+    """Read-only `robot.subscribe` stream -> newest `robot.state` notification.
+
+    First-hand (control.69 replica @ 4d60c300c6d271fe):
+      duck-ipc-proto/src/lib.rs:1305-1306 ROBOT_SUBSCRIBE="robot.subscribe" turns a
+      connection into a stream of ROBOT_STATE notifications; :1316 ROBOT_STATE="robot.state"
+      is a NOTIFICATION name, not a callable method; :1516 `enum Call` has RobotSubscribe
+      but NO RobotState; :5562 RobotState{safety.fallen, move.source, autonomous, ...};
+      :4522 SubscribeParams{hz:Option<u32>}; robotd/src/main.rs:8285 RobotSubscribe
+      answers SubscribeResult{accepted:true} and pushes robot.state frames on that socket.
+    Calling "robot.state" as a JSON-RPC request returns -32601 unknown method; that made
+    `fallen` and `move.source` permanently None -> false `fallen_unknown_or_true` /
+    `pad_driving` gate reasons. This subscriber closes that consumption-path gap.
+    Fail-closed: any missing/stale/malformed frame leaves fallen=None, never invented False.
+    """
+
+    def __init__(self, sock_path=ROBOT_SOCK, hz=10, max_age_s=0.5):
+        self.sock_path = sock_path
+        self.hz = hz
+        self.max_age_s = max_age_s
+        self.sock = None
+        self.buf = b""
+        self.frame = None
+        self.recv_ns = None
+        self.t = None
+        self.reason = "not_connected"
+
+    def connect(self):
+        self.close()
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.settimeout(1.0)
+        s.connect(self.sock_path)
+        s.sendall((json.dumps({"jsonrpc": "2.0", "id": 1, "method": "robot.subscribe",
+                               "params": {"hz": self.hz}}, separators=(",", ":")) + "\n").encode())
+        raw = b""
+        deadline = time.time() + 1.0
+        while b"\n" not in raw and time.time() < deadline:
+            chunk = s.recv(65536)
+            if not chunk:
+                break
+            raw += chunk
+        if b"\n" not in raw:
+            s.close()
+            self.reason = "subscribe_no_response"
+            return False
+        line = raw.split(b"\n", 1)[0]
+        try:
+            reply = json.loads(line.decode("utf-8", "replace"))
+            accepted = isinstance(reply, dict) and (reply.get("result") or {}).get("accepted") is True
+        except Exception:
+            accepted = False
+        if not accepted:
+            s.close()
+            self.reason = "subscribe_not_accepted"
+            return False
+        s.settimeout(0.0)
+        self.sock = s
+        self.buf = raw.split(b"\n", 1)[1]
+        self.reason = "subscribed"
+        return True
+
+    def ingest(self, line, now_ns=None):
+        """Validate one raw notification line; return True iff a newer state frame was cached."""
+        now_ns = time.time_ns() if now_ns is None else now_ns
+        try:
+            msg = json.loads(line.decode("utf-8", "replace") if isinstance(line, (bytes, bytearray)) else line)
+        except Exception:
+            self.reason = "bad_json"
+            return False
+        if not isinstance(msg, dict) or msg.get("method") != "robot.state":
+            self.reason = "not_robot_state_notification"
+            return False
+        st = msg.get("params")
+        if not isinstance(st, dict):
+            self.reason = "state_params_not_object"
+            return False
+        if type(st.get("t")) not in (int, float) or not math.isfinite(st["t"]):
+            self.reason = "state_missing_monotonic_t"
+            return False
+        if self.t is not None and st["t"] <= self.t:
+            self.reason = "state_repeated_or_reordered"
+            return False
+        safety = st.get("safety")
+        move = st.get("move")
+        if not isinstance(safety, dict) or type(safety.get("fallen")) is not bool:
+            self.reason = "state_missing_safety_fallen"
+            return False
+        if not isinstance(move, dict):
+            self.reason = "state_missing_move"
+            return False
+        self.frame = st
+        self.recv_ns = now_ns
+        self.t = st["t"]
+        self.reason = "ok"
+        return True
+
+    def poll(self, now=None):
+        """Non-blocking drain; reconnect once if the subscription socket died."""
+        now = time.time() if now is None else now
+        if self.sock is None:
+            try:
+                self.connect()
+            except (OSError, ValueError):
+                self.reason = "subscribe_unavailable"
+                return None
+        if self.sock is not None:
+            try:
+                while True:
+                    chunk = self.sock.recv(65536)
+                    if not chunk:
+                        self.close()
+                        self.reason = "subscribe_closed"
+                        break
+                    self.buf += chunk
+            except socket.timeout:
+                pass
+            except OSError:
+                self.close()
+                self.reason = "subscribe_recv_error"
+            while b"\n" in self.buf:
+                line, self.buf = self.buf.split(b"\n", 1)
+                if line:
+                    self.ingest(line)
+        return self.snapshot(now)
+
+    def snapshot(self, now=None):
+        now = time.time() if now is None else now
+        if self.frame is None or self.recv_ns is None:
+            return None
+        age = now - self.recv_ns / 1e9
+        if not 0 <= age <= self.max_age_s:
+            self.reason = "state_stale"
+            return None
+        return self.frame
+
+    def close(self):
+        if self.sock is not None:
+            try:
+                self.sock.close()
+            except Exception:
+                pass
+            self.sock = None
+        self.buf = b""
+
+
+_STATE_SUB = RobotStateSubscriber()
+
+
 def read_robot_state(now=None):
-    """Read-only state/policies/mode -> normalized bridge state."""
-    sf = rpc_read(ROBOT_SOCK, "robot.state")
+    """Read-only subscribe stream + policies/mode -> normalized bridge state."""
+    now = time.time() if now is None else now
+    sf = _STATE_SUB.poll(now)
     pf = rpc_read(ROBOT_SOCK, "robot.policies")
     mf = rpc_read(ROBOT_SOCK, "robot.mode")
     return br.normalize_robot_state(
-        (sf or {}).get("result"), (pf or {}).get("result"), (mf or {}).get("result"))
+        sf, (pf or {}).get("result"), (mf or {}).get("result"))
 
 
 def frame_to_ring(raw, recv_ns=None):
@@ -168,6 +318,37 @@ def selftest():
        and set(zf["params"].keys()) == {"neck_pitch", "head_pitch", "head_yaw", "head_roll"}
        and all(v == 0.0 for v in zf["params"].values()), zf["params"])
     ck("tof_schema_age", ring.TOF_FRAME_SCHEMA.get("max_age_s") == 0.25)
+    # Error 113: robot.state is a notification on robot.subscribe, not a callable RPC method.
+    sub = RobotStateSubscriber(max_age_s=0.5)
+    t0_ns = time.time_ns()
+    t0_s = t0_ns / 1e9
+    frame = {"t": 1.0, "autonomous": True, "policy": "walk",
+             "safety": {"fallen": False}, "move": {"source": "autod"}}
+    ck("legacy_rpc_state_error_rejected",
+       not sub.ingest(json.dumps({"jsonrpc": "2.0", "id": 1,
+                                  "error": {"code": -32601, "message": "unknown method"}}), t0_ns))
+    ck("subscribe_accepts_state_notify",
+       sub.ingest(json.dumps({"jsonrpc": "2.0", "method": "robot.state", "params": frame}), t0_ns))
+    norm = br.normalize_robot_state(sub.snapshot(t0_s), {"enabled": True, "homed": True}, {})
+    reasons = br.gate_ok(norm, rs, True, now=t0_s)[1]
+    ck("no_false_fallen_or_pad_unknown",
+       "fallen_unknown_or_true" not in reasons and "pad_driving" not in reasons, reasons)
+    ck("ingest_rejects_reordered",
+       not sub.ingest(json.dumps({"method": "robot.state", "params": dict(frame, t=0.9)}), t0_ns))
+    ck("ingest_rejects_missing_fallen",
+       not sub.ingest(json.dumps({"method": "robot.state", "params": {
+           "t": 1.1, "move": {"source": "autod"}}}), t0_ns))
+    ck("ingest_rejects_wrong_method",
+       not sub.ingest(json.dumps({"method": "robot.policies", "params": frame}), t0_ns))
+    ck("snapshot_rejects_stale", sub.snapshot(t0_s + 1.0) is None)
+    sub_bad = RobotStateSubscriber(max_age_s=0.5)
+    sub_bad.ingest(json.dumps({"method": "robot.state", "params": {
+        "t": 1.0, "safety": {"fallen": True}, "move": {"source": "pad"}}}), t0_ns)
+    bad_reasons = br.gate_ok(
+        br.normalize_robot_state(sub_bad.snapshot(t0_s), {"enabled": True, "homed": True}, {}),
+        rs, True, now=t0_s)[1]
+    ck("real_fallen_and_pad_still_block",
+       "fallen_unknown_or_true" in bad_reasons and "pad_driving" in bad_reasons, bad_reasons)
     passed = sum(1 for c in checks if c["ok"])
     return {"verdict": "ALL_PASS" if passed == len(checks) else "FAIL",
             "passed": passed, "total": len(checks), "checks": checks}
@@ -291,6 +472,7 @@ def main():
             s.close()
         except Exception:
             pass
+        _STATE_SUB.close()
     if a.evidence:
         with open(a.evidence, "w", encoding="utf-8") as f:
             json.dump({"frames": frames, "elapsed_s": round(time.time() - t0, 3),

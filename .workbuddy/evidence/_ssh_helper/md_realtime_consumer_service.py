@@ -23,7 +23,7 @@ import md_control69_clients as c  # noqa: E402
 UNIT = "md-perception-intent.service"
 DEST = f"/etc/systemd/system/{UNIT}"
 SCRIPT = "/usr/local/lib/md-perception-ring/md_realtime_intent_consumer.py"
-EXPECTED_SCRIPT_SHA = "1fdc8087c84a2527c23ead2bb9fccca7a64a517cb0f689f9a6075c39f93dd612"
+EXPECTED_SCRIPT_SHA = "49a10424acb4b2e44dd5f046eb9c80b3e3037faf0007d1d95b6fd23ecb47866b"
 
 
 def sha(b):
@@ -45,8 +45,14 @@ def check_unit(text):
 def selftest():
     text = (HERE / UNIT).read_text(encoding="utf-8")
     ok, why = check_unit(text)
-    return {"ok": ok, "detail": why, "sha": sha(text.encode("utf-8"))[:16],
-            "script_sha": EXPECTED_SCRIPT_SHA[:16]}
+    local = HERE / "md_realtime_intent_consumer.py"
+    local_sha = sha(local.read_bytes()) if local.is_file() else ""
+    sha_ok = local_sha == EXPECTED_SCRIPT_SHA
+    return {"ok": ok and sha_ok, "detail": why if ok else why,
+            "sha": sha(text.encode("utf-8"))[:16],
+            "script_sha": EXPECTED_SCRIPT_SHA[:16],
+            "local_script_sha": local_sha[:16],
+            "local_sha_match": sha_ok}
 
 
 def main():

@@ -4,6 +4,7 @@
 No robotd write, no intent, no physical action. Autonomous must be OFF (fail-closed).
   --selftest   local file sha / py_compile / unit selftests
   --preflight  board read-only sha + service + autonomous gate
+  --pack       offline flash-ready manifest; never SSH / never apply
   --apply      backup -> upload staged -> py_compile -> atomic replace -> restart ring
                -> sha readback + journal ok rounds + state.json new-field verify (rollback on fail)
 """
@@ -38,7 +39,7 @@ FILES = {
     "md_tof_floor_model.py": "3a6b03583c4d6bd6f798ab24d09f1c77706dd8b7a4b4513e1d0076892a91d85c",
     "md_auto_bringup.py": "888194ffd642ba2b6474b2ed7e80a1a6800c6c24f6cf8202e8bd7dfcf5d1b975",
     # 12-23 19:4x: remaining research assets + real-time 15 Hz plan-only consumer
-    "md_realtime_intent_consumer.py": "1fdc8087c84a2527c23ead2bb9fccca7a64a517cb0f689f9a6075c39f93dd612",
+    "md_realtime_intent_consumer.py": "49a10424acb4b2e44dd5f046eb9c80b3e3037faf0007d1d95b6fd23ecb47866b",
     "md_workbuddy_gateway.py": "ee86ea3b0348667f46444bf66fb62bc268da6c57c6a83804902602067be826e6",
     "md_imu_mount_calib.py": "1d215261dc6f77823a49fabe18c251fbf26c7486df2b2d303bdf0bfb5c6762ad",
     "md_head_imu_mount_adapt.py": "81b0935ed51ed3008a7175d46b9f6a542a43249215595ba2c9c33d6a04666bc0",
@@ -83,7 +84,7 @@ def selftest() -> dict:
     for name, expect in (("md_frame_completeness.py", "15/15"),
                          ("md_perception_ring_v3.py", "22/22"),
                          ("md_perception_decision_bridge.py", "68/68"),
-                         ("md_realtime_intent_consumer.py", "13/13"),
+                         ("md_realtime_intent_consumer.py", "21/21"),
                          ("md_workbuddy_gateway.py", "32/32"),
                          ("md_imu_mount_calib.py", "17/17"),
                          ("md_head_imu_mount_adapt.py", "10/10"),
@@ -223,15 +224,54 @@ def apply() -> dict:
         cl.close()
 
 
+def pack() -> dict:
+    """Offline flash-ready manifest. Never SSH, never apply, never treat board as online."""
+    st = selftest()
+    consumer = HERE / "md_realtime_intent_consumer.py"
+    rollback = HERE.parent / "control69-flash-backups" / "md_realtime_intent_consumer.py.bak-pre-subscribe-20261224"
+    out_path = HERE.parent / "err113-intent-consumer-flash-ready-20261224.json"
+    payload = {
+        "kind": "err113_intent_consumer_flash_ready",
+        "date": "2026-12-24",
+        "board_written": False,
+        "apply_ran": False,
+        "live": "UNVERIFIED",
+        "ship_verdict": "NOT_SHIPPABLE",
+        "reason": "error 113: robot.state is a notification on robot.subscribe, not an RPC method",
+        "consumer": str(consumer),
+        "consumer_sha256": sha256_file(consumer) if consumer.is_file() else None,
+        "rollback": str(rollback),
+        "rollback_sha256": sha256_file(rollback) if rollback.is_file() else None,
+        "selftest": st,
+        "board_online_required": True,
+        "forbidden_now": ["--apply", "--preflight against expired IP", "autonomous on", "physical intent"],
+        "when_board_online": [
+            "confirm live IP from net.status or user; do not use 192.168.50.216",
+            "md_duck_ai.py --status must not be UNVERIFIED",
+            "python md_perception_board_deploy.py --selftest",
+            "python md_perception_board_deploy.py --preflight",
+            "python md_perception_board_deploy.py --apply",
+            "sha readback + 15Hz plan-only observe; fallen/pad_driving must not be fake-unknown",
+        ],
+    }
+    payload["ok"] = bool(st.get("ok")) and payload["consumer_sha256"] is not None and rollback.is_file()
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    payload["pack_path"] = str(out_path)
+    return payload
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--preflight", action="store_true")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--pack", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         r = selftest()
+    elif a.pack:
+        r = pack()
     elif a.preflight:
         r = preflight()
     elif a.apply:
