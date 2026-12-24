@@ -631,3 +631,9 @@
 - **为什么错**：链路 `base_env()` 为防串味主动 `pop` 掉 `MICRODUCK_STAND_TEACHER_PATH`/`MICRODUCK_WALK_ANCHOR_PATH`/`MICRODUCK_WARM_START`；但 `export.py` 重建 runner 时 `tasks/__init__.py:104` 会实例化 `PpoWithExpertBc`，S3 的板级 fail-closed 守卫同样要求教师/anchor 环境变量。训练用了 `s3_env()`，导出却用了 `base_env()`。
 - **正确一手**：`md_official_adapted_pipeline.py:89-92` `env_prefix()` 继承 `os.environ`；`tasks/distill.py:324` fail-closed 报错；`md_official_stack_chain.py:155-168` `base_env`/`s3_env`。
 - **防错动作**：`g4_export()` 增 `env` 参数，S3 G4 传 `s3_env(s2_teacher, s1b_anchor)`；自检 26→28/28（新增 `s3_g4_uses_teacher_env`/`g4_export_env_param`）。补跑后 S3 G4 PASS（`FOR_THIS_BOARD_HD1910_65D reasons=[]`、`PASS_65D_15`、`onnx_check PASS`），链状态 `g4_S3_ok=true`。训推一致原则：凡重建 runner 的 CLI（train/export/eval）都走同一 env 构造器。
+
+### 错误 124（2026-12-25 把 S3 起身 0% 先当作「步数不够」）：未先测教师在原生任务环境的起身能力
+- **触发**：G5 `velstand_bench` 显示 S3v7 `rise rec=0%`、push `fell=100%/rec=0%`；第一反应是「官方 VelStand 4000 步、我们只 2000 步，续训加步数」。
+- **为什么错**：先按「欠训」规划续训，会浪费 80+ 分钟且掩盖真正的教师失效。检查 S3 训练末 reward=-14.53（`upright=0.017`、`recovery_success=0.0027`）已表明不是欠训而是收敛到躺平。
+- **正确一手**：`md_standup_rise_probe.py`（5/5）在 S2 教师**原生 `Mjlab-StandUp-Rough-MicroDuck` 环境**测 6 类趴姿起身也是 `rec=0%`（peak |w| 5.96–9.24 rad/s），与官方 `docs/velstand_policy.md:234-248` 记录的 stand teacher attractor 同型；官方单变量解 `ENABLE_JOINT_MASKED_TEACHER=True`（>75° 关节 obs 置 HOME）。
+- **防错动作**：蒸馏学生某项能力为 0 时，先用学生评测电池测教师（且须在教师原生任务环境），再判「欠训 vs 教师失效 vs 蒸馏实现」；reward 分项（upright/recovery_success/self_collisions）先于「多跑步数」判断。固化 `md_standup_rise_probe.py` 与 `md_official_stack_phase2.py`（18/18）。

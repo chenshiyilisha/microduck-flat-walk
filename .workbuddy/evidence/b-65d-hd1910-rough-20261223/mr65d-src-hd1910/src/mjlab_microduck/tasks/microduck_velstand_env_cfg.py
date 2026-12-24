@@ -467,7 +467,7 @@ YAW_REMAP_TURN_IN_PLACE_MIN_FRAC = 0.2   # velocity recipe: 0.4 (in-place |wz| <
 #   - WIDER SPAWNS in the same 45 % prone slice: random servo joints (head
 #     included) on half of it, a quarter of it at a uniformly random orientation,
 #     plus a small sitting slice — the states where the freeze happens.
-ENABLE_JOINT_MASKED_TEACHER = False  # v8 only; OFF = Hub v7/v9 recipe
+ENABLE_JOINT_MASKED_TEACHER = True  # v8 board-adapted single variable (2026-12-25): S2 teacher attractor rescues rise; official docs/velstand_policy.md:234-248
 TEACHER_MASK_TILT_DEG = 75.0
 # Flat 61D actor obs: ang_vel 0:3, gravity 3:6, joint_pos 6:20, joint_vel 20:34, last action 34:48.
 from mjlab_microduck import layout as _layout  # noqa: E402
