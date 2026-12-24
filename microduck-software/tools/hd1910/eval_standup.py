@@ -98,6 +98,9 @@ def main() -> None:
                     help="evaluate an ONNX policy instead of a .pt checkpoint.")
     ap.add_argument("--action-scale", type=float, default=1.0,
                     help="multiply ONNX actions by this (manifest action_scale)")
+    ap.add_argument("--task", default=TASK,
+                    help="registered task id (default keeps legacy Mjlab-StandUp-Flat-MicroDuck; "
+                         "pass Mjlab-StandUp-Flat-Backlash-MicroDuck for the tiltgate candidate)")
     args = ap.parse_args()
 
     plant = live_plant()
@@ -113,8 +116,8 @@ def main() -> None:
     from mjlab.tasks.registry import load_env_cfg, load_rl_cfg, load_runner_cls
 
     device = args.device
-    env_cfg = load_env_cfg(TASK, play=True)
-    agent_cfg = load_rl_cfg(TASK)
+    env_cfg = load_env_cfg(args.task, play=True)
+    agent_cfg = load_rl_cfg(args.task)
     env_cfg.scene.num_envs = args.envs
 
     env = None
@@ -157,7 +160,7 @@ def main() -> None:
             return t
         report_ckpt = str(args.onnx)
     else:
-        runner_cls = load_runner_cls(TASK) or MjlabOnPolicyRunner
+        runner_cls = load_runner_cls(args.task) or MjlabOnPolicyRunner
         runner = runner_cls(env, asdict(agent_cfg), device=device)
         runner.load(str(ckpt), load_cfg={"actor": True}, strict=True, map_location=device)
         policy = runner.get_inference_policy(device=device)
@@ -223,7 +226,7 @@ def main() -> None:
 
     report = {
         "checkpoint": report_ckpt,
-        "task": TASK,
+        "task": args.task,
         "policy_format": "onnx" if args.onnx else "pt",
         "envs": args.envs,
         "seeds": args.seeds,
