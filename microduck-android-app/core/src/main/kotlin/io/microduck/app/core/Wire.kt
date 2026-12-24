@@ -1,20 +1,29 @@
 package io.microduck.app.core
 
 /**
- * NDJSON JSON-RPC 2.0 wire 模型 —— 严格对齐 fanhao 固件 `duck-ipc-proto/src/lib.rs`（API_VERSION=40）。
+ * NDJSON JSON-RPC 2.0 wire 模型。
  *
- * 一手依据（本地 /tmp/fanhao/.../firmware/duck-ipc-proto/src/lib.rs）：
- *  - lib.rs:10  "Wire format: JSON-RPC 2.0, one object per line (NDJSON), over a unix socket."
- *  - lib.rs:437 `pub const API_VERSION: u32 = 40;`
- *  - lib.rs:44   v4 起 BLE 客户端必须先过 `system.authenticate` 才被服务
- *  - lib.rs:58   没有 daemon 因 API_VERSION 不同拒答；版本 skew 靠 METHOD_NOT_FOUND 命名方法降级
- *  - lib.rs:922+ 错误码：METHOD_NOT_FOUND=-32601、PERMISSION_DENIED=14、INVALID_PARAMS=-32602
- *  - `#[serde(deny_unknown_fields)]` 遍布所有 params ⇒ 我们发出的 JSON **不能多键**，否则 INVALID_PARAMS
+ * App 仍声明 [API_VERSION]=40（历史 fanhao 血缘握手值）。当前板上目标是 fanhao 血缘
+ * control.69 `API_VERSION=73`（`.workbuddy/evidence/b-control69-65d-20261223/duck-ipc-proto/src/lib.rs:730`）。
+ * 官方只指 pollen-robotics；control.69 不是官方固件。
+ * 版本 skew **不硬拒**：daemon 记录差异后照常服务；缺方法走 -32601 降级。
+ *
+ * 一手依据：
+ *  - fanhao API40 lib.rs：JSON-RPC 2.0 NDJSON；BLE 须 `system.authenticate`
+ *  - control.69 lib.rs:2949-2953 `HelloParams{api_version, client?}`：`client` 是 v60 可选键。
+ *    旧固件 `deny_unknown_fields` 可能把多出来的 `client` 判 INVALID_PARAMS，
+ *    故握手仍只发 `{api_version}`，等活体确认 API≥60 后再考虑带 client。
+ *  - `robot.state` 是 `robot.subscribe` 之后的通知，不是一次性 RPC（当 RPC 会 -32601）
+ *  - 错误码：METHOD_NOT_FOUND=-32601、PERMISSION_DENIED=14、INVALID_PARAMS=-32602
+ *  - `#[serde(deny_unknown_fields)]` 遍布所有 params ⇒ 我们发出的 JSON **不能多键**
  *
  * 这一层是纯数据 + 常量，不依赖 Android，能在 JVM 上真编译真测。
  */
 object Wire {
+    /** App 发出的 hello 版本。保持 40，兼容旧板与自检夹具；不代表板上 daemon 版本。 */
     const val API_VERSION = 40
+    /** 当前本板 control.69 自报 API。只作注释/展示对照，握手不改发这个值。 */
+    const val BOARD_TARGET_API_VERSION = 73
     const val JSONRPC = "2.0"
 
     // BLE GATT UUID —— 一手 fanhao duck-ble/src/gatt.rs:35/44。冻结契约，App 发出后不可改。
@@ -61,6 +70,14 @@ object Method {
     const val ROBOT_LOOK = "robot.look"
     const val ROBOT_POLICIES = "robot.policies"
     /**
+     * 只读模式查询：`ModeResult{mode, autonomous?, ...}`。
+     * 一手 control.69 lib.rs:1171 `ROBOT_MODE`、`:3979 ModeResult`；
+     * `autonomous` 用 `skip_serializing_if="not"`，**缺键 = 关或未上报，不是解析失败**。
+     * BLE 放行：btd/src/route.rs `RobotMode => true`。本 App 只读展示，绝不发
+     * `robot.autonomous` / `robot.setMode`。
+     */
+    const val ROBOT_MODE = "robot.mode"
+    /**
      * 只读技能表（名字 + 内建动作），一手原厂快照 `duck-ipc-proto/src/lib.rs:845`
      * `ROBOT_SKILLS = "robot.skills"`、`:4378 SkillsResult{skills, built_in}`；
      * `robotd/src/main.rs:4509` 无参返回，`btd/src/route.rs:344` 明确 BLE 放行。
@@ -76,6 +93,25 @@ object Method {
     /** 该固件实现的 model API 版本；仅供只读展示，不用于硬拒（A9 维持不做）。
      *  一手：lib.rs:587 `ROBOT_MODEL_API`。 */
     const val ROBOT_MODEL_API = "robot.modelApi"
+    /**
+     * 只读手柄状态。一手 control.69 lib.rs:1367 `PAD_STATUS`、`:6431 PadStatusResult`；
+     * BLE 放行 route.rs `PadStatus => true`。本 App 只读展示，不发 pad.pair/forget/bind。
+     * 本板手柄走 fanhao `padd`，不按官方 NFC/激光玩法适配。
+     */
+    const val PAD_STATUS = "pad.status"
+    /**
+     * 只读手柄键位。一手 control.69 lib.rs `PAD_BINDINGS`、`PadBindingsResult{bindings}`；
+     * BLE 放行 route.rs `PadBindings => true`。写类 `pad.bind` 不接。
+     * `skill` 空字符串 = 该键关闭，不是缺键。
+     */
+    const val PAD_BINDINGS = "pad.bindings"
+    /**
+     * 只读扬声器音量。一手 control.69 lib.rs:1200 `ROBOT_VOLUME`、`:6564 VolumeResult{volume,applies}`。
+     * 本板 HAT codec 是 TLV320AIC3104（`docs/hardware/microduck-HAT-BOM-ASE01187-D1.csv` U2）；
+     * `applies=false` 表示电平被记住但板端混音器不吃这个值，不当成已生效。
+     * 写类 `robot.setVolume` 不接。
+     */
+    const val ROBOT_VOLUME = "robot.volume"
     /**
      * 头部 ToF 8×8 深度流。一手：ft1910 `duck-ipc-proto/src/lib.rs:917` `TOF_STREAM`、
      * 帧通知 `:934` `TOF_FRAME`。

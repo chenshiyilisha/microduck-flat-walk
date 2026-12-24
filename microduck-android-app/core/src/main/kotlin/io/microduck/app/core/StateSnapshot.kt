@@ -73,7 +73,47 @@ data class StateSnapshot(
      * 与 [joints] 的区别：joints 是关节角(需本地近似 FK)，skeleton 是板端精确 FK 位姿。
      */
     val skeleton: List<DoubleArray>?,
+    /**
+     * `MoveState.source`：填 twist 槽的客户端名（hello `client`）。
+     * 缺键 = 对方没自报 / 还没人驾驶 / daemon 早于 v60，**不是空字符串驾驶者**。
+     * 一手 control.69 lib.rs:5894-5901。
+     */
+    val moveSource: String? = null,
+    /**
+     * `RobotState.hearing`。整块缺席 = 没在听（`pet_detect` 关、无麦、或 daemon < v60），
+     * **不是** petting=false / noises=0。一手 control.69 lib.rs:5706-5728。
+     */
+    val hearing: HearingSnapshot? = null,
+    /**
+     * 嘴关节角，弧度。来自 `joints[9]`（JOINT_NAMES 含 mouth）。
+     * joints 缺失或长度≠15 时为 null，绝不填 0。
+     */
+    val mouthRad: Double? = null,
+    /**
+     * `RobotState.autonomous`。v60+ 关时 `skip_serializing_if="not"` 会省略该键。
+     * null = 缺席或未上报，**不当成开**，也不把缺席画成已确认关。
+     * 一手 control.69 lib.rs RobotState.autonomous。
+     */
+    val autonomous: Boolean? = null,
+    val autonomousKeyPresent: Boolean = false,
+    /**
+     * `SafetyState.picked_up`。官方 serde 缺席 default false；本项目缺席保持 null=未读到，
+     * 绝不把「没读到」画成「没被抱起」。
+     */
+    val pickedUp: Boolean? = null,
+    /**
+     * `frames.head_imu` 的 FK 位姿（sensor→trunk）。null = frames 或 head_imu 缺席。
+     * 官方注释写 BMI088 mount；本板 HAT U12 是 LSM6DSV16X，此位姿不得当成已标定 MOUNT。
+     */
+    val headImuPos: List<Double>? = null,
+    val framesPresent: Boolean = false,
 ) {
+    /** 麦克风块。字段缺席保持 null，不把 serde default 画成有效 0。 */
+    data class HearingSnapshot(
+        val petting: Boolean?,
+        val noises: Int?,
+        val voices: Int?,
+    )
     /**
      * 是否收到了任何可显示的字段（用于区分「无帧」与「帧里字段都缺」）。
      * 🔴 不能用 `listOfNotNull(...).isNotEmpty()`：`limitedBy` 是空 List（非 null），
@@ -85,7 +125,9 @@ data class StateSnapshot(
         missedTicks != null || !currentsMa.isNullOrEmpty() || odomYaw != null ||
         !joints.isNullOrEmpty() || !targets.isNullOrEmpty() ||
         !velocities.isNullOrEmpty() || tNs != null || !skeleton.isNullOrEmpty() ||
-        limitedBy.isNotEmpty()
+        limitedBy.isNotEmpty() || moveSource != null || hearing != null || mouthRad != null ||
+        autonomous != null || autonomousKeyPresent || pickedUp != null ||
+        headImuPos != null || framesPresent
 
     /** `gain=null` 是「首次写入前」，不是 0 —— UI 必须显示未读到，不能伪装成增益 0。 */
     fun gainText(): String = gain?.let { "$it" } ?: "— 未读到（未写入）"
@@ -129,7 +171,8 @@ data class StateSnapshot(
         val c = currentsMa
         if (c.isNullOrEmpty()) return "— 未上报（非零负载）"
         val max = c.maxOrNull() ?: return "— 未上报（非零负载）"
-        return "峰值 %.0f mA / %d 关节".format(max, c.size)
+        val extra = if (c.size != JOINT_COUNT) "（路数≠15，不当成全机）" else ""
+        return "峰值 %.0f mA / %d 关节%s".format(max, c.size, extra)
     }
 
     fun summary(): String = buildString {
@@ -163,6 +206,8 @@ data class StateSnapshot(
         append(" · 重力 ").append(gravityText())
         appendLine()
         append("关节 ").append(jointsText())
+        appendLine()
+        append(extrasText())
     }
 
     /**
@@ -175,6 +220,57 @@ data class StateSnapshot(
         val peak = j.maxOf { kotlin.math.abs(it) }
         return "读到 ${j.size}/15 路 · 峰值 ${Math.toDegrees(peak).toInt()}°（实测角，非命令）"
     }
+
+    /** 驾驶源。缺席显示未读到，不写成「无人驾驶」。 */
+    fun sourceText(): String = moveSource?.takeIf { it.isNotBlank() } ?: "— 未读到"
+
+    /** 嘴角。joints 未齐时未读到，不把缺席画成 0°。 */
+    fun mouthText(): String = mouthRad?.let { "%.0f°".format(Math.toDegrees(it)) } ?: "— 未读到"
+
+    /**
+     * 听觉。整块缺席 = 未监听；块在但字段缺 = 该字段未读到。
+     * 绝不把缺席渲染成 petting=否 / 0 次。
+     */
+    fun hearingText(): String {
+        val h = hearing ?: return "— 未监听"
+        val pet = when (h.petting) {
+            true -> "抚摸中"
+            false -> "未抚摸"
+            null -> "抚摸未读到"
+        }
+        val noises = h.noises?.let { "噪声 $it" } ?: "噪声未读到"
+        val voices = h.voices?.let { "人声 $it" } ?: "人声未读到"
+        return "$pet · $noises · $voices"
+    }
+
+    fun autonomousText(): String = when {
+        autonomous == true -> "开"
+        autonomous == false -> "关"
+        else -> "未上报（关闭时固件可能省略，不当成开）"
+    }
+
+    fun pickedUpText(): String = when (pickedUp) {
+        true -> "被抱起"
+        false -> "未抱起"
+        null -> "未读到"
+    }
+
+    /**
+     * 头 IMU FK 位姿。官方 frames.head_imu 注释按 BMI088；本板是 LSM6DSV16X，
+     * 读到也只标 FK，不当成本板已标定 MOUNT。
+     */
+    fun headImuText(): String {
+        val p = headImuPos?.takeIf { it.size >= 3 }
+        if (p != null) {
+            return "FK [%.3f, %.3f, %.3f] · 非本板 LSM6 MOUNT".format(p[0], p[1], p[2])
+        }
+        return if (framesPresent) "FK 未上报" else "— 未读到"
+    }
+
+    /** 状态页/HUD 第二行：源、嘴、听、自主、抱起、头 IMU。缺数据保持未读到。 */
+    fun extrasText(): String =
+        "源 ${sourceText()} · 嘴 ${mouthText()} · 听 ${hearingText()}\n" +
+            "自主 ${autonomousText()} · 抱起 ${pickedUpText()} · 头IMU ${headImuText()}"
 
     companion object {
         /** 一手：直立投影重力约 [0,0,-1]（模长≈1）；[0,0,0] 是 serde default 假值。 */
@@ -204,7 +300,30 @@ data class StateSnapshot(
             velocities = arr(o, "velocities")?.takeIf { it.size == JOINT_COUNT },
             tNs = lng(o, "t_ns"),
             skeleton = poses(o, "skeleton"),
+            moveSource = str(obj(o, "move"), "source")?.takeIf { it.isNotBlank() },
+            hearing = hearingOf(o),
+            mouthRad = arr(o, "joints")?.takeIf { it.size == JOINT_COUNT }?.get(MOUTH_INDEX),
+            autonomous = bool(o, "autonomous"),
+            autonomousKeyPresent = o.has("autonomous") &&
+                o.get("autonomous").isJsonPrimitive &&
+                o.get("autonomous").asJsonPrimitive.isBoolean,
+            pickedUp = bool(obj(o, "safety"), "picked_up"),
+            headImuPos = arr(obj(obj(o, "frames"), "head_imu"), "pos")?.takeIf { it.size >= 3 },
+            framesPresent = obj(o, "frames") != null,
         )
+
+        /** JOINT_NAMES 中 mouth 的下标（RobotParts.JOINT_NAMES[9]）。 */
+        const val MOUTH_INDEX = 9
+
+        /** hearing 整块缺席返回 null；空对象不当成「全 0 安静」。 */
+        private fun hearingOf(o: JsonObject): HearingSnapshot? {
+            val h = obj(o, "hearing") ?: return null
+            return HearingSnapshot(
+                petting = bool(h, "petting"),
+                noises = lng(h, "noises")?.toInt(),
+                voices = lng(h, "voices")?.toInt(),
+            )
+        }
 
         /**
          * 解析 `skeleton: [{pos:[3],quat:[4]}, ...]`。长度必须精确 15（板载 alpha body 树），

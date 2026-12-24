@@ -50,7 +50,62 @@ data class DiagnosticsSnapshot(
     val skillsError: String? = null,
     val modelError: String? = null,
     val updateError: String? = null,
+    // control.69 只读增量：policies.sitting/homed/enabled/mode + robot.mode
+    val policyMode: String? = null,
+    val policiesEnabled: Boolean? = null,
+    val homed: Boolean? = null,
+    val sitting: Boolean? = null,
+    val robotMode: String? = null,
+    /**
+     * `ModeResult.autonomous`。null = 键缺席或未查询。
+     * v60+ 关时 `skip_serializing_if="not"` 会省略该键，故缺席 ≠ 开，也 ≠ 已确认关。
+     */
+    val autonomous: Boolean? = null,
+    val autonomousKeyPresent: Boolean = false,
+    val modeError: String? = null,
+    // 本板只读：pad.status / robot.volume。写类 pad.pair、robot.setVolume 不进。
+    val padCount: Int? = null,
+    val padConnected: Int? = null,
+    val padDriver: String? = null,
+    val padError: String? = null,
+    val volume: Int? = null,
+    val volumeApplies: Boolean? = null,
+    val volumeError: String? = null,
+    // control.69 PoliciesResult.slots / change_error。缺键 = 未读到，空槽 path 缺席 ≠ 故障。
+    val policySlots: List<PolicySlotInfo> = emptyList(),
+    val policySlotsPresent: Boolean = false,
+    val policyChangeError: String? = null,
+    // pad.status 逐只手柄；battery 缺席 = 未读到，不是 0。
+    val pads: List<PadInfo> = emptyList(),
+    // pad.bindings 只读。skill 空串 = 关闭。
+    val padBindings: List<PadBindingInfo> = emptyList(),
+    val padBindingsPresent: Boolean = false,
+    val padBindingsError: String? = null,
 ) {
+    data class PolicySlotInfo(
+        val slot: String,
+        val path: String?,
+        val origin: String?,
+        val overridden: Boolean?,
+        val error: String?,
+    )
+
+    data class PadInfo(
+        val mac: String?,
+        val name: String?,
+        val paired: Boolean?,
+        val trusted: Boolean?,
+        val connected: Boolean?,
+        val batteryLevel: String?,
+        val batteryCharging: Boolean?,
+    )
+
+    data class PadBindingInfo(
+        val button: String,
+        val skill: String?,
+        val overridden: Boolean?,
+        val error: String?,
+    )
     data class ServiceState(val unit: String, val state: String, val identity: String?)
 
     /** 没有任何实机数据（全默认）时为 true —— UI 据此显示「点击刷新」，不假装已有数据。 */
@@ -58,7 +113,12 @@ data class DiagnosticsSnapshot(
         get() = robotName == null && serial == null && uptimeSeconds == null &&
             simulated == null && services.isEmpty() && logs.isEmpty() &&
             policies.isEmpty() && skills.isEmpty() && builtInSkills.isEmpty() &&
-            model == null && updateStatus == null && installed.isEmpty()
+            model == null && updateStatus == null && installed.isEmpty() &&
+            policyMode == null && policiesEnabled == null && homed == null &&
+            sitting == null && robotMode == null && autonomous == null && !autonomousKeyPresent &&
+            padCount == null && padDriver == null && volume == null && volumeApplies == null &&
+            !policySlotsPresent && policyChangeError == null && pads.isEmpty() &&
+            !padBindingsPresent
 
     companion object {
         /** 取第一个「存在且是 primitive」的键，转字符串；全不匹配返回 null。 */
@@ -154,6 +214,109 @@ data class DiagnosticsSnapshot(
             o?.let { stringList(it, "skills", "policies", "installed", "names") } ?: emptyList()
 
         /**
+         * control.69 `PoliciesResult` 增量。`sitting`/`homed` 是 Option：
+         * 键缺席保持 null（旧固件太老说不出），**绝不填 false**。
+         * `enabled` 缺席同样 null，不把「没读到」画成策略关闭。
+         */
+        data class PolicyStatus(
+            val names: List<String>,
+            val mode: String?,
+            val enabled: Boolean?,
+            val homed: Boolean?,
+            val sitting: Boolean?,
+            val slots: List<PolicySlotInfo> = emptyList(),
+            val slotsPresent: Boolean = false,
+            val changeError: String? = null,
+        ) {
+            val hasAny: Boolean
+                get() = names.isNotEmpty() || mode != null || enabled != null ||
+                    homed != null || sitting != null || slotsPresent || changeError != null
+        }
+
+        fun parsePolicyStatus(o: JsonObject?): PolicyStatus {
+            if (o == null) return PolicyStatus(emptyList(), null, null, null, null)
+            val slotsPresent = o.has("slots") && o.get("slots").isJsonArray
+            val slots = if (!slotsPresent) emptyList() else o.getAsJsonArray("slots").mapNotNull { e ->
+                if (!e.isJsonObject) return@mapNotNull null
+                val s = e.asJsonObject
+                val slot = str(s, "slot") ?: return@mapNotNull null
+                PolicySlotInfo(
+                    slot = slot,
+                    path = str(s, "path"),
+                    origin = str(s, "origin"),
+                    overridden = bool(s, "overridden"),
+                    error = str(s, "error"),
+                )
+            }
+            return PolicyStatus(
+                names = parsePolicies(o),
+                mode = str(o, "mode"),
+                enabled = bool(o, "enabled"),
+                homed = bool(o, "homed"),
+                sitting = bool(o, "sitting"),
+                slots = slots,
+                slotsPresent = slotsPresent,
+                changeError = str(o, "change_error"),
+            )
+        }
+
+        fun slotText(s: PolicySlotInfo): String {
+            val path = s.path?.takeIf { it.isNotBlank() } ?: "空槽"
+            val origin = s.origin ?: "来源未读到"
+            val over = when (s.overridden) {
+                true -> "已覆盖"
+                false -> "默认"
+                null -> "覆盖未读到"
+            }
+            val err = s.error?.let { " · ⚠ $it" } ?: ""
+            return "${s.slot} · $path · $origin · $over$err"
+        }
+
+        /**
+         * control.69 `ModeResult`。`autonomous` 缺键时 [ModeStatus.autonomous]=null
+         * 且 [ModeStatus.autonomousKeyPresent]=false。
+         */
+        data class ModeStatus(
+            val mode: String?,
+            val autonomous: Boolean?,
+            val autonomousKeyPresent: Boolean,
+        )
+
+        fun parseMode(o: JsonObject?): ModeStatus? {
+            if (o == null) return null
+            val mode = str(o, "mode")
+            val present = o.has("autonomous") && o.get("autonomous").isJsonPrimitive &&
+                o.get("autonomous").asJsonPrimitive.isBoolean
+            val autonomous = if (present) o.get("autonomous").asBoolean else null
+            if (mode == null && !present) return null
+            return ModeStatus(mode, autonomous, present)
+        }
+
+        fun sittingText(sitting: Boolean?): String = when (sitting) {
+            true -> "坐着"
+            false -> "未坐"
+            null -> "未读到"
+        }
+
+        fun homedText(homed: Boolean?): String = when (homed) {
+            true -> "已回 home"
+            false -> "未回 home"
+            null -> "未读到"
+        }
+
+        fun autonomousText(mode: ModeStatus?): String = when {
+            mode == null -> "未读到"
+            mode.autonomous == true -> "开"
+            mode.autonomous == false -> "关"
+            else -> "未上报（关闭时固件可能省略该字段，不当成开）"
+        }
+
+        /** App 模块看不到 companion 内嵌类型，故给 UI 一条不构造 [ModeStatus] 的入口。 */
+        fun autonomousText(robotMode: String?, autonomous: Boolean?, keyPresent: Boolean): String =
+            if (robotMode == null && !keyPresent && autonomous == null) "未读到"
+            else autonomousText(ModeStatus(robotMode, autonomous, keyPresent))
+
+        /**
          * 解析 robot.skills：`SkillsResult{skills: Vec<SkillParams>, built_in: Vec<String>}`。
          * 一手 `robotd/src/main.rs:3869` skills_report / lib.rs:4378。只读展示，不写入。
          */
@@ -183,5 +346,177 @@ data class DiagnosticsSnapshot(
         /** 解析 update.listInstalled：已装组件数组（候选键 installed / components / items）。 */
         fun parseInstalled(o: JsonObject?): List<String> =
             o?.let { stringList(it, "installed", "components", "items") } ?: emptyList()
+
+        /**
+         * control.69 `PadStatusResult{pads, driver}`。
+         * `pads` 缺键 = 未读到；空数组 = 没有已绑定手柄，不是未读到。
+         * `driver` 是 UnitState 字符串（active/inactive/...），不是 ServiceUnit 对象。
+         */
+        data class PadStatus(
+            val padCount: Int?,
+            val connectedCount: Int?,
+            val driver: String?,
+            val pads: List<PadInfo> = emptyList(),
+        ) {
+            val hasAny: Boolean get() = padCount != null || driver != null
+        }
+
+        fun parsePad(o: JsonObject?): PadStatus? {
+            if (o == null) return null
+            val padsEl = o.get("pads")
+            val padCount: Int?
+            val connected: Int?
+            val pads: List<PadInfo>
+            if (padsEl == null || padsEl.isJsonNull) {
+                padCount = null
+                connected = null
+                pads = emptyList()
+            } else if (padsEl.isJsonArray) {
+                val arr = padsEl.asJsonArray
+                padCount = arr.size()
+                connected = arr.count { e ->
+                    e.isJsonObject && bool(e.asJsonObject, "connected") == true
+                }
+                pads = arr.mapNotNull { e ->
+                    if (!e.isJsonObject) return@mapNotNull null
+                    val p = e.asJsonObject
+                    val battery = p.get("battery")?.takeIf { it.isJsonObject }?.asJsonObject
+                    PadInfo(
+                        mac = str(p, "mac"),
+                        name = str(p, "name"),
+                        paired = bool(p, "paired"),
+                        trusted = bool(p, "trusted"),
+                        connected = bool(p, "connected"),
+                        batteryLevel = battery?.let { str(it, "level") },
+                        batteryCharging = battery?.let { bool(it, "charging") },
+                    )
+                }
+            } else {
+                return null
+            }
+            val driver = when {
+                o.has("driver") && o.get("driver").isJsonPrimitive ->
+                    o.get("driver").asJsonPrimitive.asString
+                o.has("driver") && o.get("driver").isJsonObject ->
+                    str(o.getAsJsonObject("driver"), "state")
+                else -> null
+            }
+            if (padCount == null && driver == null) return null
+            return PadStatus(padCount, connected, driver, pads)
+        }
+
+        fun padDetailText(p: PadInfo): String {
+            val name = p.name?.takeIf { it.isNotBlank() } ?: "名称未读到"
+            val mac = p.mac ?: "MAC 未读到"
+            val conn = when (p.connected) {
+                true -> "已连接"
+                false -> "未连接"
+                null -> "连接未读到"
+            }
+            val trust = when (p.trusted) {
+                true -> "已信任"
+                false -> "未信任"
+                null -> "信任未读到"
+            }
+            val batt = when {
+                p.batteryLevel == null && p.batteryCharging == null -> "电量未读到"
+                else -> buildString {
+                    // control.69 PadBattery.level 是档位 full/medium/low/critical/empty，不是百分比。
+                    append("电量档 ").append(p.batteryLevel ?: "未读到")
+                    if (p.batteryCharging == true) append(" · 充电中")
+                    else if (p.batteryCharging == false) append(" · 未充电")
+                }
+            }
+            return "$name · $mac · $conn · $trust · $batt"
+        }
+
+        /**
+         * control.69 `PadBindingsResult{bindings}`。键缺席 = 未读到。
+         * `skill` 空串 = 关闭；缺 skill 键保持未读到，不填空串。
+         */
+        fun parsePadBindings(o: JsonObject?): List<PadBindingInfo>? {
+            if (o == null) return null
+            val el = o.get("bindings") ?: return null
+            if (!el.isJsonArray) return null
+            return el.asJsonArray.mapNotNull { e ->
+                if (!e.isJsonObject) return@mapNotNull null
+                val b = e.asJsonObject
+                val button = str(b, "button") ?: return@mapNotNull null
+                val skill = if (b.has("skill") && b.get("skill").isJsonPrimitive) {
+                    b.get("skill").asString
+                } else null
+                PadBindingInfo(
+                    button = button,
+                    skill = skill,
+                    overridden = bool(b, "overridden"),
+                    error = str(b, "error"),
+                )
+            }
+        }
+
+        fun padBindingText(b: PadBindingInfo): String {
+            val skill = when {
+                b.skill == null -> "技能未读到"
+                b.skill.isEmpty() -> "关闭"
+                else -> b.skill
+            }
+            val over = when (b.overridden) {
+                true -> "已改"
+                false -> "出厂"
+                null -> "覆盖未读到"
+            }
+            val err = b.error?.let { " · ⚠ $it" } ?: ""
+            return "${b.button} → $skill · $over$err"
+        }
+
+        fun padText(p: PadStatus?): String = when {
+            p == null -> "未读到"
+            p.padCount == null -> "手柄列表未读到 · padd ${p.driver ?: "未读到"}"
+            p.padCount == 0 -> "没有已绑定手柄 · padd ${p.driver ?: "未读到"}"
+            else -> "${p.padCount} 只已绑定 · 已连接 ${p.connectedCount ?: "未读到"} · padd ${p.driver ?: "未读到"}"
+        }
+
+        /** App 模块看不到 companion 内嵌类型，故给 UI 一条不构造 [PadStatus] 的入口。 */
+        fun padText(padCount: Int?, connectedCount: Int?, driver: String?): String =
+            if (padCount == null && driver == null) "未读到"
+            else padText(PadStatus(padCount, connectedCount, driver))
+
+        /**
+         * control.69 `VolumeResult{volume, applies}`。
+         * volume 缺键 = 未读到；0 是合法静音。
+         * applies 缺键保持 null；false = 电平被记住但混音器不吃。
+         * 本板 BOM U2 是 AIC3104，活体仍 UNVERIFIED。
+         */
+        data class VolumeStatus(val volume: Int?, val applies: Boolean?) {
+            val hasAny: Boolean get() = volume != null || applies != null
+        }
+
+        fun parseVolume(o: JsonObject?): VolumeStatus? {
+            if (o == null) return null
+            val volume = long(o, "volume")?.toInt()
+            val applies = bool(o, "applies")
+            if (volume == null && applies == null) return null
+            return VolumeStatus(volume, applies)
+        }
+
+        /** App 模块看不到 companion 内嵌类型，故给 UI 一条不构造 [VolumeStatus] 的入口。 */
+        fun volumeText(volume: Int?, applies: Boolean?): String =
+            if (volume == null && applies == null) "未读到"
+            else volumeText(VolumeStatus(volume, applies))
+
+        fun volumeText(v: VolumeStatus?): String {
+            if (v == null) return "未读到"
+            val level = when (v.volume) {
+                null -> "电平未读到"
+                0 -> "静音 0"
+                else -> "${v.volume}"
+            }
+            val apply = when (v.applies) {
+                true -> "混音器生效（本板 AIC3104，活体 UNVERIFIED）"
+                false -> "电平已记但混音器未吃"
+                null -> "applies 未读到"
+            }
+            return "$level · $apply"
+        }
     }
 }

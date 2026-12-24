@@ -1,6 +1,7 @@
 package io.microduck.app
 
 import android.content.Context
+import io.microduck.app.core.BoardLanAddress
 
 /**
  * 遥控参数持久化 —— 一手依据（2026-11-12「多找点开源app设计方案，取长补短」）：
@@ -37,6 +38,8 @@ object SettingsStore {
     private const val K_DRIVE_DZ = "drive_deadzone"
     private const val K_HEAD_DZ = "head_deadzone"
     private const val K_AUTO_HEALTH = "auto_refresh_health"
+    /** 当场记下的板 LAN IPv4。只给 netpad/视频预填，不拼 :7788，不自动连接。 */
+    private const val K_BOARD_LAN_IP = "board_lan_ip"
 
     /** 与 Settings 页 SeekBar 的 max 一致，load 时全部夹回合法区间。 */
     const val MAX_VX = 0.80f
@@ -86,5 +89,15 @@ object SettingsStore {
     fun reset(ctx: Context) {
         prefs(ctx).edit().clear().apply()
         load(ctx)
+    }
+
+    fun boardLanIp(ctx: Context): String =
+        BoardLanAddress.usable(prefs(ctx).getString(K_BOARD_LAN_IP, "")).orEmpty()
+
+    /** 只记下当场可用的 IPv4。非法/0.0.0.0 不写。 */
+    fun saveBoardLanIp(ctx: Context, ip: String?): Boolean {
+        val usable = BoardLanAddress.usable(ip) ?: return false
+        prefs(ctx).edit().putString(K_BOARD_LAN_IP, usable).apply()
+        return true
     }
 }

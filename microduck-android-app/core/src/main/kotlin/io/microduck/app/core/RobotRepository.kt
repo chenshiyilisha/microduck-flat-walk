@@ -103,6 +103,17 @@ class RobotRepository(
         val provisionedIpSeq: Long,
         /** 固件 OTA 状态/进度快照；空快照=未读。 */
         val firmware: FirmwareSnapshot,
+        /**
+         * `robot.subscribe` 被拒时的原因。null = 未拒绝或尚未订阅。
+         * control.69 BLE `RobotSubscribe => false`，拒了就没有状态流，必须如实回显，
+         * 不能只写「当前无状态帧」。
+         */
+        val subscribeBlockedReason: String? = null,
+        /** hello 回执 api_version；null = 未读到或 hello 降级。App 自己仍发 40。 */
+        val helloApiVersion: Int? = null,
+        val helloDaemonVersion: String? = null,
+        val helloRevision: String? = null,
+        val helloRevisionKeyPresent: Boolean = false,
     )
 
     private val lock = Any()
@@ -155,6 +166,11 @@ class RobotRepository(
         provisionedIp = provisionedIp,
         provisionedIpSeq = provisionedIpSeq,
         firmware = firmware,
+        subscribeBlockedReason = subscribeBlockedReason,
+        helloApiVersion = helloApiVersion,
+        helloDaemonVersion = helloDaemonVersion,
+        helloRevision = helloRevision,
+        helloRevisionKeyPresent = helloRevisionKeyPresent,
     )
 
     /** 重建快照、存储、锁外回调监听者。 */
@@ -176,6 +192,11 @@ class RobotRepository(
         net = NetSnapshot(), netBusy = false, netResultText = null,
         provisionedIp = null, provisionedIpSeq = 0L,
         firmware = FirmwareSnapshot(),
+        subscribeBlockedReason = null,
+        helloApiVersion = null,
+        helloDaemonVersion = null,
+        helloRevision = null,
+        helloRevisionKeyPresent = false,
     )
 
     // ── 会话与订阅（唯一持有者）──
@@ -204,6 +225,10 @@ class RobotRepository(
     @Volatile private var remoteSessionActive: Boolean? = null
     @Volatile private var modelApiText = "—"
     @Volatile private var peerApiVersion: Int? = null
+    @Volatile private var helloApiVersion: Int? = null
+    @Volatile private var helloDaemonVersion: String? = null
+    @Volatile private var helloRevision: String? = null
+    @Volatile private var helloRevisionKeyPresent: Boolean = false
     @Volatile private var diagnostics: DiagnosticsSnapshot = DiagnosticsSnapshot()
     @Volatile private var net: NetSnapshot = NetSnapshot()
     @Volatile private var netBusy = false
@@ -211,6 +236,7 @@ class RobotRepository(
     @Volatile private var provisionedIp: String? = null
     @Volatile private var provisionedIpSeq: Long = 0L
     @Volatile private var firmware: FirmwareSnapshot = FirmwareSnapshot()
+    @Volatile private var subscribeBlockedReason: String? = null
 
     /** 由 `raw` 连接串解析并建链（Mock/TCP）；BLE/WebRTC 请用 [connectWith] 注入真实传输。 */
     fun connect(raw: String): Boolean {
@@ -234,7 +260,7 @@ class RobotRepository(
                 return false
             }
             is ConnectTarget.WebRtc -> {
-                connectError = "WebRTC 通道尚未接入（P2）"
+                connectError = "WebRTC 只读视频请在遥控页接入；JSON-RPC 请走 PC relay 或 BLE 入口，不要把板 IPv4 拼成 :7788"
                 publish()
                 return false
             }
@@ -255,6 +281,10 @@ class RobotRepository(
         // 换链路 = 换数据源：旧读数/旧报告/旧成功时间一律清空，绝不沿用陈旧遥测。
         linkStatus = ""; linkLevel = 0
         peerApiVersion = null
+        helloApiVersion = null
+        helloDaemonVersion = null
+        helloRevision = null
+        helloRevisionKeyPresent = false
         lastHealth = null; lastHealthOkMs = 0L; lastHealthError = null
         tof = null   // 换链路 = 换数据源：旧 ToF 帧作废，绝不沿用陈旧深度
         monitorReport = null; linkState = LinkState.CONNECTING
@@ -265,12 +295,18 @@ class RobotRepository(
         net = NetSnapshot(); netBusy = false; netResultText = null   // 配网状态同理作废
         provisionedIp = null   // 换链路作废上一次配网回填；序号保留单调，UI 不会误判为新事件
         firmware = FirmwareSnapshot()   // 固件 OTA 读数同理作废：不沿用旧链路的版本/进度
+        subscribeBlockedReason = null   // 换链路作废上一次订阅拒绝
 
         val s = RobotSession(transport)
         watchEvents(s)
         val ok = s.connect(target)
         // 必须在 connect() 之后读：peerApiVersion 是 BleTransport.connect() 内 read 成功后才写入。
-        peerApiVersion = (transport as? BleTransport)?.peerApiVersion
+        // BLE 优先 GATT 自报；TCP/Mock 没有 GATT 读，改用 hello 回执。缺席保持 null。
+        peerApiVersion = (transport as? BleTransport)?.peerApiVersion ?: s.helloApiVersion
+        helloApiVersion = s.helloApiVersion
+        helloDaemonVersion = s.helloDaemonVersion
+        helloRevision = s.helloRevision
+        helloRevisionKeyPresent = s.helloRevisionKeyPresent
         session = s
         kind = transport.kind.name
         note = when {
@@ -278,7 +314,7 @@ class RobotRepository(
                 "已连接 · hello 版本探测降级（updaterd 未启动，配网/认证链路可用）：${s.helloDegradedReason!!.take(80)}"
             ok -> "已连接 $kind"
             transport.kind == TransportKind.BLE ->
-                "BLE 连接失败 · ${s.lastConnectError ?: "无原因（真 GATT 尚未上板验证）"}"
+                "BLE 连接失败 · ${s.lastConnectError ?: "无原因（本轮板不在线，GATT 仍 UNVERIFIED）"}"
             else -> "连接失败 · ${s.lastConnectError ?: "检查 relay/地址"}"
         }
         // subscribe() 内部同步发请求（真 TCP 是阻塞 I/O），必须在后台线程。
@@ -307,6 +343,13 @@ class RobotRepository(
                         linkStatus = if (wasDown)
                             "✓ 链路已恢复 · 驾驶不自动续动，需重新主动接管" else ""
                         linkLevel = 0
+                        session?.let { sess ->
+                            helloApiVersion = sess.helloApiVersion
+                            helloDaemonVersion = sess.helloDaemonVersion
+                            helloRevision = sess.helloRevision
+                            helloRevisionKeyPresent = sess.helloRevisionKeyPresent
+                            if (peerApiVersion == null) peerApiVersion = sess.helloApiVersion
+                        }
                         if (wasDown) refreshSessionInfo()
                     }
                     RobotSession.State.RECONNECTING -> {
@@ -327,7 +370,20 @@ class RobotRepository(
                 is RobotSession.Event.ConnectFailed -> {
                     linkStatus = "⚠ ${e.stage} 失败 · ${e.reason.take(160)}"; linkLevel = 2
                 }
-                else -> { /* CapabilityUnsupported / PermissionDenied / Notification 不占横幅 */ }
+                is RobotSession.Event.PermissionDenied -> {
+                    // BLE 拒 robot.subscribe 必须占横幅：否则 UI 只显示「无状态帧」，看不出该换通道。
+                    // tof.stream 在 BLE/TCP 上本就被拒，ToF 区已有说明，不拿来覆盖状态订阅原因。
+                    if (e.method == Method.ROBOT_SUBSCRIBE) {
+                        subscribeBlockedReason =
+                            "robot.subscribe 被拒绝（code 14）。control.69 BLE 不放行状态订阅；" +
+                                "状态流请走 TCP relay。驾驶请用 UDP netpad :4210 或 TCP JSON-RPC，不是 BLE robot.move。"
+                        if (linkLevel < 2) {
+                            linkStatus = "⚠ $subscribeBlockedReason"
+                            linkLevel = 1
+                        }
+                    }
+                }
+                else -> { /* CapabilityUnsupported / Notification 不占横幅 */ }
             }
             publish()
         }
@@ -337,6 +393,7 @@ class RobotRepository(
         stateSub = s.subscribe(Method.ROBOT_SUBSCRIBE, mapOf("hz" to 5),
             streamMethod = Method.ROBOT_STATE) { o ->
             lastState = StateSnapshot.from(o)
+            subscribeBlockedReason = null
             stateFrameCount++
             stateWindowFrames++
             lastStateMs = System.currentTimeMillis()
@@ -465,17 +522,28 @@ class RobotRepository(
                 s.call(Method.SYSTEM_LOGS, mapOf("unit" to "robotd", "lines" to 80, "boot" to 0)).getOrNull()
             }.getOrNull()
             val policies = runCatching { s.call(Method.ROBOT_POLICIES).getOrNull() }.getOrNull()
+            // robot.mode 只读；失败只影响 mode 字段，不拖垮 policies。
+            val modeObj = runCatching { s.call(Method.ROBOT_MODE).getOrNull() }.getOrNull()
             // SkillsResult 是 object；callRaw 同样收得下，固件改数组形态也不会假未读到。
             val skillsRaw = runCatching { s.callRaw(Method.ROBOT_SKILLS).getOrNull() }.getOrNull()
             val model = runCatching { s.call(Method.ROBOT_MODEL).getOrNull() }.getOrNull()
             // 🔴 update.status / listInstalled 一手都是 Vec ⇒ 同样必须 callRaw。
             val statusRaw = runCatching { s.callRaw(Method.UPDATE_STATUS).getOrNull() }.getOrNull()
             val installedRaw = runCatching { s.callRaw(Method.UPDATE_LIST_INSTALLED).getOrNull() }.getOrNull()
+            // pad.status / robot.volume 只读；失败只影响自己，不拖垮其余诊断。
+            val padObj = runCatching { s.call(Method.PAD_STATUS).getOrNull() }.getOrNull()
+            val padBindingsObj = runCatching { s.call(Method.PAD_BINDINGS).getOrNull() }.getOrNull()
+            val volumeObj = runCatching { s.call(Method.ROBOT_VOLUME).getOrNull() }.getOrNull()
 
             val infoParsed = DiagnosticsSnapshot.fromInfo(info)
             val (logsUnit, logLines) = DiagnosticsSnapshot.parseLogs(logs)
             val serviceStates = DiagnosticsSnapshot.parseServices(servicesRaw)
             val parsedSkills = DiagnosticsSnapshot.parseSkills(skillsRaw)
+            val policyStatus = DiagnosticsSnapshot.parsePolicyStatus(policies)
+            val modeStatus = DiagnosticsSnapshot.parseMode(modeObj)
+            val padStatus = DiagnosticsSnapshot.parsePad(padObj)
+            val padBindings = DiagnosticsSnapshot.parsePadBindings(padBindingsObj)
+            val volumeStatus = DiagnosticsSnapshot.parseVolume(volumeObj)
             val statusText = FirmwareUpdate.parseStatus(statusRaw)
                 .joinToString(" · ") { c -> "${c.component ?: "component"}:${c.phase}" }
                 .ifEmpty { null }
@@ -490,16 +558,39 @@ class RobotRepository(
                 services = serviceStates,
                 logs = logLines,
                 logsUnit = logsUnit,
-                policies = DiagnosticsSnapshot.parsePolicies(policies),
+                policies = policyStatus.names,
                 skills = parsedSkills.names,
                 builtInSkills = parsedSkills.builtIn,
                 model = DiagnosticsSnapshot.parseModel(model),
                 updateStatus = statusText,
                 installed = installedNames,
+                policyMode = policyStatus.mode,
+                policiesEnabled = policyStatus.enabled,
+                homed = policyStatus.homed,
+                sitting = policyStatus.sitting,
+                policySlots = policyStatus.slots,
+                policySlotsPresent = policyStatus.slotsPresent,
+                policyChangeError = policyStatus.changeError,
+                robotMode = modeStatus?.mode,
+                autonomous = modeStatus?.autonomous,
+                autonomousKeyPresent = modeStatus?.autonomousKeyPresent == true,
                 infoError = if (infoParsed == null) "system.info 未读到/不支持" else null,
                 servicesError = if (serviceStates.isEmpty()) "system.services 未读到/不支持" else null,
                 logsError = if (logLines.isEmpty()) "system.logs 未读到/不支持" else null,
-                policiesError = if (DiagnosticsSnapshot.parsePolicies(policies).isEmpty()) "robot.policies 未读到/不支持" else null,
+                // skills 空列表在 control.69 可能是 skip_serializing_if；有 mode/sitting/homed 仍算读到。
+                policiesError = if (!policyStatus.hasAny) "robot.policies 未读到/不支持" else null,
+                modeError = if (modeStatus == null) "robot.mode 未读到/不支持" else null,
+                padCount = padStatus?.padCount,
+                padConnected = padStatus?.connectedCount,
+                padDriver = padStatus?.driver,
+                pads = padStatus?.pads.orEmpty(),
+                padError = if (padStatus == null) "pad.status 未读到/不支持" else null,
+                padBindings = padBindings.orEmpty(),
+                padBindingsPresent = padBindings != null,
+                padBindingsError = if (padBindings == null) "pad.bindings 未读到/不支持" else null,
+                volume = volumeStatus?.volume,
+                volumeApplies = volumeStatus?.applies,
+                volumeError = if (volumeStatus == null) "robot.volume 未读到/不支持" else null,
                 skillsError = if (parsedSkills.names.isEmpty() && parsedSkills.builtIn.isEmpty())
                     "robot.skills 未读到/不支持" else null,
                 modelError = if (DiagnosticsSnapshot.parseModel(model) == null) "robot.model 未读到/不支持" else null,
@@ -754,7 +845,9 @@ class RobotRepository(
         tof = null   // 换链路 = 换数据源：旧 ToF 帧作废（负对照抓到的回灌 bug）
         monitorReport = null; stateFrameCount = 0; stateHz = 0.0; lastStateMs = 0L
         batteryText = "— 未读到"; remoteSessionActive = null; modelApiText = "—"; peerApiVersion = null
+        helloApiVersion = null; helloDaemonVersion = null; helloRevision = null; helloRevisionKeyPresent = false
         firmware = FirmwareSnapshot()   // 断开 = 数据源消失，固件读数作废
+        subscribeBlockedReason = null
         publish()
     }
 

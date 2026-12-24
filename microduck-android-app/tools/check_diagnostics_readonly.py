@@ -41,12 +41,15 @@ FILES = {
     "diag": CORE / "DiagnosticsSnapshot.kt",
     "vm": APP / "MainViewModel.kt",
     "activity": APP / "MainActivity.kt",
+    "health": CORE / "HealthSnapshot.kt",
+    "drive": APP / "DriveActivity.kt",
 }
 
 # 一手 lib.rs：这些是只读诊断方法，必须进 isReadOnly 白名单
 READ_ONLY_METHODS = [
     "SYSTEM_INFO", "SYSTEM_SERVICES", "SYSTEM_LOGS",
-    "ROBOT_POLICIES", "ROBOT_SKILLS", "ROBOT_MODEL",
+    "ROBOT_POLICIES", "ROBOT_MODE", "ROBOT_SKILLS", "ROBOT_MODEL",
+    "PAD_STATUS", "PAD_BINDINGS", "ROBOT_VOLUME",
     "UPDATE_STATUS", "UPDATE_LIST_INSTALLED", "UPDATE_LOG",
 ]
 
@@ -54,6 +57,10 @@ READ_ONLY_METHODS = [
 METHOD_CONSTANTS = {
     "SYSTEM_SERVICES": "system.services",
     "ROBOT_SKILLS": "robot.skills",
+    "ROBOT_MODE": "robot.mode",
+    "PAD_STATUS": "pad.status",
+    "PAD_BINDINGS": "pad.bindings",
+    "ROBOT_VOLUME": "robot.volume",
     "UPDATE_LIST_INSTALLED": "update.listInstalled",
     "UPDATE_LOG": "update.log",
     "NET_FORGET": "net.forget",
@@ -119,6 +126,8 @@ def evaluate(src: dict[str, str], quiet: bool = False) -> tuple[str, list[str]]:
     diag = code_only(src["diag"])
     vm = code_only(src["vm"])
     act = code_only(src["activity"])
+    health = code_only(src["health"])
+    drive = code_only(src["drive"])
 
     # ① Wire.Method 常量（一手方法名，别自创）
     for name, value in METHOD_CONSTANTS.items():
@@ -132,7 +141,9 @@ def evaluate(src: dict[str, str], quiet: bool = False) -> tuple[str, list[str]]:
     need(ro_m is not None, "RobotSession.isReadOnly 的 setOf 白名单未找到")
     ro = ro_m.group(1) if ro_m else ""
     for name in READ_ONLY_METHODS:
-        need(f"Method.{name}" in ro, f"isReadOnly 白名单缺 Method.{name}（断链后无法安全重放）")
+        # 词边界：Method.ROBOT_MODE 不能被 Method.ROBOT_MODEL 的子串假绿。
+        need(re.search(rf"Method\.{re.escape(name)}\b", ro) is not None,
+             f"isReadOnly 白名单缺 Method.{name}（断链后无法安全重放）")
 
     # ③ system.logs 的 deny_unknown_fields：参数只准 unit/lines/boot
     refresh = body_of(repo, "fun refreshDiagnostics()")
@@ -157,6 +168,14 @@ def evaluate(src: dict[str, str], quiet: bool = False) -> tuple[str, list[str]]:
              f"refreshDiagnostics 对 {name} 仍用 call()（假未读到）")
     need("callRaw(Method.ROBOT_SKILLS)" in refresh,
          "refreshDiagnostics 未拉 robot.skills 只读技能表")
+    need("call(Method.ROBOT_MODE)" in refresh,
+         "refreshDiagnostics 未拉 robot.mode 只读模式")
+    need("call(Method.PAD_STATUS)" in refresh,
+         "refreshDiagnostics 未拉 pad.status 只读手柄")
+    need("call(Method.PAD_BINDINGS)" in refresh,
+         "refreshDiagnostics 未拉 pad.bindings 只读键位")
+    need("call(Method.ROBOT_VOLUME)" in refresh,
+         "refreshDiagnostics 未拉 robot.volume 只读音量")
 
     # ④c 解析器与一手字段对齐（字面量只出现在被测源码的字符串里，code_only 已去注释）
     need(re.search(r"result\.isJsonArray\s*->\s*result\.asJsonArray", diag) is not None,
@@ -165,6 +184,22 @@ def evaluate(src: dict[str, str], quiet: bool = False) -> tuple[str, list[str]]:
     need('"skills"' in pol_body, "parsePolicies 缺一手字段 skills（真机技能名恒空）")
     need("fun parseSkills" in diag and '"built_in"' in diag,
          "DiagnosticsSnapshot 缺 SkillsResult 解析（skills / built_in）")
+    need("fun parsePolicyStatus" in diag and '"sitting"' in diag and '"homed"' in diag,
+         "DiagnosticsSnapshot 缺 sitting/homed 解析（control.69 PoliciesResult）")
+    need("fun parseMode" in diag and '"autonomous"' in diag,
+         "DiagnosticsSnapshot 缺 robot.mode / autonomous 解析")
+    need("fun parsePad" in diag and '"pads"' in diag and '"driver"' in diag,
+         "DiagnosticsSnapshot 缺 pad.status 解析")
+    need("fun parseVolume" in diag and '"applies"' in diag,
+         "DiagnosticsSnapshot 缺 robot.volume / applies 解析")
+    need("fun parsePadBindings" in diag and '"bindings"' in diag,
+         "DiagnosticsSnapshot 缺 pad.bindings 解析")
+    need('"slots"' in diag and "slotsPresent" in diag,
+         "DiagnosticsSnapshot 缺 policies.slots 解析")
+    need("goal_pwm" in health and "goalPwm" in health,
+         "HealthSnapshot 缺 goal_pwm 解析")
+    need("未读到" in health and "885" in health,
+         "HealthSnapshot goal_pwm 缺席必须写未读到且标满量程 885")
 
     # ⑤ 缺数据不造假：解析器用 nullable / emptyList，不填 0/false
     need("data class DiagnosticsSnapshot" in diag, "DiagnosticsSnapshot 数据类缺失")
@@ -179,6 +214,15 @@ def evaluate(src: dict[str, str], quiet: bool = False) -> tuple[str, list[str]]:
          "MainActivity 未把刷新按钮接到 ViewModel")
     need("diagnosticsText" in act, "MainActivity 健康页缺诊断展示文本")
     need("robot.skills" in act, "MainActivity 健康页缺 robot.skills 技能表展示")
+    need("robot.mode" in act, "MainActivity 健康页缺 robot.mode 只读展示")
+    need("坐姿" in act, "MainActivity 健康页缺 sitting 只读展示")
+    need("pad.status" in act, "MainActivity 健康页缺 pad.status 只读展示")
+    need("pad.bindings" in act, "MainActivity 健康页缺 pad.bindings 只读展示")
+    need("robot.volume" in act, "MainActivity 健康页缺 robot.volume 只读展示")
+    need("App hello 发" in act, "MainActivity 未展示 App hello 与对端版本对照")
+    need("不是板地址" in drive, "DriveActivity 把 127.0.0.1 回环说成板地址")
+    need("记下板 IPv4" in act, "MainActivity 未提供记下板 IPv4（不填 7788）")
+    need(":7788" in act, "记下板 IPv4 文案未声明不拼 7788")
 
     verdict = "NOT_PASS" if errs else "OK"
     if not quiet:
@@ -198,6 +242,8 @@ def selftest(src: dict[str, str]) -> list[tuple[str, bool]]:
     diag = src.get("diag", "")
     vm = src.get("vm", "")
     act = src.get("activity", "")
+    health = src.get("health", "")
+    drive = src.get("drive", "")
 
     cases: list[tuple[str, dict[str, str]]] = [
         ("负对照:Wire 删 system.services 常量必红",
@@ -224,6 +270,30 @@ def selftest(src: dict[str, str]) -> list[tuple[str, bool]]:
          variant(activity=act.replace("robot.skills", "robot.skillz"))),
         ("负对照:isReadOnly 剔除 robot.skills 必红",
          variant(session=session.replace("Method.ROBOT_SKILLS,", ""))),
+        ("负对照:isReadOnly 剔除 robot.mode 必红",
+         variant(session=session.replace("Method.ROBOT_MODE, ", ""))),
+        ("负对照:refreshDiagnostics 不拉 robot.mode 必红",
+         variant(repo=repo.replace("s.call(Method.ROBOT_MODE)", "s.call(Method.ROBOT_MODEL)"))),
+        ("负对照:删 sitting 解析必红",
+         variant(diag=diag.replace('"sitting"', '"sit_ting"'))),
+        ("负对照:删 robot.mode UI 展示必红",
+         variant(activity=act.replace("robot.mode", "robot.mod"))),
+        ("负对照:isReadOnly 剔除 pad.status 必红",
+         variant(session=session.replace("Method.PAD_STATUS, ", ""))),
+        ("负对照:refreshDiagnostics 不拉 robot.volume 必红",
+         variant(repo=repo.replace("s.call(Method.ROBOT_VOLUME)", "s.call(Method.ROBOT_MODEL)"))),
+        ("负对照:删 pad.status UI 展示必红",
+         variant(activity=act.replace("pad.status", "pad.statuz"))),
+        ("负对照:isReadOnly 剔除 pad.bindings 必红",
+         variant(session=session.replace("Method.PAD_BINDINGS, ", ""))),
+        ("负对照:refreshDiagnostics 不拉 pad.bindings 必红",
+         variant(repo=repo.replace("s.call(Method.PAD_BINDINGS)", "s.call(Method.ROBOT_MODEL)"))),
+        ("负对照:删 pad.bindings UI 展示必红",
+         variant(activity=act.replace("pad.bindings", "pad.bindingz"))),
+        ("负对照:删 goal_pwm 解析必红",
+         variant(health=health.replace("goal_pwm", "goal_pxm"))),
+        ("负对照:删 netpad 回环诚实标注必红",
+         variant(drive=drive.replace("不是板地址", "板地址"))),
     ]
 
     out: list[tuple[str, bool]] = []

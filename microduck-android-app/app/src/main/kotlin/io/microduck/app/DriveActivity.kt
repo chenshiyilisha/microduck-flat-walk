@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
+import io.microduck.app.core.BoardLanAddress
 import io.microduck.app.core.DriveController
 import io.microduck.app.core.DriveSink
 import io.microduck.app.core.HeadController
@@ -143,6 +144,8 @@ class DriveActivity : AppCompatActivity() {
      * 用户成功后填入并记住本次会话值。
      */
     private var lastVideoHost = ""
+    /** netpad 目标：记下的板 IPv4，或本机回环（不是板地址）。 */
+    private var netpadHostNote = ""
 
     private lateinit var hudStack: LinearLayout
     private lateinit var rightTop: LinearLayout
@@ -193,6 +196,9 @@ class DriveActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SettingsStore.load(applicationContext)
+        val recorded = SettingsStore.boardLanIp(this)
+        if (lastVideoHost.isEmpty() && recorded.isNotEmpty()) lastVideoHost = recorded
         val manual = SessionHolder.mode == ControlMode.MANUAL
         val screenW = resources.displayMetrics.widthPixels
         val screenH = resources.displayMetrics.heightPixels
@@ -475,8 +481,8 @@ class DriveActivity : AppCompatActivity() {
             .setTitle("接入板子视频 · 只读")
             .setMessage(
                 WebRtcSignalling.SECURITY_NOTICE + "\n\n" +
-                    "本 App 只接收画面，不通过视频通道驾驶；驾驶仍走已配对的 BLE。\n" +
-                    "板 IP 不固定：请在配网卡片点「刷新」读 net.status 的 IPv4 真值后填入，勿用记忆中的旧地址。\n" +
+                    "本 App 只接收画面，不通过视频通道驾驶。驾驶走 UDP netpad :4210 或 PC relay 上的 JSON-RPC；control.69 BLE 拒绝 robot.move / robot.subscribe。\n" +
+                    "板 IP 不固定：请在配网卡片点「刷新」再「记下板 IPv4」。7788 是 PC relay，不是板地址。勿用记忆中的旧地址。\n" +
                     "若板子已刷新版固件（信令改 loopback-only），LAN 直连会失败，这是预期行为。"
             )
             .setView(input)
@@ -693,8 +699,15 @@ class DriveActivity : AppCompatActivity() {
     private fun setupControllers() {
         val s = SessionHolder.session ?: return
         val sink: DriveSink = if (SessionHolder.channelIndex == 1) {
-            NetpadDriveSink("127.0.0.1")
+            val recorded = BoardLanAddress.usable(SettingsStore.boardLanIp(this))
+            netpadHostNote = if (recorded != null) {
+                "netpad $recorded:4210"
+            } else {
+                "未记下板 IPv4 · netpad 暂用本机回环 127.0.0.1，不是板地址"
+            }
+            NetpadDriveSink(recorded ?: "127.0.0.1")
         } else {
+            netpadHostNote = ""
             JsonRpcDriveSink(s)
         }
         SessionHolder.sinkLabel = sink.name
@@ -747,9 +760,16 @@ class DriveActivity : AppCompatActivity() {
         // ohho.apk 的 LIVE/DEMO 标注：数据源必须在驾驶页可见，不能只在控制台页。
         // state.kind = "—" 表示无会话；非 MOCK 即实机。
         val real = state.kind != "—" && state.kind != "MOCK"
-        val sourceText = if (real) "● 实机 [${state.kind}] · robot.state / robot.health"
-            else if (state.kind != "—") "● MOCK 演示夹具 · 非实机读数"
-            else "● 未连接 · 无数据源"
+        val extras = s?.extrasText()
+        val blocked = state.subscribeBlockedReason
+        val sourceText = when {
+            !blocked.isNullOrBlank() && state.stateFrameCount == 0 ->
+                "● 无状态帧 · $blocked"
+            real -> "● 实机 [${state.kind}] · robot.state / robot.health" +
+                (extras?.let { " · $it" } ?: "")
+            state.kind != "—" -> "● MOCK 演示夹具 · 非实机读数"
+            else -> "● 未连接 · 无数据源"
+        }
         setTextIfChanged(sourceRow, sourceText)
         sourceRow.setTextColor(if (real) c(R.color.md_ok) else c(R.color.md_warn))
         // 常驻链路信号（真实数据）：linkLevel 映射「强/弱/断」+ 状态订阅速率。
@@ -772,7 +792,10 @@ class DriveActivity : AppCompatActivity() {
             false -> "无遥在场"
             null -> "未知"
         }
-        val signalText = "链路 $quality · 状态 $hz Hz · 遥在场 $telepresence"
+        val signalText = buildString {
+            append("链路 $quality · 状态 $hz Hz · 遥在场 $telepresence")
+            if (netpadHostNote.isNotEmpty()) append(" · ").append(netpadHostNote)
+        }
         setTextIfChanged(signalRow, signalText)
         signalRow.setTextColor(when {
             lvl >= 2 -> c(R.color.md_bad)
@@ -871,10 +894,12 @@ class DriveActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        AiUiBridge.attach(this)
         drive?.startHeartbeat()
     }
 
     override fun onStop() {
+        AiUiBridge.detach(this)
         // 🔴 退出遥控页立即停车：不依赖触摸事件是否到达（ACTION_CANCEL 可能根本不来）。
         // head 意图不 deadman 过期，必须显式发全零帧回中（robotd/src/intents.rs:255-261）。
         if (::driveJoystick.isInitialized) driveJoystick.forceRelease()

@@ -1,5 +1,7 @@
 # MicroDuck 安卓 App（fanhao 栈）
 
+> 🆕 **对照官方屏幕表 + 本板适配（2026-12-24）**：布局/功能参照 **Pollen 原厂** `pollen-robotics/microduck` 的 `docs/design/mobile-app.md` §1（pick a robot / the robot / home / drive / moves / wifi / update / logs）。本板协议核对走 **fanhao 血缘固件** control.69，不是官方。本板裁掉手电筒、激光、soccer、account、官方 Hub；驾驶不走 WebRTC 控制台，也不走 BLE `robot.move`。只读补齐 `autonomous`/`picked_up`/`frames.head_imu`（标 LSM6，不当 BMI088 MOUNT）、`pad.status`、逐只手柄电量档、`pad.bindings`、`robot.volume`+`applies`、`goal_pwm`、hello 对端版本对照。`net.status` IPv4 只记下给 netpad `:4210` / 视频，不拼 `:7788`；未记下时 HUD 写明 `127.0.0.1` 不是板地址。握手仍只发 `api_version=40`。健康页底部默认摘要，判据清单和诊断明细可展开。板本轮不在线，活体仍 `UNVERIFIED`。详见 `docs/active/microduck-安卓App-control69只读字段对齐-2026-12-24.md`。
+
 给 MicroDuck（飞特 HD-1910，fanhao `hd1910-v167-trunk-imu-i2c` 固件）用的安卓控制端。
 Native Kotlin。**当前进度：P0 全闭环 + P1 驾驶/健康 + 多页/横屏/双模式 UI + 开源遥控 App 方案对照落地，
 已在 Android 真机上运行验证**。
@@ -66,7 +68,7 @@ Native Kotlin。**当前进度：P0 全闭环 + P1 驾驶/健康 + 多页/横屏
 > 🔴 边界：这是 **B 代 API16 真固件 + MuJoCo 仿真体**的状态流，**不是真机状态流**，也不证 fanhao API40；
 > 真机 50 Hz 抖动 / 传感器 / BLE GATT 时序仍 UNVERIFIED。
 
-> ⚠️ **四后端中 Mock / Tcp / Ble 已落地并真测**（WebRtc 属 P2 视频，尚未实现）。但 **BLE 真机 GATT I/O（`AndroidBleGattLink` 的 bonding/CCCD/onCharacteristicWrite 时序）本机无 Android 真机/无整机，仅编译验证、未上板**；`core` 的 BLE 协议编排已用 `FakeGattLink` 在 JVM 真测。真机联调待整机落地。
+> ⚠️ **Mock / Tcp / Ble 已落地并真测**。WebRTC **只读视频 consumer 已接**，互操作仍 `INTEROP_UNVERIFIED`，且本 App 不从数据通道驾驶。BLE GATT 历史有过配网记录，**本轮板不在线**，活体 GATT 仍 `UNVERIFIED`。`core` 协议编排用 `FakeGattLink` 在 JVM 真测。
 
 > 需求与功能清单见 `docs/active/microduck-安卓App功能调研-2026-11-12.md`；
 > 落地计划见 `docs/active/microduck-安卓App-P0开发计划-会话层与仿真开发模式-2026-11-12.md`。
@@ -273,7 +275,7 @@ App 的骨架是 `RobotTransport` 抽象——四个后端收发**同一份 NDJS
 让 AI 直接用 adb 读 App 状态 / 扫设备 / 发起连接 / 读失败原因，不用再靠 uiautomator 猜 UI。
 组件 `AiDebugReceiver` **只在 `app/src/debug/` 编译**，release 包里连清单都没有
 （`aapt dump xmltree` + `classes*.dex` 双通道实证）；不建 socket、不开端口、不新增权限，
-唯一出口是固定 Logcat TAG `MicroDuckAiDebug` 的**单行 JSON**。
+主出口是固定 Logcat TAG `MicroDuckAiDebug` 的**单行 JSON**；机型 logcat 被过滤时，debug 包另写 `files/ai_debug_last.json` 供 `run-as` 读回。
 
 ```bash
 # 先机械核对最前置前提（设备在线 / debug 包 / stopped-package flag）
@@ -290,8 +292,37 @@ python tools/ai_debug_bridge.py --cmd mock            # 离线自检通道是否
 输出 `verdict/parts/alerts`，与 UI 调同一个 `SessionHolder.monitorReport()`）；`rpc` 只发
 `AiDebugPolicy.READ_ONLY_METHODS`，`robot.move` / `robot.do` / `net.connect` /
 `system.authenticate` 等一律拒绝（core 自检 + 静态检查器双向负对照锁住）。
+
+2026-12-24 起，AI agent 优先走六层入口（省 token；内部仍发同一条 adb 广播）：
+
+```bash
+PY=E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe
+A=E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/.workbuddy/evidence/_ssh_helper/md_android_app_ai.py
+"$PY" -u "$A" --ai-context
+"$PY" -u "$A" --precheck
+"$PY" -u "$A" --cmd ui
+"$PY" -u "$A" --cmd page --arg 健康
+"$PY" -u "$A" --cmd tap --arg 展开判据清单
+```
+
+需要裸 adb 时也可以：
+
+```bash
+adb shell am start -n io.microduck.app/.MainActivity
+adb logcat -c
+adb shell am broadcast -f 32 -n io.microduck.app/.AiDebugReceiver --es rid ui1 --es cmd ui
+adb logcat -d -s MicroDuckAiDebug
+# 若机型 logcat 读不到，改读应用私有回执（debug 包可 run-as）：
+adb exec-out run-as io.microduck.app cat files/ai_debug_last.json
+adb shell am broadcast -f 32 -n io.microduck.app/.AiDebugReceiver --es rid p1 --es cmd page --es arg 健康
+adb shell am broadcast -f 32 -n io.microduck.app/.AiDebugReceiver --es rid t1 --es cmd tap --es arg 展开判据清单
+adb shell am broadcast -f 32 -n io.microduck.app/.AiDebugReceiver --es rid s1 --es cmd scroll --es arg down
+```
+
+`ui` 回当前页、可点控件名和短文本，替代截图和 `uiautomator dump`。一键休息 / 恢复站立 /
+连 Wi-Fi / SSH 执行 / 固件更新回滚 一律拒绝。结果仍是 `COLLECTED_ONLY_NOT_PASS`。
 结果恒标 `COLLECTED_ONLY_NOT_PASS`，**不产出验收结论**。
-🔴 真机端到端仍 `UNVERIFIED`（手机已拔）；完整契约、证据链与下次上板 SOP 见
+手机本轮已连上并跑过 UI 命令；板上 RPC 仍 `UNVERIFIED`。完整契约、证据链与下次上板 SOP 见
 `docs/active/microduck-安卓App-AI调试通道与真机GATT证据链-2026-11-15.md`。
 
 ### 一条命令跑全部离线门禁

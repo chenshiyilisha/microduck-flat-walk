@@ -69,6 +69,12 @@ data class HealthSnapshot(
      * 字段缺失即空列表 ⇒ 14 个关节温度保持 UNKNOWN，绝不填 0 / 造数。
      */
     val servos: List<ServoTelemetry> = emptyList(),
+    /**
+     * `HealthResult.goal_pwm`：最后写入舵机的 Goal PWM，满量程 885。
+     * 缺席 = 开关关、首次写入前、或旧 robotd，**不是 0**。
+     * 一手 control.69 lib.rs HealthResult.goal_pwm。Reported, never judged。
+     */
+    val goalPwm: Int? = null,
 ) {
     /** 缺电池时绝不显示 0.00 V。 */
     fun batteryText(): String {
@@ -103,6 +109,14 @@ data class HealthSnapshot(
             hottest?.let { "$it ${maxC?.let { c -> "%.1f".format(c) } ?: "—"}°C" } ?: "— 未读到",
         )
         append(" · CPU：").append(cpuTempC?.let { "%.1f°C".format(it) } ?: "— 未读到")
+        appendLine()
+        append("Goal PWM：").append(goalPwmText())
+    }
+
+    /** 缺席绝不显示 0。满量程按一手注释 885。 */
+    fun goalPwmText(): String {
+        val pwm = goalPwm ?: return "— 未读到（不是 0）"
+        return "$pwm / 885"
     }
 
     companion object {
@@ -143,6 +157,7 @@ data class HealthSnapshot(
                 cpuThrottleMaxLevel = integer(throttle, "max_level"),
                 cpuThrottleKhz = integer(throttle, "khz"),
                 servos = parseServos(o),
+                goalPwm = integer(o, "goal_pwm"),
             )
         }
 
