@@ -141,8 +141,18 @@ def cmd_record(args) -> int:
                     obj = json.loads(line.decode("utf-8", errors="replace"))
                 except json.JSONDecodeError:
                     continue
-                if isinstance(obj, dict) and "joints" in obj:
-                    frames.append(obj)
+                if isinstance(obj, dict):
+                    # 兼容两代 robotctl monitor 帧格式（2026-12-22 契约漂移修复）：
+                    #   旧式：{"joints":[...], "safety":{...}}
+                    #   新式：{"jsonrpc":"2.0","method":"robot.state","params":{"joints":[...],"safety":{...}}}
+                    # parse_state() 对 params 子对象已验证可取 joints/gravity，故存 params 本身，
+                    # 并附 _frame_wrapper 保留 method 供追溯；无 joints 的一律不收（负对照）。
+                    if "joints" in obj:
+                        frames.append(obj)
+                    elif isinstance(obj.get("params"), dict) and "joints" in obj["params"]:
+                        inner = dict(obj["params"])
+                        inner["_frame_wrapper"] = {k: obj[k] for k in ("method", "t") if k in obj}
+                        frames.append(inner)
         meta = _write_bundle(d, args.name, frames, health_text, captured, HOST)
         print(json.dumps({"verdict": "RECORDED", "dir": str(d), "frames": meta["frames"],
                           "captured_at_epoch": meta["captured_at_epoch"]}, ensure_ascii=False))
