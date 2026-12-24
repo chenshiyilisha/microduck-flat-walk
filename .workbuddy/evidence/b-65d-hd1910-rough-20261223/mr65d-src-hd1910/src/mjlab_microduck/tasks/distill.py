@@ -317,7 +317,16 @@ class PpoWithExpertBc(PPO):
         self.expert = None
         self.anchor = None
         if bc_cfg:
-            ckpt = torch.load(_resolve_checkpoint(bc_cfg), map_location=self.device, weights_only=False)
+            teacher_path = _resolve_checkpoint(bc_cfg)
+            if teacher_path is None:
+                # BOARD ADAPTATION (2026-12-24): official XL330 teachers are refused and the
+                # VelStand cfg no longer ships one. Fail-closed at training time, not import time.
+                raise ValueError(
+                    "BOARD_ADAPT_MISSING_STAND_TEACHER: set MICRODUCK_STAND_TEACHER_PATH to this "
+                    "board's HD-1910 kp_fw=8 65D/15D S2 stand teacher checkpoint "
+                    "(optional walk anchor: MICRODUCK_WALK_ANCHOR_PATH = S1b checkpoint)"
+                )
+            ckpt = torch.load(teacher_path, map_location=self.device, weights_only=False)
             self.expert = load_expert_from(self.actor, ckpt["actor_state_dict"]).to(self.device)
             anchor_path = _resolve_checkpoint(bc_cfg, "anchor_") if bc_cfg.get("anchor_coef", 0.0) > 0 else None
             if anchor_path is not None:
