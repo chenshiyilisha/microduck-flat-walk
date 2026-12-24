@@ -1,6 +1,6 @@
 # L3 语音控制落板 Runbook（2026-12-19）
 
-_状态：**dry_run 版已落板并验证通过**（见 §0.1 实跑记录）；live worker 未启动、未采集音频、未发 intent、未碰物理动作。_
+_状态：**dry_run 版已落板并验证通过**；surface-gate 占位已换为板上真实只读读数（见 §0.2）。live worker 未启动、未采集音频、未发 intent、未碰物理动作。_
 _铁律：`UNVERIFIED≠PASS`、`accepted≠物理动作`、`ship_verdict=NOT_SHIPPABLE`。_
 _真人命中 / 词表阈值 / 误唤醒率 / peer_cred 仍 `UNVERIFIED`，现场标定后才能谈"喊一声就动"。_
 
@@ -22,7 +22,22 @@ _真人命中 / 词表阈值 / 误唤醒率 / peer_cred 仍 `UNVERIFIED`，现�
 3. **surface gate 缺失**：原 §5.4 说"调用方提供"但板上无文件 → kwsd 启动即失败。落板用 `surface-gate-dryrun-placeholder.json`（全 BLOCKED、明确标注占位），现场必须替换真实读数。
 4. **grep 假红**：verify 用 `grep -c send-intent kwsd.service` 数到 2（注释里"不含 --send-intent"），误判有 intent。改为只查 `^ExecStart=` 行。
 
-**当前板上状态（保留，未回滚）**：kwsd.service active（dry_run listener）、kws-worker.service 未启动、surface-gate 是占位全 BLOCKED。要现场真人标定：①替换 surface-gate.json 为真实读数 ②启动 kws-worker.service（会开麦克风采集）③按现场 SOP 标定阈值。任何异常按 §7 回滚。
+**当前板上状态（保留，未回滚）**：kwsd.service active（dry_run listener）、kws-worker.service 未启动、**surface-gate.json 已是真实只读读数**（见 §0.2）。要现场真人标定：①确认门状态符合现场预期 ②启动 kws-worker.service（会开麦克风采集）③按现场 SOP 标定阈值。任何异常按 §7 回滚。
+
+## 0.2 surface-gate 占位替换 + dry_run 复跑（2026-12-19 22:22–22:25）
+
+占位文件不是真实安全状态。已用 `l3_surface_gate_probe_board.py`（板侧，只读白名单 `robot.health`/`robot.busStatus`/`robot.policies` + `robotctl monitor --json` 50Hz 帧）生成真实 gate，证据 `.workbuddy/evidence/l3-surface-gate-real-20261219.json`：
+
+| 项 | 结果 |
+|---|---|
+| 探针自检 | `SELFTEST 15/15 ALL_PASS`（含 torque/homed/policy 三路负对照、缺字段 fail-closed、写方法拒绝） |
+| 写板 | `SURFACE_GATE_REAL_WRITTEN`，sha `37df804f…`，权限 640 root:robot；占位备份 `/etc/robot/kws/surface-gate.placeholder-20261219.json` |
+| 真实门 | `healthy=true, torque_enabled=false, homed=false, policy_enabled=false, all_joints_fresh=true, safe_to_actuate=false` |
+| 坐起状态 | 主路径抓到 27 帧 `policy=held`（非 sit/stand ⇒ 保守 `UNKNOWN`），备用 `robot.policies.sitting=false`；未把不可映射帧硬翻成 UP |
+| 生效 | `systemctl restart kwsd.service` rc=0、is-active=active（消费者启动时读 gate 文件） |
+| 复跑 dry_run | `L3_DRYRUN_LINK_OK`：板上 selftest 13/13、注入 `坐下/起来/走` 全 `OK BLOCKED`、ExecStart 无 `--send-intent`、journal 无 intent、worker 未启、音频未采 |
+
+**诚实边界**：首轮只读采样曾读到 `native.torque_enabled=true`，复采为 `false`；本轮以复采保守值写入，成因 UNVERIFIED（未发 intent、未碰 torque，不能把差异归因为本次操作）。`policy=held` 的坐起语义未做真人正对照，仍 UNKNOWN。真人命中 / 词表阈值 / 误唤醒率 / peer_cred 不变。
 
 _以下为原草案命令正文（供现场逐条执行/复核）；§5 已按 ROOT 坑与实跑更新。_
 
@@ -139,9 +154,12 @@ systemctl status kwsd.service        # 必须 active(running)
 sudo systemctl start kws-worker.service
 systemctl status kws-worker.service  # 必须 active(running)
 
-# 5.4 surface-gate.json 由调用方提供（禁止伪造门状态）：真实 torque/homed/policy 读数
-#     来源 robot.subscribe 50Hz state.policy 主路径 + robot.policies.sitting 备用。
-#     本草案不生成该文件——它由现场实测写入，默认全 BLOCKED。
+# 5.4 surface-gate.json 已改为板上只读探针生成（禁止手填/伪造门状态）：
+#   <venv-paramiko>/python.exe .workbuddy/evidence/l3-flash-draft-20261219/l3_surface_gate_host.py
+#   板侧依次：robot.health/busStatus/policies（只读）→ robotctl monitor --json 50Hz 帧
+#   → 写 /etc/robot/kws/surface-gate.json → 重启 kwsd → 重跑 dry_run 验证。
+#   sit_state 主路径 state.policy 仅 sit/seated→SITTING、walk/stand→UP；
+#   held/rise 等不可映射值保守 UNKNOWN，绝不硬翻。
 ```
 
 ## 6. 验证（默认 dry_run，只产计划不发 intent）
@@ -185,7 +203,8 @@ ssh radxa@192.168.50.216 'robotctl health'   # 期望与刷前一致（rc=5=degr
 - 真人喊 坐下/起来/走 是否命中 KWS_HIT：唯一正对照，需人声按 `microduck-KWS真人现场标定SOP-2026-12-14.md`。
 - 词表 `:score #threshold`：工程初值（0.35 等），须现场标定，非一手定值。
 - peer_cred UID：kwsd 只允许 worker UID，需实测 worker 运行 UID 后填 `--allowed-uid`。
-- 物理动作：即便门放行，站立/HOME/0x0B/上力仍独立拍板；当前 torque off 下全 BLOCKED。
+- gate 新鲜度：`surface-gate.json` 是一次快照；现场每次真人标定前重跑 §5.4 探针，禁止拿旧门状态当实时状态。
+- 物理动作：即便门放行，站立/HOME/0x0B/上力仍独立拍板；当前 torque off / not homed / policy off 下全 BLOCKED。
 - 24h 误唤醒率 / 功耗：未做，`UNVERIFIED`。
 
 **ship_verdict = NOT_SHIPPABLE**
