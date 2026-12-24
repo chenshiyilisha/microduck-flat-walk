@@ -1,6 +1,6 @@
 {
   "schema": "microduck-tool-registry/v1",
-  "asof": "2026-12-19",
+  "asof": "2026-12-24",
   "purpose": "AI 单一入口台账：一条命令定位任意 MicroDuck 工具的调用方式、证据路径、只读/写板边界。避免翻 209 份文档。",
   "conventions": {
     "PY": "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15/microduck-software/.venv-mjlab/Scripts/python.exe",
@@ -3830,6 +3830,73 @@
       "note": "2026-12-18用户\"全改\"落地App板IP纠错:真机ARP/MAC证伪192.168.1.102非板(MAC 38:d5:47…非板),真IP随Wi-Fi DHCP变(.254)或有线NCM(10.42.0.100);旧192.168.50.216亦为过期网段。改动3处:SshCredentialStore.DEFAULT_HOST与SshPanel fallback改空串、DriveActivity.lastVideoHost改空串、视频对话框hint/文案改为引导去net.status读真值。架构真源=BLE net.status回执(SshPanel.applyProvisionedIp已有空框/用户优先保护)或用户手填;空host在Panel+Repository双层校验不误连。C1-C6六维,真判APP_BOARD_IP_OK,改坏任一维必红。只读源码文本,不编译/不连板/不跑真机App,真机App端到端UNVERIFIED,ship_verdict=NOT_SHIPPABLE。"
     },
     {
+      "id": "android-app-ai",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "安卓 App AI 控界面与 JDK17 编译一句话入口",
+      "triggers": [
+        "控 App",
+        "App UI",
+        "ui page tap scroll",
+        "ai_debug_last",
+        "MicroDuckAiDebug",
+        "uiautomator idle",
+        "空 logcat",
+        "JAVA_HOME",
+        "OpenJdk17",
+        "assembleDebug",
+        "不用脚本控 App",
+        "手机调试 App",
+        "android-app-ai",
+        "md_android_app_ai"
+      ],
+      "access": "mixed",
+      "entry": "md_android_app_ai.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_android_app_ai.py --ai-context",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_android_app_ai.py --selftest",
+      "common": {
+        "规划": "--ai-context",
+        "前置": "--precheck",
+        "读屏": "--cmd ui",
+        "切页": "--cmd page --arg 健康",
+        "点击": "--cmd tap --arg 展开判据清单",
+        "滚动": "--cmd scroll --arg down",
+        "编译": "--assemble",
+        "自检": "--selftest"
+      },
+      "evidence": ".workbuddy/evidence/android-app-ai/",
+      "note": "只动 debug App 界面；回执优先 ai_debug_last.json。默认拒 write/rpc。空 logcat≠通道失败。板不在线则活体 UNVERIFIED。MCP 不暴露 tap/write。"
+    },
+    {
+      "id": "duck-ai",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "真机 AI 只读调试与 plan-only 意图规划一句话入口",
+      "triggers": [
+        "duck-ai",
+        "控真机",
+        "真机AI",
+        "不用脚本控鸭子",
+        "AI调试真机",
+        "plan-only intent",
+        "robotd 唯一写电机",
+        "官方骨架适配架构",
+        "写前守卫",
+        "debug-harness"
+      ],
+      "access": "mixed",
+      "entry": "md_duck_ai.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_duck_ai.py --ai-context",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_duck_ai.py --selftest",
+      "common": {
+        "规划": "--ai-context",
+        "只读体检": "--status",
+        "意图计划": "--plan 向前走",
+        "自检": "--selftest",
+        "写前守卫": "--guard wait_ready robot.do stand_test"
+      },
+      "evidence": ".workbuddy/evidence/duck-ai/",
+      "note": "官方骨架 robotd 唯一写电机。现役只读+plan-only；拒 move/enable/do/autonomous/loadPolicy。板离线 --status=UNVERIFIED_CONNECTION_RESET。网关证据面是 2026-12-04 control.48，不是今晚活体。MCP 不暴露执行。"
+    },
+    {
       "id": "pc-console-borrow",
       "dir": "microduck-toolbox",
       "name": "PC控制台开源借鉴判据（离线只读，15范式+6不采纳+许可边界+App落地诚实性）",
@@ -3879,6 +3946,531 @@
       "evidence": ".workbuddy/evidence/echorw-borrow-20261218.json",
       "facts": ".workbuddy/evidence/echorw-borrow-facts-20261218.json",
       "note": "2026-12-18用户给外部仓 WayneJin0918/Echo-RoboWorld 要求'把能借鉴的借鉴进来'。该仓双臂操作+MiniMax-H3视频世界模型,赛道与舵机双足不同、文件树无控制台;LICENSE pending/NOASSERTION不可拷代码,只借思想零拷贝。gh api tarball 留档 .upstream/Echo-RoboWorld(git clone schannel TLS失败),本地逐条grep复核锚点。审计:7范式(E1默认拒绝审计门is not False/E2拒NaN-Infinity JSON/E3版本契约+sha256+只读safetensors头/E4固定6clips同seed探针+反事实/E5帧对齐标定优先拒纯关节命令/E6契约名自带not_exact_resume边界/E7报告与索引分离)+4不采纳+许可边界can_copy_code全false。E1新意(显式默认拒绝)只登记不改4688判据口径。真判ECHORW_BORROW_OK,12/12含9改坏必红+7锚点真存在。ship_verdict=NOT_SHIPPABLE。"
+    },
+    {
+      "id": "wsl-build",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "WSL aarch64 固件交叉编译一句话入口",
+      "triggers": [
+        "MicroDuckUbuntu",
+        "WSL",
+        "交叉编译",
+        "aarch64",
+        "zigbuild",
+        "glibc",
+        "2.31",
+        "编译环境",
+        "固件编译",
+        "sysroot"
+      ],
+      "access": "offline",
+      "entry": "md_wsl_build.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_wsl_build.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_wsl_build.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "列目标": "--list",
+        "查环境": "--env",
+        "编译control69": "--build control69",
+        "结构化": "--env --json"
+      },
+      "evidence": ".workbuddy/evidence/wsl_build_logs/",
+      "note": "内置 WSL2 MicroDuckUbuntu 路径/PATH/zig wrapper/sysroot/glibc 2.31 floor；rc 重定向取真值+ARM64 ELF 与 GLIBC 符号硬门；Windows wsl.exe 命令行破坏 $() 故落脚本文件执行"
+    },
+    {
+      "id": "board-probe",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "板端一次连接合并只读体检",
+      "triggers": [
+        "板子在线吗",
+        "板端状态",
+        "只读体检",
+        "服务",
+        "exe sha",
+        "autonomy",
+        "姿态",
+        "MOUNT闸门",
+        "glibc",
+        "Connection reset",
+        "UNVERIFIED_CONNECTION_RESET"
+      ],
+      "access": "board-read",
+      "entry": "md_board_probe.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_board_probe.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_board_probe.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "列检查项": "--list",
+        "精简体检": "默认",
+        "结构化": "--json"
+      },
+      "evidence": ".workbuddy/evidence/board_probe_logs/",
+      "note": "单次 SSH 合并 9 项只读检查；默认精简输出+原始输出落盘；SSH reset 标 UNVERIFIED_CONNECTION_RESET 不推断"
+    },
+    {
+      "id": "pitfalls-ledger",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "犯错复盘结构化台账与极简查询",
+      "triggers": [
+        "犯错",
+        "防错",
+        "错误库",
+        "坑",
+        "复盘",
+        "研究前自查",
+        "防再犯",
+        "错误1-106",
+        "查坑"
+      ],
+      "access": "offline",
+      "entry": "md_pitfalls.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_pitfalls.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_pitfalls.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "重建": "--rebuild",
+        "按词查": "--find Kabsch",
+        "列全部": "--list",
+        "结构化": "--find 编译 --json"
+      },
+      "evidence": ".workbuddy/evidence/pitfalls-ledger.json",
+      "note": "把 500+ 行犯错复盘解析成 71 条机器可读 JSON（编号 1-106 跳号全覆盖）；研究前 --find 一键扫，省整篇 Read token"
+    },
+    {
+      "id": "official-adapted-pipeline",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "官方训练栈线本项目适配版 G0-G7",
+      "triggers": [
+        "官方训练顺序",
+        "训练门禁",
+        "适配版",
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "训练栈线",
+        "pytest",
+        "bench",
+        "彩排"
+      ],
+      "access": "offline",
+      "entry": "md_official_adapted_pipeline.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_official_adapted_pipeline.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_official_adapted_pipeline.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "状态": "--status",
+        "计划": "--plan",
+        "单门": "--gate G1 --exec",
+        "导出": "--export",
+        "评测": "--bench",
+        "彩排": "--rehearse"
+      },
+      "evidence": ".workbuddy/evidence/g0_physics_precheck_20261224.json",
+      "note": "官方为基础+本地开源交叉印证；G0a 3s 平衡/G1 pytest/G2 冒烟拒 forrtl/G4 export+教师门/G5 本板 plant bench/G6 彩排/G7 manifest"
+    },
+    {
+      "id": "sim-physics-precheck",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "G0a/G0b 3s 仿真物理验真",
+      "triggers": [
+        "3s平衡",
+        "物理验真",
+        "STAND_Z",
+        "目标高度",
+        "DR诊断",
+        "训练前验真",
+        "tilt"
+      ],
+      "access": "offline",
+      "entry": "md_sim_physics_precheck.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_sim_physics_precheck.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_sim_physics_precheck.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "双模实跑": "--run --mode both --num-envs 16 --device cpu --json ../g0_physics_precheck_20261224.json"
+      },
+      "evidence": ".workbuddy/evidence/g0_physics_precheck_20261224.json",
+      "note": "G0a 纯 HOME 3s 硬门（max tilt 6.619°/z 0.115765m，与 Ley-WL 差 0.009°/0.235mm）+ G0b DR 信息项分开，避免把终级 DR 噪声混进平衡判据（错误 106）"
+    },
+    {
+      "id": "community-crosscheck",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "九大本地开源仓库交叉印证审计",
+      "triggers": [
+        "九仓",
+        "开源对照",
+        "交叉印证",
+        "DuckBuddy",
+        "easyduck",
+        "fanhao",
+        "kissqy",
+        "OpenMicroDuck",
+        "xgoduck",
+        "wuxianguanghe",
+        "RD05T",
+        "AI-FanGe",
+        "M6参数",
+        "配方移植"
+      ],
+      "access": "offline",
+      "entry": "md_community_crosscheck.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_community_crosscheck.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_community_crosscheck.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "审计": "--audit --json ../community9_crosscheck_20261224.json"
+      },
+      "evidence": ".workbuddy/evidence/community9_crosscheck_20261224.json",
+      "note": "13/13 自检含负对照；判定 9 仓权重全排除、5 条配方可移植；DuckBuddy HD-1910 仰躺避碰起身配方 + easyduck MOUNT 数学约定为主"
+    },
+    {
+      "id": "supine-getup-plan",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "仰躺起身分阶段判据与配方审计",
+      "triggers": [
+        "仰躺",
+        "翻身",
+        "头顶地",
+        "侧滚",
+        "起身判据",
+        "ROLLOVER",
+        "face_up",
+        "配方审计"
+      ],
+      "access": "offline",
+      "entry": "md_supine_getup_plan.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_supine_getup_plan.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_supine_getup_plan.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "审计": "--audit",
+        "分类": "--classify GX GY GZ",
+        "结构化": "--audit --json"
+      },
+      "evidence": ".workbuddy/evidence/supine_getup_audit_20261223.json",
+      "note": "body-frame gravity 姿态分类 + 仰躺→侧滚→收下巴→站住分阶段判据 + PR#54 门/起点分布审计（6 PASS/2 GAP）"
+    },
+    {
+      "id": "supine-getup-train",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "仰躺 standup 训练护栏启动器",
+      "triggers": [
+        "仰躺训练",
+        "standup从零训",
+        "face_up_prob",
+        "face_up_roll_max",
+        "PR54门",
+        "探索训练"
+      ],
+      "access": "offline",
+      "entry": "md_supine_getup_train.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_supine_getup_train.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_supine_getup_train.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "计划": "--plan",
+        "冒烟": "--launch-smoke",
+        "探索": "--launch-explore"
+      },
+      "evidence": ".workbuddy/evidence/supine_standup_explore_20261223.log",
+      "note": "8/8 自检：kp8 + 65D/15D + face_up 课程 + PR#54 门 + 无 XL330 教师 + GPU 空闲硬门"
+    },
+    {
+      "id": "hd1910-teacher-gate",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "HD-1910 教师 plant 身份硬门",
+      "triggers": [
+        "教师门",
+        "XL330不能用",
+        "plant身份",
+        "65D教师",
+        "61D排除",
+        "权重准入"
+      ],
+      "access": "offline",
+      "entry": "md_hd1910_teacher_gate.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_hd1910_teacher_gate.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_hd1910_teacher_gate.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "校验": "--check <ckpt>"
+      },
+      "evidence": ".workbuddy/evidence/",
+      "note": "7/7 自检；正对照 HD-1910 65D/15D/kp8，负对照 XL330 必红；防错误 103 再犯"
+    },
+    {
+      "id": "mount-calibration-gate",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "MOUNT 证据绑定闸门",
+      "triggers": [
+        "MOUNT闸门",
+        "证据绑定",
+        "exe_sha",
+        "ROBOTD_RESTARTED",
+        "head_imu标定"
+      ],
+      "access": "board-read",
+      "entry": "md_mount_calibration_gate.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_mount_calibration_gate.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_mount_calibration_gate.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "板端校验": "--check"
+      },
+      "evidence": ".workbuddy/evidence/",
+      "note": "mount_calibration.json 绑 exe_sha/disk_sha/pid_start；robotd 重启即 ROBOTD_RESTARTED fail-closed，禁盲重签"
+    },
+    {
+      "id": "calib-head-solve-kabsch",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "五姿态 Kabsch MOUNT 全3D解算",
+      "triggers": [
+        "Kabsch",
+        "Davenport",
+        "五姿态",
+        "yaw可观",
+        "MOUNT解算",
+        "奇异值"
+      ],
+      "access": "offline",
+      "entry": "md_calib_head_solve_kabsch.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_calib_head_solve_kabsch.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_calib_head_solve_kabsch.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "解算": "--solve <json>"
+      },
+      "evidence": ".workbuddy/evidence/mount_yaw_observability_20261223.json",
+      "note": "stdlib-only 9/9；合成恢复 0.0°、official MOUNT 负对照 87.85°；候选 [0.785635,0.001063,-0.617827,0.032671] 离线未刷板"
+    },
+    {
+      "id": "active-perception-stack",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "板端主动感知栈自检",
+      "triggers": [
+        "感知栈",
+        "22项自检",
+        "ToF",
+        "head_imu",
+        "ONNX",
+        "板端感知"
+      ],
+      "access": "offline",
+      "entry": "md_active_perception_stack.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_active_perception_stack.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_active_perception_stack.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "全检": "--all"
+      },
+      "evidence": ".workbuddy/evidence/",
+      "note": "板端 22/22 ALL_PASS；ONNX IR12 兼容 onnxruntime 1.31；含 --no-bam/65D 事实口径"
+    },
+    {
+      "id": "auto-bringup",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "零人手物理门自动扶正",
+      "triggers": [
+        "自动扶正",
+        "侧躺扶正",
+        "物理门",
+        "robot.init",
+        "robot.relax",
+        "AUTO_BRINGUP_OK"
+      ],
+      "access": "board-write",
+      "entry": "md_auto_bringup.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_auto_bringup.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_auto_bringup.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "执行": "--run"
+      },
+      "evidence": ".workbuddy/evidence/",
+      "note": "7/7 守卫自检；仅一次 robot.init + robot.relax 回滚，禁 enable/do/autonomous/move；口径=扶正到直立 HOME 保持态"
+    },
+    {
+      "id": "board-online-flash-all",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "上线全链刷板与回读",
+      "triggers": [
+        "上线全链",
+        "刷板",
+        "22项",
+        "ELF期望",
+        "sha回读"
+      ],
+      "access": "board-write",
+      "entry": "md_board_online_flash_all.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_board_online_flash_all.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_board_online_flash_all.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "全链": "--run"
+      },
+      "evidence": ".workbuddy/evidence/",
+      "note": "22/22 ALL_PASS；终版 robotd ELF 期望 aec7eb71…（9000960 B），刷板后回读 /proc/<pid>/exe sha"
+    },
+    {
+      "id": "perception-board-deploy",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "感知栈板端原子部署",
+      "triggers": [
+        "感知部署",
+        "原子部署",
+        "备份回滚",
+        "编译硬中止",
+        "sha回读"
+      ],
+      "access": "board-write",
+      "entry": "md_perception_board_deploy.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_perception_board_deploy.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_perception_board_deploy.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "部署": "--deploy"
+      },
+      "evidence": ".workbuddy/evidence/",
+      "note": "25 文件落 /usr/local/lib/md-perception-ring/，备份+编译硬中止+sha 回读+回滚"
+    },
+    {
+      "id": "65d-manifest",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "65D manifest 与 ONNX 契约校验",
+      "triggers": [
+        "65D",
+        "manifest",
+        "ONNX检查",
+        "check-onnx",
+        "65/15",
+        "契约"
+      ],
+      "access": "offline",
+      "entry": "md_65d_manifest.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_65d_manifest.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_65d_manifest.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "检查": "--check-onnx"
+      },
+      "evidence": ".workbuddy/evidence/",
+      "note": "20/20 自检；替代 HF publish（G7 dry-run），验 65D obs/15D act 与归一化烘焙"
+    },
+    {
+      "id": "control69-clients",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "control.69 三件套刷板与血缘核对",
+      "triggers": [
+        "control69",
+        "三件套",
+        "robotd",
+        "robotctl",
+        "autod",
+        "血缘",
+        "exe_sha"
+      ],
+      "access": "board-write",
+      "entry": "md_control69_clients.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_control69_clients.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_control69_clients.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "核对": "--check"
+      },
+      "evidence": ".workbuddy/evidence/b-control69-65d-20261223/",
+      "note": "8/8；血缘=官方 Apache-2.0 daemon 骨架+fanhao 飞特适配层；终版 robotd aec7eb71…/robotctl 303c3437/autod f7457026"
+    },
+    {
+      "id": "rough-train-prep",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "本板 HD-1910 训练底座读回闸门",
+      "triggers": [
+        "训练底座",
+        "check-run",
+        "FOR_THIS_BOARD",
+        "kp8",
+        "official_m6_stslaw",
+        "plant读回"
+      ],
+      "access": "offline",
+      "entry": "md_rough_train_prep.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_rough_train_prep.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_rough_train_prep.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "计划": "--plan",
+        "读回": "--check-run <rundir>"
+      },
+      "evidence": ".workbuddy/evidence/",
+      "note": "23/23；读在训 params/env.yaml 判 FOR_THIS_BOARD / kp_fw=8.0 / official_m6_stslaw.json / 65→15，防错误 87"
+    },
+    {
+      "id": "debug-harness",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "真机调试不可变裁判：accepted≠achieved 与写前守卫",
+      "triggers": [
+        "debug-harness",
+        "写前守卫",
+        "accepted不等于achieved",
+        "wait_ready",
+        "stand_test禁发"
+      ],
+      "access": "offline",
+      "entry": "md_debug_harness.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_debug_harness.py --selftest",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_debug_harness.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "守卫": "--guard wait_ready robot.do stand_test",
+        "入口": "优先 duck-ai --guard"
+      },
+      "evidence": ".workbuddy/evidence/duck-ai/",
+      "note": "29/29。agent 不直接调本脚本，走 duck-ai --guard。不发 intent。"
+    },
+    {
+      "id": "ai-control-gateway",
+      "dir": ".workbuddy/scripts/microduck-rpc-capability",
+      "name": "AI 意图 plan-only 网关（不连板）",
+      "triggers": [
+        "ai-control-gateway",
+        "plan-only网关",
+        "AI意图规划",
+        "向前走计划"
+      ],
+      "access": "offline",
+      "entry": "md_ai_control_gateway.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_ai_control_gateway.py --surface $ROOT/.workbuddy/evidence/rpc-capability-20261204/ai-intent-surface.json --cmd 向前走",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_ai_control_gateway.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "入口": "优先 duck-ai --plan"
+      },
+      "evidence": ".workbuddy/evidence/rpc-capability-20261204/",
+      "note": "DRY_RUN_NO_BOARD_WRITE。证据面是 2026-12-04 control.48，不是今晚活体。agent 走 duck-ai --plan。"
+    },
+    {
+      "id": "ai-control-judge",
+      "dir": ".workbuddy/scripts/microduck-rpc-capability",
+      "name": "AI 控制网关计划判定器",
+      "triggers": [
+        "ai-control-judge",
+        "AI计划判定",
+        "AI_PLAN_SAFE"
+      ],
+      "access": "offline",
+      "entry": "md_ai_control_judge.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_ai_control_judge.py --selftest",
+      "selftest": "$PY -u $ROOT/.workbuddy/scripts/microduck-rpc-capability/md_ai_control_judge.py --selftest",
+      "common": {
+        "自检": "--selftest"
+      },
+      "evidence": ".workbuddy/evidence/rpc-capability-20261204/",
+      "note": "校验 plan-only 计划；改坏必红。不连板。"
     }
   ],
   "gates": {

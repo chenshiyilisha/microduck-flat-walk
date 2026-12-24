@@ -378,6 +378,15 @@ def selftest() -> int:
     add("pos_whitelisted_evidence_ok", "MCP_EXPOSURE_DEFERRED_OK" in r3["result"]["content"][0]["text"])
     # 源码无写能力：查真实 import/调用模式，不用裸字符串（docstring 会自匹配假红）
     src = Path(__file__).read_text(encoding="utf-8")
+
+    add("find_duck_ai_via_mcp", "duck-ai" in dispatch({"method": "tools/call", "id": 80,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "duck-ai"}}})["result"]["content"][0]["text"])
+    add("find_android_app_ai_via_mcp", "android-app-ai" in dispatch({"method": "tools/call", "id": 81,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "android-app-ai"}}})["result"]["content"][0]["text"])
+    add("describe_duck_ai_via_mcp", "duck-ai" in dispatch({"method": "tools/call", "id": 82,
+        "params": {"name": "toolbox_describe", "arguments": {"id": "duck-ai"}}})["result"]["content"][0]["text"])
+    add("find_debug_harness_via_mcp", "debug-harness" in dispatch({"method": "tools/call", "id": 83,
+        "params": {"name": "toolbox_find", "arguments": {"kw": "写前守卫"}}})["result"]["content"][0]["text"])
     add("no_paramiko_import", not re.search(r"^\s*(import|from)\s+paramiko\b", src, re.M))
     add("no_socket_listen_call", not re.search(r"\.(bind|listen)\(", src))
 

@@ -18,13 +18,48 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / "tool-registry.json"
+ROOT = "E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15"
+
+# 2026-12-24 用户立规「常用的东西要记下来，别每次用的时候花时间找，浪费token」：
+# 高频路径/入口/环境常量内置进 CLI，一次 --quick 全拿到，不翻文档、不猜路径。
+# 安全：绝不写明文密码（板凭据见用户级 MEMORY.md，脚本从 MD_SSH_PASS 读）。
+QUICK = {
+    "ROOT": ROOT,
+    "PY": ROOT + "/microduck-software/.venv-mjlab/Scripts/python.exe",
+    "TOOLBOX": ROOT + "/.workbuddy/scripts/microduck-toolbox/md_toolbox.py",
+    "PITFALLS": ROOT + "/.workbuddy/evidence/_ssh_helper/md_pitfalls.py --find KW",
+    "BOARD_PROBE": ROOT + "/.workbuddy/evidence/_ssh_helper/md_board_probe.py",
+    "WSL_BUILD": ROOT + "/.workbuddy/evidence/_ssh_helper/md_wsl_build.py --env|--build control69",
+    "PIPELINE": ROOT + "/.workbuddy/evidence/_ssh_helper/md_official_adapted_pipeline.py --status|--plan",
+    "SUPINE_TRAIN": ROOT + "/.workbuddy/evidence/_ssh_helper/md_supine_getup_train.py",
+    "CROSSCHECK": ROOT + "/.workbuddy/evidence/_ssh_helper/md_community_crosscheck.py",
+    "TEACHER_GATE": ROOT + "/.workbuddy/evidence/_ssh_helper/md_hd1910_teacher_gate.py",
+    "WSL": "wsl.exe + MicroDuckUbuntu WSL2 2.4.13.0 / kernel 5.15.167.4; idle Stopped != missing; aarch64 firmware only; wsl.exe -d MicroDuckUbuntu -- bash <LF script>",
+    "BOARD": "192.168.50.216 为过期网段(12-24 确认不在线); 凭据见用户级 MEMORY.md / MD_SSH_PASS",
+    "SOCKETS": "/run/{robotd,configd,media,tofd,padd}.sock",
+    "SERVICES": "mediad/tofd/padd/robotd/autod.service",
+    "SSOT": "docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md",
+    "INDEX": "docs/active/microduck-通用能力固化总索引与六层规范-2026-12-24.md",
+    "REPORTS": "docs/active/ (官方栈线 / 9仓交叉 / 官方与本板差异 / 固化总索引 均在此)",
+    "MEMORY_PROJ": ROOT + "/.workbuddy/memory/MEMORY.md",
+    "MEMORY_USER": "~/.workbuddy/user-f161abcf-bcdf-4b1e-82f0-8a601ef5397b-personal/MEMORY.md",
+    "APP_AI": ROOT + "/.workbuddy/evidence/_ssh_helper/md_android_app_ai.py --ai-context|--precheck|--cmd ui",
+    "DUCK_AI": ROOT + "/.workbuddy/evidence/_ssh_helper/md_duck_ai.py --ai-context|--status|--plan",
+    "JAVA_HOME": "E:/软件工具/OpenJdk17  (App assemble 必须 JDK17；默认 Adoptium JRE 无 javac)",
+}
 
 ACCESS_RANK = {"offline": 0, "offline-network": 1, "board-read": 2, "mixed": 3, "board-write": 4}
+
+
+def quick_text() -> str:
+    return "\n".join("[quick] %-13s %s" % (k, v) for k, v in QUICK.items())
 
 
 def load_registry(path: Path = REGISTRY) -> dict:
@@ -203,6 +238,28 @@ def selftest() -> int:
     add("describe_has_cmd", "cmd" in describe(reg["tools"][0]))
     add("summary_nonempty", bool(summarize(reg)))
 
+    # 2026-12-24：--quick 常用速查（路径存在性 + 无明文凭据负对照）
+    add("quick_has_core_keys", len(QUICK) >= 12 and all(k in QUICK for k in ("ROOT", "PY", "WSL", "BOARD", "TOOLBOX")))
+    add("quick_text_has_all", all("[quick] %-13s" % k in quick_text() for k in QUICK))
+    add("quick_py_exists", Path(QUICK["PY"]).is_file())
+    add("quick_toolbox_exists", Path(QUICK["TOOLBOX"]).is_file())
+    # 负对照：quick 文本绝不出现板口令（口令只从环境变量 MD_SSH_PASS 读取，不硬编码进仓）
+    _env_pw = os.environ.get("MD_SSH_PASS", "")
+    add("quick_no_plaintext_password",
+        (not _env_pw or _env_pw not in quick_text())
+        and not re.search(r"password\s*[:=]\s*\S+", quick_text(), re.I))
+    add("quick_has_app_ai", "APP_AI" in QUICK and "md_android_app_ai.py" in QUICK["APP_AI"])
+    add("find_android_app_ai", any(t["id"] == "android-app-ai" for t in find_tools(reg, "控 App")))
+    add("find_android_app_jdk", any(t["id"] == "android-app-ai" for t in find_tools(reg, "OpenJdk17")))
+    add("quick_has_duck_ai", "DUCK_AI" in QUICK and "md_duck_ai.py" in QUICK["DUCK_AI"])
+    add("find_duck_ai", any(t["id"] == "duck-ai" for t in find_tools(reg, "duck-ai")))
+    add("find_duck_ai_robot", any(t["id"] == "duck-ai" for t in find_tools(reg, "控真机")))
+    add("find_debug_harness", any(t["id"] == "debug-harness" for t in find_tools(reg, "写前守卫")))
+    add("find_ai_control_gateway", any(t["id"] == "ai-control-gateway" for t in find_tools(reg, "ai-control-gateway")))
+    add("find_ai_control_judge", any(t["id"] == "ai-control-judge" for t in find_tools(reg, "ai-control-judge")))
+    neg_quick = dict(QUICK, PY="/nonexistent/python.exe")
+    add("neg_quick_bad_py_detected", not Path(neg_quick["PY"]).is_file())
+
     # 2026-12-17：reference_tools（借鉴/参考判据，不进139门禁）可检索 + 负对照
     add("has_reference_tools_section", len(reg.get("reference_tools", [])) == 8)
     add("ref_all_tagged_non_gate", all(
@@ -347,6 +404,7 @@ def selftest() -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="MicroDuck 统一工具箱：一条命令定位任意工具")
+    ap.add_argument("--quick", action="store_true", help="常用路径/命令/环境速查（省 token 零翻找）")
     ap.add_argument("--list", action="store_true", help="列出全部工具（精简）")
     ap.add_argument("--find", metavar="KW", help="按关键词/触发词定位工具")
     ap.add_argument("--describe", metavar="ID", help="返回某工具的完整调用命令")
@@ -357,6 +415,13 @@ def main(argv=None) -> int:
 
     if args.selftest:
         return selftest()
+
+    if args.quick:
+        if args.json:
+            print(json.dumps(QUICK, ensure_ascii=False, indent=1))
+        else:
+            print(quick_text())
+        return 0
 
     reg = load_registry()
 
