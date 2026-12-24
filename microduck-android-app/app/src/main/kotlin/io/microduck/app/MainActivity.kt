@@ -53,6 +53,7 @@ import com.google.android.material.textfield.TextInputLayout
 import io.microduck.app.ble.BleConnectPanel
 import io.microduck.app.core.MonitorReport
 import io.microduck.app.core.MonitorVerdict
+import io.microduck.app.core.BoardLanAddress
 import io.microduck.app.core.DiagnosticsSnapshot
 import io.microduck.app.core.NetSnapshot
 import io.microduck.app.core.NetProvisioning
@@ -68,6 +69,7 @@ import io.microduck.app.core.TofSnapshot
 import io.microduck.app.core.TofZone
 import io.microduck.app.core.HealthSnapshot
 import io.microduck.app.core.HwThresholds
+import io.microduck.app.core.Wire
 import io.microduck.app.monitor.DuckModelView
 import io.microduck.app.ssh.SshPanel
 import io.microduck.app.ssh.SshRepository
@@ -155,6 +157,12 @@ class MainActivity : AppCompatActivity() {
     private val annunciatorLamps = mutableListOf<TextView>()
     /** A3/A6/A7 只读诊断文本（健康页底部，点按钮刷新，缺数据显示「未读到」）。 */
     private lateinit var diagnosticsText: TextView
+    private lateinit var diagnosticsToggle: MaterialButton
+    private lateinit var criteriaList: LinearLayout
+    private lateinit var criteriaToggle: MaterialButton
+    /** 健康页底部默认收起长文，避免判据/诊断把硬件读数淹没。 */
+    private var criteriaExpanded = false
+    private var diagnosticsExpanded = false
     /** A2 配网：状态文本 + 扫描结果可点选列表 + SSID/密码输入（设置页，写操作需二次确认）。 */
     private lateinit var netStatusText: TextView
     /** net.scan 结果的可点选列表容器：点一项自动填 SSID，取代手录（手输仍保留兜底）。 */
@@ -815,7 +823,7 @@ class MainActivity : AppCompatActivity() {
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
             letterSpacing = TRACKING_LABEL
             fontFeatureSettings = TABULAR_FIGURES
-            maxLines = 2; ellipsize = TextUtils.TruncateAt.END
+            maxLines = 6; ellipsize = TextUtils.TruncateAt.END
             setLineSpacing(0f, 1.2f)
             setPadding(0, dp(10), 0, dp(6))
         }
@@ -1199,19 +1207,30 @@ class MainActivity : AppCompatActivity() {
         healthText = TextView(this@MainActivity).apply {
             textSize = 12f; setTextColor(c(R.color.md_text_dim))
             setTypeface(Typeface.MONOSPACE); setPadding(0, dp(8), 0, dp(8))
-            maxLines = 30
+            maxLines = 8
         }
         // 原始读数（调试用）直接铺在末尾，不再单独套 ScrollView —— 避免嵌套滚动。
         col.addView(healthText, LinearLayout.LayoutParams(MATCH, WRAP))
 
         // ── 研究判据状态清单（2026-12-11）：只呈现"能不能验"，不显示过期 PASS/FAIL ──
+        // 默认只留一行摘要；全文默认收起，避免健康页底部被借鉴条目淹没。
         col.addView(View(this@MainActivity).apply { layoutParams = LinearLayout.LayoutParams(MATCH, dp(12)) })
         col.addView(sectionTitle("研究判据状态 · 非结论").apply { setPadding(0, dp(8), 0, dp(4)) })
         col.addView(TextView(this@MainActivity).apply {
-            text = "静态能力清单 · 状态=能否验证，非当前真机结论；缺证据≠PASS"
+            text = "静态能力清单 · ${ResearchCriteria.ALL.size} 条 · 非当前真机结论；缺证据≠PASS"
             textSize = 11f; setTextColor(c(R.color.md_text_dim))
             setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
         })
+        criteriaToggle = outlineButton("展开判据清单", "展开判据清单") {
+            criteriaExpanded = !criteriaExpanded
+            criteriaList.visibility = if (criteriaExpanded) View.VISIBLE else View.GONE
+            criteriaToggle.text = if (criteriaExpanded) "收起判据清单" else "展开判据清单"
+        }
+        col.addView(criteriaToggle, LinearLayout.LayoutParams(MATCH, WRAP))
+        criteriaList = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
         ResearchCriteria.ALL.forEach { crit ->
             val statusColor = when (crit.status) {
                 ResearchCriteria.Verifiability.ON_DEVICE -> R.color.md_ok
@@ -1220,19 +1239,21 @@ class MainActivity : AppCompatActivity() {
                 ResearchCriteria.Verifiability.UNVERIFIED -> R.color.md_warn
                 ResearchCriteria.Verifiability.SOURCE_ONLY -> R.color.md_text_dim
             }
-            col.addView(TextView(this@MainActivity).apply {
-                text = "· ${crit.name}：${crit.what}  [${crit.status.label}]"
+            criteriaList.addView(TextView(this@MainActivity).apply {
+                text = "· ${crit.name}  [${crit.status.label}]"
                 textSize = 11f; setTextColor(c(statusColor))
-                isSingleLine = false; maxLines = 2
-                ellipsize = TextUtils.TruncateAt.END
+                isSingleLine = true; ellipsize = TextUtils.TruncateAt.END
                 setPadding(dp(4), dp(2), dp(4), dp(2))
             })
         }
+        col.addView(criteriaList, LinearLayout.LayoutParams(MATCH, WRAP))
         // ── A3/A6/A7 只读诊断区（系统信息/服务/日志、策略/模型、更新状态）──
         // 放在健康页视口下方：顶部两行门禁断言文本（healthSourceText 等）不受影响；
         // 需主动点「刷新系统信息」才查（真 TCP/BLE 同步 I/O，ViewModel 已切后台线程）。
+        // Pollen 原厂 `mobile-app.md` §1：the robot / moves / logs。control.69 是 fanhao 血缘固件。
+        // 本板裁掉手电筒/激光/soccer/改名重启；写类动作物理门关闭时不做。
         col.addView(TextView(this@MainActivity).apply {
-            text = "系统诊断 · 只读"
+            text = "这台机器人 · 动作 · 日志（只读）"
             textSize = 11f; setTextColor(c(R.color.md_accent))
             setPadding(0, dp(10), 0, dp(2))
         }, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -1240,10 +1261,17 @@ class MainActivity : AppCompatActivity() {
             text = "尚未查询"
             textSize = 11f; setTextColor(c(R.color.md_text_dim))
             setTypeface(Typeface.MONOSPACE)
-            setPadding(0, dp(4), 0, dp(4)); maxLines = 40
+            setPadding(0, dp(4), 0, dp(4)); maxLines = 6
             contentDescription = "系统诊断只读信息"
         }
         col.addView(diagnosticsText, LinearLayout.LayoutParams(MATCH, WRAP))
+        diagnosticsToggle = outlineButton("展开诊断明细", "展开诊断明细") {
+            diagnosticsExpanded = !diagnosticsExpanded
+            diagnosticsText.maxLines = if (diagnosticsExpanded) 40 else 6
+            diagnosticsToggle.text = if (diagnosticsExpanded) "收起诊断明细" else "展开诊断明细"
+            renderDiagnostics(viewModel.uiState.value)
+        }
+        col.addView(diagnosticsToggle, LinearLayout.LayoutParams(MATCH, WRAP))
         col.addView(outlineButton("刷新系统信息", "刷新系统信息") {
             viewModel.onRefreshDiagnostics()
         }, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -1662,6 +1690,9 @@ class MainActivity : AppCompatActivity() {
                 loadPhoneSsid(requestIfNeeded = true)
             }, LinearLayout.LayoutParams(0, WRAP, 1f).also { it.marginStart = dp(8) })
         }, LinearLayout.LayoutParams(MATCH, WRAP))
+        addView(outlineButton("记下板 IPv4", "记下板 IPv4 供 netpad 与视频") {
+            recordBoardLanIp()
+        }, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(8) })
 
         // net.scan → 可点选列表（configd nm.rs:567：从扫描结果选比手录更稳）。
         addView(TextView(this@MainActivity).apply {
@@ -1839,7 +1870,7 @@ class MainActivity : AppCompatActivity() {
         updateSettingLabels()
 
         // ── ③ 连接（子面板自带「BLE 连接 / Wi-Fi 配网」，外层只写分组名）──
-        col.addView(settingsSectionHeader("连接", "BLE → Wi-Fi"))
+        col.addView(settingsSectionHeader("选择机器人 · Wi-Fi", "BLE → 配网；驾驶地址来自 net.status"))
         col.addView(settingsGroup().also { g ->
             g.addView(blePanel.buildView(), LinearLayout.LayoutParams(MATCH, WRAP))
         }, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -1848,7 +1879,7 @@ class MainActivity : AppCompatActivity() {
         }, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(10) })
 
         // ── ④ 固件与 App 更新 ──
-        col.addView(settingsSectionHeader("更新", "检查更新"))
+        col.addView(settingsSectionHeader("更新 · update", "检查更新"))
         col.addView(settingsGroup().also { g ->
             g.addView(firmwarePanel.view, LinearLayout.LayoutParams(MATCH, WRAP))
         }, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -2242,19 +2273,42 @@ class MainActivity : AppCompatActivity() {
     /** 原始 health 读数文本（调试用）；来自 uiState.lastHealth，缺失时如实说明。 */
     private fun renderHealthText(state: MainViewModel.UiState) {
         if (!::healthText.isInitialized) return
-        healthText.setTextIfChanged(state.lastHealth?.summary() ?: "— 未读到 health")
+        val health = state.lastHealth?.summary() ?: "— 未读到 health"
+        val currents = state.lastState?.currentsMa
+        val extra = if (currents != null) {
+            "\n电流 ${state.lastState?.currentText()} · health 无专用 overload 字段，15 路过载看 currents_ma"
+        } else ""
+        healthText.setTextIfChanged(health + extra)
+    }
+
+    private fun helloVersionText(state: MainViewModel.UiState): String {
+        val hello = state.helloApiVersion?.toString() ?: "未读到"
+        val daemon = state.helloDaemonVersion ?: "未读到"
+        val rev = when {
+            !state.helloRevisionKeyPresent -> "未读到"
+            state.helloRevision.isNullOrBlank() -> "无 revision（非 CI 构建）"
+            else -> state.helloRevision
+        }
+        val gatt = state.peerApiVersion?.toString() ?: "未读到"
+        return "App hello 发 ${Wire.API_VERSION} · 对端 hello API $hello · daemon $daemon · revision $rev · GATT $gatt"
     }
 
     /**
      * A3/A6/A7 只读诊断文本：把 [DiagnosticsSnapshot] 逐项铺开，缺数据一律「未读到」，
      * 错误字段（不支持/失败）如实回显。用 setTextIfChanged 避免 1s tick 反复发无障碍事件。
      */
-    private fun renderDiagnostics(d: DiagnosticsSnapshot) {
+    private fun renderDiagnostics(state: MainViewModel.UiState) {
         if (!::diagnosticsText.isInitialized) return
+        val d = state.diagnostics
+        if (!diagnosticsExpanded) {
+            diagnosticsText.setTextIfChanged(compactDiagnosticsText(state))
+            return
+        }
         val text = if (d.isEmpty && d.infoError == null && d.servicesError == null) {
-            "尚未查询 · 点下方按钮拉取 system.info / 服务 / 日志 / 策略 / 更新状态"
+            "尚未查询 · 点下方按钮拉取这台机器人 / 动作 / 日志 / 更新\n" + helloVersionText(state)
         } else buildString {
-            append("【系统信息 system.info】\n")
+            append("【这台机器人 · hello / system.info】\n")
+            append("  ").append(helloVersionText(state)).append("\n")
             append("  名称：").append(d.robotName ?: "未读到").append("\n")
             append("  序列号：").append(d.serial ?: "未读到").append("\n")
             d.uptimeSeconds?.let { append("  运行时间：").append(it).append(" 秒\n") }
@@ -2271,11 +2325,37 @@ class MainActivity : AppCompatActivity() {
             if (d.logs.isEmpty()) append("  未读到").append(d.logsError?.let { "（$it）" } ?: "").append("\n")
             else d.logs.takeLast(20).forEach { append("  ").append(it).append("\n") }
 
-            append("【策略 robot.policies】\n")
-            if (d.policies.isEmpty()) append("  未读到").append(d.policiesError?.let { "（$it）" } ?: "").append("\n")
-            else d.policies.forEach { append("  ").append(it).append("\n") }
+            append("【主页模式 · robot.mode】")
+            append(d.robotMode ?: "未读到")
+            append(" · 自主 ").append(
+                DiagnosticsSnapshot.autonomousText(d.robotMode, d.autonomous, d.autonomousKeyPresent),
+            )
+            d.modeError?.let { append("（$it）") }; append("\n")
 
-            append("【技能表 robot.skills】\n")
+            append("【动作 · robot.policies】\n")
+            append("  槽模式：").append(d.policyMode ?: "未读到")
+            append(" · 策略启用：").append(
+                when (d.policiesEnabled) {
+                    true -> "是"
+                    false -> "否"
+                    null -> "未读到"
+                },
+            )
+            append(" · home：").append(DiagnosticsSnapshot.homedText(d.homed))
+            append(" · 坐姿：").append(DiagnosticsSnapshot.sittingText(d.sitting))
+            append("\n")
+            if (d.policies.isEmpty()) append("  技能名未读到").append(d.policiesError?.let { "（$it）" } ?: "").append("\n")
+            else d.policies.forEach { append("  ").append(it).append("\n") }
+            append("  槽位：")
+            if (!d.policySlotsPresent) append("未读到\n")
+            else if (d.policySlots.isEmpty()) append("0 个槽\n")
+            else {
+                append("\n")
+                d.policySlots.forEach { append("  ").append(DiagnosticsSnapshot.slotText(it)).append("\n") }
+            }
+            d.policyChangeError?.let { append("  上次策略变更失败：").append(it).append("\n") }
+
+            append("【动作 · robot.skills】\n")
             if (d.skills.isEmpty() && d.builtInSkills.isEmpty()) {
                 append("  未读到").append(d.skillsError?.let { "（$it）" } ?: "").append("\n")
             } else {
@@ -2291,8 +2371,48 @@ class MainActivity : AppCompatActivity() {
             append("【已装组件 update.listInstalled】\n")
             if (d.installed.isEmpty()) append("  未读到\n")
             else d.installed.forEach { append("  ").append(it).append("\n") }
+
+            append("【手柄 · pad.status】")
+            append(DiagnosticsSnapshot.padText(d.padCount, d.padConnected, d.padDriver))
+            d.padError?.let { append("（$it）") }; append("\n")
+            if (d.padCount == null) {
+                // pads 缺键已在 padText 写成未读到
+            } else if (d.pads.isEmpty()) {
+                append("  逐只手柄：没有已绑定手柄\n")
+            } else {
+                d.pads.forEach { append("  ").append(DiagnosticsSnapshot.padDetailText(it)).append("\n") }
+            }
+
+            append("【手柄键位 · pad.bindings】\n")
+            if (!d.padBindingsPresent) {
+                append("  未读到").append(d.padBindingsError?.let { "（$it）" } ?: "").append("\n")
+            } else if (d.padBindings.isEmpty()) {
+                append("  0 个可绑键\n")
+            } else {
+                d.padBindings.forEach { append("  ").append(DiagnosticsSnapshot.padBindingText(it)).append("\n") }
+            }
+
+            append("【音量 · robot.volume】")
+            append(DiagnosticsSnapshot.volumeText(d.volume, d.volumeApplies))
+            d.volumeError?.let { append("（$it）") }; append("\n")
         }
         diagnosticsText.setTextIfChanged(text)
+    }
+
+    /** 健康页默认摘要：hello 对照 + 模式/手柄/音量各一行，完整明细要点「展开诊断明细」。 */
+    private fun compactDiagnosticsText(state: MainViewModel.UiState): String {
+        val d = state.diagnostics
+        return buildString {
+            append(helloVersionText(state)).append("\n")
+            if (d.isEmpty && d.infoError == null && d.servicesError == null) {
+                append("尚未查询")
+            } else {
+                append("robot.mode ").append(d.robotMode ?: "未读到")
+                append(" · 坐姿 ").append(DiagnosticsSnapshot.sittingText(d.sitting)).append("\n")
+                append("pad.status ").append(DiagnosticsSnapshot.padText(d.padCount, d.padConnected, d.padDriver))
+                append(" · robot.volume ").append(DiagnosticsSnapshot.volumeText(d.volume, d.volumeApplies))
+            }
+        }
     }
 
     /** A2 配网渲染：状态用 Settings 式 primary+secondary；附近网络走两行列表。缺字段「未读到」。 */
@@ -2311,7 +2431,9 @@ class MainActivity : AppCompatActivity() {
         }
         // 板端 net.status 与本机 Wi-Fi 分源呈现：本机行只是读取结果，不冒充板子已连该网络。
         val localLine = "手机当前网络 · " + (phoneSsid ?: phoneSsidNote)
-        netStatusText.setTextIfChanged("$text\n$localLine")
+        val recorded = SettingsStore.boardLanIp(this).ifEmpty { "未记下" }
+        val recordLine = "已记板 IPv4 · $recorded · 供 UDP netpad :4210 / 视频，不拼 :7788，不自动连接"
+        netStatusText.setTextIfChanged("$text\n$localLine\n$recordLine")
         // 1s tick 节流：扫描内容没变就不重建 View（否则持续发 AccessibilityEvent、列表抖动）。
         val sig = n.networks.take(10).joinToString("|") {
             "${it.ssid}/${it.signal}/${it.security}/${it.saved}"
@@ -2498,6 +2620,26 @@ class MainActivity : AppCompatActivity() {
         if (text.toString() != s.toString()) text = s
     }
 
+    /**
+     * 官方 `mobile-app.md` §1.2：drive 的地址从 `net.status` 经 BLE 拿。
+     * 本板适配：只记下 IPv4 给 UDP netpad `:4210` / 只读视频，**不**填 hostEdit `ip:7788`
+     *（7788 是 PC unix→TCP relay），也**不**自动连接。
+     */
+    private fun recordBoardLanIp() {
+        val ip = BoardLanAddress.usable(viewModel.uiState.value.net.ip4)
+        if (ip == null) {
+            netResultText.setTextIfChanged("没有可用的 net.status IPv4，不记下、不猜地址")
+            return
+        }
+        if (!SettingsStore.saveBoardLanIp(applicationContext, ip)) {
+            netResultText.setTextIfChanged("板 IPv4 不可用，未记下")
+            return
+        }
+        netResultText.setTextIfChanged("已记下板 IPv4 $ip · 供 netpad/视频，不自动连接")
+        val s = viewModel.uiState.value
+        renderNet(s.net, s.netBusy, s.netResultText)
+    }
+
     /** 阶段 2：连接动作交给 ViewModel，结果经 uiState 反映，渲染由 collect 统一负责。 */
     private fun connectFromUi() {
         val raw = hostEdit.text?.toString()?.trim().orEmpty()
@@ -2555,7 +2697,12 @@ class MainActivity : AppCompatActivity() {
         twinBadgeText.contentDescription = "数字孪生状态：$txt。${t.caveats.joinToString("；")}"
     }
 
-    private fun renderState(s: StateSnapshot?, kind: String, frameCount: Int) {
+    private fun renderState(
+        s: StateSnapshot?,
+        kind: String,
+        frameCount: Int,
+        subscribeBlockedReason: String? = null,
+    ) {
         // ── 首页真数字孪生：由状态帧驱动关节位姿/出力/朝向（2026-12-11）──
         // 无帧/Mock/关节缺字段 ⇒ TwinState 自带 UNVERIFIED 免责，View 保持静态基准不造假。
         if (::duckModelView.isInitialized) {
@@ -2582,7 +2729,10 @@ class MainActivity : AppCompatActivity() {
                 s.fallen == null -> "— 未读到"
                 else -> "站立"
             },
-            s.head?.takeIf { it.size >= 4 }?.let { "p%.2f y%.2f".format(it[1], it[2]) } ?: "— 未读到",
+            s.head?.takeIf { it.size >= 4 }?.let {
+                val mouth = s.mouthRad?.let { m -> " m%.2f".format(m) } ?: ""
+                "p%.2f y%.2f%s".format(it[1], it[2], mouth)
+            } ?: (s.mouthRad?.let { "嘴 %.0f°".format(Math.toDegrees(it)) } ?: "— 未读到"),
             s.currentText(),
             s.odomYaw?.let { "%.1f° · t=%s".format(Math.toDegrees(it),
                 s.t?.let { "%.1fs".format(it) } ?: "—") } ?: "— 未读到",
@@ -2593,12 +2743,15 @@ class MainActivity : AppCompatActivity() {
         if (s == null) {
             stateSourceText.setTextColor(c(R.color.md_text_dim))
             stateSourceText.setTypeface(null, Typeface.NORMAL)
-            stateSourceText.text =
+            stateSourceText.text = if (!subscribeBlockedReason.isNullOrBlank()) {
+                "实机状态帧 · robot.state · 当前无状态帧\n$subscribeBlockedReason"
+            } else {
                 "实机状态帧 · robot.state · 当前无状态帧\nMock 不推流 / 真机未连接，不伪造"
+            }
         } else {
             stateSourceText.setTextColor(c(R.color.md_accent))
             stateSourceText.setTypeface(null, Typeface.BOLD)
-            stateSourceText.text = "实机状态帧 · robot.state [$kind] · 第 $frameCount 帧"
+            stateSourceText.text = "实机状态帧 · robot.state [$kind] · 第 $frameCount 帧\n" + s.extrasText()
         }
     }
 
@@ -2678,7 +2831,7 @@ class MainActivity : AppCompatActivity() {
      * 不再各自读 [SessionHolder]。每次 [MainViewModel.uiState] 发射新值时由 collect 调用。
      */
     private fun renderAll(state: MainViewModel.UiState) {
-        renderState(state.lastState, state.kind, state.stateFrameCount)
+        renderState(state.lastState, state.kind, state.stateFrameCount, state.subscribeBlockedReason)
         renderStateFreshness(state)   // 新鲜度只读 lastStateMs，不拿本地计数造数
         renderTrends(state)           // 迷你趋势线只读 core 历史缓冲，缺历史不画假线
         renderTelemetry(state)
@@ -2690,7 +2843,7 @@ class MainActivity : AppCompatActivity() {
         renderRestResult(state.restResultText)
         renderHealthText(state)
         renderToF(state)   // 独立于 monitorReport：即使 health 未读，ToF 帧仍要如实渲染/显示未读到
-        renderDiagnostics(state.diagnostics)
+        renderDiagnostics(state)
         renderNet(state.net, state.netBusy, state.netResultText)
         if (::firmwarePanel.isInitialized) firmwarePanel.render(state.firmware)
         applyProvisionedIp(state)
@@ -2740,11 +2893,26 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        AiUiBridge.attach(this)
         // 从「安装未知应用」系统设置返回后复查权限：返回动作本身不等于已授权。
         if (::updatePanel.isInitialized) updatePanel.onResume()
     }
 
+    override fun onPause() {
+        AiUiBridge.detach(this)
+        super.onPause()
+    }
+
+    /** AI 通道读当前页名；不改变 UI。 */
+    fun aiCurrentPageLabel(): String = when (currentPage) {
+        0 -> "状态"
+        1 -> "健康"
+        2 -> "设置"
+        else -> "终端"
+    }
+
     override fun onDestroy() {
+        AiUiBridge.detach(this)
         ui.removeCallbacks(tick)
         blePanel.onDestroy()
         updatePanel.release()       // 退订 Repository 快照，避免持有已销毁面板

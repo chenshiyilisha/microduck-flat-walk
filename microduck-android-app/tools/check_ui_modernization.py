@@ -169,6 +169,8 @@ def check(s: dict[str, str]) -> list[str]:
         errs.append("CENTER_DIM_ALPHA 不是 0.45f（近黑底 READY 不可读回归）")
     if "centerBlock.alpha = if (state.heartbeatRunning) CENTER_DIM_ALPHA else 1f" not in drive:
         errs.append("READY 淡化未引用具名常量（硬编码 0.22f 回归）")
+    if "不是板地址" not in drive:
+        errs.append("遥控页 netpad 未声明 127.0.0.1 回环不是板地址")
 
     # 5) 设置页滑块危险阈值可视化（基准稿设置页 note：轨道右侧 70% 变红）。
     #    正向断言绑「分段 Drawable + 单一权威切点 + 被进度层引用」，不靠截图观感。
@@ -218,6 +220,7 @@ TRIALS: tuple[tuple[str, str, str, str], ...] = (
     ("阈值轨道不接进滑块", "main", "ThresholdTrackDrawable(", "SingleColorTrackDrawable("),
     ("警示色不走低透明封装", "main", "ThresholdTrackDrawable.dangerTint(", "ThresholdTrackDrawable.solidTint("),
     ("阈值轨道去掉胶囊裁剪", "threshold", "canvas.clipPath(capsule)", "canvas.clipRect(b)"),
+    ("删 netpad 回环诚实标注", "drive", "不是板地址", "板地址"),
 )
 
 
