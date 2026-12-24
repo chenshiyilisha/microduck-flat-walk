@@ -619,3 +619,9 @@
 - **为什么错**：`s_raw = accel_head_mean_mps2` 已是**采数当刻在役 MOUNT** 转出的 head 系向量；12-23 `calib` 批采于刷 `IN_SERVICE_MOUNT` 之前（当时是 `PRE_CALIB_MOUNT`），后续三批采于之后。统一 old 撤销会把第一批的传感器系错转。
 - **正确一手**：`md_calib_head_solve_kabsch.py:_pairs()`、`head_imu.rs:to_head()`；四批按各自采数时板载 MOUNT 撤销后，两两夹角 0.2475°–2.1639°，合并解 `[0.786266,-0.009888,-0.616887,0.033745]` 在四批上 max 残差 4.14°–4.29° geom / 2.87°–3.48° imu，全 ≤5°。
 - **防错动作**：多批标定先列「批次 → 采数时间 → 当刻板载 MOUNT/exe_sha」再回代；固化 `md_mount_yaw_pooled_solve.py`（8/8）；闸门对 `yaw_observable=true` 要求 rank3 量化证明（条件数/奇异值/批间夹角/批数/Kabsch），不再只锁死 `false` 也不再无条件放行。另：扶正重试前先查 `robotd/src/main.rs:3329` `AUTO_RECOVER_MAX=2` 与 `:5452` 清零条件（仅直立清零），零扭矩重启清零后 33.11 s `AUTO_BRINGUP_OK`。
+
+### 错误 122（2026-12-24 坐后倒旧探针 gz 取自不存在的 busStatus.imu 字段）：后倒判据退化为纯 tilt
+- **触发**：复查 `probe_sit_backfall.py:41` `d.get("imu")` 准备升级 ID30 探针时发现；板端 `busStatus` 顶层 33 个键中无 `imu`，`grav` 落默认 `[0,0,-1]`。
+- **为什么错**：`gz<-0.5` 恒真，后倒判据 `tilt>60 且 gz<-0.5 持续>=1s` 实际只剩 `tilt>60`，任何历史坐后倒探针的 gz 读数都不是实测重力。
+- **正确一手**：板端 `robot.busStatus` 实测键表；`verify_head_imu_stream.py:70-80` 一手通知 `method=="head_imu.frame"`、数据在 `params.accel`（MOUNT 已四批合并校准）。
+- **防错动作**：固化 `probe_sit_backfall_id30.py`（11/11），改从 `head_imu.frame.params.accel` 归一化取 gz（板端实测直立 `gz=0.9915`），逐帧补 ID30 `goal_raw/position_raw/load_raw/gap_raw`，并加定版 sitstand sha 门（当前 `BLOCKED: NO_APPROVED_SITSTAND_SHA`）。另记一手：`main.rs:3902,5126` `if feetech { home() } else { ramp_target() }` ⇒ `posture at torque on` 在本板是死分支，不可指望它采坐姿 posture 日志。
