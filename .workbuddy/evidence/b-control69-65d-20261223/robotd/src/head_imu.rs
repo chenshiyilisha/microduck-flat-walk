@@ -125,7 +125,7 @@ const ACCEL_MS2_PER_LSB: f32 = 0.000122 * 9.806_65;
 /// `geom 4.7738° / imu 4.8341°` (fanhao ≤5°), `yaw_observable=false`. Evidence:
 /// `calib_head_solve_20261223.json`, `mount_calibration_board_20261223.json`. The 2026-10-06
 /// burst fixtures below are official beta board raw chip readings; expectations use this MOUNT.
-pub const MOUNT: [f32; 4] = [0.761953, -0.119995, -0.590199, -0.238105];
+pub const MOUNT: [f32; 4] = [0.786266, -0.009888, -0.616887, 0.033745];
 
 /// Rotate `v` by the unit quaternion `q` (scalar-first).
 fn rotate(q: [f32; 4], v: [f32; 3]) -> [f32; 3] {
@@ -543,8 +543,8 @@ mod tests {
         // MOUNT these rotate to the values below; the old official-MOUNT expectations
         // (gyro[1]=-0.5428, accel[2]=6.150) are a negative control for a ~85° different mount.
         let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(p, q)| (p - q).abs() < 1e-3);
-        assert!(close(s.gyro, [1.7428, 0.0174, 0.2254]), "{:?}", s.gyro);
-        assert!(close(s.accel, [3.3533, 5.1382, 0.5111]), "{:?}", s.accel);
+        assert!(close(s.gyro, [1.448091, 0.985926, 0.140087]), "{:?}", s.gyro);
+        assert!(close(s.accel, [0.037652, 6.141521, -0.433805]), "{:?}", s.accel);
         // The raw quaternion is from the official beta board's level head, so under this
         // board's MOUNT it is no longer near-identity (tilt 85.13°). Check the exact rotated
         // quaternion and unit norm instead of reusing the official board's level-head claim.
@@ -554,7 +554,7 @@ mod tests {
         assert!(
             [w, x, y, z]
                 .iter()
-                .zip([0.4379, 0.6334, 0.2374, 0.5922])
+                .zip([0.534691, 0.574280, 0.452276, 0.423989])
                 .all(|(p, q)| (p - q).abs() < 1e-3),
             "calibrated MOUNT rotation of the official-board burst, got {:?}",
             s.quat
@@ -571,12 +571,12 @@ mod tests {
         // (official MOUNT gave [-3,-1,2] and [-6,-4,5], a ~85° different axis mapping).
         let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(p, q)| (p - q).abs() < 1e-5);
         assert!(
-            close(samples[0].gyro, [-1.3278696, 2.8861804, 1.9765438]),
+            close(samples[0].gyro, [-2.7573333, 1.9820652, 1.5711576]),
             "{:?}",
             samples[0].gyro
         );
         assert!(
-            close(samples[0].accel, [-1.7713632, 6.1877596, 5.9643864]),
+            close(samples[0].accel, [-5.0822849, 5.0921865, 5.0239468]),
             "{:?}",
             samples[0].accel
         );
@@ -597,14 +597,14 @@ mod tests {
         let up = to_head([0.0; 3], [0.0, 9.8, 0.0], [1.0, 0.0, 0.0, 0.0]).accel;
         assert!(
             up.iter()
-                .zip([4.944017, 8.406581, 0.962336])
+                .zip([-0.400482, 9.775764, -0.560392])
                 .all(|(p, q)| (p - q).abs() < 1e-4),
             "{up:?}"
         );
         let fwd = to_head([0.0, 0.0, -1.0], [0.0; 3], [1.0, 0.0, 0.0, 0.0]).gyro;
         assert!(
             fwd.iter()
-                .zip([0.842265, -0.463920, -0.274533])
+                .zip([0.970742, 0.026085, -0.238705])
                 .all(|(p, q)| (p - q).abs() < 1e-5),
             "{fwd:?}"
         );

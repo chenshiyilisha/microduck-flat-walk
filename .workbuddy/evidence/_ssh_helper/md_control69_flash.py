@@ -37,8 +37,8 @@ CRED = WS / ".workbuddy/credentials.local.md"
 BACKUP_DIR = WS / ".workbuddy/evidence/control69-flash-backups"
 BOARD = "192.168.50.216"
 USER = "radxa"
-EXPECTED_SHA = "2632515768f4822f3e084ed60f8b5b2175c820d9335b22778a9e718072dbd3e4"
-EXPECTED_SIZE = 9001632
+EXPECTED_SHA = "4d318e58f69c1b9a9f039289fee3084bab5f97fc7142c446b0984889602518db"
+EXPECTED_SIZE = 9001696
 SSH_OPTS = [
     "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=10",
     "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",

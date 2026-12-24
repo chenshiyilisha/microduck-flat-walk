@@ -5,7 +5,9 @@ Only declares `mount_calibrated = True` when ALL hold:
   - current robotd disk sha and PID start time match the exact calibration evidence
   - calibrated MOUNT is not the uncalibrated official placeholder [0.5,0.5,-0.5,-0.5]
   - settled-pose residual vs trunk IMU gravity <= 5 deg (fanhao standing criterion)
-  - yaw_observable is honestly declared False (single-pose gravity cannot observe yaw)
+  - either yaw_observable is honestly declared False (single-pose gravity cannot observe yaw),
+    OR yaw_observable=True carries quantitative rank-3 proof (pooled multi-batch Kabsch,
+    condition number < 1000, positive singular values, batch agreement < 5 deg)
 
 Usage:
   python md_mount_calibration_gate.py --selftest
@@ -71,7 +73,25 @@ def evaluate(ev, ident):
     if not isinstance(r_geom, (int, float)):
         reasons.append("RESIDUAL_GEOM_MISSING")
     if ev.get("yaw_observable") is not False:
-        reasons.append("YAW_UNCERTAINTY_NOT_DECLARED")
+        # 2026-12-24 flip of error 101 scope: single-pose yaw is unobservable, but
+        # >=2 independent five-pose batches have rank-3 cross-covariance (cond ~306,
+        # batch agreement <=2.17 deg, noise MC p95 0.318 deg).  Accept True ONLY with
+        # those quantitative proofs; otherwise keep the original fail-closed reason.
+        cond = ev.get("condition_number")
+        sv = ev.get("singular_values")
+        ang = ev.get("max_pairwise_angle_deg")
+        nb = ev.get("batch_count")
+        method = str(ev.get("method") or "")
+        proof_ok = (
+            isinstance(cond, (int, float)) and not isinstance(cond, bool) and cond < 1000
+            and isinstance(sv, list) and len(sv) == 3
+            and all(isinstance(x, (int, float)) and x > 0 for x in sv)
+            and isinstance(ang, (int, float)) and not isinstance(ang, bool) and ang < 5.0
+            and isinstance(nb, int) and not isinstance(nb, bool) and nb >= 2
+            and "kabsch" in method.lower()
+        )
+        if not proof_ok:
+            reasons.append("YAW_UNCERTAINTY_NOT_DECLARED")
     if ident.get("disk_sha") and ev.get("disk_sha") != ident["disk_sha"]:
         reasons.append("DISK_SHA_MISMATCH")
     if ident.get("pid_start") and ev.get("pid_start") != ident["pid_start"]:
@@ -86,16 +106,25 @@ def evaluate(ev, ident):
 def selftest():
     checks = []
     ident = {"disk_sha": "a" * 64, "pid_start": "12345"}
-    base = {"mount": [0.761953, -0.119995, -0.590199, -0.238105],
-            "residual_vs_imu_deg": 1.79, "residual_vs_geom_deg": 4.02,
+    base = {"mount": [0.786266, -0.009888, -0.616887, 0.033745],
+            "residual_vs_imu_deg": 3.481, "residual_vs_geom_deg": 4.2885,
             "yaw_observable": False, "exe_sha": "a" * 64,
             "disk_sha": "a" * 64, "pid_start": "12345"}
+    proof = {"yaw_observable": True, "condition_number": 306.08,
+             "singular_values": [39.66658, 0.17925, 0.12959],
+             "max_pairwise_angle_deg": 2.1639, "batch_count": 4,
+             "method": "pooled_multi_batch_full_3d_horn_kabsch_capture_time_mount_undo"}
     checks.append(("valid_pass", evaluate(base, ident)["ok"]))
     checks.append(("official_mount_red", not evaluate({**base, "mount": OFFICIAL}, ident)["ok"]))
     checks.append(("residual_above_5_red", not evaluate({**base, "residual_vs_imu_deg": 7.03}, ident)["ok"]))
     checks.append(("sha_mismatch_red", not evaluate({**base, "disk_sha": "b" * 64}, ident)["ok"]))
     checks.append(("restart_red", not evaluate({**base, "pid_start": "99999"}, ident)["ok"]))
     checks.append(("yaw_undeclared_red", not evaluate({**base, "yaw_observable": True}, ident)["ok"]))
+    checks.append(("yaw_rank3_proof_pass", evaluate({**base, **proof}, ident)["ok"]))
+    checks.append(("yaw_rank3_bad_cond_red",
+                   not evaluate({**base, **proof, "condition_number": 2000}, ident)["ok"]))
+    checks.append(("yaw_rank3_single_batch_red",
+                   not evaluate({**base, **proof, "batch_count": 1}, ident)["ok"]))
     if HEAD_IMU_RS.is_file():
         m = MOUNT_RE.search(HEAD_IMU_RS.read_text(encoding="utf-8"))
         q = [float(x.strip()) for x in m.group(1).split(",")] if m else []

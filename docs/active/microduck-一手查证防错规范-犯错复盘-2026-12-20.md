@@ -511,3 +511,111 @@
 - **为什么错**：只查了「文件是否存在 + sha 是否对」，漏了 plant 身份契约。本板 control.69 是 `Family::Mouth` 65D/15D（`duck-ipc-proto/src/lib.rs:747-757`）、HD-1910-C001 kp_fw=8；官方 69u48n8l/441tzs6d 是 XL330/BAM kp_fw=200 的 61D/14D 权重（用户 12-23 明确「XL330不能用，需要改成hd1910」）。
 - **正确一手**：`distill.py:69-95` 的 `hf_checkpoint` 契约 + `hf-mirror` `bundle.json` `checkpoint_sha256` + `actor_state_dict` 实测形状 `(1,61)/(512,61)/(14,)` + `md_rough_train_prep.py --check-run` 判 `FOR_THIS_BOARD` 需 `kp_fw=8.0` + `official_m6_stslaw.json`。
 - **防错动作**：①任何 teacher/策略权重入链前必须过 `md_hd1910_teacher_gate.py`（65D/15D + kp8 + 禁 `pollen-robotics` spec），sha 正确不等于 plant 适配；②`distill.py` 默认 XL330 教师已清为 None 且 `_resolve_checkpoint` 硬拒 `pollen-robotics`，从此代码层防复发；③官方 XL330 权重已删除，仅留 `bundle.json` 作排除证据。
+
+### 错误 104（2026-12-23 仰躺起身判据工具）：审计路径少一层 dirname + 头顶地过渡 tilt 混用推算倾角与板端 tilt 字段
+- **触发**：`md_supine_getup_plan.py` 首跑 `--selftest` 报 5 FAIL（1 项 `pivot_inferred` + 4 项审计）；审计输出 `pass=0 gap=8`，而实际配方已有 5 项 PASS。
+- **为什么错**：①脚本位于 `.workbuddy/evidence/_ssh_helper/`，`WORKSPACE` 只 `dirname` 三次落在 `.workbuddy`，导致全部源码/配置路径拼错、读空文本；②头顶地过渡判据用 `c["tilt_deg"]`（由 gravity 反算，纯俯仰/侧滚躺姿恒约 90°）而非源帧 `src["tilt"]`（板端 IMU 读数），把过渡帧 88°/60° 全排除了。
+- **正确一手**：`b-control69-65d-20261223/duck-control/src/imu.rs:41` 与 `md_getup_verify.py:73` 的 tilt/gravity 双字段来源；`mdp.py:4483-4508`、`microduck_standup_env_cfg.py:723-729`、`microduck_roulade_env_cfg.py:96-115` 的文字锚点。
+- **防错动作**：①脚本内相对工作区路径必须由 `__file__` 逐层核对 `os.path.isfile`，`--audit` 对缺文件显式报 `UNKNOWN_FILE` 而非静默读空；②判据字段口径绑定数据源（板端 tilt 优先于 gravity 推算倾角），并加合成正负对照；③审计函数拆成纯函数 `audit_pr54_gate(text)`，同时验正对照与负对照（无门文本→MISSING），防止字符串匹配自指或空文本误判。
+
+### 错误 105（2026-12-24 持久化训练启动器）：`DETACHED_PROCESS` 触发 MuJoCo Fortran `window-CLOSE`，冒烟判据漏检造成假绿
+- **触发**：`md_official_train_pipeline.py` 用 `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP` 脱离控制台启动训练，MuJoCo 的 Fortran 运行时立即 `forrtl: error (200): window-CLOSE` 退出；冒烟判据只查 `Traceback`/`Error:`，漏检 `forrtl` 而判 PASS。
+- **为什么错**：脱离控制台切断了 Fortran 运行时窗口句柄；只按 Python 异常关键字判活，不看进程真实退出与迭代推进。
+- **正确一手**：官方 `AGENTS.md:16,28` 要求 64×5 冒烟捕获配置错误；用户明确「挂在 workbuddy 后台」，用 WorkBuddy 后台任务机制替代自造脱离进程。
+- **防错动作**：①训练一律 WorkBuddy 后台任务，不用 `DETACHED_PROCESS`；②冒烟判据加 `forrtl`/`window-CLOSE` 硬拒 + 确认迭代数与 checkpoint 推进；③失败尝试存入 `official_train_state.json#aborted_attempt`，不混入在役状态。
+
+### 错误 106（2026-12-24 G0 物理验真）：把终级 DR 噪声混进「目标姿态平衡」判据，误判本板 HOME 失衡
+- **触发**：`md_sim_physics_precheck.py` 首版清空 events 得 `tilt 178.90°/z -0.1035`，补回 `expand_bam_friction_fields` 并保留终级 DR 后仍得 `tilt_max 178.81°`，一度推断「本板 HOME 在 kp8 下不是平衡态」。
+- **为什么错**：把「训练终级域随机化（质量/惯量/质心/摩擦 + reset_base 噪声）下的鲁棒性压测」当成了「目标/休息姿态本身是否为平衡态」的判据；且用 `max` 聚合被 3/16 离群 env 主导，掩盖了 13/16 稳定在 tilt 2–6°、z 0.1154–0.1160 的事实。
+- **正确一手**：①官方 `AGENTS.md:249-256` 原文「hold its ctrl for 3 s from noisy inits and check TILT」针对目标姿态本身；②Ley-WL `docs/hd1910-stand-training.md` 同为 1910 M6 BAM 的 3s 固定 HOME 实测：`16 env 无倒地，max 6.61°，p95 5.92°，z 0.11553m`；③fanhao `踩坑记录.md:452,517-519` 真机 P5 偏软压弯膝盖 5–9°、hold-home「不管平衡，要扶着」。
+- **防错动作**：①G0 拆 `G0a_equilibrium` 硬门（纯 HOME、无 DR，本板实测 max 6.619°/z 0.115765m/16-16 PASS，与 Ley-WL 差 0.009°/0.235mm）与 `G0b_dr_diagnostic` 信息项（81.25% upright）；②禁止把 DR 鲁棒性失败写成目标姿态失衡；③仿真平衡 PASS 必须显式标注「≠ 真机被动平衡」，真机侧另引 fanhao 一手；④用户立规「官方为基础 + 本地开源交叉印证」写入用户级与项目级记忆。
+
+### 错误 107（2026-12-24 固化 WSL 编译/板端体检 CLI）：Windows `wsl.exe` 命令行破坏 `$()` + 只读自检词边界子串误报
+- **触发**：`md_wsl_build.py --env` 首版用 `subprocess.run(["wsl.exe","-d","MicroDuckUbuntu","--","bash","-c", ENV_SETUP+script])`，实测返回 `bash: -c: line 1: syntax error near unexpected token '('`，`rustc/zig/cargo-zigbuild` 全 `command not found`；`md_board_probe.py --selftest` 的 `remote_is_readonly` 误报（服务名 `padd ` 含 `dd ` 子串）。
+- **为什么错**：①Windows `wsl.exe` 对命令行参数做二次解析，破坏 `$()` 与引号，之前能跑成功的都是「bash 脚本文件」方式（`build_hearing_firmware_wsl.sh` 等）；②自检用裸子串 `f not in REMOTE` 而非词边界匹配，把合法服务名 `padd` 误判成 `dd ` 写命令。
+- **正确一手**：`wsl.exe -d MicroDuckUbuntu -- bash <LF脚本文件>` 实测 `rustc 1.99.1 / zig 0.17.1 / cargo-zigbuild 0.24.1 / ENV_OK`；只读白名单用 `re.search(r"(?<!\w)"+re.escape(f), REMOTE)` 后 8/8 全绿。
+- **防错动作**：①WSL 调用一律落 UTF-8 LF 脚本文件再传 `bash <path>`，禁把含 `$()` 的 bash 代码塞进 `wsl.exe` 命令行；②命令白名单/禁用词检查用词边界正则，不用裸子串；③新工具的 `--selftest` 真跑一次再登记台账，自检 FAIL 时先查自检本身口径再改主逻辑。
+
+### 错误 108（2026-12-24 官方硬件直接套本板）：把官方 XL330/BMI088/v79/官方 App 能力当成项目现状
+- **触发**：用户连续纠正「记住官方的硬件和我项目不一样，需要做项目级适配」「有些东西要记进项目记忆，不然容易犯错」。对照官方能力缺口时，容易把官方手电筒/LED/NFC/激光/soccer、官方 BMI088 `frames.head_imu`、官方 61D/14D 权重、官方 API 79 直接写进本板方案或 App。
+- **为什么错**：官方方法论可复用，但 plant、IMU、codec、观测布局、MOUNT 与本板不是同一套硬件。control.69 `FramesState.head_imu` 注释仍写 BMI088；HAT BOM U12 是 LSM6DSV16XTR。舵机虽是 HD-1910，ID 集合仍是官方 `{10-14,20-24,30-34}`，不是社区仓的 1–15。
+- **正确一手**：`docs/active/microduck-官方硬件与本板差异-项目级适配必记-2026-12-24.md`；HAT BOM U12/U2；`microduck-舵机ID分配台账-2026-11-22.md`；`microduck-官方能力缺口对照-2026-12-23.md` §4；control.69 `JOINT_IDS` / `FramesState`。
+- **防错动作**：①动手前先问 plant/IMU/codec/65D/ID 集合；②官方权重、官方 MOUNT、官方 BMI088 site、官方 v79、无硬件证据的手电筒/LED/NFC/激光一律不得直接套用；③ID 集合与舵机型号分开记，禁把 JOINT_IDS 改成 1–15。
+
+### 错误 109（2026-12-24 板在线假绿）：把过期板 IP 或 TCP connect 成功当成板在线
+- **触发**：压缩记忆与用户级 SSH 条仍写板 `192.168.50.216`；本轮对历史地址出现过 TCP connect 成功，随后用户确认「板子现在不在线」。
+- **为什么错**：12-18 已裁定 `192.168.50.216` 是过期网段；宿主 WLAN 本轮是 `192.168.1.74/24`。Windows 上 TCP connect 成功可以是假绿，随后 reset / 空 banner。SSH `Connection reset` 也只能标 `UNVERIFIED_CONNECTION_RESET`。
+- **正确一手**：`docs/active/microduck-App真机调试后核查与板IP默认值纠错-2026-12-18.md`；`docs/active/microduck-安卓App-control69只读字段对齐-2026-12-24.md` §2；当日日志 SSH reset。
+- **防错动作**：①板 IP 只认当场 `net.status` 或用户当场确认，记忆里的旧 IP 不得当现役地址；②TCP connect 成功 ≠ hello/health/subscribe 成功 ≠ 板在线；③用户确认板不在线后，活体项一律 UNVERIFIED，禁止继续探测刷绿。
+
+### 错误 110（2026-12-24 App 通道套官方）：把 BLE 驾驶、`:7788`、hello 73/79 当成本板 App 契约
+- **触发**：对照官方 App / WebRTC 控制台强化本板 Android App 时，旧注释仍写「驾驶走已鉴权 BLE」；App 默认端口 7788 容易被当成板监听端口。
+- **为什么错**：control.69 `btd/src/route.rs` 明确 BLE 拒绝 `robot.subscribe`/`robot.move`/`robot.head`/`tof.stream`/`head_imu.stream`。11-14 实机已证板上无 TCP 应用监听，`:7788` 只是 PC unix→TCP relay。App hello 必须继续 40 且暂不带 `client`。
+- **正确一手**：control.69 `route.rs`；`microduck-主板到货-SSH只读实机验收与App适配-2026-11-14.md` §4.4/§5.1；`Wire.kt` `API_VERSION=40` / `BOARD_TARGET_API_VERSION=73`。
+- **防错动作**：①BLE 只做配网/只读，不假装能 subscribe 或驾驶；②`:7788` 不得写成板 IP:端口；③不把 App 声明版本改成 73/79，不跳官方 WebRTC 控制台。
+
+### 错误 111（2026-12-24 把血缘写成官方）：把 fanhao / control.69 叫成官方
+- **触发**：用户明确「记住官方是pollen-robotics，fanhao是血缘」。近期 App 文档把布局依据写成「Pollen 原厂 control.69 `mobile-app.md`」「官方 control.69」。
+- **为什么错**：官方只有 `pollen-robotics`。fanhao 是本鸭硬件与复刻固件血缘。control.69 是 fanhao 血缘固件，基于官方 daemon 0.23.2 二次开发。把血缘副本当官方，会把复刻适配、API 73、HD-1910 驱动当成原厂现状。
+- **正确一手**：`docs/active/microduck-来源术语约定-2026-11-13.md`；`docs/active/microduck-control69升级与65D新版适配-2026-12-23.md` §0/§1；用户 2026-12-16「我的鸭子是参照 fanhao 的项目做的」。
+- **防错动作**：①写「官方」前先问仓库是不是 `pollen-robotics`；②fanhao / kissqy / control.69 / HD-1910 一律具名「血缘」或仓名；③引用 `mobile-app.md` 时作者写 Pollen 原厂，副本写 fanhao control.69 核对。
+
+### 错误 112（2026-12-24 Windows 续训入口与导出首参）：`--init-checkpoint` hook 静默跳过 + `export.py` 漏传 TASK_ID
+- **触发**：S1（2000/2000）完成后跑 G4 导出与 S1b 跨任务续训。`md_official_adapted_pipeline.py --export` 报 `Missing value for argument 'value'`；改用 `--init-checkpoint <abs model_1999.pt>` 跑 S1b 冒烟，tyro 报未识别参数并触发 `AssertionError: could not match default value {'use_data_augmentation': ...} with any types in union [NoneType, dict]`（symmetry dict 帮助文本断言，属次生噪音）。
+- **为什么错**：①`export.py:293` 首个 `tyro.cli` 位置参数必须是 `<TASK_ID>`，`do_export()` 只传了 `--checkpoint-file/--onnx-file`；②`train_hook.py:37-44 _invoked_as_train()` 只认 `argv[0]` basename 为 `train`/`train.py`/`train-script`，Windows 上 `train_cli.py` 与 `-m mjlab.scripts.train` 均不满足 ⇒ `maybe_init_checkpoint()` 静默 no-op，`--init-checkpoint` 留在 argv 被 tyro 拒；③`--agent.load-checkpoint` 不是任意绝对路径，而是 `get_checkpoint_path(log_root_path, load_run, load_checkpoint)` 的正则文件名。
+- **正确一手**：`src/mjlab_microduck/export.py:287-314`、`train_hook.py:37-58`、`checkpoints.py:73-95`、`mjlab/scripts/train.py:114-133`、`mjlab/utils/os.py:25-45`；`AGENTS.md:360`。
+- **防错动作**：①`do_export()` 按 exp 目录反查 TASK_ID 作为首参、未知 exp fail-closed（已修，自检 26/26）；②Windows 跨任务续训走原生 `--agent.load-run s1_init --agent.load-checkpoint model_1999.pt --agent.resume True`，先把源 ckpt 复制到目标实验目录 `s1_init/` 作血缘锚；③`--agent.max-iterations` 是相对预算（runner 加上恢复的 iteration），S1b 再跑 1500 步传 1500；④tyro `unrecognized_args_error` 里的 symmetry dict 断言是次生报错，先找真正未识别的参数，别去改上游 cfg。
+
+### 错误 113（2026-12-24 把通知名当 RPC 方法）：`robot.state` 当作请求调用致 `fallen`/`move.source` 永久假未知
+- **触发**：用户「把未知的都查清楚」。排查 `gate_ok` 长期返回 `fallen_unknown_or_true / pad_driving` 时，发现 `md_realtime_intent_consumer.py:76` 每 0.5 s 发 `rpc_read(ROBOT_SOCK, "robot.state")`，control.69 恒回 `-32601 unknown method`（错误 95 只记了现象，未追消费端调用方式）。
+- **为什么错**：control.69 `duck-ipc-proto/src/lib.rs:1305-1306,1316` 明确 `ROBOT_SUBSCRIBE="robot.subscribe"` 把连接变成 `ROBOT_STATE` 通知流，`ROBOT_STATE="robot.state"` 是**通知方法名**；`:1516 enum Call` 有 `RobotSubscribe` 而无 `RobotState`，故不可能作为请求-响应方法调用。`normalize_robot_state()` 收到 `sf=None` 后 `fallen=None`；`gate_ok()` 在 `move_source=None` 时 `(rs.get("move_source") or "pad") == "pad"` 保守判 `pad_driving`。两条长期未知其实是**消费路径调用错方法**，不是板子真跌倒或真有人握手柄。
+- **正确一手**：control.69 血缘副本 `4d60c300c6d271fe`：`duck-ipc-proto/src/lib.rs:1305-1306,1316,1516,4522,5562,5867,5883,2698-2716`、`robotd/src/main.rs:8285-8305`（`RobotSubscribe` 回 `SubscribeResult{accepted:true}` 并在该连接推送 `robot.state` 通知，含 `safety.fallen`/`move.source`/`autonomous`）。
+- **防错动作**：①`md_realtime_intent_consumer.py` 新增 `RobotStateSubscriber`（`robot.subscribe` 只读长连接 + `robot.state` 通知严格校验：`t` 单调、`safety.fallen` 为 bool、`move` 为 dict、0.5 s 时效、断线重连），替换原 `robot.state` RPC 调用；②自检 13→**21/21** 含正负对照（`-32601` 拒绝、乱序/缺字段/陈旧拒绝、真 `fallen=True` 与 `move.source="pad"` 仍必须拦截）；③备份 `control69-flash-backups/md_realtime_intent_consumer.py.bak-pre-subscribe-20261224`，**离线候选未刷板**，板在线后走 `md_perception_board_deploy.py` 部署并回读 sha + 15Hz 实测才算闭合；④立规：凡 `-32601` 先查 `Call` 枚举与 `method::*` 常量区分「请求方法」与「通知名」，不得只把现象记为未知。
+
+### 错误 114（2026-12-24 App 回执只看 logcat）：空 `MicroDuckAiDebug` 当成 AI 通道失败
+- **触发**：vivo 真机上 `page 健康` 已切页，但 `adb logcat -s MicroDuckAiDebug` 为空。
+- **为什么错**：该机型会过滤应用自定义 TAG。debug 包同时把终态 JSON 写到 `files/ai_debug_last.json`。只看 logcat 会把成功操作判成通道死亡，再退回截图/uiautomator，浪费 token。
+- **正确一手**：`AiDebugReceiver.writeLastResult`；`microduck-android-app/README.md` AI 通道节；`tools/ai_debug_bridge.py` 的 `wait_result`。
+- **防错动作**：①回执先对 rid，logcat 与 `run-as io.microduck.app cat files/ai_debug_last.json` 任一命中即可；②空 logcat ≠ 通道失败；③错 rid / 错 schema 的旧文件不得冒充本次结果。
+
+### 错误 115（2026-12-24 App 读屏走 uiautomator）：动画页 `dump` 卡在 idle，还拿去当 UI 验收
+- **触发**：健康页/状态页有姿态仪与 ToF 刷新，`uiautomator dump` 报 `could not get idle state`，一次挂起约 313 s。
+- **为什么错**：uiautomator 要等约 1000 ms 无障碍静默窗。本 App 持续动画时 dump 等不到 idle。坐标猜测还会点空。
+- **正确一手**：`AiUiBridge.kt` 类注释；Google `waitForIdle` 对持续动画的限制；本轮改走 `cmd=ui`。
+- **防错动作**：①App 调试读屏用 `android-app-ai --cmd ui`，禁止先截图或 uiautomator；②点击按可见文本/控件名，不猜坐标；③dump 失败只能标 UNVERIFIED，不能写成 UI PASS。
+
+### 错误 116（2026-12-24 App 编译认默认 JAVA_HOME）：把 Adoptium JRE 当成能 `assembleDebug` 的 JDK
+- **触发**：宿主默认 `JAVA_HOME` 指向 Adoptium JRE，Gradle 找不到 `javac`。
+- **为什么错**：JRE 不能编译 Kotlin/Java。本机可编译器是 `E:\软件工具\OpenJdk17`。
+- **正确一手**：`microduck-android-app/tools/check_gradle_path.py` 的 `JDK`；当日日志「JAVA_HOME 默认 Adoptium JRE 无 javac」。
+- **防错动作**：①编 App 先确认 `javac` 存在；②走 `android-app-ai --assemble`，脚本内置 OpenJdk17；③缺 javac 标 `JDK17_MISSING`，不得把旧 APK 当成新编译成功。
+
+### 错误 117（2026-12-24 把官方/NVIDIA/DuckBuddy 控通道套到本板真机 AI）：把 rendezvous、stock_direct、MCP look 当成现役可控
+- **触发**：用户要求参考官方做本项目适配架构，再对照其他开源。容易把官方 LLM 的 rendezvous、NVIDIA 物理模式的 WebRTC `stock_direct`、DuckBuddy MCP 的 `look/nod` 直接写成这板 AI 入口。
+- **为什么错**：官方骨架可留，传输面必须按本板裁。control.69 BLE 拒 `robot.move`/`subscribe`；本板无 pollen 账号；NVIDIA 连的是官方 stock 固件；DuckBuddy look 会动头。板现在不在线，物理门未开。
+- **正确一手**：官方 `architecture.md` §5.3 / §6；control.69 `btd/src/route.rs`；NVIDIA `supervised-control.md`；DuckBuddy `tools/duck-mcp/README.md`；本页架构 `microduck-真机AI调试控制-官方骨架适配与开源对照-2026-12-24.md`。
+- **防错动作**：①真机 AI 先走 `duck-ai --ai-context`；②现役只 `--status` / `--plan`；③官方 WebRTC / NVIDIA stock_direct / DuckBuddy look 一律标裁剪或未闭合；④SSH reset 保持 `UNVERIFIED`。
+
+### 错误 118（2026-12-24 明文板口令进版本控制候选）：负对照自检把真实口令硬编码进 `md_toolbox.py`
+- **触发**：推送前审计待提交源码中的明文凭据，发现 `.workbuddy/scripts/microduck-toolbox/md_toolbox.py:244` 为验证 `--quick` 不含口令，直接写了明文板口令字面量，与 `.gitignore:113`「板级 SSH 明文口令即便 .workbuddy 例外放行也绝不入库」冲突。历史提交 `37b922d`/`ec3ce03` 亦有旧泄露，但本轮 `HEAD` 不含。
+- **为什么错**：写负对照图省事直接粘真实口令，把「脱敏检查」变成「口令第二次落盘」；且已跟踪文件不受 `.gitignore` 保护。
+- **正确一手**：`.gitignore:100,113`；`md_toolbox.py` 自身约定「口令只从 `MD_SSH_PASS` 读」。
+- **防错动作**：`md_toolbox.py:244` 改为从 `os.environ.get("MD_SSH_PASS", "")` 读并断言不出现在 `quick_text()`，再补通用 `password\s*[:=]\s*\S+` 正则负对照（142/142 PASS，明文计数归零）；立规：每次提交前对 `git diff` 与 `git add -f` 候选文件跑明文口令串扫描，禁止把真实凭据写进任何自检/测试/文档。
+
+### 错误 119（2026-12-24 错误113 IPC 端到端回归暴露的订阅消费链三坑）：非阻塞 recv 误判断链、重连 t 锁死、Windows patch 全局 socket 类
+- **触发**：为错误113 `RobotStateSubscriber` 搭本地 mock robotd 15Hz 回归，首次 11/23 失败，逐层定位出 3 个独立问题。
+- **为什么错**：①`poll()` 只捕 `socket.timeout`，但 `settimeout(0.0)` 非阻塞 `recv` 在无缓存帧时抛 `BlockingIOError`（`OSError` 子类），进入 `except OSError` 把正常 idle 误判 `subscribe_recv_error` 并关连接；②`connect()` 重建订阅流时未重置 `self.t`，robotd 重启后通知 `t` 归零会被 `state_repeated_or_reordered` 永久拒绝；③Windows Python 无 `AF_UNIX`，若直接 `mock.patch.object(socket, "socket", ...)` 替换全局 socket 类，即使是 `_REAL_SOCKET` 创建的原生 loopback socket 也收发超时，导致假失败。
+- **正确一手**：`md_realtime_intent_consumer.py` `RobotStateSubscriber.poll/connect`；`md_ipc_subscribe_e2e.py` 24/24（15Hz `mean_dt=0.0675s`、`-32601` 负对照、只读方法白名单）；原 consumer `--selftest` 21/21 无回归。
+- **防错动作**：①`poll()` 捕 `(socket.timeout, BlockingIOError)` 为正常 idle；②新订阅是new stream，`connect()` 成功即重置 `t/frame/recv_ns`（单连接内乱序保护不变）；③给注册脚本加默认等价的 `SOCKET_FACTORY = socket.socket` 注入缝，只 patch 工厂与 `AF_UNIX` 常量，绝不替换全局 `socket.socket`；④端到端 mock 回归不冒充板上活体，板仍 `UNVERIFIED`。
+
+### 错误 120（2026-12-24 15Hz 意图消费端时钟序负 age 丢帧）：now 在 recv 前采样
+- **触发**：错误 113 修复上板后 15Hz `md-perception-intent.service` 仍每 0.5 s 报 `head_imu_MOUNT_uncalibrated` 之外的假未知；板端手动跑消费端才复现。
+- **为什么错**：主循环在订阅 `recv()` 之前取 `now = time.time()`，随后收到的 `recv_ns` 比 `now` 大 → `age < 0` 被 `snapshot()` 判 `state_stale` 丢帧，导致订阅状态长期为空。
+- **正确一手**：`md_realtime_intent_consumer.py` `RobotStateSubscriber.poll()`/`snapshot()`；板端 15Hz 实测帧率与 `t_ns` 单调。
+- **防错动作**：`poll()` 内收到帧时用新鲜 `time.time()` 写 `recv_ns`；自检 21→23/23；板端重启 intent 后 `reasons` 中假 `fallen_unknown_or_true`/`pad_driving` 消失。
+
+### 错误 121（2026-12-24 多批五姿态 MOUNT 用单一 old 撤销，制造假 5.5° 批间差）：帧系混用
+- **触发**：12-23 两批 Kabsch 夹角 2.0044°；12-24 用新两批复算出现 4.098°，且把 12-23 `calib` 批与 `verify` 批放在同一 old 下比较时得 5.53°/5.57° 与 7.26°/5.94° 残差，一度误判「板载标定在 12-23 后漂移」。
+- **为什么错**：`s_raw = accel_head_mean_mps2` 已是**采数当刻在役 MOUNT** 转出的 head 系向量；12-23 `calib` 批采于刷 `IN_SERVICE_MOUNT` 之前（当时是 `PRE_CALIB_MOUNT`），后续三批采于之后。统一 old 撤销会把第一批的传感器系错转。
+- **正确一手**：`md_calib_head_solve_kabsch.py:_pairs()`、`head_imu.rs:to_head()`；四批按各自采数时板载 MOUNT 撤销后，两两夹角 0.2475°–2.1639°，合并解 `[0.786266,-0.009888,-0.616887,0.033745]` 在四批上 max 残差 4.14°–4.29° geom / 2.87°–3.48° imu，全 ≤5°。
+- **防错动作**：多批标定先列「批次 → 采数时间 → 当刻板载 MOUNT/exe_sha」再回代；固化 `md_mount_yaw_pooled_solve.py`（8/8）；闸门对 `yaw_observable=true` 要求 rank3 量化证明（条件数/奇异值/批间夹角/批数/Kabsch），不再只锁死 `false` 也不再无条件放行。另：扶正重试前先查 `robotd/src/main.rs:3329` `AUTO_RECOVER_MAX=2` 与 `:5452` 清零条件（仅直立清零），零扭矩重启清零后 33.11 s `AUTO_BRINGUP_OK`。
