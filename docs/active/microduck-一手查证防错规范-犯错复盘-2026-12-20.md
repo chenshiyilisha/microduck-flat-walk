@@ -721,3 +721,27 @@
 - **为什么错**：两个 bench 表结构不同。`scripts/velstand_bench.py:288-299,341-342` 的 `fmt_table()` 是**行=6 个 RISE_FAMILIES、列=ONNX 策略名、单元格=`rec=.. never_rose=.. t_rec_p50=.. t_rec_p90=.. peak_w_p50=..` 内联键值**；`sitstand_bench.py` 才是行=指标、列=策略。未查消费/打印源码就按旧表格式套。
 - **正确一手**：`velstand_bench.py:288-299`（表头 `| case | <names> |`、逐行 `cells.append(" ".join(f"{c}={d[c]:.2f}" ...))`）与 `:341-342`（`rise` 列集合）；`sitstand_bench` 日志 `g5_bench_optimal_2048x6000_rise.log` 属另一仪器，不得混用。
 - **防错动作**：①解析任何评测输出前先读打印函数源码（行/列/单元格格式），自检样例必须逐字复刻真实格式（含两列策略值）；②同仪器比较只用同一 bench 的同一 `--only` 子命令；③自检红时先诊断实际解析结果再改断言，不直接放宽断言。
+
+### 错误 139（2026-12-25 板恢复体检硬编码旧 daemon 路径，误判在役血缘不符）
+- **触发**：板 18:39 回来，`md_board_rejoin.py` 报 `robotd_sha_match FAIL`：`8c62b0e2fd05… != 4d318e58…`，给出的下一步是「STOP：verify bloodline before any flash」。
+- **为什么错**：脚本 ROBOTD 段硬编码 `/opt/robot/daemon/current/bin/robotd`（旧 0.15.1 官方 daemon，sha `8c62b0e2`），违反铁律③「刷板看 `systemctl show robotd -p ExecStart`」。在役二进制根本不在该路径。
+- **正确一手**：`systemctl show robotd -p ExecStart` = `{ path=/opt/robot/fanhao/robotd ; argv[]=/opt/robot/fanhao/robotd --socket /run/robotd.sock … }`；提权 `sha256sum /proc/1037/exe` == `sha256sum /opt/robot/fanhao/robotd` == 本地编译 ELF == `35dea892f8a25604…`（17:15 刷入的 control.69 构建，`flash_applied_20261225-171509.json`）。
+- **防错动作**：①任何血缘/版本判定先读 `ExecStart` 的 `path=`，禁止硬编码二进制路径；②同时核 `exe_sha == disk_sha`（错误 73 旧 inode）与已知 control.69 血缘集合；③`/proc/<pid>/exe` 属 root，用 `c.sudo_sh()` 只读提权，不把凭据写进源码；④自检加旧路径负对照 `error139_fail_closed_legacy_execstart`。
+
+### 错误 140（2026-12-25 逐行解析多行 JSON 致 `guard_idle` 假阴性，且 `head -c` 截断 JSON）
+- **触发**：修完 139 后 `md_board_rejoin.py` 仍报 `guard_idle FAIL`，而 `/tmp/md_safety_guard.json` 明写 `"verdict": "IDLE"`。
+- **为什么错**：`parse_json_tail()` 只遍历 `line.startswith("{")` 逐行 `json.loads`，多行 pretty-printed JSON 的最后一行是 `}`，必然返回 `{}`；`REMOTE_CMD` 又用 `head -c 1500` 把 GUARD JSON 截在 `"snap"` 中间，即使改成整块解析也不可 decode。
+- **正确一手**：`json.JSONDecoder().raw_decode()` 对整段文本扫描取最后一个 dict，兼容多行文件与 journal 单行；GUARD 段改为板端提取 `verdict/soft_warning/degrade/health` 四个关键字段后短 JSON 输出，不再截断半截 JSON。
+- **防错动作**：①凡解析可能多行的 JSON 一律用 `raw_decode`，禁止按行 `startswith("{")`；②远端 `head -c` 只允许作用在纯文本/已完整编码的单行 JSON 上；③自检加 `error140_parse_multiline_json`。
+
+### 错误 141（2026-12-25 17:15 刷板后 MOUNT 证据绑旧 sha，不能按「仅重启」盲重签）
+- **触发**：板回来后 `md_mount_calibration_gate.py --check` 报 `DISK_SHA_MISMATCH + ROBOTD_RESTARTED`，`md_mount_resign.py --apply` 按设计返回 `FIRMWARE_SHA_CHANGED_REFUSE_RESIGN`。
+- **为什么错**：17:15 刷入 control.69 重编译 `35dea892`（`main.rs` 17:09 改动，编译日志 `20261225-171328-control69.log`）后，MOUNT 证据仍绑旧 sha `4d318e58` 与 `pid_start=1578`。若强行只改 pid_start，等于把未验证的固件绑到已有标定证据上。
+- **正确一手**：①本地 ELF sha == 板端 disk == exe == `md_control69_flash.py:EXPECTED_SHA` == `35dea892`；②`head_imu.rs` mtime 12-24 20:45 早于 17:09 编译，`MOUNT` 常量 `[0.786266,-0.009888,-0.616887,0.033745]` 与证据逐项一致；③扶正直立 HOME 后 `md_mount_multipose_eval.py --windows 3` 全 ok（jstd=0、gstd≈0.0007），`md_home_mount_probe.py --dry-run` 采 120 IMU/20 state 帧，独立残差 **2.3321° ≤ 5°**。
+- **防错动作**：`md_mount_resign.py` 拆成 PID_ONLY 与 VERIFIED_REBUILD 两条 fail-closed 路径；后者必须显式 `--firmware-sha-verified` 且同时过 exe==disk==本地 ELF==EXPECTED_SHA、源码 MOUNT 常量一致、独立直立残差≤5° 三道硬门（9/9 自检），四元数仍不改动；重签后必须提权 `systemctl restart md-perception-intent` 并回读新 PID 日志（错误 100）。
+
+### 错误 142（2026-12-25 复算 MOUNT 残差时对已 `to_head` 的 accel 又做一次坐标变换，误得 89.50°）
+- **触发**：用 `md_home_mount_probe.py --dry-run` 采出的 `accel_head_old_mps2` 复算在役 MOUNT 残差，先算出 `89.5038°`，差点误判 MOUNT 失效并重新标定。
+- **为什么错**：把 `head_imu.stream` 的 `accel` 当成传感器原始系，套了 `qrot(qconj(OFFICIAL_MOUNT), a)` 再 `qrot(q_ev, ·)` 的二次变换。字段名 `accel_head_old_mps2` 亦有误导。
+- **正确一手**：`head_imu.rs:155-162` `to_head()` 明确 `accel: rotate(MOUNT, accel)`，帧字段已是 **head 系**向量；因此残差就是 `angle(vnorm(accel), world_up_in_head(joints, gravity_trunk))` = `2.3321°`（`solve_single_pose_min_rotation` 的 `delta_angle_deg` 同源，CROSS 与 4 批五姿态 pooled Kabsch 3.481°/4.2885° 一致）。`md_calib_head_solve_kabsch.py:84` 注释亦写明「accel_head is already in the old head frame」。
+- **防错动作**：①算任何传感器残差前先读帧构造函数（`head_imu.rs:158-162`）确认坐标系，不按字段名猜；②残差自检必须含合成恒等 MOUNT 恢复 0° 的负对照；③残差与历史证据差 >5° 时先怀疑自己的坐标变换，不要立刻重标/刷板。
