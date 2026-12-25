@@ -817,3 +817,9 @@
 - **为什么错**：`WARN_V=7.50` 来自早期推断阈值，从未对照本板静置电压分布；软预警常亮等于零区分度，且把「自动扶正上力」永久关死，与硬触发 7.20 V 之间本应留出的缓冲完全失效。
 - **正确一手**：256 帧实测 min 7.3871 / max 7.4482 / mean 7.4221 V；`TRIGGER_V=7.20`、`RECOVER_V=7.40` 不动，把 `WARN_V` 校准到 **7.30 V**（硬门上方 0.10 V 缓冲、静置 min 下方 0.0871 V 余量）。自检 26/26；`md_safety_guard_deploy.py --apply` 备份 `/tmp/md-safety-backup-20261225-200011`、sha `556fa9e2…` 逐位回读、新 PID 14332 日志 `warnings: [] / soft_warning: false`。
 - **防错动作**：①软/硬阈值上线前必须拿板端实测分布做「静置不误报 + 边界必报」双向自检；②`soft_warning` 会阻断上力时，须把误报率作为一阶指标统计；③校准软阈值不改硬触发，并在报告中写清证据上限（1 Hz EMA 仍抓不到几十 ms 塌压）。
+
+### 错误 155（2026-12-25 `run_cmd` 返回 bool 却用 `rc != 0` 判失败，把成功训练误标 S3V9_FAILED）
+- **触发**：后台任务 `ANrixL` 退出码 2，状态文件写 `S3V9_FAILED`、`"rc": true`；但 stdout 明确 `TRAIN 1024x2000 rc=0`，且 `model_1999.pt`(4.7 MB, 20:09) 已落盘。
+- **为什么错**：`md_s3v9_optimal_teacher.py:100-106` `run_cmd` 返回 `rc == 0`（布尔），`main()` 却写 `rc = run_cmd(...)` 后 `if rc != 0:`。Python 中 `True != 0` 为真，于是把成功判成失败；同时 `write_state(..., rc=rc)` 把布尔 `true` 写进状态字段，语义污染。
+- **正确一手**：`run_cmd` 返回 `bool` 时只能用 `if not ok`；进程退出码若要入状态必须保留 `subprocess.call` 的整数返回值。修复后加 `--resume-g4` 从已存在的 `model_1999.pt` 直接续跑 G4 导出 + G5 rise bench，不重训。
+- **防错动作**：①函数返回布尔与整型退出码不得混用同一变量名 `rc`；②脚本报 FAIL 时先核对 stdout 的 `rc=` 与磁盘产物（checkpoint mtime/size）再信状态文件；③长训练脚本必须支持断点续跑阶段，避免判定 bug 触发 2.5 h 重训。

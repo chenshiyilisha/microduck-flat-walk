@@ -154,42 +154,48 @@ def selftest() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--resume-g4", action="store_true",
+                    help="skip training and resume G4 export + G5 rise bench from the final ckpt")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     if not selftest() == 0:
         return 2
-    idle, info = gpu_idle()
-    if not idle:
-        log(f"FAIL_CLOSED_GPU_BUSY {info}")
-        return 3
     global ANCHOR
     anchor = find_ckpt(ANCHOR_EXP, ANCHOR_NAME)
     ANCHOR = anchor
     if not (TEACHER.is_file() and anchor):
         log("FAIL_CLOSED_PARENT")
         return 2
-    init = RUNS / EXP / "s1b_init"
-    init.mkdir(parents=True, exist_ok=True)
-    if not (init / ANCHOR_NAME).is_file():
-        shutil.copy2(anchor, init / ANCHOR_NAME)
-    write_state(status="S3V9_RUNNING", teacher=str(TEACHER), anchor=str(anchor))
-    smoke = LOGS / f"smoke_{EXP}.log"
-    if not run_cmd(argv_for(64, 5), smoke, env(), "SMOKE 64x5"):
-        write_state(status="SMOKE_FAILED")
-        return 2
-    full = LOGS / f"{EXP}.log"
-    rc = run_cmd(argv_for(ENVS, ITERS), full, env(), "TRAIN 1024x2000")
-    if rc != 0:
-        write_state(status="S3V9_FAILED", rc=rc)
-        return 2
+    if not a.resume_g4:
+        idle, info = gpu_idle()
+        if not idle:
+            log(f"FAIL_CLOSED_GPU_BUSY {info}")
+            return 3
+        init = RUNS / EXP / "s1b_init"
+        init.mkdir(parents=True, exist_ok=True)
+        if not (init / ANCHOR_NAME).is_file():
+            shutil.copy2(anchor, init / ANCHOR_NAME)
+        write_state(status="S3V9_RUNNING", teacher=str(TEACHER), anchor=str(anchor))
+        smoke = LOGS / f"smoke_{EXP}.log"
+        if not run_cmd(argv_for(64, 5), smoke, env(), "SMOKE 64x5"):
+            write_state(status="SMOKE_FAILED")
+            return 2
+        full = LOGS / f"{EXP}.log"
+        # run_cmd returns bool (rc == 0); comparing a bool to integer 0 is a
+        # Python trap (True != 0), which previously wrote S3V9_FAILED on rc=0.
+        ok = run_cmd(argv_for(ENVS, ITERS), full, env(), "TRAIN 1024x2000")
+        if not ok:
+            write_state(status="S3V9_FAILED", rc=1)
+            return 2
+        write_state(status="S3V9_COMPLETE", rc=0)
     cands = sorted((RUNS / EXP).glob(f"*/model_{ITERS - 1}.pt"),
                    key=lambda p: p.stat().st_mtime, reverse=True)
     ckpt = cands[0] if cands else None
     if not (ckpt and ckpt.is_file()):
         write_state(status="S3V9_FAILED_NO_FINAL_CKPT")
         return 2
-    write_state(status="S3V9_COMPLETE", ckpt=str(ckpt), rc=rc)
+    write_state(status="S3V9_COMPLETE", ckpt=str(ckpt), rc=0)
     onnx = EVID / f"{EXP}_{ITERS - 1}.onnx"
     ok = run_cmd([str(PY), str(HELPERS / "md_official_adapted_pipeline.py"), "--export",
                   str(ckpt.parent), str(ITERS - 1), str(onnx)],
