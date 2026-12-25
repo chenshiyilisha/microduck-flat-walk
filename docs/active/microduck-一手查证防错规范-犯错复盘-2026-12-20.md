@@ -691,3 +691,15 @@
 - **为什么错**：把「常驻服务」当成「systemd 定时轮询」，还按「进程内 3 s 去抖 + 一次性锁存 + 滞回恢复」设计状态机。若直接上板，进程每 2 s 退出重启、内存状态清零，`observe()` 里的 `low_since` 永远到不了 3 s，低电量坐下卸力**永不触发**；`--once` 单次模式也缺入口。
 - **正确一手**：`md-low-battery-sit.service`（`Type=simple`, `Restart=always`, `RestartSec=2`）与 `md_low_battery_sit.py` 初版 `main()` 对照；systemd 服务类型语义决定进程必须自行常驻；`jlckfb/easyduck` `low_battery.rs` 是一次性锁存的常驻状态机。
 - **防错动作**：①抽 `cycle()` 周期函数（可注入 `now/read/act`），`main()` 默认 `while True` + `time.sleep(PERIOD_S)`，`--dry-run`/`--once` 单次退出；②自检加 `cycle_keeps_latch_across_periods` 与 `cycle_recovery_unlocks_after_hysteresis`（假时钟多轮注入，13/13 ALL_PASS），把「跨周期状态保留」变成硬门；③部署前必须核对 service `Type=` 与脚本生命周期约定一致；④部署工具 `md_low_battery_sit_deploy.py` 固化 staged 编译+板端自检硬中止+sha 回读+回滚（首次 staged 自检因 `/tmp` 缺 `md_safe_relax` 硬中止，补 `PYTHONPATH` 后才放行，未碰在役文件）。
+
+### 错误 134（2026-12-25 触发去抖与恢复去抖共用同一计时器，导致守护永不触发）
+- **触发**：把 `LowBatteryGuard` 泛化为四源 `ThresholdGuard` 后，自检中 `or_triggers_once_with_alarm` 与 `cycle_recovery_unlocks` 两项连续失败，单周期 `cycle()` 打印 `IDLE` 且 `since` 每周期被清成 `None`。
+- **为什么错**：`observe()` 与 `recover()` 共用 `self.since`。每轮 `cycle()` 先跑 `observe()`（未触发时 `else: self.since = None`），再跑 `recover()`（失活时 `self.since = None`）；把 `recover()` 改成不动 `since` 后仍不行，因为活跃后 `observe()` 的 `else` 分支继续清 `since`，反过来破坏恢复去抖。两个状态机阶段互相清计时器，形成「触发计时被恢复清、恢复计时被触发清」的死锁。
+- **正确一手**：`md_safety_guard.py` 25/25 自检（含 `debounced_one_shot` + `cycle_keeps_latch` + `cycle_recovery_unlocks`）；`jlckfb/easyduck` `low_battery.rs` 原实现把低电压计时与恢复计时分开管理。
+- **防错动作**：①去抖状态机必须为「触发」与「恢复」各设独立计时器（`low_since` / `high_since`），禁止共享；②凡常驻状态机，自检必须用假时钟跑多周期 `cycle()`，不能只测单周期 `observe()`；③OR 多源同时触发只应产生一次 `SAFETY_PREEMPT`，写入自检硬门。
+
+### 错误 135（2026-12-25 推送流降频误用 sleep 周期，帧积压导致决策频率未降）
+- **触发**：为 CPU 热降级给 `md_realtime_intent_consumer.py` 加了 `period = 1/(DEGRADE_HZ if degraded else a.hz)`，但受控注入 `degrade=true` 后实测意图环仍 15.00 Hz（与基线 15.50 Hz 无显著差异）。
+- **为什么错**：`/run/tofd/tof.sock` 是 tofd 15 Hz **主动推送**流，`s.settimeout(1/a.hz)` 固定 0.0667 s；拉长主循环 `sleep` 只会让帧在内核缓冲积压，下一次 `recv` 一次吐出 3 帧，内层 `while b"\n" in buf` 连处理 3 帧，决策次数没减少。
+- **正确一手**：板端受控测试 `BASELINE_HZ 15.50 → DEGRADE_HZ 15.00`（失败）→ 改抽帧后 `15.50 → 5.67 → 15.50`（闭环通过）；`md_realtime_intent_consumer.py` `should_skip_frame()` 与 27/27 自检。
+- **防错动作**：①对推送流降载必须**按时间门控丢弃帧**（并清 `buf` 防积压），不能靠拉长 `sleep`；②降频功能必须在板端实测有效频率（journal seq 速率）而非只看代码分支；③测试注入 JSON 时用 base64 传 Python 代码，避免 `sh -c` 多层引号剥落导致 `WRITE 1` 假阴性（本轮前两次实测失败即由此引起）。

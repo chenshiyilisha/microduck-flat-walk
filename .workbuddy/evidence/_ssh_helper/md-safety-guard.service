@@ -1,0 +1,16 @@
+[Unit]
+Description=MicroDuck unified safety guard (low battery / motor heat / watchdog / CPU heat)
+After=robotd.service
+Wants=robotd.service
+
+[Service]
+Type=simple
+User=radxa
+ExecStart=/usr/bin/python3 /usr/local/lib/md-perception-ring/md_safety_guard.py
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
