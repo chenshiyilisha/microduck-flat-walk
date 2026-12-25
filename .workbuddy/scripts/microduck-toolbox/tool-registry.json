@@ -4497,6 +4497,28 @@
       "note": "按 mdp.py:4354-4399 一手四家族姿态四元数与 posture.rs 45° 倾角定义，用机体系 +X/+Y 世界 Z 分量区分俯卧/仰躺/侧倒；Stage-1 脱仰躺门不依赖本板不存在的 head_floor 传感器。S3v9 同仪器证据：仰躺 0/56.25% → 俯卧 96.88/93.75%、侧倒 53.12/78.12%。20/20 自检；未训练、未上板，NOT_SHIPPABLE。"
     },
     {
+      "id": "sitstand-approval",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "B 项 sitstand 定版 SHA 预注册签发门",
+      "triggers": [
+        "approved_sha",
+        "sitstand定版",
+        "坐后倒探针门禁",
+        "rise达标",
+        "签发判据"
+      ],
+      "access": "offline",
+      "entry": "md_sitstand_approval.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_sitstand_approval.py --candidate <onnx> --g5-log <log> --board-check",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_sitstand_approval.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "核验候选": "--candidate ... --g5-log ... --board-check"
+      },
+      "evidence": ".workbuddy/evidence/sitstand_approval.json",
+      "note": "预注册 6 项 G5 fail-closed 物理门（sit seated>=90/fell<=10, rise standing>=70/fell<=5, head_stand fell<=5, tip recovered>=80）+ ONNX [1,65]->[1,15] + 板端 sha16 在役与 autonomous off 核验；通过后输出 approved_sha 给 probe_sit_backfall_id30.py --sitstand-model。12/12 自检；已训 S4e 因 rise=0% 被正确拒绝。"
+    },
+    {
       "id": "perception-board-deploy",
       "dir": ".workbuddy/evidence/_ssh_helper",
       "name": "感知栈板端原子部署",

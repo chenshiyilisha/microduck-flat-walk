@@ -1,0 +1,112 @@
+{
+  "ts": "2026-12-25 20:43:17",
+  "candidate": ".workbuddy\\evidence\\official_s4_sitstand_65d_hd1910_5998.onnx",
+  "g5_log": ".workbuddy\\evidence\\official_train_logs\\g5_bench_s4e_sitstand.log",
+  "sha16": "977333cdb65b89d1",
+  "verdict": "NOT_APPROVED",
+  "approved_sha": null,
+  "onnx_io": {
+    "in": [
+      1,
+      65
+    ],
+    "out": [
+      1,
+      15
+    ]
+  },
+  "gates": [
+    {
+      "gate": "sit_seated_at_end",
+      "value": 93.0,
+      "op": ">=",
+      "bound": 90,
+      "ok": true
+    },
+    {
+      "gate": "sit_fell",
+      "value": 9.0,
+      "op": "<=",
+      "bound": 10,
+      "ok": true
+    },
+    {
+      "gate": "rise_standing_at_end",
+      "value": 0.0,
+      "op": ">=",
+      "bound": 70,
+      "ok": false
+    },
+    {
+      "gate": "rise_fell",
+      "value": 0.0,
+      "op": "<=",
+      "bound": 5,
+      "ok": true
+    },
+    {
+      "gate": "head_stand_fell",
+      "value": 1.0,
+      "op": "<=",
+      "bound": 5,
+      "ok": true
+    },
+    {
+      "gate": "tip_recovered",
+      "value": 87.0,
+      "op": ">=",
+      "bound": 80,
+      "ok": true
+    }
+  ],
+  "sections": {
+    "sit": {
+      "seated at end %": 93.0,
+      "fell %": 9.0,
+      "time to seated s p50": 2.76,
+      "time to seated s p90": 3.98,
+      "peak descent m/s p50": 0.212,
+      "peak descent m/s p90": 0.322,
+      "max tilt deg p50": 35.5,
+      "max tilt deg p90": 56.8
+    },
+    "sit_com": {
+      "fell %": 0.0
+    },
+    "rise": {
+      "standing at end %": 0.0,
+      "fell %": 0.0,
+      "time to standing s p50": 1.19,
+      "time to standing s p90": 1.25,
+      "peak rise m/s p50": 0.197,
+      "peak rise m/s p90": 0.233,
+      "max tilt deg p50": 32.2,
+      "max tilt deg p90": 33.9
+    },
+    "head_sit": {
+      "time leaned back > 20 deg %": 6.0,
+      "leaned at end %": 0.0,
+      "still seated %": 99.0,
+      "max tilt deg p50": 47.1,
+      "max tilt deg p90": 157.5
+    },
+    "head_stand": {
+      "fell %": 1.0,
+      "still standing %": 0.0,
+      "max tilt deg p50": 32.2,
+      "max tilt deg p90": 34.3
+    },
+    "tip": {
+      "recovered (tilt < 20 at end) %": 87.0,
+      "still seated %": 87.0,
+      "flopped (> 60 deg) %": 18.0,
+      "max tilt deg p50": 46.4,
+      "max tilt deg p90": 158.2
+    }
+  },
+  "board": null,
+  "reasons": [
+    "rise_standing_at_end=0.0 >= 70 (gate >= 70)"
+  ],
+  "usage": null
+}
