@@ -4410,6 +4410,28 @@
       "note": "零硬件改动口径：固化并复算在役三层软件约束（飞特 D0 torque_limit=1000 且 current_available=false / action_scale=0.7 + voltage_adapt=nominal_voltage/battery_v 电压补偿非降额 / 四源 OR 守护 WARN_V=7.30 实测校准）。13/13 自检；板端 voltage_scale_mult 回读与公式逐位一致。硬触发 7.20/恢复 7.40 不变；几十 ms 塌压仍 UNMEASURED。"
     },
     {
+      "id": "s3v10-wide-spawns",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "S3v10 官方 v8 成对配方单变量迭代",
+      "triggers": [
+        "S3v10",
+        "WIDE_SPAWNS",
+        "官方v8成对",
+        "handoff门",
+        "遮蔽教师天花板"
+      ],
+      "access": "offline",
+      "entry": "md_s3v10_wide_spawns.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_s3v10_wide_spawns.py --selftest",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_s3v10_wide_spawns.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "从final_ckpt续跑G4与判决": "--resume-g4"
+      },
+      "evidence": "docs/active/microduck-S3v10官方v8成对配方迭代-2026-12-25.md",
+      "note": "诊断：S3v9 handoff min 0% 根因是遮蔽教师 face-up 天花板 15.62%（unmasked 93.75%），--handoff-s 4.0 仍 0% 排除接管过早；官方 v8 是 ENABLE_JOINT_MASKED_TEACHER + ENABLE_WIDE_SPAWNS 成对，本板只开一半。本工具唯一变量 MICRODUCK_ENABLE_WIDE_SPAWNS=1（默认0保持S3v9逐位不变），11/11 自检，同 teacher/anchor/seed/1024x2000，零板端写。"
+    },
+    {
       "id": "perception-board-deploy",
       "dir": ".workbuddy/evidence/_ssh_helper",
       "name": "感知栈板端原子部署",

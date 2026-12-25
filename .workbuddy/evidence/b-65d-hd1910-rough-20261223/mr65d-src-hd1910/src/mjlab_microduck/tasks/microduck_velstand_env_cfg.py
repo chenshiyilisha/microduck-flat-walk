@@ -473,7 +473,7 @@ TEACHER_MASK_TILT_DEG = 75.0
 from mjlab_microduck import layout as _layout  # noqa: E402
 
 TEACHER_MASK_COLS = tuple(range(*_layout.JOINT_BLOCKS))  # joint pos/vel/last action (6:51 with the mouth)
-ENABLE_WIDE_SPAWNS = False  # v8 only; OFF = Hub v7/v9 recipe
+ENABLE_WIDE_SPAWNS = os.environ.get("MICRODUCK_ENABLE_WIDE_SPAWNS", "0") == "1"  # v8 pair (official docs/velstand_policy.md:234-248); default OFF = S3v9 recipe
 WIDE_JOINT_RANDOM_PROB = 0.5    # share of the prone slice with random servo joints
 WIDE_JOINT_RANGE_FRAC = 0.9
 WIDE_SO3_PROB = 0.25            # share of the prone slice at a uniformly random orientation (always random joints)

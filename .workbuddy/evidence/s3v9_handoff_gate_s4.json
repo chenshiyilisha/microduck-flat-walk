@@ -1,0 +1,39 @@
+{
+  "student": ".workbuddy\\evidence\\official_s3v9_optimal_teacher_65d_hd1910_1999.onnx",
+  "teacher": ".workbuddy\\evidence\\standup_65d_hd1910_optimal_2048x6000_5999.onnx",
+  "handoff_s": 4.0,
+  "seconds": 12.0,
+  "k": 32,
+  "families": {
+    "home face-down": {
+      "rec": 100.0,
+      "never_rose": 0.0,
+      "handoff_env_frac": 0.0
+    },
+    "home face-up": {
+      "rec": 0.0,
+      "never_rose": 100.0,
+      "handoff_env_frac": 100.0
+    },
+    "home side": {
+      "rec": 53.12,
+      "never_rose": 43.75,
+      "handoff_env_frac": 46.88
+    },
+    "rj face-down": {
+      "rec": 93.75,
+      "never_rose": 6.25,
+      "handoff_env_frac": 6.25
+    },
+    "rj face-up": {
+      "rec": 53.12,
+      "never_rose": 46.88,
+      "handoff_env_frac": 46.88
+    },
+    "rj side": {
+      "rec": 71.88,
+      "never_rose": 25.0,
+      "handoff_env_frac": 25.0
+    }
+  }
+}

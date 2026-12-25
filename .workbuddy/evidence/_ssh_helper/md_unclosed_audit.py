@@ -115,11 +115,11 @@ ITEMS = [
      "blocker": "v3 探针门 NO_APPROVED_SITSTAND_SHA / SITSTAND_NOT_IN_SERVICE; 真机 N≥10 未做",
      "close": "定版 HD-1910 sitstand SHA 写入 robotd.toml 后: --check-gate → --run N; 起身 N≥10 用 S3v9 判决后的 walk 槽候选",
      "cmd": "python3 probe_sit_backfall_id30.py --check-gate --sitstand-model <approved_sha>"},
-    {"id": "C", "name": "S3v9 训练后判决",
-     "source": "md_s3v9_verdict.py; s3v9_verdict.json; official_s3v9_optimal_teacher_state.json",
-     "blocker": "PHASE_DONE 20:12（错误155 修复后未重训）；G5 同仪器 S3v8 0.0% → S3v9 rec_mean 68.23% / rec_min 9.38%，但官方 handoff --handoff-s 2.0 rec_mean 63.02% / rec_min 0.0% / handoff_env_frac 36.98%，judge=NEEDS_RECIPE_ITERATION，不可上板",
-     "close": "下一单变量：官方 v8 ENABLE_WIDE_SPAWNS=True 或 VelStand 学生去/松 v8 遮蔽，1024×2000 重训 + md_s3v9_verdict.py --run 复判（G5 与 handoff 双过才上板）",
-     "cmd": "python .workbuddy/evidence/_ssh_helper/md_s3v9_verdict.py --status"},
+    {"id": "C", "name": "S3v9 判决 → S3v10 官方 v8 成对配方迭代",
+     "source": "md_s3v9_verdict.py; md_s3v10_wide_spawns.py; s3v9_verdict.json; s3v10_verdict.json; official docs/velstand_policy.md:234-248",
+     "blocker": "S3v9 G5 68.23%/min 9.38% 但 handoff min 0.0%（home face-up 100% never_rose / 100% handoff）；--handoff-s 4.0 仍 0% 排除接管过早；根因=遮蔽教师 face-up 天花板 15.62%（不遮蔽 93.75%），官方 v8 是遮蔽教师+WIDE_SPAWNS 成对，本板只开了前一半",
+     "close": "单变量 MICRODUCK_ENABLE_WIDE_SPAWNS=1（so3_prob=0.25 + sit_prob=0.05，其余同 S3v9）1024×2000 → G4 → G5 → handoff 2.0 判决；s3v10_rec_min≥50 且均值>S3v9 才进入真机评估门",
+     "cmd": "python .workbuddy/evidence/_ssh_helper/md_s3v10_wide_spawns.py --selftest"},
     {"id": "D", "name": "S4f posture_stillness 倾角门",
      "source": "mdp.py:6837-6873,7123; docs/active/microduck-继续研究-起身前倾梯度分解与已卸力坐姿守卫-2026-12-25.md",
      "blocker": "tilt_full=25°/tilt_zero=60° 给 31° 静态前倾发 ~96% 奖励峰值; 候选 15/35 未训练验证；GPU 已空但 C 项需配方迭代优先",
@@ -205,12 +205,17 @@ def local_status():
     g5_log = EVIDENCE / "official_train_logs" / "g5_bench_s3v9_vs_s3v8.log"
     handoff = EVIDENCE / "handoff_gate_20261225.json"
     vp = EVIDENCE / "s3v9_verdict.json"
+    st10 = EVIDENCE / "official_s3v10_wide_spawns_state.json"
+    s10 = json.loads(st10.read_text(encoding="utf-8")) if st10.is_file() else {}
+    vp10 = EVIDENCE / "s3v10_verdict.json"
     return {"s3v9_state": state.get("status"),
             "s3v9_onnx_ready": bool(s3v9_onnx),
             "g5_log_exists": g5_log.is_file(),
             "handoff_exists": handoff.is_file(),
             "verdict_json_exists": vp.is_file(),
-            "verdict": json.loads(vp.read_text(encoding="utf-8")) if vp.is_file() else None}
+            "verdict": json.loads(vp.read_text(encoding="utf-8")) if vp.is_file() else None,
+            "s3v10_state": s10.get("status"),
+            "s3v10_verdict": json.loads(vp10.read_text(encoding="utf-8")) if vp10.is_file() else None}
 
 
 def derive_status(items, board, local):
@@ -225,12 +230,16 @@ def derive_status(items, board, local):
     by_id["B"] = "BLOCKED" if "43e1d3ea" in sit else "READY_TO_RUN"
     verdict = (local.get("verdict") or {}).get("judge") or {}
     vname = verdict.get("verdict")
-    by_id["C"] = ("RUNNING" if local["s3v9_state"] == "S3V9_RUNNING" else
+    v10 = (local.get("s3v10_verdict") or {}).get("verdict")
+    by_id["C"] = ("RUNNING" if local.get("s3v10_state") == "S3V10_RUNNING"
+                  or local["s3v9_state"] == "S3V9_RUNNING" else
+                  "READY_TO_RUN" if v10 == "READY_FOR_BOARD_EVAL" else
                   "CLOSED" if vname == "PASS" else
-                  "NEEDS_ITERATION" if vname else
+                  "NEEDS_ITERATION" if vname or v10 else
                   "READY_TO_RUN" if local["s3v9_state"] and not local["verdict_json_exists"] else
                   "BLOCKED")
     by_id["D"] = ("BLOCKED" if local["s3v9_state"] == "S3V9_RUNNING"
+                  or local.get("s3v10_state") == "S3V10_RUNNING"
                   or by_id["C"] == "NEEDS_ITERATION" else "READY_TO_RUN")
     by_id["E"] = "BLOCKED"
     bus = (board or {}).get("bus") or {}
