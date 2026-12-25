@@ -116,15 +116,15 @@ ITEMS = [
      "close": "定版 HD-1910 sitstand SHA 写入 robotd.toml 后: --check-gate → --run N; 起身 N≥10 用 S3v9 判决后的 walk 槽候选",
      "cmd": "python3 probe_sit_backfall_id30.py --check-gate --sitstand-model <approved_sha>"},
     {"id": "C", "name": "S3v9 训练后判决",
-     "source": "md_s3v9_verdict.py; official_s3v9_optimal_teacher_state.json",
-     "blocker": "S3V9_RUNNING (teacher=5999); ETA ~00:5x",
-     "close": "PHASE_DONE 后跑同仪器 G5 + 官方 --handoff-s 2.0；若仍不足则单变量去/改 v8 遮蔽",
-     "cmd": "python .workbuddy/evidence/_ssh_helper/md_s3v9_verdict.py --run"},
+     "source": "md_s3v9_verdict.py; s3v9_verdict.json; official_s3v9_optimal_teacher_state.json",
+     "blocker": "PHASE_DONE 20:12（错误155 修复后未重训）；G5 同仪器 S3v8 0.0% → S3v9 rec_mean 68.23% / rec_min 9.38%，但官方 handoff --handoff-s 2.0 rec_mean 63.02% / rec_min 0.0% / handoff_env_frac 36.98%，judge=NEEDS_RECIPE_ITERATION，不可上板",
+     "close": "下一单变量：官方 v8 ENABLE_WIDE_SPAWNS=True 或 VelStand 学生去/松 v8 遮蔽，1024×2000 重训 + md_s3v9_verdict.py --run 复判（G5 与 handoff 双过才上板）",
+     "cmd": "python .workbuddy/evidence/_ssh_helper/md_s3v9_verdict.py --status"},
     {"id": "D", "name": "S4f posture_stillness 倾角门",
      "source": "mdp.py:6837-6873,7123; docs/active/microduck-继续研究-起身前倾梯度分解与已卸力坐姿守卫-2026-12-25.md",
-     "blocker": "tilt_full=25°/tilt_zero=60° 给 31° 静态前倾发 ~96% 奖励峰值; 候选 15/35 未训练验证",
-     "close": "GPU 空后以环境变量加单变量开关，1024×2000 从零重训 + 同仪器 G5 对照",
-     "cmd": "（待 GPU 空；当前 S3v9 占用 2863 MiB）"},
+     "blocker": "tilt_full=25°/tilt_zero=60° 给 31° 静态前倾发 ~96% 奖励峰值; 候选 15/35 未训练验证；GPU 已空但 C 项需配方迭代优先",
+     "close": "以环境变量加单变量开关，1024×2000 从零重训 + 同仪器 G5 对照",
+     "cmd": "（GPU 已空，排在 C 项配方迭代之后）"},
     {"id": "E", "name": "侧倒自扶正 / 仰躺翻身与头顶地起身分离",
      "source": "官方 mdp.py upright_linear 平坦; HUMANUP RSS2025; struggle3《11000轮倒地老师》; docs/active/microduck-仰躺翻身头顶地起身查资料与优化方案-2026-12-23.md",
      "blocker": "face_up 训练分布 OOD; roll_hd1910_823g_10000 是前滚翻非侧滚; fanhao 库无手写侧滚",
@@ -204,11 +204,13 @@ def local_status():
     s3v9_onnx = list(EVIDENCE.glob("official_s3v9*1999.onnx"))
     g5_log = EVIDENCE / "official_train_logs" / "g5_bench_s3v9_vs_s3v8.log"
     handoff = EVIDENCE / "handoff_gate_20261225.json"
+    vp = EVIDENCE / "s3v9_verdict.json"
     return {"s3v9_state": state.get("status"),
             "s3v9_onnx_ready": bool(s3v9_onnx),
             "g5_log_exists": g5_log.is_file(),
             "handoff_exists": handoff.is_file(),
-            "verdict_json_exists": (EVIDENCE / "s3v9_verdict.json").is_file()}
+            "verdict_json_exists": vp.is_file(),
+            "verdict": json.loads(vp.read_text(encoding="utf-8")) if vp.is_file() else None}
 
 
 def derive_status(items, board, local):
@@ -221,9 +223,15 @@ def derive_status(items, board, local):
     by_id = {}
     by_id["A"] = "BLOCKED" if not hsg.get("ready") else "READY_TO_RUN"
     by_id["B"] = "BLOCKED" if "43e1d3ea" in sit else "READY_TO_RUN"
-    by_id["C"] = "RUNNING" if local["s3v9_state"] == "S3V9_RUNNING" else (
-        "READY_TO_RUN" if local["s3v9_state"] and not local["verdict_json_exists"] else "BLOCKED")
-    by_id["D"] = "BLOCKED" if local["s3v9_state"] == "S3V9_RUNNING" else "READY_TO_RUN"
+    verdict = (local.get("verdict") or {}).get("judge") or {}
+    vname = verdict.get("verdict")
+    by_id["C"] = ("RUNNING" if local["s3v9_state"] == "S3V9_RUNNING" else
+                  "CLOSED" if vname == "PASS" else
+                  "NEEDS_ITERATION" if vname else
+                  "READY_TO_RUN" if local["s3v9_state"] and not local["verdict_json_exists"] else
+                  "BLOCKED")
+    by_id["D"] = ("BLOCKED" if local["s3v9_state"] == "S3V9_RUNNING"
+                  or by_id["C"] == "NEEDS_ITERATION" else "READY_TO_RUN")
     by_id["E"] = "BLOCKED"
     bus = (board or {}).get("bus") or {}
     warn_v = (guard.get("thresholds") or {}).get("warn_v")
