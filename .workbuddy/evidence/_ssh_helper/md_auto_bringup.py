@@ -168,7 +168,22 @@ finally:
     rec["verdict"] = verdict
     rec["elapsed_s"] = round(time.time() - t0, 2)
     if verdict != "AUTO_BRINGUP_OK":
-        rec["rollback"] = call("robot.relax")
+        # Safe relax rollback (official sit -> torque off / fanhao Select 2s):
+        # if still upright, sit first so releasing torque cannot drop the robot.
+        after = rec.get("after") or {}
+        if after.get("ready") and (after.get("tilt_deg") or 999) <= UPRIGHT_TILT:
+            safe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "md_safe_relax.py")
+            try:
+                p = subprocess.run([sys.executable, safe, "--json"], capture_output=True,
+                                   text=True, timeout=20)
+                rec["rollback"] = json.loads(p.stdout.strip().splitlines()[-1])
+                rec["rollback_path"] = "md_safe_relax"
+            except Exception as e:
+                rec["rollback"] = call("robot.relax")
+                rec["rollback_path"] = "bare_relax_fallback:" + type(e).__name__
+        else:
+            rec["rollback"] = call("robot.relax")
+            rec["rollback_path"] = "bare_relax_already_down"
     json.dump(rec, open(OUT, "w"), ensure_ascii=False, indent=2)
     print(json.dumps({"verdict": verdict, "elapsed_s": rec["elapsed_s"],
                       "after": rec["after"], "n_samples": len(rec["preflight"]["samples"]),
