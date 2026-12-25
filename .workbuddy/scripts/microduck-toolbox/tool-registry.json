@@ -4317,6 +4317,31 @@
       "note": "22/22 ALL_PASS；终版 robotd ELF 期望 aec7eb71…（9000960 B），刷板后回读 /proc/<pid>/exe sha"
     },
     {
+      "id": "fanhao-boot-recovery-net",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "fanhao 刷板链防变砖网",
+      "triggers": [
+        "防变砖",
+        "boot-recovery-net",
+        "golden",
+        "刷板回滚",
+        "crash-loop"
+      ],
+      "access": "board-write",
+      "entry": "md_boot_recovery_net.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_boot_recovery_net.py --check",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_boot_recovery_net.py --selftest",
+      "common": {
+        "只读体检": "--check",
+        "安装(默认关自动回滚)": "--apply",
+        "发布golden": "--publish-golden --sha <sha>",
+        "干跑救援": "/usr/local/sbin/md-boot-rescue --dry-run",
+        "开启自动回滚(标定期后)": "板端 /etc/robot/md-boot-recovery.conf 设 auto_rollback=true"
+      },
+      "evidence": "docs/active/microduck-未闭合项查资料闭合路径-2026-12-25.md",
+      "note": "官方 robot-rescue 只切 /opt/robot/daemon/current，对 ExecStart=/opt/robot/fanhao/robotd 的刷板链 100% 失效；本工具复用官方 watch/谓词/golden/breadcrumb 设计适配本板。20/20 自检，板端已装 timer 与 golden=4d318e58，auto_rollback=false 默认只告警不自动替换；md_control69_flash.py 在已验证刷板后清 breadcrumb 打开循环保护。"
+    },
+    {
       "id": "perception-board-deploy",
       "dir": ".workbuddy/evidence/_ssh_helper",
       "name": "感知栈板端原子部署",
@@ -4471,6 +4496,288 @@
       },
       "evidence": ".workbuddy/evidence/rpc-capability-20261204/",
       "note": "校验 plan-only 计划；改坏必红。不连板。"
+    },
+    {
+      "id": "autod-board-adapt",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "autod / ToF避障 / 起身看护本板适配离线审计",
+      "triggers": [
+        "autod适配",
+        "ToF避障本板",
+        "起身看护",
+        "autod-board-adapt",
+        "官方ToF site",
+        "autonomous-source",
+        "User=autod",
+        "VL53L5CX autod",
+        "禁抄官方ToF"
+      ],
+      "access": "offline",
+      "entry": "md_autod_board_adapt.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_autod_board_adapt.py --audit",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_autod_board_adapt.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "清单": "--list",
+        "审计": "--audit --json"
+      },
+      "evidence": ".workbuddy/evidence/autod_board_adapt_20261224.json",
+      "note": "12/12 自检含负对照。control.69 机制层=官方 7ada501 同字节；ToF site/API73/unit/激光门按本板裁剪。活体 UNVERIFIED。不刷板、不开 autonomous。"
+    },
+    {
+      "id": "isaac-sil-board-adapt",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "Isaac SIL/HIL 判决方法本板适配离线审计",
+      "triggers": [
+        "Isaac SIL",
+        "isaac-sil-board-adapt",
+        "Getting-Started-With-Isaac-Sim",
+        "IsaacSim-ros_workspaces",
+        "SIL判决",
+        "seed独立性",
+        "禁抄ROS2",
+        "HIL不等于真机",
+        "先定pass rule",
+        "摔倒速度n/a"
+      ],
+      "access": "offline",
+      "entry": "md_isaac_sil_board_adapt.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_isaac_sil_board_adapt.py --audit",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_isaac_sil_board_adapt.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "清单": "--list",
+        "审计": "--audit --json",
+        "走路判决": "--judge-walk walk.json"
+      },
+      "evidence": ".workbuddy/evidence/isaac_sil_board_adapt_20261224.json",
+      "note": "只借 SIL 方法：先定规则、摔倒截断、信念对真值、seed 改初态。禁抄课程 80%/60deg/6cm、61D/XL330、ROS2/Nav2。CPU 65D seed PASS；CUDA 因 S2 占 GPU 为 UNVERIFIED。不装 Isaac/ROS，不打断 S2。"
+    },
+    {
+      "id": "seed-independence",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "多 seed 初态独立性与可复现性 CPU 探针",
+      "triggers": [
+        "seed独立性",
+        "seed-independence",
+        "check_seed_independence",
+        "换seed初态",
+        "多seed是不是同一个样本",
+        "lockstep seed"
+      ],
+      "access": "offline",
+      "entry": "md_seed_independence.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_seed_independence.py --board65d --device cpu --envs 4 --seeds 3",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_seed_independence.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "清单": "--list",
+        "本板65D": "--board65d --device cpu"
+      },
+      "evidence": ".workbuddy/evidence/isaac-sil-board-adapt-20261224/seed_independence_65d_cpu.json",
+      "note": "默认 CPU，避免抢 S2 GPU。指纹含位姿；Velocity 只看 joints 会假红。CUDA UNVERIFIED。CPU PASS 不是策略 PASS。"
+    },
+    {
+      "id": "spatial-embodied-board-adapt",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "具身空间层 mapd/里程计/姿态/跟随本板适配与上板只读卡",
+      "triggers": [
+        "具身智能",
+        "mapd",
+        "接触里程计",
+        "spatial-embodied-board-adapt",
+        "上板只读",
+        "姿态分类",
+        "follow默认关",
+        "建图survey",
+        "板子上线直接测"
+      ],
+      "access": "mixed",
+      "entry": "md_spatial_embodied_board_adapt.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_spatial_embodied_board_adapt.py --audit",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_spatial_embodied_board_adapt.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "清单": "--list",
+        "审计": "--audit --json",
+        "上板顺序": "--plan",
+        "上板只读": "--preflight"
+      },
+      "evidence": ".workbuddy/evidence/spatial_embodied_board_adapt_20261224.json"
+    },
+    {
+      "id": "pickup-board-adapt",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "抱起检测 pickup 本板适配与上板只读卡",
+      "triggers": [
+        "pickup",
+        "抱起检测",
+        "picked_up",
+        "pickup-board-adapt",
+        "pickup默认开",
+        "被抱起",
+        "上板只读pickup"
+      ],
+      "access": "mixed",
+      "entry": "md_pickup_board_adapt.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_pickup_board_adapt.py --audit",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_pickup_board_adapt.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "清单": "--list",
+        "审计": "--audit --json",
+        "上板顺序": "--plan",
+        "上板只读": "--preflight"
+      },
+      "evidence": ".workbuddy/evidence/pickup_board_adapt_20261224.json"
+    },
+    {
+      "id": "ps5-pad-board-adapt",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "PS5 DualSense 本板适配与上板只读卡",
+      "triggers": [
+        "PS5",
+        "DualSense",
+        "手柄",
+        "ps5-pad-board-adapt",
+        "pad pair",
+        "HID_PLAYSTATION",
+        "padd",
+        "上板只读手柄"
+      ],
+      "access": "mixed",
+      "entry": "md_ps5_pad_board_adapt.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_ps5_pad_board_adapt.py --audit",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_ps5_pad_board_adapt.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "清单": "--list",
+        "审计": "--audit --json",
+        "上板顺序": "--plan",
+        "上板只读": "--preflight"
+      },
+      "evidence": ".workbuddy/evidence/ps5_pad_board_adapt_20261224.json",
+      "note": "15/15 自检含负对照。协议/hello/映射/IMU/掉手柄坐/netpad/BLE 已离线闭合。活体 UNVERIFIED。不配对、不发 intent、不刷板。"
+    },
+    {
+      "id": "duck-body-prep",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "真机身体接口离线准备与上板只读卡",
+      "triggers": [
+        "身体",
+        "真机身体",
+        "duck-body-prep",
+        "身体接口",
+        "上板只读身体",
+        "Git Bash",
+        "host bash"
+      ],
+      "access": "mixed",
+      "entry": "md_duck_body_prep.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_duck_body_prep.py --audit",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_duck_body_prep.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "清单": "--list",
+        "审计": "--audit --json",
+        "上板顺序": "--plan",
+        "上板只读": "--preflight"
+      },
+      "evidence": ".workbuddy/evidence/duck_body_prep_20261224.json",
+      "note": "9/9 自检含负对照。robotd 独占电机；AI 只读+plan。Windows Git Bash 可解析。活体 UNVERIFIED。不发 intent、不刷板。"
+    },
+    {
+      "id": "s1b-anchor-yaw-cal",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "本板 S1b anchor yaw remap 离线标定",
+      "triggers": [
+        "yaw remap",
+        "anchor yaw",
+        "转向标定",
+        "S1b yaw",
+        "ANCHOR_YAW_REMAP"
+      ],
+      "access": "offline",
+      "entry": "md_anchor_yaw_calibrate.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_anchor_yaw_calibrate.py --plan",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_anchor_yaw_calibrate.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "网格计划": "--plan",
+        "GPU错峰门禁": "--gpu-check",
+        "真网格": "--sim-grid"
+      },
+      "evidence": "",
+      "note": "14/14 自检含负对照；按 velstand_policy.md:277-278 复刻逆表算法。S2 占 GPU 时 --sim-grid 拒绝；官方 calibrate_walk_yaw.py 不在树内，不伪造真响应。ENABLE_ANCHOR_YAW_REMAP 保持 False。"
+    },
+    {
+      "id": "s3-bc-gate-review",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "S3 专家 BC 门限离线复核",
+      "triggers": [
+        "BC 门限",
+        "gate_tilt_deg",
+        "anchor_tilt_deg",
+        "35度",
+        "25度",
+        "S3 门限"
+      ],
+      "access": "offline",
+      "entry": "md_s3_bc_gate_review.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_s3_bc_gate_review.py --audit",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_s3_bc_gate_review.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "证据审计": "--audit --json"
+      },
+      "evidence": ".workbuddy/evidence/s3_bc_gate_review_20261224.json",
+      "note": "17/17 自检含负对照；35/25 源自官方 XL330 骨架，本板 65D 路由/PR54 动态门/G0a HOME tilt_max 6.619° 已闭合，真 rollout 分布 UNVERIFIED_GPU_BUSY_S2，不擅改配方。"
+    },
+    {
+      "id": "id30-head-torque",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "ID30 头部悬臂静力学力矩估算",
+      "triggers": [
+        "ID30",
+        "neck_pitch",
+        "头部力矩",
+        "悬臂",
+        "0.15 Nm",
+        "243 g"
+      ],
+      "access": "offline",
+      "entry": "md_id30_head_torque.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_id30_head_torque.py --estimate",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_id30_head_torque.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "估算": "--estimate --mass-g 243 --lever-mm 38.6"
+      },
+      "evidence": ".workbuddy/evidence/id30_head_torque_static_estimate_20261224.json",
+      "note": "13/13 自检含负对照；243 g/38.6 mm 设计基线给 0.09198 Nm=0.938 kgf·cm(额定25.35%/堵转6.25%)，0.15 Nm 是静态峰值1.631×，纯静态重力无法解释。实物称重 UNVERIFIED；禁电流反推力矩。"
+    },
+    {
+      "id": "ipc-subscribe-e2e",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "错误113 RobotStateSubscriber IPC 端到端回归",
+      "triggers": [
+        "错误113",
+        "robot.subscribe",
+        "robot.state",
+        "IPC 回归",
+        "15Hz 订阅",
+        "BlockingIOError"
+      ],
+      "access": "offline",
+      "entry": "md_ipc_subscribe_e2e.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_ipc_subscribe_e2e.py --selftest",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_ipc_subscribe_e2e.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "证据": "--json"
+      },
+      "evidence": ".workbuddy/evidence/ipc_subscribe_e2e_20261224.json",
+      "note": "24/24 自检含负对照；本地 mock robotd 15Hz 真帧回归，修复 consumer 两真bug(非阻塞recv BlockingIOError误判断链、重连t重置锁死)+SOCKET_FACTORY 注入缝。只读方法白名单，板上活体 UNVERIFIED。"
     }
   ],
   "gates": {

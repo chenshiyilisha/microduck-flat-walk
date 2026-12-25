@@ -37,8 +37,8 @@ CRED = WS / ".workbuddy/credentials.local.md"
 BACKUP_DIR = WS / ".workbuddy/evidence/control69-flash-backups"
 BOARD = "192.168.50.216"
 USER = "radxa"
-EXPECTED_SHA = "4d318e58f69c1b9a9f039289fee3084bab5f97fc7142c446b0984889602518db"
-EXPECTED_SIZE = 9001696
+EXPECTED_SHA = "35dea892f8a25604bdbec358e83c18bd59c5156f305e9beb2c6d75b074a11cd3"
+EXPECTED_SIZE = 9003088
 SSH_OPTS = [
     "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=10",
     "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
@@ -309,6 +309,14 @@ def do_restart(pre: dict, physical_gate_ok: bool) -> dict:
     v = verdict_from_exe_sha(exe_sha, EXPECTED_SHA)
     result = {"rc": rc, "stdout": out.strip(), "stderr": err.strip(),
               "exe_sha": exe_sha, **v}
+    # Verified flash opens the boot-recovery-net loop guard (official Engine::record_rescue
+    # semantics): only after exe_sha == EXPECTED_SHA and restart succeeded.
+    if rc == 0 and v.get("ok"):
+        try:
+            import md_boot_recovery_net as brn
+            result["boot_recovery_breadcrumb_cleared"] = brn.board_clear_breadcrumb()
+        except Exception as e:
+            result["boot_recovery_breadcrumb_cleared"] = {"ok": False, "error": str(e)[:120]}
     (BACKUP_DIR / f"flash_restart_{stamp}.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     return result
