@@ -454,6 +454,10 @@ def make_microduck_sitstand_env_cfg(
     # adds passive stability). With the head factor, the goal state itself
     # requires the head up at its commanded pose; transient head assist
     # mid-transition stays free (composite ≈0 there anyway).
+    # 本板 HD-1910 kp8 单变量实验开关（2026-12-25 S4e）：默认 0.40 = 官方原配方；
+    # S4d 实测若为「达标高度 + 前倾妥协盆地」，按官方 AGENTS.md:317-319 收紧乘积型直立
+    # 高斯宽 0.40 -> 0.25（≈14° 有效），让 31° 前倾的乘积因子趋零。
+    _composite_upright_std = float(_os.environ.get("MICRODUCK_SITSTAND_COMPOSITE_UPRIGHT_STD", "0.40"))
     cfg.rewards["posture_composite"] = RewardTermCfg(
         func=microduck_mdp.posture_composite,
         weight=3.0,
@@ -464,7 +468,7 @@ def make_microduck_sitstand_env_cfg(
             "sit_z":         SIT_Z,
             "stand_z":       STAND_Z,
             "height_std":    0.03,
-            "upright_std":   0.40,   # ≈ 23° effective — plank (~70°+) scores ~0
+            "upright_std":   _composite_upright_std,   # 官方 0.40 ≈ 23° effective
             "pose_std":      0.40,
             "head_std":      0.40,   # head fully dropped (~1.2 rad) → factor ~0.01
         },

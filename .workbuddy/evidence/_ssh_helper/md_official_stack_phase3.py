@@ -46,6 +46,7 @@ S4C_EXP = "official_s4c_rise_bootstrap_65d_hd1910"
 S4_TASK = "Mjlab-SitStand-Flat-MicroDuck"
 BOOTSTRAP_WEIGHT = "4.0"
 UPRIGHT_WEIGHT = "1.5"
+COMPOSITE_UPRIGHT_STD = "0.40"
 EXP = S4C_EXP
 TAG = "S4C"
 STATE = EVID / "official_stack_phase3_state.json"
@@ -74,6 +75,7 @@ def base_env(weight: str | None = None) -> dict:
     env["PYTHONPATH"] = os.pathsep.join([str(SRC_ADAPT), str(BAM)])
     env["MICRODUCK_SITSTAND_RISE_BOOTSTRAP_WEIGHT"] = weight or BOOTSTRAP_WEIGHT
     env["MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT"] = UPRIGHT_WEIGHT
+    env["MICRODUCK_SITSTAND_COMPOSITE_UPRIGHT_STD"] = COMPOSITE_UPRIGHT_STD
     return env
 
 
@@ -139,11 +141,14 @@ def selftest() -> int:
     ck("train_cli_exists", TRAIN_CLI.is_file())
     ck("env_var_default", 'float(_os.environ.get("MICRODUCK_SITSTAND_RISE_BOOTSTRAP_WEIGHT", "0.75"))' in c)
     ck("upright_env_default", 'float(_os.environ.get("MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT", "1.5"))' in c)
+    ck("composite_std_default", 'float(_os.environ.get("MICRODUCK_SITSTAND_COMPOSITE_UPRIGHT_STD", "0.40"))' in c)
+    ck("composite_std_used", '"upright_std":   _composite_upright_std' in c)
     ck("weight_used", "weight=_rise_bootstrap_w" in c and "weight=_upright_tall_w" in c)
     ck("fresh_train_no_resume", "--agent.resume" not in " ".join(s4c_argv(2000, 1024)))
     ck("budget_2000", "2000" in s4c_argv(2000, 1024))
     ck("env_weight_4", base_env()["MICRODUCK_SITSTAND_RISE_BOOTSTRAP_WEIGHT"] == "4.0")
     ck("env_upright_default", base_env()["MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT"] == "1.5")
+    ck("env_composite_std_default", base_env()["MICRODUCK_SITSTAND_COMPOSITE_UPRIGHT_STD"] == "0.40")
     pipe = (HELPERS / "md_official_adapted_pipeline.py").read_text(encoding="utf-8", errors="replace")
     ck("pipeline_alias", S4C_EXP in pipe and S4_TASK in pipe)
     src = inspect.getsource(run_chain)
@@ -180,7 +185,8 @@ def run_chain() -> int:
         proc = subprocess.Popen(s4c_argv(2000, 1024), cwd=str(SW), env=env,
                                 stdout=f, stderr=subprocess.STDOUT)
     write_state(status=f"{TAG}_RUNNING", pid=proc.pid, smoke_log=str(smoke_log),
-                rise_bootstrap_weight=BOOTSTRAP_WEIGHT, upright_while_tall_weight=UPRIGHT_WEIGHT)
+                rise_bootstrap_weight=BOOTSTRAP_WEIGHT, upright_while_tall_weight=UPRIGHT_WEIGHT,
+                composite_upright_std=COMPOSITE_UPRIGHT_STD)
     rc = wait_proc(proc, TAG, s4c_log)
     s4_run = newest_run_dir(EXP)
     s4_ckpt = final_ckpt(s4_run)
@@ -202,7 +208,7 @@ def run_chain() -> int:
 
 
 def main() -> int:
-    global EXP, TAG, BOOTSTRAP_WEIGHT, UPRIGHT_WEIGHT, STATE
+    global EXP, TAG, BOOTSTRAP_WEIGHT, UPRIGHT_WEIGHT, COMPOSITE_UPRIGHT_STD, STATE
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--status", action="store_true")
@@ -210,10 +216,12 @@ def main() -> int:
     ap.add_argument("--tag", default="S4C")
     ap.add_argument("--rise-bootstrap", default="4.0")
     ap.add_argument("--upright-weight", default="1.5")
+    ap.add_argument("--composite-upright-std", default="0.40")
     ap.add_argument("--state", default="official_stack_phase3_state.json")
     a = ap.parse_args()
     EXP, TAG = a.exp, a.tag
     BOOTSTRAP_WEIGHT, UPRIGHT_WEIGHT = a.rise_bootstrap, a.upright_weight
+    COMPOSITE_UPRIGHT_STD = a.composite_upright_std
     STATE = EVID / a.state
     if a.selftest:
         return selftest()
