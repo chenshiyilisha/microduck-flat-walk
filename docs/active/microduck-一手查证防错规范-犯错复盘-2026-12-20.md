@@ -715,3 +715,9 @@
 - **为什么错**：`nvidia-smi` 连续三次稳定 `27% / 124 MiB`，`--query-compute-apps` 唯一进程是 `Cursor.exe`（编辑器常驻），**没有任何 python CUDA 上下文**；`util%` 包含桌面合成，不能单独当训练占用判据。
 - **正确一手**：`nvidia-smi --query-compute-apps=pid,process_name,used_memory` 逐进程核对 + 显存阈值；修 `md_s3v9_optimal_teacher.py` 与 `md_supine_getup_train.py` 的 `gpu_idle()` 为 `mem < 512 MiB 且无 python 进程`，util 仅记录。复测 `GPU_IDLE (True, 'gpu_util=27% mem=124MiB py_procs=0')`。
 - **防错动作**：①训练前 GPU 空闲判据必须看**显存 + compute 进程名**，不看瞬时/静态 util%；②`FAIL_CLOSED_GPU_BUSY` 也要回读 compute 进程表确认，不把编辑器常驻算作训练占用。
+
+### 错误 138（2026-12-25 按 `sitstand_bench` 的指标行格式解析 `velstand_bench --only rise` 表，自检先红）
+- **触发**：离线准备 `md_s3v9_verdict.py` 时，先按 `sitstand_bench.py` 的 `| rec | 0 | 100 |` 指标行格式写 `parse_rise_table()`，自检 `parse_rise_table_cols` / `judge_candidate` 失败。
+- **为什么错**：两个 bench 表结构不同。`scripts/velstand_bench.py:288-299,341-342` 的 `fmt_table()` 是**行=6 个 RISE_FAMILIES、列=ONNX 策略名、单元格=`rec=.. never_rose=.. t_rec_p50=.. t_rec_p90=.. peak_w_p50=..` 内联键值**；`sitstand_bench.py` 才是行=指标、列=策略。未查消费/打印源码就按旧表格式套。
+- **正确一手**：`velstand_bench.py:288-299`（表头 `| case | <names> |`、逐行 `cells.append(" ".join(f"{c}={d[c]:.2f}" ...))`）与 `:341-342`（`rise` 列集合）；`sitstand_bench` 日志 `g5_bench_optimal_2048x6000_rise.log` 属另一仪器，不得混用。
+- **防错动作**：①解析任何评测输出前先读打印函数源码（行/列/单元格格式），自检样例必须逐字复刻真实格式（含两列策略值）；②同仪器比较只用同一 bench 的同一 `--only` 子命令；③自检红时先诊断实际解析结果再改断言，不直接放宽断言。
