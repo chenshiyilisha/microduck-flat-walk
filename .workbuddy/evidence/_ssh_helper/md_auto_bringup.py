@@ -32,6 +32,22 @@ HOLD_S = 2.0
 # (12-25 12:50 error 130): refuse to "bring up" a robot that is already safe.
 SEATED_TILT_MAX = 35.0
 CROUCH_KNEE_RAD = 0.60
+SAFETY_STATE = "/tmp/md_safety_guard.json"
+SAFETY_STATE_MAX_AGE_S = 15.0
+
+
+def soft_warning_blocked(path=SAFETY_STATE, now=None):
+    """Unified safety guard soft warning (low V / motor warm / CPU hot) blocks power-on."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        ts = d.get("ts")
+        now = time.time() if now is None else now
+        if not isinstance(ts, (int, float)) or now - float(ts) > SAFETY_STATE_MAX_AGE_S:
+            return False
+        return d.get("soft_warning") is True
+    except Exception:
+        return False
 
 
 def seated_safe(s):
@@ -122,6 +138,16 @@ if "--selftest" in sys.argv:
             {"tilt_deg": 10.17, "fallen": False, "knees_rad": [1.2655, 1.2548], "torque": True})),
         ("main_guard", 'if __name__ == "__main__":' in open(__file__, encoding="utf-8").read()),
     ]
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "guard.json")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"ts": 1000.0, "soft_warning": True}, f)
+        checks.append(("soft_warning_blocks_init", soft_warning_blocked(p, now=1001.0)))
+        checks.append(("soft_warning_stale_ignored", not soft_warning_blocked(p, now=1020.0)))
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"ts": 1000.0, "soft_warning": False}, f)
+        checks.append(("soft_warning_off", not soft_warning_blocked(p, now=1001.0)))
     for name, ok in checks:
         print(("[PASS] " if ok else "[FAIL] ") + name)
     print("SELFTEST %d/%d %s" % (sum(x[1] for x in checks), len(checks),
@@ -172,6 +198,18 @@ if __name__ == "__main__":
                           "note": "seated standby is safe; do not robot.init (would tip over)"},
                          ensure_ascii=False), flush=True)
         sys.exit(0)
+
+    soft = soft_warning_blocked() and "--override-soft-warning" not in sys.argv
+    rec["preflight"]["soft_warning_blocks_init"] = soft
+    if soft:
+        rec["verdict"] = "PREFLIGHT_REFUSE_SOFT_WARNING"
+        rec["after"] = pre_snap
+        rec["elapsed_s"] = round(time.time() - t0, 2)
+        json.dump(rec, open(OUT, "w"), ensure_ascii=False, indent=2)
+        print(json.dumps({"verdict": rec["verdict"], "safety_state": SAFETY_STATE,
+                          "note": "unified safety guard soft warning; torque stays off"},
+                         ensure_ascii=False), flush=True)
+        sys.exit(3)
 
     rec["preflight"]["init_rpc"] = call("robot.init")
     print("INIT_RPC", json.dumps(rec["preflight"]["init_rpc"], ensure_ascii=False), flush=True)

@@ -39,6 +39,9 @@ TOF_SOCK = "/run/tofd/tof.sock"
 ROBOT_SOCK = "/run/robotd.sock"
 OFFICIAL_NOTIFY_METHODS = frozenset(("robot.move", "robot.head", "robot.pose", "robot.mouth"))
 DEFAULT_HZ = 15.0
+DEGRADE_HZ = 5.0
+SAFETY_STATE = "/tmp/md_safety_guard.json"
+SAFETY_STATE_MAX_AGE_S = 15.0
 STATE_REFRESH_S = 0.5
 STOP = False
 # Testability seam: default is the real socket.socket; a local mock harness may
@@ -49,6 +52,26 @@ SOCKET_FACTORY = socket.socket
 def _handle_sig(signum, _frame):
     global STOP
     STOP = True
+
+
+def safety_degrade(path=SAFETY_STATE, now=None):
+    """CPU-thermal load shedding from the unified safety guard (stale => no degrade)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        ts = d.get("ts")
+        now = time.time() if now is None else now
+        if not isinstance(ts, (int, float)) or now - float(ts) > SAFETY_STATE_MAX_AGE_S:
+            return False
+        return d.get("degrade") is True
+    except Exception:
+        return False
+
+
+def should_skip_frame(degraded, now, last_t):
+    """Decimate pushed ToF frames instead of pausing reads (which only queues them)."""
+    return bool(degraded and last_t is not None
+                and now - last_t < 1.0 / DEGRADE_HZ - 1e-3)
 
 
 def rpc_read(sock_path, method, timeout=1.0):
@@ -367,6 +390,19 @@ def selftest():
         rs, True, now=t0_s)[1]
     ck("real_fallen_and_pad_still_block",
        "fallen_unknown_or_true" in bad_reasons and "pad_driving" in bad_reasons, bad_reasons)
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "guard.json")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"ts": 1000.0, "degrade": True}, f)
+        ck("safety_degrade_active", safety_degrade(p, now=1001.0))
+        ck("safety_degrade_stale_ignored", not safety_degrade(p, now=1020.0))
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"ts": 1000.0, "degrade": False}, f)
+        ck("safety_degrade_off", not safety_degrade(p, now=1001.0))
+    ck("degrade_decimates_not_queues", should_skip_frame(True, 0.10, 0.0)
+       and not should_skip_frame(True, 0.25, 0.0)
+       and not should_skip_frame(False, 0.10, 0.0))
     passed = sum(1 for c in checks if c["ok"])
     return {"verdict": "ALL_PASS" if passed == len(checks) else "FAIL",
             "passed": passed, "total": len(checks), "checks": checks}
@@ -427,8 +463,12 @@ def main():
     frames = 0
     t0 = time.time()
     period = 1.0 / max(a.hz, 1.0)
+    degraded = False
+    last_decide_t = None
     try:
         while not STOP:
+            degraded = safety_degrade()
+            period = 1.0 / (DEGRADE_HZ if degraded else max(a.hz, 1.0))
             now = time.time()
             if a.seconds is not None and now - t0 >= a.seconds:
                 break
@@ -443,6 +483,10 @@ def main():
                 continue
             if not raw:
                 break
+            if should_skip_frame(degraded, time.time(), last_decide_t):
+                buf = b""  # drop backlog; sleeping on a pushed stream only queues frames
+                continue
+            last_decide_t = time.time()
             buf += raw
             while b"\n" in buf:
                 line, buf = buf.split(b"\n", 1)
@@ -495,6 +539,7 @@ def main():
         with open(a.evidence, "w", encoding="utf-8") as f:
             json.dump({"frames": frames, "elapsed_s": round(time.time() - t0, 3),
                        "hz": round(frames / max(time.time() - t0, 1e-6), 2),
+                       "degraded": degraded,
                        "emit_mode": "emit" if a.emit else "plan_only",
                        "last": last_decision}, f, ensure_ascii=False, indent=2)
     return 0
