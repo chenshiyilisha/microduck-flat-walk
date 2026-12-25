@@ -8,6 +8,8 @@ teacher (S2) must be measured in its OWN task env before blaming it for S3's
 Usage:
   python md_standup_rise_probe.py --selftest
   python md_standup_rise_probe.py --onnx <policy.onnx> [--envs 192] [--seconds 12]
+  python md_standup_rise_probe.py --onnx <s2_teacher.onnx> --mask-joints
+    (官方 docs/velstand_policy.md:238-248 的 v8 一手诊断：>75° 时把教师全部关节 obs 置 HOME)
 """
 from __future__ import annotations
 
@@ -34,6 +36,9 @@ def selftest() -> int:
     ck("standup_factory", "def make_microduck_standup_env_cfg(" in su)
     ck("standup_rough", "rough: bool = False" in su)
     ck("hd1910_kp8", "kp_fw=8.0" in (SRC / "mjlab_microduck" / "robot" / "microduck_constants.py").read_text(encoding="utf-8"))
+    dt = (SRC / "mjlab_microduck" / "tasks" / "distill.py").read_text(encoding="utf-8", errors="replace")
+    ck("mask_reuses_distill", "def fallen_mask_from_obs" in dt and "def expert_input" in dt)
+    ck("mask_joints_flag", "--mask-joints" in (Path(__file__).read_text(encoding="utf-8")))
     ok = all(x[1] for x in checks)
     print(f"SELFTEST_{'PASS' if ok else 'FAIL'} {sum(x[1] for x in checks)}/{len(checks)}")
     for n, o in checks:
@@ -49,6 +54,7 @@ def main() -> int:
     ap.add_argument("--envs", type=int, default=192)
     ap.add_argument("--seconds", type=float, default=12.0)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--mask-joints", action="store_true", help="v8 teacher diagnostic: zero joint obs above 75 deg tilt")
     a = ap.parse_args()
     if a.selftest or not a.onnx:
         return selftest()
@@ -99,8 +105,24 @@ def main() -> int:
 
     bench = StandupBench(env)
     pol = OnnxMLP(a.onnx, torch.device(a.device))
+    if a.mask_joints:
+        from mjlab_microduck import layout
+        from mjlab_microduck.tasks.distill import expert_input, fallen_mask_from_obs
+        mask_cols = tuple(range(*layout.JOINT_BLOCKS))
+        twist_slice = layout.OBS["twist"]
+        grav_slice = layout.OBS["gravity"]
+
+        base_pol = pol  # 避免同名闭包递归
+
+        class MaskedJointPolicy:
+            @torch.no_grad()
+            def __call__(self, x):
+                tilted = fallen_mask_from_obs(x, grav_slice, 75.0)
+                return base_pol(expert_input(x, twist_slice, mask_cols, tilted))
+
+        pol = MaskedJointPolicy()
     res = run_rise(bench, pol, k=a.envs // 6, seconds=a.seconds)
-    print("## standup-env rise (12 s, rec % upright at end, never_rose %, t_rec s)")
+    print(f"## standup-env rise (12 s, rec % upright at end, never_rose %, t_rec s, mask_joints={a.mask_joints})")
     print("| case | " + Path(a.onnx).name + " |")
     print("|---|---|")
     for name, r in res.items():
