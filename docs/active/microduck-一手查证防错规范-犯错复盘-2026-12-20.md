@@ -673,3 +673,9 @@
 - **为什么错**：`md_sit_relax_mode.py --restore` 换回旧权重 `65d-8303fc` 重跑 `md_auto_bringup.py 60` **仍 `TIMEOUT_STILL_DOWN`（tilt 86.71°）**，且手动 `robot.do stand_test` 也只把 tilt 翻到 134°→155°→91° 未直立。故失败与 sitstand 槽权重无关，是「坐姿卸力后侧倒」这一初始姿态本身不能靠 `robot.init` + `auto_recover` 自扶正。
 - **正确一手**：12-25 12:50:07–12:52:33 journal + 两轮 `md_auto_bringup.py` JSON + `md_safe_relax.py --dry-run` 状态帧；S4c 真机坐→卸力证据 `docs/active/microduck-卸力待机闭合-S4c真蹲下与sha预检-2026-12-25.md` §2。
 - **防错动作**：①任何「换 X 后功能 Y 坏」的归因，必须先 `--restore` 做同姿态反向对照再开口；②`md_safe_relax.py` 增 `sitstand_sha` 白名单预检（9/9 自检），换回未验证权重时 `FAIL_CLOSED_SITSTAND_UNVERIFIED`，不靠口头记住该用哪个权重；③N=1 成功即报 N=1，不因想凑 N=3 而把板子反复置于无法自扶正的侧倒姿态。
+
+### 错误 131（2026-12-25 `md_auto_bringup.py` 顶层代码无 `__main__` 守卫，导入即触发真机 `robot.init`）
+- **触发**：给 `md_auto_bringup.py` 加坐姿守卫后，在板端执行 `import md_auto_bringup as m` 想做纯函数检查，模块顶层直接跑完整流程，发 `robot.init` 上力并等 45 s 超时，最终 `TIMEOUT_STILL_DOWN` 后裸 `robot.relax` 回滚到躺倒卸力态（未造成新损坏，但属非预期真机动作）。
+- **为什么错**：脚本从最初就按「直接执行」写，没有 `if __name__ == "__main__":` 包裹；我沿用旧结构并新增 `seated_safe()` 纯函数时未补入口守卫，导致任何 `import` 都等价于执行一次物理 bring-up。
+- **正确一手**：板端 `python3 -c 'import md_auto_bringup'` 输出 `INIT_RPC ... TIMEOUT_STILL_DOWN`（12-25 13:4x）；修复后 11/11 自检含 `main_guard` 项，板端 `IMPORT_NO_SIDE_EFFECT_OK`。
+- **防错动作**：①凡含 IPC/物理写操作的脚本，纯函数与执行入口必须分离，用 `if __name__ == "__main__":` 包裹并把 `main_guard` 写进 `--selftest`；②验证纯函数前先确认 `IMPORT_NO_SIDE_EFFECT_OK` 再读板状态；③带物理副作用的脚本禁止在验证命令行里裸 `import`。

@@ -1,5 +1,5 @@
 # MicroDuck/flat-walk 长期记忆（2026-12-25 第11次压缩；备份 `MEMORY-full-20261225-11th.bak`）
-SSOT=`docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md`；全史=`docs/active/`+每日日志；错误 1–130 见 `docs/active/microduck-一手查证防错规范-犯错复盘-2026-12-20.md`。
+SSOT=`docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md`；全史=`docs/active/`+每日日志；错误 1–131 见 `docs/active/microduck-一手查证防错规范-犯错复盘-2026-12-20.md`。
 
 ## 常用入口
 - ROOT=`E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15`；PY=`$ROOT/microduck-software/.venv-mjlab/Scripts/python.exe`
@@ -27,4 +27,4 @@ SSOT=`docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md`；�
 - **卸力待机已闭合（12-25，错误129/130）**：按官方 daemon 0.15.2 / control.69 v39 + fanhao/kissqy Select 长按 2s「先坐下再卸力」，禁裸 relax。本板 `robot.rest` 两缺口（`enabled=false` 时 `can_sit` 拒→站立摔 85.39°；飞特不支持 `rebootMotors`），旧 sitstand `65d-8303fc`（XL330 权重套 65D 壳）`sit_toggle` 只切 `policy="sit"` 膝角仍≈HOME。**换入本板自训 S4c 65D/HD-1910 `43e1d3ea…`（sim sit 100%）后真机 N=1 闭合**：膝 0.061/0.026→1.279/1.082 rad、tilt 26.87°→卸力后 10.17° 恒定 4.8 s、torque=false/fallen=false。固化 `md_sit_relax_mode.py`（8/8，sha `2cad3009…`，`--arm/--restore/--status`）与 `md_safe_relax.py`（9/9，sha `cbab93bb…`，新增 loaded sitstand sha 白名单预检），板端 sitstand 槽已 `--arm` 到 S4c；`md_auto_bringup.py` 回滚与 `relax_probe.sh` 已接入安全入口。**未闭合**：从「坐姿卸力侧倒」姿态 `robot.init`+`auto_recover`/`stand_test` 无法自扶正（换回旧权重同样失败，错误130），属起身线而非卸力线；板当前躺倒卸力安全态（tilt ~74°/torque=false），扶正后直接跑 `md_safe_relax.py` 即可。报告 `docs/active/microduck-卸力待机闭合-S4c真蹲下与sha预检-2026-12-25.md`。
 
 ## 待办
-①坐后倒 v3 探针（待 HD-1910 sitstand 定版）②板在线定版 HD-1910 sitstand 上板+起身 N≥10 ③PS5 配对（需人按 Create+PS）、App 活体、身体/空间层/pickup 物理门 ④大样本 StandUp 队列 `hYenOD`（≥12M env-steps）⑤backlog `docs/active/`。
+①坐后倒 v3 探针（待 HD-1910 sitstand 定版）②板在线定版 HD-1910 sitstand 上板+起身 N≥10 ③PS5 配对（需人按 Create+PS）、App 活体、身体/空间层/pickup 物理门 ④大样本 StandUp 队列 `hYenOD`（≥12M env-steps）⑤S4f `posture_stillness` 倾角门 25/60→15/35 干净单变量（31.29° 静止门 0.9555→0.1464、坐姿 5° 仍 1.0；待 GPU 空出）⑥backlog `docs/active/`。
