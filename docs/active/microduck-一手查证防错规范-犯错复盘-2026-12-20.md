@@ -769,3 +769,15 @@
 - **为什么错**：`sub()` 用 `method.replace(".stream", ".frame")` 推断通知名，对 `robot.subscribe` 得到自身字符串，实际通知是 `robot.state`（与错误 113 同源）。
 - **正确一手**：`duck-ipc-proto/src/lib.rs` → `robot.subscribe` 推 `robot.state` 通知；`head_imu.stream` 推 `head_imu.frame`；`tof.stream` 推 `tof.frame`。
 - **防错动作**：显式 `NOTIFICATION_NAMES` 映射替代字符串推导，自检加 `notification_names`；新增订阅流必须同步登记通知名。
+
+### 错误 147（2026-12-25 把 `policy=walk` 误归因为「sitstand rise 0% 把身子搞歪」，实为 `posture::classify` 判 Unsure 后 walk 接管）
+- **触发**：坐姿试探 `robot.enable {on:true}` 后实测 `policy=walk`、tilt 11.23°→42.72°，初判「在役 S4c `43e1d3ea` rise 0% 起不来致后仰」。
+- **为什么错**：未查 `policy` 字段语义就把它当「策略名/槽名」，漏了 `Net::Walk` 标签意味着 `self.sit == Sit::Up`——**sitstand 网络根本没参与**；且把卸力态关节角对应的分类与上力后分类混同。
+- **正确一手**：`robotd/src/control.rs:220,860-895`（`sit`→Net::SitStand/`sit`、`rise`→Net::SitStand/`rise`、`Sit::Up`→Net::Walk/`walk`）；`main.rs:5370-5392`（`posture::classify` 非 Seated 即 `leave_seat()`→gait 接管）；`posture.rs:27-34,59-105`（`SEATED_BELOW=0.5`、`STANDING_ABOVE=0.8`、`LYING_TILT_DEG=45`，中间刻意 `Unsure`）。`md_unclosed_audit.py` 合成 HOME14=0.975≈97% 与注释一致，当前卸力态复算 0.5944/29.195°=`Unsure`。
+- **防错动作**：①看到 `policy=walk` 先查 `control.rs` label 映射，确认哪个网络实际驱动；②判坐姿起失败必须先离线复算 `posture::classify` 并区分「卸力态 vs 上力 ramp 后」；③`md_unclosed_audit.py` 把该复算固化为 8/8 自检（含 Unsure 负对照）。
+
+### 错误 148（2026-12-25 只读自检把写调用字面量写进被扫源码，自指假阴性）
+- **触发**：`md_unclosed_audit.py --selftest` 的 `read_only_no_board_write` 恒红，诊断发现 6 个 `write_calls` 字面量全部命中——命中的是 selftest 断言自身。
+- **为什么错**：对整份源文件做字符串黑名单扫描，而黑名单常量本身就在同一份源文件里（自指）。
+- **正确一手**：应检查**实际执行路径**（`inspect.getsource(_run_board) + inspect.getsource(board_snapshot)`），而非包含说明文字与断言常量的整文件；`ITEMS` 的 `close` 文本本来就会提到 `robot.init` 等词。
+- **防错动作**：源码只读性自检一律只扫执行函数源码，不扫数据/说明/断言常量；自检红时先打印命中位置再改断言。

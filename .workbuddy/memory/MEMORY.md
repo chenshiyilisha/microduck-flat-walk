@@ -1,11 +1,12 @@
 # MicroDuck/flat-walk 长期记忆（2026-12-25 第13次压缩；备份 `MEMORY-full-20261225-13th.bak`）
-SSOT=`docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md`；全史=`docs/active/`+每日日志；错误 1–146 见 `docs/active/microduck-一手查证防错规范-犯错复盘-2026-12-20.md`。
+SSOT=`docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md`；全史=`docs/active/`+每日日志；错误 1–148 见 `docs/active/microduck-一手查证防错规范-犯错复盘-2026-12-20.md`。
 
 ## 常用入口
 - ROOT=`E:/WorkBuddyData/WorkBuddy/2026-10-23-08-26-15`；PY=`$ROOT/microduck-software/.venv-mjlab/Scripts/python.exe`
 - `"$PY" -u "$ROOT/.workbuddy/scripts/microduck-toolbox/md_toolbox.py" --quick|--find KW|--describe ID`（178 条）；报告在 `docs/active/`；HIL 仓 `ref-Microduck-with-Jetson/`(38ff5686，禁套 BAM)
 
-## 当前状态（2026-12-25 19:1x）
+## 当前状态（2026-12-25 19:2x）
+- **未闭合项查资料闭合路径（19:2x，错误147/148）**：翻案上一轮 `policy=walk`≠sitstand rise 失败——`control.rs:860-895` 证明 `policy=walk` 是 `Sit::Up`/`Net::Walk` 标签，sitstand 根本未参与；真因是 `posture.rs:59-105` `posture::classify` 判 `Unsure`（`SEATED_BELOW=0.5`/`STANDING_ABOVE=0.8`/`LYING_TILT_DEG=45`）→ `main.rs:5388 leave_seat()` → gait 接管蹲姿。固化 `md_unclosed_audit.py`(8/8，精确复刻 classify + 9 项状态)；19:2x 卸力态实测 `height_ratio=0.5944 / tilt=29.195° / Unsure`、7.67V 仍降、guard IDLE、sitstand=`43e1d3ea`。供电闭合按血缘 §2：10A 电源+16–18AWG+XT30/60+1000–2200µF+USB-C 独立对照，阈值标定前不动在役值。报告 `docs/active/microduck-未闭合项查资料闭合路径-2026-12-25.md`。
 - **真机身体化全感官+完全控制（19:0x，错误143–146）**：`md_body_explore.py`(11/11)+`md_body_explore_fetch.py`(5/5)+`md_body_control.py`(20/20，已上板 `/usr/local/lib/md-perception-ring/`)+`md_body_cli.py`(4/4) 一条命令 `sense/status/plan/commit/relax/stop`。实机全感官 5/5：head_imu 59.7Hz、ToF 8×8 raw 37–67mm 贴面（`FACE_NEAR_SURFACE_LT_120MM`）、相机全黑 `body_explore_eye_20261225-190348.png`、mic peak_rms 0.0265。**抬头探索被坐姿→直立未闭合硬挡住**：`calibrationHead` 要 `bringup==Ready`+关节误差≤5°+tilt≤10°（`main.rs:5920`/`home_start.rs:107-165`）；坐姿试探 `robot.enable {on:true}` 触发 17:15 固件 `main.rs:5436` 坐姿例外→`policy=walk` 使 tilt 11.23°→42.72°、7.79→7.61V，已 `robot.relax` 回滚到 tilt 27.03°/limp/7.73V/guard IDLE/13/13 READY。`robot.autonomous` 硬拒，ACK 一律 `ACK_ONLY`。报告 `docs/active/microduck-真机身体化全感官与完全控制-2026-12-25.md`。
 - **板态（18:39 回归，13/13 READY）**：`ExecStart=/opt/robot/fanhao/robotd`，PID 1037，在役 exe/disk sha `35dea892f8a2…`（17:15 control.69 重编译刷板，本地 ELF 同 sha）。扶正 13.53s `AUTO_BRINGUP_OK`（tilt 3.69°）→ `md_safe_relax.py` 3.53s `SAFE_RELAX_OK`（坐姿 27.50°→relax 后 11.23°/torque=false/fallen=false）；现坐姿卸力待机 7.79V(75%)/CPU 70℃/50Hz，**仍须插电**。MOUNT 证据按 VERIFIED_REBUILD 重绑 `35dea892`+`pid_start=1623`（四元数未改，直立 HOME 独立残差 2.3321°≤5°），提权重启 `md-perception-intent` PID 24754，`GATE_BLOCKED` 仅剩 `autonomous=false`。黑匣子 `md-power-blackbox.service` active PID 14950（265 帧）。`ship_verdict=NOT_SHIPPABLE`。报告 `docs/active/microduck-板回归就绪与MOUNT重签闭环-2026-12-25.md`；错误139–142 已入复盘。
 - **离线准备（18:2x）**：`md_power_blackbox.py`(14/14)+unit+deploy（只读黑匣子，10Hz 姿态+1Hz EMA 电压，1Hz fsync 留掉电最后点；一手 `robotd/src/main.rs:105,114-119,2862,4031-4041`+`io.rs:84-86` 确认无法分辨几十 ms 塌压）、`md_board_rejoin.py`(12/12，板回来一条命令只读体检 fail-closed)、`md_s3v9_verdict.py`(7/7，S3v9 后同仪器 G5+handoff gate)。错误138：`velstand_bench` 表是行=6 家族/列=策略/单元格内联 `rec=..`，非 `sitstand_bench` 指标行。报告 `docs/active/microduck-板离线期间离线准备-2026-12-25.md`。
@@ -25,5 +26,5 @@ SSOT=`docs/hardware/microduck-最优方案-价格硬件软件-2026-11-06.md`；�
 - WSL2 `MicroDuckUbuntu` 专做 aarch64 编译（错误71）；`md_wsl_build.py --env|--build control69`；`wsl.exe -d MicroDuckUbuntu -- bash <LF脚本>`；`$()` 须落脚本（错误107）。
 - 仓 `chenshiyilisha/microduck-flat-walk`；`.workbuddy` 须 `git add -f`；`/run/{robotd,configd,media,tofd,padd}.sock`；服务 `mediad/tofd/padd/robotd/autod/md-perception-intent/md-safety-guard.service`；凭据见用户级 `MEMORY.md`（`MD_SSH_PASS`）。白名单 13 仓，已清 52 项/5.27GB。
 
-## 待办
-①板插电/稳定供电 → 供电 A/B/C/D 对照 + 可控电源 7.20V 降压与 CPU 75/85℃ 阈值实测（阈值仍推断） ②S3v9 完成后 `md_s3v9_verdict.py`（ETA ~20:09），若仍不足则单变量去/改 v8 遮蔽 ③HD-1910 sitstand 定版上板+起身 N≥10、坐后倒 v3 探针 ④S4f `posture_stillness` 倾角门 25/60→15/35 干净单变量（待 GPU 空）⑤侧倒自扶正分支 ⑥PS5 配对（需人按 Create+PS）、App 活体、物理门 ⑦backlog `docs/active/`。
+## 待办（闭合路径见 `docs/active/microduck-未闭合项查资料闭合路径-2026-12-25.md`，一条命令 `md_unclosed_audit.py`）
+①稳定供电（10A+16–18AWG+XT30/60+1000–2200µF；USB-C 独立供电对照；示波器看 BATT_IN/5V_PRE_IDEAL/主板5V）→ 供电 A/B/C/D 降压标定 7.20/7.50V 与 CPU 75/85℃（仍推断，标定前不动） ②S3v9 完成（ETA ~00:5x）→ `md_s3v9_verdict.py --run` ③HD-1910 sitstand 定版上板 → **上力后复算 `posture::classify` 须 Seated(height_ratio<0.5)** → `robot.do sit_toggle` 起身 N≥10 + 坐后倒 v3 探针 → `calibrationHead` 抬头探索 ④S4f `posture_stillness` 25/60→15/35 干净单变量（待 GPU 空）⑤侧倒翻身与头顶地起身分离（face_up_roll_max=±90° 逆向课程）⑥ToF 物理执行（需 A/B 先闭合）⑦boot-recovery-net ⑧PS5 配对（需人按 Create+PS）、App 活体、物理门。
