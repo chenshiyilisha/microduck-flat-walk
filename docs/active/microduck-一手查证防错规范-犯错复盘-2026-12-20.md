@@ -781,3 +781,15 @@
 - **为什么错**：对整份源文件做字符串黑名单扫描，而黑名单常量本身就在同一份源文件里（自指）。
 - **正确一手**：应检查**实际执行路径**（`inspect.getsource(_run_board) + inspect.getsource(board_snapshot)`），而非包含说明文字与断言常量的整文件；`ITEMS` 的 `close` 文本本来就会提到 `robot.init` 等词。
 - **防错动作**：源码只读性自检一律只扫执行函数源码，不扫数据/说明/断言常量；自检红时先打印命中位置再改断言。
+
+### 错误 149（2026-12-25 默认当前在役二进制有对应备份，实际刷板链漏备最新在役版）
+- **触发**：发布 `md_boot_recovery_net.py --publish-golden --sha 35dea892` 时返回 `NO_MATCHING_BACKUP`，板端 `/opt/robot/fanhao/` 12 份备份最新只到 `614c8a57`（17:15 刷前版），17:15 刷入并已稳定运行 2 h 的在役 `35dea892` 没有独立备份副本。
+- **为什么错**：把「刷板脚本会先备份」等价于「当前在役版一定有备份」，漏了后续多次手工/脚本刷板时备份命名与在役 sha 的对应关系未逐项核对。
+- **正确一手**：逐份 `sha256sum /opt/robot/fanhao/robotd.bak-* /opt/robot/fanhao/robotd.original` 列出 12 个真实 sha；选 `4d318e58`（`robotd.bak-control69-20261225-170742`）作 golden——它既有独立备份、又经 MOUNT rank3 10/10 验证、且与当前 live `35dea892` **不同**，因此 rescue 才有实际回退目标。
+- **防错动作**：①发布 golden 前必须先按 sha 枚举全量备份，禁止凭时间戳猜；②golden 须选与当前 live 不同的已验证稳定 sha，否则触发 `already golden` 使恢复网空转；③刷板脚本的备份清单应每次核对 `backup_sha == pre_disk_sha`。
+
+### 错误 150（2026-12-25 合成树 stub `export PROPS={...}` 未加单引号，shell 拆词致恢复网自检静默假阴性）
+- **触发**：`md_boot_recovery_net.py --selftest` 的 `auto_rollback_swaps_golden` 红，但 `md-boot-check` 返回 0 且 stderr 打印「every member came up」；合成树里 breadcrumb 根本不存在、live 未替换。
+- **为什么错**：stub 写 `export PROPS={"robotd.service": ...}`，JSON 中的双引号被 sh 当作词边界，`export` 把 `{ActiveState:` 当标识符报语法错（被 `2>/dev/null || true` 吞掉），`property()` 全部返回空串，check 把「所有属性读不到」误判为「全部健康」。
+- **正确一手**：`export PROPS='<json>'` 整体单引号包裹；断言不能只看 returncode 和 stderr，必须同时核验副作用（live 内容已变为 golden、`rescued` breadcrumb 存在且含 `from=/to=/because=`）。
+- **防错动作**：①合成 stub 中含空格/引号的环境值一律单引号包裹，并先直调 stub 验返回；②任何「是否触发动作」的自检必须带负对照与副作用断言（文件存在性 + 内容），禁止只看退出码/日志文本；③`board_check` 中 `official_net_covers_fanhao_flash` 恒为 false，安装状态单独用 `md_boot_check_installed` / `fanhao_golden_published` 表达，避免自指字段把「装了本工具」误读成「官方网已覆盖」。
