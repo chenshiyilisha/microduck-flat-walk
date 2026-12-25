@@ -4342,6 +4342,52 @@
       "note": "官方 robot-rescue 只切 /opt/robot/daemon/current，对 ExecStart=/opt/robot/fanhao/robotd 的刷板链 100% 失效；本工具复用官方 watch/谓词/golden/breadcrumb 设计适配本板。20/20 自检，板端已装 timer 与 golden=4d318e58，auto_rollback=false 默认只告警不自动替换；md_control69_flash.py 在已验证刷板后清 breadcrumb 打开循环保护。"
     },
     {
+      "id": "recovery-course-65d",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "本板四方向倒地恢复课程姿态库",
+      "triggers": [
+        "四方向起身",
+        "恢复课程",
+        "GroundStarts",
+        "侧倒姿态库",
+        "head_floor"
+      ],
+      "access": "offline-cpu",
+      "entry": "md_recovery_course.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_recovery_course.py --generate --bank-size 32",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_recovery_course.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "生成姿态库": "--generate --bank-size 32",
+        "JSON输出": "--selftest --json"
+      },
+      "evidence": "docs/active/microduck-charlse-cfxdy-Microduck-Stack落地-2026-12-25.md",
+      "note": "借 GroundStarts 无自碰撞筛选与四方向独立晋升结构，用本板 65D scene_walk.xml + HOME14/SEAT15 15 关节限位重算；19/19 自检，已生成 14 组×32=448 姿态。本板 MJCF 头部无地面碰撞几何，head_floor 接触传感器静默恒假，仅提供几何代理并标 contact_sensor_available=false；禁套对方角表/权重。"
+    },
+    {
+      "id": "power-sag-plan",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "供电抗塌两档对照与压降模型",
+      "triggers": [
+        "供电抗塌",
+        "压降模型",
+        "电压塌压",
+        "EM分辨率",
+        "A/B/C/D标定"
+      ],
+      "access": "read-only",
+      "entry": "md_power_sag.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_power_sag.py --board-read",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_power_sag.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "输出两档计划": "--plan",
+        "板端黑匣子只读": "--board-read"
+      },
+      "evidence": "docs/active/microduck-charlse-cfxdy-Microduck-Stack落地-2026-12-25.md",
+      "note": "固化 charlse 470uF/5A/AOD4185/TVS 与血缘 1000-2200uF/10A 两档；压降模型 max(7.0,vin-gain*sum|torque|) 的 gain 在本板 UNIDENTIFIED（未套外部 0-0.2）；定量证明 1Hz alpha=0.1 EMA 对 50ms/2V 塌压命中率 5%、最大下探 0.2V、恢复 tau=10s。14/14 自检；不动在役 7.20/7.50V 阈值。"
+    },
+    {
       "id": "perception-board-deploy",
       "dir": ".workbuddy/evidence/_ssh_helper",
       "name": "感知栈板端原子部署",

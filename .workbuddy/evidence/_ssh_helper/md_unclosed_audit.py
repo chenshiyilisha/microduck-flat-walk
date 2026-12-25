@@ -128,13 +128,13 @@ ITEMS = [
     {"id": "E", "name": "侧倒自扶正 / 仰躺翻身与头顶地起身分离",
      "source": "官方 mdp.py upright_linear 平坦; HUMANUP RSS2025; struggle3《11000轮倒地老师》; docs/active/microduck-仰躺翻身头顶地起身查资料与优化方案-2026-12-23.md",
      "blocker": "face_up 训练分布 OOD; roll_hd1910_823g_10000 是前滚翻非侧滚; fanhao 库无手写侧滚",
-     "close": "先侧滚翻身至 |gy|/norm≥sin45° 或 face-down，再头顶地起身；用 face_up_roll_max=±90° 逆向课程或两阶段分开训",
-     "cmd": "（训练线；须先定版 sitstand 与 S3v9）"},
+     "close": "先侧滚翻身至 |gy|/norm≥sin45° 或 face-down，再头顶地起身；骨架用 md_recovery_course.py 已生成的 14×32 本板无自碰撞姿态库 + 四方向独立晋升，补头部碰撞几何后再启用 head_floor 真接触判据",
+     "cmd": "python .workbuddy/evidence/_ssh_helper/md_recovery_course.py --selftest"},
     {"id": "F", "name": "供电抗塌 / 阈值标定 / CPU 热降级",
      "source": "replica/docs/HD1910-20261013-夜-掉电-舵机D与蹭地.md §2; HD1910-20261012-夜 §6; HD1910-20261011-kissqy-walk上机实测.md:68-73; 摄像头与散热核对-20261025.md",
      "blocker": "7.20/7.50V 与 CPU 75/85℃ 仍推断; 黑匣子 1Hz EMA(~10s) 抓不到几十 ms 塌压; 板端已见 bus read failed",
-     "close": "10A 电源+16-18AWG 短粗线+XT30/60+输入端 1000-2200µF 电容+主板 USB-C 独立供电对照; 示波器下降沿看 BATT_IN/5V_PRE_IDEAL/主板5V; 再做 A/B/C/D 降压标定",
-     "cmd": "python .workbuddy/evidence/_ssh_helper/md_power_blackbox_deploy.py --apply"},
+     "close": "两档对照与压降模型见 md_power_sag.py（charlse 470uF/5A vs 血缘 1000-2200uF/10A；gain UNIDENTIFIED）；10A+16-18AWG+XT30/60+USB-C 独立供电作 A/B/C/D，示波器下降沿看 BATT_IN/5V_PRE_IDEAL/主板5V 后再标定阈值",
+     "cmd": "python .workbuddy/evidence/_ssh_helper/md_power_sag.py --board-read"},
     {"id": "G", "name": "ToF 物理执行闭环",
      "source": "md_realtime_intent_consumer.py:295-301; md_perception_decision_bridge.py; 15Hz 实时决策闭环报告 §6",
      "blocker": "gate_ok 三条件 autonomous=false / fallen_unknown_or_true / pad_driving 仍关; plan-only 刻意 fail-closed",
@@ -143,12 +143,12 @@ ITEMS = [
     {"id": "H", "name": "boot-recovery-net 防变砖",
      "source": "official docs/design/boot-recovery-net.md; restart-order.md; updater-design.md",
      "blocker": "频繁刷板靠人工备份回滚; 无 boot 级自动回 golden",
-     "close": "落地 robot-boot-check.timer/service + 谓词脚本 + golden symlink + robot-rescue + rescued 循环保护，与本板 flash 备份链接入",
-     "cmd": "（工程可靠性；板稳定后做）"},
+     "close": "已落地 md_boot_recovery_net.py（md-boot-check/rescue + timer + golden=4d318e58 + rescued 循环保护 + 刷板链接入），auto_rollback=false 默认只告警",
+     "cmd": "python .workbuddy/evidence/_ssh_helper/md_boot_recovery_net.py --check"},
     {"id": "I", "name": "PS5 配对 / App 活体 / 物理门",
      "source": "replica/docs/HD1910-20261013-夜 §1.2; docs/active/microduck-PS5-DualSense本板适配与上板只读测试卡-2026-12-24.md",
-     "blocker": "需人按 Create+PS 与物理确认; 属外部依赖",
-     "close": " btmgmt bondable on → pair → trust → 立即 connect；App 活体与物理门留人工",
+     "blocker": "需人按 Create+PS 与物理确认; 属外部依赖; charlse 网页控制台 ws://IP:8766/ws 在板端实测无监听(仅 8080/8443)",
+     "close": "btmgmt bondable on → pair → trust → 立即 connect；App 活体与物理门留人工，不移植 8766 控制台",
      "cmd": "（需人参与）"},
 ]
 
@@ -221,7 +221,9 @@ def derive_status(items, board, local):
     by_id["E"] = "BLOCKED"
     by_id["F"] = "BLOCKED" if isinstance(volts, (int, float)) and volts < 7.80 else "READY_TO_RUN"
     by_id["G"] = "BLOCKED"
-    by_id["H"] = "BLOCKED"
+    br = local.get("boot_recovery") or {}
+    by_id["H"] = "CLOSED" if (br.get("md_boot_check_installed")
+                              and br.get("fanhao_golden_published")) else "BLOCKED"
     by_id["I"] = "BLOCKED"
     for it in items:
         it["status"] = by_id[it["id"]]
@@ -292,6 +294,11 @@ def main():
                 posture = classify_posture(j, q)
         except Exception as ex:
             err = "%s: %s" % (type(ex).__name__, str(ex)[:160])
+        try:
+            import md_boot_recovery_net as brn
+            local["boot_recovery"] = brn.board_check()
+        except Exception as ex:
+            local["boot_recovery"] = {"ok": False, "error": "%s: %s" % (type(ex).__name__, str(ex)[:120])}
     ledger = [dict(i) for i in ITEMS]
     derived = derive_status(ledger, board or {}, local)
     out = {"ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),

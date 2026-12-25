@@ -793,3 +793,15 @@
 - **为什么错**：stub 写 `export PROPS={"robotd.service": ...}`，JSON 中的双引号被 sh 当作词边界，`export` 把 `{ActiveState:` 当标识符报语法错（被 `2>/dev/null || true` 吞掉），`property()` 全部返回空串，check 把「所有属性读不到」误判为「全部健康」。
 - **正确一手**：`export PROPS='<json>'` 整体单引号包裹；断言不能只看 returncode 和 stderr，必须同时核验副作用（live 内容已变为 golden、`rescued` breadcrumb 存在且含 `from=/to=/because=`）。
 - **防错动作**：①合成 stub 中含空格/引号的环境值一律单引号包裹，并先直调 stub 验返回；②任何「是否触发动作」的自检必须带负对照与副作用断言（文件存在性 + 内容），禁止只看退出码/日志文本；③`board_check` 中 `official_net_covers_fanhao_flash` 恒为 false，安装状态单独用 `md_boot_check_installed` / `fanhao_golden_published` 表达，避免自指字段把「装了本工具」误读成「官方网已覆盖」。
+
+### 错误 151（2026-12-25 照搬外部 `head_floor` 接触传感器会在本板静默恒假）
+- **触发**：落地四方向恢复课程时，直接对照 charlse `microduck_cfg.py:153-161` 的 `head_floor`（`jaw_soft` vs `terrain` netforce）判据。
+- **为什么错**：没有先查本板在役 65D 训练链 MJCF（`mr65d-src-hd1910/.../scene_walk.xml`）的碰撞几何归属。实测 `contype=1/conaffinity=1` 仅 `floor` + `left_foot_collision`/`right_foot_collision`，`trunk_base`/`leg_left`/`leg_right` 是 `contype=2/conaffinity=2` 的 `self_collision_only`，**头部完全没有地面碰撞几何**。照搬会编译通过、永远返回 0 接触，把「头顶地」判成「未头顶地」。
+- **正确一手**：MuJoCo 打印全部 `contype!=0` 几何共 6 个（floor 0、trunk_base 10、leg_left 24、left_foot_collision 30、leg_right 67、right_foot_collision 69）；`bottom_head_shell` 在 front90/back90/right90/left90 的世界 Z 分别 0.006 / -0.006 / ~0 / ~0 m，即头部贴地甚至穿地而接触求解器无感知。
+- **防错动作**：①跨仓借传感器/接触判据前，必须先枚举本板 MJCF 活跃碰撞几何 `(contype, conaffinity)` 并做四方向姿态探测；②本工具只提供 `bottom_head_shell` 高度几何代理并显式标 `contact_sensor_available=false`，真接触判据须先补头部碰撞几何并标定；③姿态库统计显示 head 几何代理触发率 back90 20/32、left90 6/32、right90 3/32、front90 2/32，正是「头顶地」风险定量证据。
+
+### 错误 152（2026-12-25 MuJoCo 3.7 `contact.geom` 为 (nc,2) 未按 axis=1 归约致 IndexError）
+- **触发**：`md_recovery_course.py` 首次自检报 `IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed`，位置 `c.dist[~ground]`。
+- **为什么错**：照抄对方 `events.py:102` 的 `contacts.geom == floor` 布尔掩码当成 1D，但本机 `mujoco 3.7.0` 中 `d.contact.geom.shape == (nc, 2)`（每个接触两个 geom），须 `(c.geom == floor_id).any(axis=1)` 得到长度 nc 的 1D 掩码。
+- **正确一手**：`events.py:102` 原文就是 `(contacts.geom == floor).any(axis=1)`，我方漏抄了 `.any(axis=1)`；另外抬升量 `lift = -min(dist)` 恰好使最深点 dist=0 时浮点误差会导致 `mj_fwdPosition` 不再生成接触（`lift_lost_ground`），须留 0.1mm 余量 `-1e-4`。
+- **防错动作**：①跨版本复用 MuJoCo 接触 API 时先打印 `d.contact.geom.shape` 与 `d.contact.dist.shape`；②落地抬升留数值余量并复验接触仍存在；③自检必须包含四方向 90° 正例，不得只测 HOME 直立。
