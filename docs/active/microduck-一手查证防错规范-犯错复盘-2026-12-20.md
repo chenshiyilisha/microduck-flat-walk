@@ -805,3 +805,15 @@
 - **为什么错**：照抄对方 `events.py:102` 的 `contacts.geom == floor` 布尔掩码当成 1D，但本机 `mujoco 3.7.0` 中 `d.contact.geom.shape == (nc, 2)`（每个接触两个 geom），须 `(c.geom == floor_id).any(axis=1)` 得到长度 nc 的 1D 掩码。
 - **正确一手**：`events.py:102` 原文就是 `(contacts.geom == floor).any(axis=1)`，我方漏抄了 `.any(axis=1)`；另外抬升量 `lift = -min(dist)` 恰好使最深点 dist=0 时浮点误差会导致 `mj_fwdPosition` 不再生成接触（`lift_lost_ground`），须留 0.1mm 余量 `-1e-4`。
 - **防错动作**：①跨版本复用 MuJoCo 接触 API 时先打印 `d.contact.geom.shape` 与 `d.contact.dist.shape`；②落地抬升留数值余量并复验接触仍存在；③自检必须包含四方向 90° 正例，不得只测 HOME 直立。
+
+### 错误 153（2026-12-25 把 `voltage_adapt` 望文生义当成软件侧降额/抗塌保护）
+- **触发**：查「不动硬件的软件侧供电保护」时看到 `busStatus.voltage_adapt=true` / `nominal_voltage=7.4` / `voltage_scale_mult`，差点据此宣称「在役已有低压降额保护」。
+- **为什么错**：只看字段名，没查消费点。一手 `robotd/src/main.rs:5504-5505` 公式 `scale_mult = nominal_voltage / battery_v.clamp(6.0, 9.5)`，再由 `robotd/src/control.rs:763,994-995` `runtime_scale = base_scale * scale_mult` 乘进策略 action scale：电压**越低** `scale_mult` **越大**（7.38709 V 时 1.00174759，6.0 V 时 1.2333），目的是低压下补偿舵机力矩损失维持动作幅度，**不是降额、不是限流、更不是抗塌**；把它当保护会在低压时反而误判为「已受限」。
+- **正确一手**：`robotd-params/src/lib.rs:3430-3431,6601-6602` 默认 `voltage_adapt=true, nominal_voltage=7.4`（since 2026-09-14）；板端 19:57 回读 `voltage_scale_mult=1.0017475936001752` 与 `7.4/7.387090368148708` 逐位吻合。真正的软件侧电流约束只有三层：飞特固件 D0 `torque_limit=1000`（`gain_mode=..._torque_limit_preserved`，`current_available=false` 无实时电流）、`action_scale=0.7` 幅度缩放、`md_safety_guard.py` 四源 OR 卸载。
+- **防错动作**：①任何 `_adapt`/`_limit`/`_guard` 字段必须先查消费点与公式，禁凭名字归类；②把「补偿」与「降额」写成自检断言（`voltage_scale_mult(7.0)>1.0` 且 `voltage_scale_mult(8.0)<1.0` 才判 compensation）；③板端回读必须与公式逐位对表才写入结论。
+
+### 错误 154（2026-12-25 `WARN_V=7.50` 高于本板静置电压，软预警 256/256 常亮并永久阻断自动扶正）
+- **触发**：黑匣子 256 帧 `events` 统计显示 `EMA_VOLTS_SOFT` 256/256 全触发，而静置 EMA 仅 7.3871–7.4482 V；`md_safety_guard.py:22` 明确 `soft_warning=true blocks md_auto_bringup.py from applying torque`。
+- **为什么错**：`WARN_V=7.50` 来自早期推断阈值，从未对照本板静置电压分布；软预警常亮等于零区分度，且把「自动扶正上力」永久关死，与硬触发 7.20 V 之间本应留出的缓冲完全失效。
+- **正确一手**：256 帧实测 min 7.3871 / max 7.4482 / mean 7.4221 V；`TRIGGER_V=7.20`、`RECOVER_V=7.40` 不动，把 `WARN_V` 校准到 **7.30 V**（硬门上方 0.10 V 缓冲、静置 min 下方 0.0871 V 余量）。自检 26/26；`md_safety_guard_deploy.py --apply` 备份 `/tmp/md-safety-backup-20261225-200011`、sha `556fa9e2…` 逐位回读、新 PID 14332 日志 `warnings: [] / soft_warning: false`。
+- **防错动作**：①软/硬阈值上线前必须拿板端实测分布做「静置不误报 + 边界必报」双向自检；②`soft_warning` 会阻断上力时，须把误报率作为一阶指标统计；③校准软阈值不改硬触发，并在报告中写清证据上限（1 Hz EMA 仍抓不到几十 ms 塌压）。
