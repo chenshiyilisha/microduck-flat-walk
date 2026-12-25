@@ -958,14 +958,23 @@ def make_microduck_sitstand_env_cfg(
     # was still being consolidated. Sit-direction gentleness doesn't depend
     # on this cap (descent_speed covers it), so late is cheap. If the rise
     # degrades when this kicks in, soften the final stage — never earlier.
+    # S4g single-variable switch (2026-12-25): delay the rise-speed attempt-tax.
+    # Default 1500 reproduces the official stages bit-for-bit (0 / 36000 / 60000).
+    # Candidate 2000 keeps the entire 2000-iteration HD-1910 run in the
+    # discovery window where rise_speed weight stays 0, following the lesson
+    # documented above ("any motion-tax during discovery makes exploratory
+    # attempts net-negative and the skill is never found"). Does not touch
+    # MAX_RISE_SPEED, descent_speed, rise_bootstrap, or posture_stillness.
+    _rise_speed_start_iter = int(_os.environ.get(
+        "MICRODUCK_SITSTAND_RISE_SPEED_START_ITER", "1500"))
     cfg.curriculum["rise_speed_weight"] = CurriculumTermCfg(
         func=microduck_mdp.reward_weight,
         params={
             "reward_name":   "rise_speed",
             "weight_stages": [
                 {"step": 0,          "weight": 0.0},
-                {"step": 1500 * 24,  "weight": 5.0},
-                {"step": 2500 * 24,  "weight": 10.0},
+                {"step": _rise_speed_start_iter * 24, "weight": 5.0},
+                {"step": (_rise_speed_start_iter + 1000) * 24, "weight": 10.0},
             ],
         },
     )

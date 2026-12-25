@@ -4519,6 +4519,28 @@
       "note": "预注册 6 项 G5 fail-closed 物理门（sit seated>=90/fell<=10, rise standing>=70/fell<=5, head_stand fell<=5, tip recovered>=80）+ ONNX [1,65]->[1,15] + 板端 sha16 在役与 autonomous off 核验；通过后输出 approved_sha 给 probe_sit_backfall_id30.py --sitstand-model。12/12 自检；已训 S4e 因 rise=0% 被正确拒绝。"
     },
     {
+      "id": "s4g-rise-discovery",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "S4g sitstand rise 发现期运动税延后单变量训练链",
+      "triggers": [
+        "rise 0%",
+        "坐到站",
+        "rise_speed",
+        "attempt-tax",
+        "S4g"
+      ],
+      "access": "offline",
+      "entry": "md_s4g_rise_discovery.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_s4g_rise_discovery.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_s4g_rise_discovery.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "续跑G4": "--resume-g4"
+      },
+      "evidence": ".workbuddy/evidence/s4g_verdict.json",
+      "note": "相对 S4e 唯一变量 MICRODUCK_SITSTAND_RISE_SPEED_START_ITER=2000（默认1500逐位不变，官方 0/36000/60000 阶段逐位复原），使 2000 iter 全程不收 rise_speed 发现期运动税；MAX_RISE_SPEED=0.08、rise_bootstrap、posture_stillness 全不动。预注册 7 项 G5 门与 md_sitstand_approval.GATES 对齐，含 rise standing>=70%。11/11 自检；未训练、未上板，NOT_SHIPPABLE。"
+    },
+    {
       "id": "perception-board-deploy",
       "dir": ".workbuddy/evidence/_ssh_helper",
       "name": "感知栈板端原子部署",

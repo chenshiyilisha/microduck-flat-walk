@@ -143,6 +143,7 @@ def parse_bench(path: Path) -> dict:
         nums = re.findall(r"-?\d+(?:\.\d+)?", v)
         return float(nums[0]) if nums else None
     return {
+        "sit_seated_at_end": first("sit", "seated at end %"),
         "sit_fell": first("sit", "fell %"),
         "head_sit_still_seated": first("head_sit", "still seated %"),
         "tip_recovered": first("tip", "recovered (tilt < 20 at end) %"),

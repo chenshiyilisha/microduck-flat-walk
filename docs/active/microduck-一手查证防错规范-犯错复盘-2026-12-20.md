@@ -835,3 +835,9 @@
 - **为什么错**：`board_call()` 拼命令写成 `echo <b64> | base64 -d | python3 md_body_control.py --plan --allow-posture`，解码后的 JSON 进了 stdin，而 `md_body_control.py:381-382` 从 argv 的 `--plan`/`--commit` 读取 JSON 字符串。早期 `--plan` 3/3 绿是直接调板端脚本得到的，未覆盖 CLI 封装路径。
 - **正确一手**：把 JSON 作为 argv 元素传入，双引号包裹命令替换可保留内嵌双引号且不产生二次分词：`python3 md_body_control.py --plan "$(echo <b64> | base64 -d)" --allow-posture`。抽出纯函数 `build_cmd()` 并加 `plan_json_is_argv_not_stdin` 自检；修复后 CLI 5/5 自检与实机干跑通过（robot.init/sit_toggle/head 放行，calibrationHead 因 `CALIB_HEAD_REQUIRES_UPRIGHT_HOME` 拒，autonomous 硬拒 `NOT_SHIPPABLE`）。
 - **防错动作**：①CLI 封装不得把结构化参数交给 stdin 除非对端显式读 stdin；②封装层自检必须断言 argv 形态而非只测底层脚本；③`--plan` 干跑里的 `ok=true` 只是门禁放行，不等于物理安全（`robot.init` 在蹲下坐姿卸力态会触发错误 130 翻倒，须另受 `md_auto_bringup.py::seated_safe` 保护）。
+
+### 错误 158（2026-12-25 把 D 项 S4f 误写为 B 项 rise 达标前置）
+- **触发**：完成 `md_sitstand_approval.py` 后，在 `md_unclosed_audit.py` B 项 `close` 写成「D 项 S4f 等训出 rise standing>=70%」；但 S4f 的预注册 7 门（`md_s4f_stillness_train.py:211-231`）明确不含 rise 达标门，其 boundary 反而声明 `rise standing at end remains 0%`。
+- **为什么错**：把「削 31.29° 前倾静止奖励」与「发现坐→站 rise 动作」当成同一训练目标；写签发链时未逐字段核对上游判决门与下游签发门（`md_sitstand_approval.GATES`）的交集。
+- **正确一手**：`microduck_sitstand_env_cfg.py:951-970` 注释指出 `rise_speed` 是 standup attempt-tax（1500 iter 起 5.0、2500 iter 起 10.0），且 `rise_bootstrap` 与 `rise_speed` 共享 `MAX_RISE_SPEED=0.08 m/s`；2000 iter 预算下起身动态爆发（vz>0.08）先被断引导再被收税。因此必须分治：S4f 仅改 `MICRODUCK_S4F_STILLNESS_TILT`，S4g 仅改 `MICRODUCK_SITSTAND_RISE_SPEED_START_ITER=2000`（默认 1500 逐位复原官方 0/36000/60000），S4g 的 7 项 G5 门与 `approval.GATES` 逐项对齐。
+- **防错动作**：①签发门的上游前置必须按字段逐项对照，不得按「同一块环境」笼统合并；②训练脚本的 `boundary` 字段必须回读到审计与报告；③默认逐位不变开关加回读自检，改后跑 `verify_hardened_recipe.py`、`md_s4f_stillness_train.py --selftest` 回归（均通过）。
