@@ -88,3 +88,20 @@ S4c 训练末 `rise_bootstrap=0.0205–0.0306`（S4/S4B ≤0.008），`rise_spee
 **判决**：加性 `upright_while_tall` 6.0 只把 tilt 降 2.66°（仍 0% 达标），却把坐下链路打崩，净回归；印证官方 `AGENTS.md:317-319` 加性妥协盆地结论，加性权重不是解法。
 
 **错误127**：S4e 队列在 S4d 出结果前写死了继承 6.0，构成双变量混杂。已中止旧 S4e 并归档 `official_stack_s4e_state.aborted-20261225-1156.json`；以 S4c 已验证基线（`rise_bootstrap=4.0`、`upright_while_tall=1.5`）重启 S4e，**仅改** `posture_composite.upright_std 0.40→0.25`。`md_sitstand_z_diag.py --composite`（7/7）给出 8s 因子分解：height 0.956、upright(0.40) 0.466、upright(0.25) 0.141、pose 0.755 ⇒ 0.25 会把 28.6° 前倾的乘积因子再压 3.3×，梯度仍可见。
+
+## 8. S4e 干净单变量结果与关闭（2026-12-25 12:54）
+
+`official_s4e_composite_upright_65d_hd1910_1999.onnx` G4 PASS / G5 rc=0（`H0Wgea` rc=0，`PHASE3_DONE`）。相对 S4c 仅 `posture_composite.upright_std 0.40→0.25`（`rise_bootstrap=4.0`、`upright_while_tall=1.5` 与 S4c 一致，无错误127 混杂）：
+
+| 指标（256 envs 同仪器） | S4c `1999`（0.40） | S4e `1999`（0.25） |
+|---|---|---|
+| sit seated at end | **100%** | 93% |
+| sit fell | 低 | 9% |
+| sit_com refused | 0% | 0% |
+| rise standing at end | 0% | 0% |
+| rise time to standing p50/p90 | **0.52 / 0.58 s** | 1.19 / 1.25 s |
+| rise max tilt p50/p90 | 31.29° / 31.67° | 32.2° / 33.9° |
+| head_sit still seated | **100%** | 99% |
+| tip recovered | **100%** | 87% |
+
+**判决**：收紧 `upright_std` 只把乘积 upright 因子从 0.466 压到 0.141，但 8 s 仍稳停 ~32° 前倾（rise 0%），且 sit / tip 均小幅退化——**该单变量线关闭**。S4d（加性权重 6.0）与 S4e（收紧标准差 0.25）两次干净单变量都未治 31° 前倾，支持「样本量 31–96× 差 + 物理参数未闭合 + S2 教师起身 0%」为主因，已按 `microduck-查资料最优方案-第三方权重穷尽与65D反向起点课程-2026-12-25.md` 接 2048×6000（12.3M env-steps）大样本 StandUp 训练。
