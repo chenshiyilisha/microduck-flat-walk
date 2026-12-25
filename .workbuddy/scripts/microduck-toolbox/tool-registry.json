@@ -4454,6 +4454,27 @@
       "note": "MICRODUCK_S4F_STILLNESS_TILT 默认25.0:60.0保持S4e逐位不变，仅 posture_stillness 消费；候选15.0:35.0 在31.29°把静止奖励门 0.9555→0.1464、5°坐姿仍1.0000。13/13 自检；加固版配方 verify_hardened_recipe.py 12/12 无回归。候选未训练验证，排在 C 项之后。"
     },
     {
+      "id": "s4f-stillness-train",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "S4f 倾角门单变量训练与同仪器 G5 判决",
+      "triggers": [
+        "S4f训练",
+        "倾角门训练",
+        "15:35重训",
+        "posture_stillness对照"
+      ],
+      "access": "offline",
+      "entry": "md_s4f_stillness_train.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_s4f_stillness_train.py --selftest",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_s4f_stillness_train.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "从final_ckpt续跑G4与判决": "--resume-g4"
+      },
+      "evidence": "docs/active/microduck-S4f倾角门单变量训练链-2026-12-25.md",
+      "note": "相对 S4e（1024x2000/seed42/rise_bootstrap=4.0/upright_while_tall=1.5/upright_std=0.25）唯一变量 MICRODUCK_S4F_STILLNESS_TILT=15.0:35.0；13/13 自检，GPU 空闲门禁、smoke、G4 导出、同仪器 sitstand_bench.py 与预注册 7 项 fail-closed 判决（s4f_verdict.json）。仿真侧零板端写，NOT_SHIPPABLE。"
+    },
+    {
       "id": "perception-board-deploy",
       "dir": ".workbuddy/evidence/_ssh_helper",
       "name": "感知栈板端原子部署",
