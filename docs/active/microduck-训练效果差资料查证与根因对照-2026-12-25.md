@@ -58,3 +58,19 @@ fanhao `调试记录.md` 的三条同硬件实测（实机事实）与当前现�
 - 若 tilt p50 降到 <15° 且 `standing at end >0%` → 第 3 项成立，按官方定稿档放大 envs/iters 复训。
 - 若 tilt 仍 >25° → 下一单变量收紧 `posture_composite.upright_std` 0.40→0.25（乘积型），并同步核对 `dof_pos_limits=-0.28` 的顶限位关节（`AGENTS.md:322-324`：low-kp 需要超调，stock limit 只 fire 最后 7.5%）。
 - 全程零板写入；`autonomous=false`、`ship_verdict=NOT_SHIPPABLE` 不变。
+
+## 7. 补充查证（2026-12-25 11:2x）：哪些已闭合、哪些仍要查
+
+### 已闭合，不必再查
+- **fanhao 没有 HD-1910 起身 RL 配方**：`fanhao375/microduck-replica/software/training/README.md` 一手明写「采用 LuwuDynamics 公开的 1910 BAM M6 参数……**参数不是本项目自行辨识的结果**」「当前是仿真接入基线，**尚无本机实测通过的走路策略**，质量惯量仍沿用原版 Microduck 仿真值」；任务入口仅 `Mjlab-Velocity-Flat/Rough-MicroDuck-HD1910` 两个（无 StandUp/SitStand/VelStand），`kp_fw=5`、电压域 7.4–8.0 V。首页展示的「前滚翻起身」属动作库关键帧动作包，不是自训起身策略。⇒ 别再在 fanhao 仓找现成起身配方。
+- **本板 BAM 参数源已确认是飞特官方，不是陆吾**：`microduck-software/tools/bam_params/hd1910/official_m6_stslaw.json` 的 `R=2.9665 Ω`、`kt=0.5645` 与飞特 `ftservo/ftservo-bam` 7.4V 辨识一致（陆吾 R=4.91 Ω）；SSOT `microduck-最优方案…:429` 亦写「训练 json 本来就是 `ftservo_official_m6`（vin 7.4）口径」。不需换参数源。
+- **训练 kp_fw=8 与真机现行增益对齐**：SSOT `:366-368` 一手 `[policy] gain=200`（不是寄存器 P）+ `reg50=clamp(round(gain×position_kp/200),1,254)` 由 robotd 每次启动重写；现行部署 `position_kp=16` → `reg50=16`（P8），与训练 `kp_fw=8.0` 对齐；`board_acceptance_contract.json:334` 的「弃 kp_fw=8、定 P5/D0/转矩1000」是旧订正⑬口径，**不能据它判失配**。板在线读 reg50 作最终闭合。
+
+### 仍值得查：S2b 起身教师配方（本次已查清一手，可直接执行）
+- 本板 `microduck_standup_env_cfg.py` 与官方 `microduck_rl` **仅差 2 行**（`hd1910_rough_hardening`），故 S2 环境不是 0% 的根因。
+- 关键一手参数：`:94 STAND_Z=0.115`（官方实测自然站立平衡，曾设 0.120 高 5 mm 逼出后仰妥协——本板 S4c 的 `z=0.1125` 已在此平衡附近）；`:866-875 ground_state_mix` 课程 `face_up_prob` 0→0.10(iter600)→0.25(1500)→0.35(2500)；`:383-390` `arrival_damping`/attempt-tax 从 **iter 3000** 才引入（发现阶段开任何尝试税都让「不动」获胜）；`:492-494` 若 recovery 冻结，先 `body_ang_vel` 减半到 −0.025，再放松 `action_rate` 末端到 −0.6。
+- 官方 `roller_standup_policy_summary.md:66`：**只有 iter 4000 之后的 checkpoint 才是 sim2real 候选**；`:86` 官方起身任务 4096×15000。
+- ⇒ S2b 若要重训起身教师，应上 **4096 envs × ≥4000 iters**（不是 1024×2000 探索档），且先查 face_down/face_up 分项恢复率再动奖励；此线独立于 S4d/S4e。
+
+### 唯一剩余资料缺口
+- **坐后倒 ID30 / `neck_pitch` OVERLOAD 真因**（真机 tilt 2.31°→70.91°，加固已证伪）：需对照 fanhao 坐姿重心分析与 control.69 颈部保护/过载处理，与 S4e 仿真坐姿同型性比对；板离线期间只做源码查证，不做物理动作。
