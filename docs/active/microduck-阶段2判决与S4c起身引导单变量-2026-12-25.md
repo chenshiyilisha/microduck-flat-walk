@@ -70,3 +70,21 @@ S4c 训练末 `rise_bootstrap=0.0205–0.0306`（S4/S4B ≤0.008），`rise_spee
 
 - 相对 S4c 仅改 `MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT` 1.5→**6.0**（默认 1.5 官方不变），`rise_bootstrap` 保持 4.0；按「奖励改动→从零重训」1024×2000 从零。
 - `md_official_stack_phase3.py` 已通用化（`--exp/--tag/--rise-bootstrap/--upright-weight/--state`，自检 12/12），状态 `official_stack_s4d_state.json`；完成后自动 G4 + G5，与 S4c 同仪器对照。
+
+## 7. S4d 结果与错误127基线修正（2026-12-25 11:4x–11:5x）
+
+`official_s4d_upright_65d_hd1910_1999.onnx` G4 PASS / G5 rc=0（相对 S4c 仅 `upright_while_tall` 1.5→6.0）：
+
+| 指标 | S4c `1999`（1.5, 0.40） | S4d `1999`（6.0, 0.40） |
+|---|---|---|
+| sit seated at end | **100%** | 13% |
+| sit_com refused | **0%** | 58% |
+| sit fell | 低 | 34% |
+| rise standing at end | 0% | 0% |
+| rise 8s z>0.10 / tilt p50 | 98.8% / 31.29° | 94.1% / **28.63°** |
+| head_stand still standing | 0%（主动前倾 31.6°） | 0%（max tilt 33.0°） |
+| tip recovered | 100% | 98% |
+
+**判决**：加性 `upright_while_tall` 6.0 只把 tilt 降 2.66°（仍 0% 达标），却把坐下链路打崩，净回归；印证官方 `AGENTS.md:317-319` 加性妥协盆地结论，加性权重不是解法。
+
+**错误127**：S4e 队列在 S4d 出结果前写死了继承 6.0，构成双变量混杂。已中止旧 S4e 并归档 `official_stack_s4e_state.aborted-20261225-1156.json`；以 S4c 已验证基线（`rise_bootstrap=4.0`、`upright_while_tall=1.5`）重启 S4e，**仅改** `posture_composite.upright_std 0.40→0.25`。`md_sitstand_z_diag.py --composite`（7/7）给出 8s 因子分解：height 0.956、upright(0.40) 0.466、upright(0.25) 0.141、pose 0.755 ⇒ 0.25 会把 28.6° 前倾的乘积因子再压 3.3×，梯度仍可见。

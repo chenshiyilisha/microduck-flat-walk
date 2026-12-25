@@ -649,3 +649,9 @@
 - **为什么错**：`sitstand_bench.py` 的 `end_standing = (z > STANDING_Z) & (tilt < 15)` 是**合取判据**，单一百分比无法区分「高度没到」和「高度到了但倾角超标」。拆开后 S4c 在 8 s 时 z p50=0.1125 m、98.8% 环境 `z>0.10`，但 tilt p50=31.29°、仅 0.8% `tilt<15`；且力矩峰值 p50/p90=1.317/1.437 Nm < 1.56 Nm 上限（未饱和），`head_stand` 从直立 HOME 起也主动前倾到 31.6°。此前「起身没被发现」的判断只对 S4/S4B 成立，对 S4c 已翻案。
 - **正确一手**：`md_sitstand_z_diag.py`（5/5，复用 `sitstand_bench.build_env` 同仪器），`s4c_z_diag.json` 0/0.5/0.6/1/2/4/8 s 分位轨迹；`sitstand_bench.py:39,164` 双判据；`microduck_sitstand_env_cfg.py:413-423` `upright_while_tall` 权重 1.5。
 - **防错动作**：①`standing/seated at end %` 类合取指标报 0/100 时，先拆每个子条件的时间轨迹（z/tilt/force）再决定改哪项奖励；②`md_sitstand_z_diag.py` 固化成常驻诊断，含 `pitch_back_pct` 与 `force_limit_pct` 防误判力矩饱和；③S4d 对 S4c 只改单变量 `MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT` 1.5→6.0（默认 1.5 官方不变），从零重训 1024×2000。
+
+### 错误 127（2026-12-25 队列化单变量实验继承未验证变量，致 S4e 混杂两个变量）
+- **触发**：S4e 在 S4d 结果尚未出来时就排入队列，参数继承了 S4d 的 `upright_while_tall=6.0`（`upright_std=0.25`）。S4d 终版 G5 证明 6.0 是净回归：sit 坐下 100%→13%、sit_com refused 0%→58%、sit fell 34%，tilt 仅 31.29°→28.63°（仍 0% `tilt<15`）。若 S4e 照原参数跑完，`upright_std` 的效果将被 6.0 的坐下回归污染，无法单变量归因。
+- **为什么错**：把「上一轮仍在跑的实验参数」当成「下一轮已验证基线」，排队时未等待前一轮 G5 判决即写死后续参数；违反单变量纪律。
+- **正确一手**：`g5_bench_s4d_sitstand.log`（sit 13% / sit_com refused 58% / rise 0% but z 94.1% / tilt 28.63°）；`s4d_z_diag.json` 与 `s4d_composite_diag.json`（`md_sitstand_z_diag.py --composite` 7/7：8s height 0.956、upright_std0.40 0.466、upright_std0.25 0.141、pose 0.755）；`official_s4c_rise_bootstrap_65d_hd1910_1999.onnx` 同仪器对照。
+- **防错动作**：①中止 S4e 旧进程（状态归档 `official_stack_s4e_state.aborted-20261225-1156.json`），以 S4c 已验证基线 `upright_while_tall=1.5` 重启 S4e，**仅改** `upright_std 0.40→0.25`；②后续所有队列化单变量实验，后续项参数只能引用「已 PHASE3_DONE 的基线」，禁止继承在跑轮次；③`upright_while_tall` 加性权重放大已判定不是解法（官方 AGENTS.md:317-319 加性妥协盆地再获实证）。
