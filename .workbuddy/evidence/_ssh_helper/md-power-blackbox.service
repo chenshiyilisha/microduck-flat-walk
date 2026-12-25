@@ -1,0 +1,17 @@
+[Unit]
+Description=MicroDuck power/posture black box (read-only 10Hz state + 1Hz EMA health)
+After=robotd.service
+Wants=robotd.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/usr/local/lib/md-perception-ring
+ExecStart=/usr/bin/python3 -u /usr/local/lib/md-perception-ring/md_power_blackbox.py
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
