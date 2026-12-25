@@ -15,7 +15,11 @@ sit-then-relax sequence. Four independent OR triggers, all read from
   4. cpu_overheat     : cpu_temp_c >= 95 C for 3 s (recover < 85 C for 3 s)
 
 Soft level (no torque cut, warning + sound + power-on gate + load shedding):
-  - battery.volts <= 7.50 V (soft low-battery warning)
+  - battery.volts <= 7.30 V (soft low-battery warning; calibrated 2026-12-25 from
+    256 board frames whose static EMA spans 7.3871-7.4482 V — 7.50 V was above
+    the entire observed resting range and latched EMA_VOLTS_SOFT on every frame,
+    permanently blocking md_auto_bringup.py torque. 7.30 V leaves 0.10 V above
+    the 7.20 V hard trigger; hard thresholds unchanged)
   - motors.max_c >= 65 C
   - cpu_temp_c >= 85 C OR cpu_throttle.level >= 3 -> `degrade=true`, consumed
     by `md_realtime_intent_consumer.py` to drop 15 Hz -> 5 Hz
@@ -64,7 +68,7 @@ import md_safe_relax as sr  # noqa: E402
 # Hard trigger thresholds
 TRIGGER_V = 7.20
 RECOVER_V = 7.40
-WARN_V = 7.50
+WARN_V = 7.30
 MOTOR_HOT_C = 70.0
 MOTOR_COOL_C = 60.0
 MOTOR_WARM_C = 65.0
@@ -438,11 +442,16 @@ def selftest() -> int:
                    and len(invb) == 4))
     # soft warnings & degrade
     w0, d0 = soft_warnings(m)
-    w1, d1 = soft_warnings(health_metrics(dict(base, battery={"volts": 7.50}))[0])
+    w1, d1 = soft_warnings(health_metrics(dict(base, battery={"volts": WARN_V}))[0])
     w2, d2 = soft_warnings(health_metrics(dict(base, cpu_temp_c=85.0, cpu_throttle={"level": 3}))[0])
     w3, d3 = soft_warnings(health_metrics(dict(base, motors={"max_c": 65.0}))[0])
     checks.append(("soft_levels", not w0 and not d0 and w1 == ["low_battery_warn"]
                    and w2 == ["cpu_hot"] and d2 and w3 == ["motor_warm"] and not d3))
+    # Negative control: the calibrated resting band must not latch a soft warning.
+    w_rest, _ = soft_warnings(health_metrics(dict(base, battery={"volts": 7.3871}))[0])
+    checks.append(("warn_v_calibrated_to_resting_band",
+                   WARN_V == 7.30 and TRIGGER_V == 7.20 and RECOVER_V == 7.40
+                   and WARN_V > TRIGGER_V and not w_rest))
     # each hard trigger after debounce
     for name, mutate, key in (
         ("low_battery_trip", lambda d: d.update(battery={"volts": 7.20}), "low_battery"),

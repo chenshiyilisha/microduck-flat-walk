@@ -4385,7 +4385,29 @@
         "板端黑匣子只读": "--board-read"
       },
       "evidence": "docs/active/microduck-charlse-cfxdy-Microduck-Stack落地-2026-12-25.md",
-      "note": "固化 charlse 470uF/5A/AOD4185/TVS 与血缘 1000-2200uF/10A 两档；压降模型 max(7.0,vin-gain*sum|torque|) 的 gain 在本板 UNIDENTIFIED（未套外部 0-0.2）；定量证明 1Hz alpha=0.1 EMA 对 50ms/2V 塌压命中率 5%、最大下探 0.2V、恢复 tau=10s。14/14 自检；不动在役 7.20/7.50V 阈值。"
+      "note": "固化 charlse 470uF/5A/AOD4185/TVS 与血缘 1000-2200uF/10A 两档；压降模型 max(7.0,vin-gain*sum|torque|) 的 gain 在本板 UNIDENTIFIED（未套外部 0-0.2）；定量证明 1Hz alpha=0.1 EMA 对 50ms/2V 塌压命中率 5%、最大下探 0.2V、恢复 tau=10s。14/14 自检；硬件档位仅作对照，不动在役硬阈值 7.20/7.40V（软 WARN_V 已于 20:00 校准 7.50→7.30，见 power-soft-profile）。"
+    },
+    {
+      "id": "power-soft-profile",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "现有硬件软件侧供电约束画像",
+      "triggers": [
+        "软件侧供电",
+        "不动硬件",
+        "电压补偿",
+        "WARN_V校准",
+        "三层约束"
+      ],
+      "access": "read-only",
+      "entry": "md_power_soft_profile.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_power_soft_profile.py --board-read",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_power_soft_profile.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "板端三层约束只读": "--board-read"
+      },
+      "evidence": "docs/active/microduck-现有硬件软件侧供电闭合-2026-12-25.md",
+      "note": "零硬件改动口径：固化并复算在役三层软件约束（飞特 D0 torque_limit=1000 且 current_available=false / action_scale=0.7 + voltage_adapt=nominal_voltage/battery_v 电压补偿非降额 / 四源 OR 守护 WARN_V=7.30 实测校准）。13/13 自检；板端 voltage_scale_mult 回读与公式逐位一致。硬触发 7.20/恢复 7.40 不变；几十 ms 塌压仍 UNMEASURED。"
     },
     {
       "id": "perception-board-deploy",

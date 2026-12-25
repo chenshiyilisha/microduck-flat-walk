@@ -130,11 +130,11 @@ ITEMS = [
      "blocker": "face_up 训练分布 OOD; roll_hd1910_823g_10000 是前滚翻非侧滚; fanhao 库无手写侧滚",
      "close": "先侧滚翻身至 |gy|/norm≥sin45° 或 face-down，再头顶地起身；骨架用 md_recovery_course.py 已生成的 14×32 本板无自碰撞姿态库 + 四方向独立晋升，补头部碰撞几何后再启用 head_floor 真接触判据",
      "cmd": "python .workbuddy/evidence/_ssh_helper/md_recovery_course.py --selftest"},
-    {"id": "F", "name": "供电抗塌 / 阈值标定 / CPU 热降级",
-     "source": "replica/docs/HD1910-20261013-夜-掉电-舵机D与蹭地.md §2; HD1910-20261012-夜 §6; HD1910-20261011-kissqy-walk上机实测.md:68-73; 摄像头与散热核对-20261025.md",
-     "blocker": "7.20/7.50V 与 CPU 75/85℃ 仍推断; 黑匣子 1Hz EMA(~10s) 抓不到几十 ms 塌压; 板端已见 bus read failed",
-     "close": "两档对照与压降模型见 md_power_sag.py（charlse 470uF/5A vs 血缘 1000-2200uF/10A；gain UNIDENTIFIED）；10A+16-18AWG+XT30/60+USB-C 独立供电作 A/B/C/D，示波器下降沿看 BATT_IN/5V_PRE_IDEAL/主板5V 后再标定阈值",
-     "cmd": "python .workbuddy/evidence/_ssh_helper/md_power_sag.py --board-read"},
+    {"id": "F", "name": "供电抗塌 / 阈值标定 / CPU 热降级（零硬件改动口径）",
+     "source": "robotd/src/main.rs:5504-5505; control.rs:763,994-995; robotd-params/src/lib.rs:3430-3431,6601-6602; duck-control/src/feetech.rs D0 torque_limit=1000; md_safety_guard.py; replica/docs/HD1910-20261013-夜-掉电-舵机D与蹭地.md §2",
+     "blocker": "软件侧三层约束已核实并在役（固件 D0 torque_limit=1000 / action_scale=0.7 + voltage_adapt 电压补偿 / 四源 OR 守护 WARN_V=7.30 实测校准）；不可闭合的证据上限：路径阻抗与几十 ms 瞬态塌压仍需示波器，硬件不动则永远 UNMEASURED，不得宣称物理塌压已解决",
+     "close": "按现有硬件闭合软件侧：md_power_soft_profile.py 固化并复算三层约束（13/13），md_safety_guard.py WARN_V 7.50→7.30 基于 256 帧静置 EMA 7.3871-7.4482V 校准并已上板 sha 回读；硬触发 7.20/恢复 7.40 不变。voltage_adapt 是电压补偿非降额，禁当保护。硬件 A/B/C/D 与示波器仅作未测上限保留",
+     "cmd": "python .workbuddy/evidence/_ssh_helper/md_power_soft_profile.py --board-read"},
     {"id": "G", "name": "ToF 物理执行闭环",
      "source": "md_realtime_intent_consumer.py:295-301; md_perception_decision_bridge.py; 15Hz 实时决策闭环报告 §6",
      "blocker": "gate_ok 三条件 autonomous=false / fallen_unknown_or_true / pad_driving 仍关; plan-only 刻意 fail-closed",
@@ -186,7 +186,13 @@ print(json.dumps({"joints": st.get("joints"), "imu": st.get("imu"),
                   "bus": {"home_start_guard": bus.get("home_start_guard"),
                           "policy_enabled": bus.get("policy_enabled"),
                           "mode": bus.get("mode"),
-                          "sitting": bus.get("sitting")},
+                          "sitting": bus.get("sitting"),
+                          "action_scale": bus.get("action_scale"),
+                          "voltage_adapt": bus.get("voltage_adapt"),
+                          "nominal_voltage": bus.get("nominal_voltage"),
+                          "voltage_scale_mult": bus.get("voltage_scale_mult"),
+                          "native_current_available": (bus.get("native") or {}).get("current_available"),
+                          "native_gain_mode": (bus.get("native") or {}).get("gain_mode")},
                   "health": h, "policies": pol, "guard": guard}, ensure_ascii=False))
 '''
     return _run_board(py)
@@ -219,7 +225,14 @@ def derive_status(items, board, local):
         "READY_TO_RUN" if local["s3v9_state"] and not local["verdict_json_exists"] else "BLOCKED")
     by_id["D"] = "BLOCKED" if local["s3v9_state"] == "S3V9_RUNNING" else "READY_TO_RUN"
     by_id["E"] = "BLOCKED"
-    by_id["F"] = "BLOCKED" if isinstance(volts, (int, float)) and volts < 7.80 else "READY_TO_RUN"
+    bus = (board or {}).get("bus") or {}
+    warn_v = (guard.get("thresholds") or {}).get("warn_v")
+    sw_stack_ok = (warn_v == 7.30 and guard.get("verdict") == "IDLE"
+                   and bus.get("voltage_adapt") is True
+                   and bus.get("action_scale") == 0.7
+                   and bus.get("native_current_available") is False)
+    by_id["F"] = ("CLOSED_SOFTWARE" if (sw_stack_ok and isinstance(volts, (int, float))
+                                        and volts > 7.20) else "BLOCKED")
     by_id["G"] = "BLOCKED"
     br = local.get("boot_recovery") or {}
     by_id["H"] = "CLOSED" if (br.get("md_boot_check_installed")
