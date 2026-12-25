@@ -1,7 +1,7 @@
 # MicroDuck 低电量坐姿卸力守护：EasyDuck 状态机适配（2026-12-25）
 
 > 用户诉求：「电量不足时也要坐姿卸力」。证据分档：**源码事实 / 配置事实 / 推断 / 实机事实**。
-> 本轮板 `192.168.50.216` ping 不通（离线），故工具已离线自检但**未落板、未真机验证**。
+> 16:0x 板在线后已落板并验证常驻/闭环（见 §6）；7.20 V 触发阈值仍属**推断**，未做可控电源降压真机验证。
 
 ## 1. 一手现状：为什么现在电量不足会直接摔
 
@@ -42,10 +42,20 @@
 
 ## 4. 工具与状态
 
-- 新增 `.workbuddy/evidence/_ssh_helper/md_low_battery_sit.py`（stdlib-only，板端 Python 3.13）与 `md-low-battery-sit.service`；离线自检 **11/11 ALL_PASS**（含无效读数、瞬态毛刺、一次性锁存、坐稳持续性、6 s 超时、滞回恢复、电压源负对照）。
-- 部署命令（板在线后执行）：上传两文件到 `/usr/local/lib/md-perception-ring/` 与 `/etc/systemd/system/`，`systemctl daemon-reload && systemctl enable --now md-low-battery-sit.service`，回读 `journalctl -u md-low-battery-sit` 与 `/tmp/md_low_battery_sit.json`。
-- 真机验证须用可控电源把总线电压降到 ≤7.20 V 并保持 3 s（静止态），观察 `policy=sit` + 膝角 ≥0.60 rad + `torque=false` + `fallen=false`；**未做之前该阈值与守护均属 UNVERIFIED**。
-- 板端现状：`192.168.50.216` 15:5x ping 不通，无法部署；`autonomous=false`、`ship_verdict=NOT_SHIPPABLE` 不变。
+- 新增 `.workbuddy/evidence/_ssh_helper/md_low_battery_sit.py`（stdlib-only，板端 Python 3.13）与 `md-low-battery-sit.service`；离线自检 **13/13 ALL_PASS**（含无效读数、瞬态毛刺、一次性锁存、坐稳持续性、6 s 超时、滞回恢复、电压源负对照、**跨周期去抖/锁存与恢复**）。
+- 部署固化：`md_low_battery_sit_deploy.py`（`--selftest|--preflight|--status|--apply`；备份→staged py_compile+自检硬中止→原子替换→enable+显式 restart→sha 回读+journal+`--dry-run`，失败回滚）。
+- 真机验证须用可控电源把总线电压降到 ≤7.20 V 并保持 3 s（静止态），观察 `policy=sit` + 膝角 ≥0.60 rad + `torque=false` + `fallen=false`；**未做之前 7.20 V 阈值属 UNVERIFIED**。
+
+## 6. 2026-12-25 16:0x 板在线上板与闭环（实机事实）
+
+板 15:5x 耗尽关机后 16:05 重启在线（`robotd` PID 993，sha `4d318e58…` 未变，实时电压 8.05 V/90.7%）。
+
+1. **上板前修掉常驻循环缺口（错误 133）**：初版 `main()` 只跑一个周期就退出，而 service 为 `Type=simple` + `Restart=always` + `RestartSec=2`，等于每 2 s 重建 `LowBatteryGuard()`，**3 s 去抖与一次性锁存永远无法累积**。改为 `cycle()` 周期函数（可注入时钟/读数/动作做离线自检）+ `while True` 常驻（`PERIOD_S=1.0`，`--dry-run`/`--once` 单次退出），新增 2 条跨周期自检，13/13 ALL_PASS。
+2. **部署与回读**：`md_low_battery_sit_deploy.py --apply` `ok=true`，板端 `/usr/local/lib/md-perception-ring/md_low_battery_sit.py` sha `79f686be33360ea33262d35528e981908886103474987147dbe24d41dbd554d4`、`/etc/systemd/system/md-low-battery-sit.service` sha `41d0317fb5eb1bbcc7ec294e4e8182156de70f622d03b90b1a2b101ac7fd4126`，`systemctl is-active=active`，`MainPID=5054`，journal 1 Hz 持续 `IDLE`，`--dry-run` 返回 `DRY_RUN / would_trigger=false`，备份 `/tmp/md-lb-backup-20261225-160753`。首次 staged 自检因 `/tmp` 缺 `md_safe_relax` 而硬中止（未碰在役文件），补 `PYTHONPATH=/usr/local/lib/md-perception-ring` 后通过。
+3. **受控扶正→坐姿卸力闭环（同一守护全程在线）**：`md_auto_bringup.py` 13.7 s `AUTO_BRINGUP_OK`（tilt 3.909°/ready/homed/torque）；`md_safe_relax.py` 3.54 s `SAFE_RELAX_OK`（at_seat tilt 27.17°、膝 1.2226/1.0723 rad、policy=sit → relax 后 tilt 9.41°→9.52°、`fallen=false`、`torque=false`、`crouched=true`）。守护全程 `IDLE`、实时电压 7.87–7.91 V（>7.20 V），**未误触发**。
+4. **错误 132 防错动作③闭合**：`md_safe_relax.py` 的 `snap()["voltage"]` 改读 `robot.health.battery.volts`（板端 sha `2739a5a6…`，10/10 自检含 `voltage_source_is_health`），实测 `voltage=7.9125` 与 health 一致；`md_low_battery_sit.py --dry-run` 复验通过。
+5. **同批闭合 MOUNT 闸门**：整板重启后 `ROBOTD_RESTARTED`，经 `md_mount_resign.py --apply` 核对 `exe_sha==disk_sha==4d318e58…`（仅 PID 变化、四元数未动）后重签 `pid_start=1578`，`MOUNT_CALIBRATED=True`；显式重启 `md-perception-intent.service`（新 PID 8127）后 15 Hz 日志 `head_imu_MOUNT_uncalibrated` 消除，仅剩 `autonomous=false` / `homed=false` 两安全门，plan-only 零物理写。
+6. **边界**：`autonomous=false`、`ship_verdict=NOT_SHIPPABLE` 不变；电压在静置下仍从 8.05→7.91 V 缓慢下降（未接充电器），7.20 V 触发效果仍待可控电源降压验证；已卸力坐姿态守护不动作属设计（已断力，无下坠源）。
 
 ## 5. 防错登记（错误 132）
 

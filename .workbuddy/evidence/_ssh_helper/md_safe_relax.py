@@ -95,6 +95,16 @@ def state_frame():
         s.close()
 
 
+def health_volts():
+    """Real bus voltage (servo average, 10 s EMA); nominal_voltage is a config constant."""
+    b = (rpc("robot.health").get("result") or {}).get("battery") or {}
+    try:
+        v = float(b.get("volts"))
+        return v if v > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
 def snap():
     d = rpc("robot.busStatus").get("result") or {}
     g = d.get("home_start_guard") or {}
@@ -120,7 +130,7 @@ def snap():
         "policy_enabled": bool(d.get("policy_enabled")),
         "sitstand_sha": ((d.get("loaded_models") or {}).get("sitstand") or {}).get("sha256"),
         "torque": n.get("torque_enabled"),
-        "voltage": d.get("nominal_voltage"),
+        "voltage": health_volts(),
         "gz": round(grav[2] if len(grav) > 2 else -1, 3),
     }
 
@@ -176,6 +186,8 @@ def selftest():
         ("no_tilt_fail_closed", decide({"mode": "motion"}, a)[0] is None),
         ("no_bare_relax_in_normal_path", "robot.relax" not in open(__file__, encoding="utf-8").read()
             .split("def decide(")[1].split("def selftest(")[0].split('if args.emergency:')[0]),
+        ("voltage_source_is_health", '"robot.health"' in open(__file__, encoding="utf-8").read()
+            and "nominal_voltage" not in snap.__code__.co_names),
     ]
     for name, ok in checks:
         print(("[PASS] " if ok else "[FAIL] ") + name)

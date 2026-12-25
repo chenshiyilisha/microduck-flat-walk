@@ -684,4 +684,10 @@
 - **触发**：设计低电量坐姿卸力守护时，初看 `md_safe_relax.py` 的 `snap()["voltage"] = busStatus.nominal_voltage`，差点用它做电压判据。
 - **为什么错**：`robotd/src/main.rs:6023` 与 `raw_stream.rs:93` 一手确认 `nominal_voltage` 来自 `policy_cfg.nominal_voltage`（配置常量 8.0 V），用于电压补偿策略的名义分母，不随电池变化；`snap()["voltage"]` 虽未参与任何决策，但字段名易误导。真实总线电压（15 舵机平均、10 s EMA、~1 s 刷新）只在 `robot.health` → `result.battery.{volts,percent}`（`main.rs:1414-1420`），以及 `feetech_commissioning.rs:1379` 的单舵机 `voltage_v`。
 - **正确一手**：`main.rs:1414-1420, 6023, 6474-6482`；`duck-control/src/model.rs:276-297`（`BATTERY_FULL_V=8.2`、`BATTERY_EMPTY_V=6.6`）；`board robotd.toml` `[safety] battery_empty_shutdown=false`。
-- **防错动作**：①低电量判据一律读 `robot.health.battery.volts`，并在自检中加 `voltage_source_is_health` 负对照；②凡以 `nominal_*` 命名的字段先查消费点再当传感器读数；③板离线期间不改已固化 `md_safe_relax.py` 的 sha，保持 host/board 一致，待板在线后统一改为 health 电压源。
+- **防错动作**：①低电量判据一律读 `robot.health.battery.volts`，并在自检中加 `voltage_source_is_health` 负对照；②凡以 `nominal_*` 命名的字段先查消费点再当传感器读数；③板离线期间不改已固化 `md_safe_relax.py` 的 sha，保持 host/board 一致，待板在线后统一改为 health 电压源（**12-25 16:15 已闭合**：板端 `md_safe_relax.py` sha `2739a5a6…`，10/10 自检含 `voltage_source_is_health`，实测 `voltage=7.9125` 与 health 一致）。
+
+### 错误 133（2026-12-25 常驻守护脚本无主循环，`Restart=always` 每 2 s 重建状态，3 s 去抖与锁存永远失效）
+- **触发**：板在线准备部署 `md_low_battery_sit.py` 时复查代码，`main()` 执行一次 `LowBatteryGuard()` 后即返回，而 `md-low-battery-sit.service` 是 `Type=simple` + `Restart=always` + `RestartSec=2`；脚本里 `PERIOD_S = 1.0` 已定义却未使用。
+- **为什么错**：把「常驻服务」当成「systemd 定时轮询」，还按「进程内 3 s 去抖 + 一次性锁存 + 滞回恢复」设计状态机。若直接上板，进程每 2 s 退出重启、内存状态清零，`observe()` 里的 `low_since` 永远到不了 3 s，低电量坐下卸力**永不触发**；`--once` 单次模式也缺入口。
+- **正确一手**：`md-low-battery-sit.service`（`Type=simple`, `Restart=always`, `RestartSec=2`）与 `md_low_battery_sit.py` 初版 `main()` 对照；systemd 服务类型语义决定进程必须自行常驻；`jlckfb/easyduck` `low_battery.rs` 是一次性锁存的常驻状态机。
+- **防错动作**：①抽 `cycle()` 周期函数（可注入 `now/read/act`），`main()` 默认 `while True` + `time.sleep(PERIOD_S)`，`--dry-run`/`--once` 单次退出；②自检加 `cycle_keeps_latch_across_periods` 与 `cycle_recovery_unlocks_after_hysteresis`（假时钟多轮注入，13/13 ALL_PASS），把「跨周期状态保留」变成硬门；③部署前必须核对 service `Type=` 与脚本生命周期约定一致；④部署工具 `md_low_battery_sit_deploy.py` 固化 staged 编译+板端自检硬中止+sha 回读+回滚（首次 staged 自检因 `/tmp` 缺 `md_safe_relax` 硬中止，补 `PYTHONPATH` 后才放行，未碰在役文件）。

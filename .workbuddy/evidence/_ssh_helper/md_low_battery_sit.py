@@ -229,11 +229,67 @@ def selftest() -> int:
                    and battery_percent(6.6) == 0.0 and battery_percent(8.2) == 100.0))
     checks.append(("voltage_source_is_health", '"robot.health"' in open(__file__, encoding="utf-8").read()
                    and "nominal_voltage" not in health_volts.__code__.co_names))
+    # persistent daemon: the 3 s debounce and one-shot latch MUST survive across cycles
+    c = LowBatteryGuard(debounce=3.0, settle=0.5, timeout=6.0)
+    acts = []
+
+    def fake_act(gd, deadline, rec):
+        acts.append(rec["ts"])
+        gd.locked = True
+        gd.reason = "sit settled"
+        gd.mark_released()
+
+    for i, vv in enumerate((7.20, 7.20, 7.20, 7.20, 7.20)):
+        cycle(c, out=None, now=100.0 + i,
+              read=lambda vv=vv: ((vv, {"percent": 37.5, "healthy": True}), {"torque": True}),
+              act=fake_act)
+    checks.append(("cycle_keeps_latch_across_periods", acts == [103.0] and c.locked and c.released))
+    for i in range(4):
+        cycle(c, out=None, now=105.0 + i,
+              read=lambda: ((7.60, {"percent": 50.0, "healthy": True}), {"torque": False}),
+              act=fake_act)
+    checks.append(("cycle_recovery_unlocks_after_hysteresis", not c.active and acts == [103.0]))
     for name, ok in checks:
         print(("[PASS] " if ok else "[FAIL] ") + name)
     print("SELFTEST %d/%d %s" % (sum(x[1] for x in checks), len(checks),
                                  "ALL_PASS" if all(x[1] for x in checks) else "FAIL"))
     return 0 if all(x[1] for x in checks) else 1
+
+
+def cycle(g: LowBatteryGuard, out: str | None = OUT, dry_run: bool = False,
+          now: float | None = None, read=None, act=None) -> dict:
+    """One guard period. `read`/`act`/`now` are injectable for offline selftest."""
+    now = time.time() if now is None else now
+    rec = {"ts": now, "trigger_v": TRIGGER_V, "recover_v": RECOVER_V,
+           "debounce_s": DEBOUNCE_S, "verdict": "IDLE", "steps": [], "guard": g.as_dict()}
+    try:
+        (v, hb), s = read() if read is not None else (health_volts(), sr.snap())
+        rec["health"] = hb
+        rec["percent"] = round(battery_percent(v), 1) if v is not None else None
+        rec["snap"] = s
+        powered = s.get("torque") is True
+        if dry_run:
+            rec["verdict"] = "DRY_RUN"
+            rec["would_trigger"] = bool(powered and v is not None and v <= TRIGGER_V)
+        else:
+            fired = g.observe(now, powered, v)
+            if fired:
+                rec["triggered_at"] = now
+                rec["steps"].append({"op": "LOW_BATTERY_PREEMPT", "volts": v,
+                                     "percent": rec["percent"], "powered": powered})
+                (act or do_sit_down)(g, now + SIT_TIMEOUT_S, rec)
+            else:
+                rec["verdict"] = "LOW_BATTERY_LOCKED" if g.locked else "IDLE"
+            if g.recover(now, v):
+                rec["verdict"] = "LOW_BATTERY_RECOVERED_TORQUE_STAYS_OFF"
+        rec["guard"] = g.as_dict()
+    except Exception as exc:
+        rec["verdict"] = "GUARD_ERROR"
+        rec["error"] = str(exc)
+    if out:
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(rec, f, ensure_ascii=False, indent=2)
+    return rec
 
 
 def main() -> int:
@@ -246,37 +302,12 @@ def main() -> int:
     a = ap.parse_args()
 
     g = LowBatteryGuard()
-    rec = {"ts": time.time(), "trigger_v": TRIGGER_V, "recover_v": RECOVER_V,
-           "debounce_s": DEBOUNCE_S, "verdict": "IDLE", "steps": [], "guard": g.as_dict()}
-    try:
-        v, hb = health_volts()
-        rec["health"] = hb
-        rec["percent"] = round(battery_percent(v), 1) if v is not None else None
-        s = sr.snap()
-        rec["snap"] = s
-        powered = s.get("torque") is True
-        if a.dry_run:
-            rec["verdict"] = "DRY_RUN"
-            rec["would_trigger"] = bool(powered and v is not None and v <= TRIGGER_V)
-        else:
-            fired = g.observe(time.time(), powered, v)
-            if fired:
-                rec["triggered_at"] = time.time()
-                rec["steps"].append({"op": "LOW_BATTERY_PREEMPT", "volts": v,
-                                     "percent": rec["percent"], "powered": powered})
-                do_sit_down(g, time.time() + SIT_TIMEOUT_S, rec)
-            else:
-                rec["verdict"] = "LOW_BATTERY_LOCKED" if g.locked else "IDLE"
-            if g.recover(time.time(), v):
-                rec["verdict"] = "LOW_BATTERY_RECOVERED_TORQUE_STAYS_OFF"
-        rec["guard"] = g.as_dict()
-    except Exception as exc:
-        rec["verdict"] = "GUARD_ERROR"
-        rec["error"] = str(exc)
-    with open(a.out, "w", encoding="utf-8") as f:
-        json.dump(rec, f, ensure_ascii=False, indent=2)
-    print(json.dumps(rec, ensure_ascii=False))
-    return 0 if not a.dry_run else (0 if rec["verdict"] == "DRY_RUN" else 2)
+    while True:
+        rec = cycle(g, out=a.out, dry_run=a.dry_run)
+        print(json.dumps(rec, ensure_ascii=False), flush=True)
+        if a.dry_run or a.once:
+            return 0 if rec["verdict"] == "DRY_RUN" else (0 if rec["verdict"] != "GUARD_ERROR" else 2)
+        time.sleep(PERIOD_S)
 
 
 if __name__ == "__main__":
