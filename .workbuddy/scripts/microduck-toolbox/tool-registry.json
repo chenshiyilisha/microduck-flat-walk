@@ -4475,6 +4475,28 @@
       "note": "相对 S4e（1024x2000/seed42/rise_bootstrap=4.0/upright_while_tall=1.5/upright_std=0.25）唯一变量 MICRODUCK_S4F_STILLNESS_TILT=15.0:35.0；13/13 自检，GPU 空闲门禁、smoke、G4 导出、同仪器 sitstand_bench.py 与预注册 7 项 fail-closed 判决（s4f_verdict.json）。仿真侧零板端写，NOT_SHIPPABLE。"
     },
     {
+      "id": "roll-getup-split",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "E 项翻身与头顶地起身两阶段分离判据",
+      "triggers": [
+        "翻身起身分离",
+        "仰躺",
+        "侧倒",
+        "Stage1翻身门",
+        "head_floor不可用"
+      ],
+      "access": "offline",
+      "entry": "md_roll_getup_split.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_roll_getup_split.py --json",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_roll_getup_split.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "生成分离计划": "--json"
+      },
+      "evidence": "docs/active/microduck-翻身与起身分离判据-2026-12-25.md",
+      "note": "按 mdp.py:4354-4399 一手四家族姿态四元数与 posture.rs 45° 倾角定义，用机体系 +X/+Y 世界 Z 分量区分俯卧/仰躺/侧倒；Stage-1 脱仰躺门不依赖本板不存在的 head_floor 传感器。S3v9 同仪器证据：仰躺 0/56.25% → 俯卧 96.88/93.75%、侧倒 53.12/78.12%。20/20 自检；未训练、未上板，NOT_SHIPPABLE。"
+    },
+    {
       "id": "perception-board-deploy",
       "dir": ".workbuddy/evidence/_ssh_helper",
       "name": "感知栈板端原子部署",

@@ -127,9 +127,9 @@ ITEMS = [
      "cmd": "python .workbuddy/evidence/_ssh_helper/md_s4f_stillness_train.py --selftest"},
     {"id": "E", "name": "侧倒自扶正 / 仰躺翻身与头顶地起身分离",
      "source": "官方 mdp.py upright_linear 平坦; HUMANUP RSS2025; struggle3《11000轮倒地老师》; docs/active/microduck-仰躺翻身头顶地起身查资料与优化方案-2026-12-23.md",
-     "blocker": "face_up 训练分布 OOD; roll_hd1910_823g_10000 是前滚翻非侧滚; fanhao 库无手写侧滚",
-     "close": "先侧滚翻身至 |gy|/norm≥sin45° 或 face-down，再头顶地起身；骨架用 md_recovery_course.py 已生成的 14×32 本板无自碰撞姿态库 + 四方向独立晋升，补头部碰撞几何后再启用 head_floor 真接触判据",
-     "cmd": "python .workbuddy/evidence/_ssh_helper/md_recovery_course.py --selftest"},
+     "blocker": "face_up 训练分布 OOD; roll_hd1910_823g_10000 是前滚翻非侧滚; fanhao 库无手写侧滚; 本板 MJCF 头部无地面碰撞几何故 head_floor 恒假",
+     "close": "两阶段分离：Stage-1 先翻身脱仰躺（tilt>45° 且 body+X 世界Z<=0 或 |body+Y 世界Z|>=sin45°，不依赖 head_floor；判据 md_roll_getup_split.py 20/20），Stage-2 再进入头顶地/起身；骨架用 md_recovery_course.py 14×32 本板无自碰撞姿态库 + 四方向独立晋升；S3v9 同仪器证据 仰躺 0/56.25%→俯卧 96.88/93.75%",
+     "cmd": "python .workbuddy/evidence/_ssh_helper/md_roll_getup_split.py --selftest"},
     {"id": "F", "name": "供电抗塌 / 阈值标定 / CPU 热降级（零硬件改动口径）",
      "source": "robotd/src/main.rs:5504-5505; control.rs:763,994-995; robotd-params/src/lib.rs:3430-3431,6601-6602; duck-control/src/feetech.rs D0 torque_limit=1000; md_safety_guard.py; replica/docs/HD1910-20261013-夜-掉电-舵机D与蹭地.md §2",
      "blocker": "软件侧三层约束已核实并在役（固件 D0 torque_limit=1000 / action_scale=0.7 + voltage_adapt 电压补偿 / 四源 OR 守护 WARN_V=7.30 实测校准）；不可闭合的证据上限：路径阻抗与几十 ms 瞬态塌压仍需示波器，硬件不动则永远 UNMEASURED，不得宣称物理塌压已解决",
@@ -248,8 +248,8 @@ def derive_status(items, board, local):
                    and bus.get("voltage_adapt") is True
                    and bus.get("action_scale") == 0.7
                    and bus.get("native_current_available") is False)
-    by_id["F"] = ("CLOSED_SOFTWARE" if (sw_stack_ok and isinstance(volts, (int, float))
-                                        and volts > 7.20) else "BLOCKED")
+    power_gate_open = isinstance(volts, (int, float)) and volts > 7.20
+    by_id["F"] = "CLOSED_SOFTWARE" if (sw_stack_ok and power_gate_open) else "BLOCKED"
     by_id["G"] = "BLOCKED"
     br = local.get("boot_recovery") or {}
     by_id["H"] = "CLOSED" if (br.get("md_boot_check_installed")
@@ -258,6 +258,10 @@ def derive_status(items, board, local):
     for it in items:
         it["status"] = by_id[it["id"]]
     return {"volts": volts, "guard_verdict": guard.get("verdict"),
+            "f_software_closed": bool(sw_stack_ok),
+            "power_gate_open": bool(power_gate_open),
+            "f_block_note": ("软件侧三层约束已在役且 WARN_V=7.30 标定完成；当前电压低于 7.20V 硬门，"
+                             "审计按 fail-closed 退 BLOCKED（禁止物理上力试探）") if not power_gate_open else None,
             "hsg_ready": hsg.get("ready"), "hsg_reason": hsg.get("reason"),
             "hsg_tilt_deg": hsg.get("tilt_deg"),
             "hsg_max_joint_error_deg": hsg.get("max_joint_error_deg"),
@@ -341,6 +345,8 @@ def main():
         print("BOARD=%s volts=%s guard=%s hsg_ready=%s posture=%s" % (
             "ONLINE" if board else "OFFLINE", derived["volts"], derived["guard_verdict"],
             derived["hsg_ready"], (posture or {}).get("posture")))
+        print("F_SW_CLOSED=%s POWER_GATE_OPEN=%s" % (
+            derived["f_software_closed"], derived["power_gate_open"]))
         for i in ledger:
             print("[%s] %-8s %s" % (i["id"], i["status"], i["name"]))
         print("NEXT=%s" % next((i["cmd"] for i in ledger if i["status"] == "READY_TO_RUN"),
