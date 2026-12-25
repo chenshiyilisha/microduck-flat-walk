@@ -1,0 +1,45 @@
+{
+  "ts": "2026-12-25 20:51:06",
+  "B_probe": {
+    "verdict": "BLOCKED",
+    "reasons": [
+      "NO_APPROVED_SITSTAND_SHA"
+    ],
+    "tilt_deg": 17.08,
+    "id30": {
+      "goal_raw": 348,
+      "position_raw": 348,
+      "load_raw": 0,
+      "goal_rad": -2.60776733940559,
+      "position_rad": -2.60776733940559,
+      "gap_raw": 0,
+      "name": "neck_pitch"
+    },
+    "gz": 0.8313,
+    "sitstand_toml": "\"sitstand\" = \"/opt/robot/feetech-ft5-r5/models/65d-43e1d3ea2418189e/policy.onnx\"",
+    "script_sha256": "fa31d1415c5322f36b43f2500faab8d959ae5717fa5b55ea79c07951a2eb56ed",
+    "script_matches_local": true
+  },
+  "G_intent": {
+    "normalized": {
+      "autonomous": null,
+      "policy_enabled": true,
+      "homed": false,
+      "sitting": false,
+      "fallen": false,
+      "move_source": null,
+      "move_limited_by": [
+        "deadman"
+      ],
+      "policy": "held",
+      "mode": "walk"
+    },
+    "gate_ok": false,
+    "reasons": [
+      "autonomous=false",
+      "homed=false"
+    ],
+    "ring_state_sampled": false,
+    "ring_note": "ring_state was not sampled by this preflight; ring_not_ok/ring_stale excluded rather than reported as board faults"
+  }
+}

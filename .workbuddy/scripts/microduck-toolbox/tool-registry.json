@@ -4541,6 +4541,28 @@
       "note": "相对 S4e 唯一变量 MICRODUCK_SITSTAND_RISE_SPEED_START_ITER=2000（默认1500逐位不变，官方 0/36000/60000 阶段逐位复原），使 2000 iter 全程不收 rise_speed 发现期运动税；MAX_RISE_SPEED=0.08、rise_bootstrap、posture_stillness 全不动。预注册 7 项 G5 门与 md_sitstand_approval.GATES 对齐，含 rise standing>=70%。11/11 自检；未训练、未上板，NOT_SHIPPABLE。"
     },
     {
+      "id": "board-gate-preflight",
+      "dir": ".workbuddy/evidence/_ssh_helper",
+      "name": "B/G 项板端只读门禁预检",
+      "triggers": [
+        "ID30门禁",
+        "探针门禁",
+        "gate_ok",
+        "坐后倒前置",
+        "ToF执行门"
+      ],
+      "access": "offline",
+      "entry": "md_board_gate_preflight.py",
+      "cmd": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_board_gate_preflight.py",
+      "selftest": "$PY -u $ROOT/.workbuddy/evidence/_ssh_helper/md_board_gate_preflight.py --selftest",
+      "common": {
+        "自检": "--selftest",
+        "板端取证": "默认"
+      },
+      "evidence": ".workbuddy/evidence/board_gate_preflight.json",
+      "note": "板端只读跑 probe_sit_backfall_id30.py --check-gate（B 项，仅剩 NO_APPROVED_SITSTAND_SHA）与 md_perception_decision_bridge.gate_ok（G 项，仅剩 autonomous=false + homed=false，ring_* 未采样显式排除）；核验探针脚本 sha256 与本地逐位一致。7/7 自检；零 RPC 写、零 --run、NOT_SHIPPABLE。"
+    },
+    {
       "id": "perception-board-deploy",
       "dir": ".workbuddy/evidence/_ssh_helper",
       "name": "感知栈板端原子部署",
