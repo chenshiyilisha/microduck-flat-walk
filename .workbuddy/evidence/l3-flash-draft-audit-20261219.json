@@ -1,9 +1,9 @@
 {
- "asof": "2026-12-19T14:09:17Z",
+ "asof": "2026-12-25T13:12:02Z",
  "checks_passed": 55,
  "checks_total": 55,
  "consumer_selftest": {
-  "line": "SELFTEST 13/13 ALL_PASS",
+  "line": "SELFTEST 15/15 ALL_PASS",
   "rc": 0
  },
  "failed": [],

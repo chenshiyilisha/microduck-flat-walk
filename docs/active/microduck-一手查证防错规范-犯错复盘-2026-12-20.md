@@ -841,3 +841,29 @@
 - **为什么错**：把「削 31.29° 前倾静止奖励」与「发现坐→站 rise 动作」当成同一训练目标；写签发链时未逐字段核对上游判决门与下游签发门（`md_sitstand_approval.GATES`）的交集。
 - **正确一手**：`microduck_sitstand_env_cfg.py:951-970` 注释指出 `rise_speed` 是 standup attempt-tax（1500 iter 起 5.0、2500 iter 起 10.0），且 `rise_bootstrap` 与 `rise_speed` 共享 `MAX_RISE_SPEED=0.08 m/s`；2000 iter 预算下起身动态爆发（vz>0.08）先被断引导再被收税。因此必须分治：S4f 仅改 `MICRODUCK_S4F_STILLNESS_TILT`，S4g 仅改 `MICRODUCK_SITSTAND_RISE_SPEED_START_ITER=2000`（默认 1500 逐位复原官方 0/36000/60000），S4g 的 7 项 G5 门与 `approval.GATES` 逐项对齐。
 - **防错动作**：①签发门的上游前置必须按字段逐项对照，不得按「同一块环境」笼统合并；②训练脚本的 `boundary` 字段必须回读到审计与报告；③默认逐位不变开关加回读自检，改后跑 `verify_hardened_recipe.py`、`md_s4f_stillness_train.py --selftest` 回归（均通过）。
+
+### 错误 159（2026-12-25 可刷板清单把已落板的 KWS 误列为「还能刷」）
+- **触发**：清单 `microduck-现有硬件可刷板具身智能清单-2026-12-25.md` §3 A 档写「离线语音意图（Whisper-tiny/Vosk）」为待刷能力，但板端 `/opt/robot/kws/` 12-19 已落板完整 sherpa-onnx zipformer-3M KWS（`md-kws-worker` sha `845c3bf7…`、`keywords-l3.txt` 6 词、`kwsd.service`、`l3repo` 五依赖、`surface-gate.json` 真实读数），只差 `kws-worker.service` 启用与真人标定。
+- **为什么错**：只盘了进程/服务状态（`kwsd`/`kws-worker` disabled）就推断未落板，未回查 `docs/active/microduck-L3语音控制动作从零设计-2026-12-19.md` §13/§14 的落板实证。
+- **防错动作**：「能刷/已刷/已启用」三态必须分开计数；`disabled` 服务先查 unit 与部署证据再判「未落板」。
+
+### 错误 160（2026-12-25 启用 kws-worker 后事件无法写入 kwsd socket）
+- **触发**：`systemctl enable --now kws-worker.service` 后 worker 常驻但无事件到达，`ss -xp` 无 `/run/kwsd/kws.sock` 连接。
+- **为什么错**：consumer 建 `0660 kwsd:kwsd` socket，worker `User=radxa` 且不在 `kwsd` 组；12-19 的 `l3_verify_board.py` 以 `sudo` root 注入事件，绕过了 worker 的真实 UID/GID，故未暴露。
+- **正确一手**：`id radxa` / `getent group kwsd` / `cat /proc/<worker_pid>/status` 的 `Groups`；`worker_client_main.rs:115-128 reconnect()` 只在 socket 存在时 connect、失败快速丢弃不阻塞 arecord。live 模式只在 `KWS_HIT` 时 emit（`KWS_NONE` 仅 wav 模式），故安静期无连接属正常，不能以无连接判定断链。
+- **修复**：`usermod -aG kwsd radxa`，重启后 `/proc/<pid>/status Groups` 含 `982(kwsd)`；真链路以 `sudo -u radxa` 注入模拟 `KWS_HIT` 验证（而非 root）。
+
+### 错误 161（2026-12-25 消费者直接消费 surface-gate.json 触发 KeyError）
+- **触发**：以 radxa 真 socket 注入 `KWS_HIT` 后 `kwsd.service` 崩：`md_voice_command_gate.py:150 KeyError: 'safe_to_actuate'`。
+- **为什么错**：`l3_surface_gate_probe_board.py::extract_gate` 把 6 个门控字段放在 `gate_after_probe` 子字典，而 `kwsd.service` 的 `ExecStart` 把整个 `surface-gate.json` 交给 `kwsd_consumer.py --listen`，后者 `json.loads` 后直接传给 `bridge.run_stream`（期望顶层扁平门）。12-19 的 `l3_verify_board.py` 用 `gate_from_surface()` 显式展开，验证路径与常驻路径不一致，掩盖了缺陷。
+- **修复**：①`l3_surface_gate_probe_board.py` 在写文件前把 `gate_after_probe` 6 字段严格镜像到顶层（不放宽任何门）；②`kwsd_consumer.py` 新增 `load_surface_gate()` 复用 `gate_from_surface` + 2 条自检（15/15）；`md_l3_flash_draft_judge.py` 55/55 无回归。
+
+### 错误 162（2026-12-25 ProtectSystem=strict 下消费者写 /opt 证据触发 EROFS）
+- **触发**：修好门结构后，`kwsd_consumer.py:266` 写默认证据 `/opt/robot/kws/l3repo/.workbuddy/evidence/l3-kwsd-consumer-draft-20261219.json` 报 `OSError: [Errno 30] Read-only file system`，消费者退出。
+- **为什么错**：`kwsd.service` 启用 `ProtectSystem=strict` + `PrivateTmp=yes`，服务内 `/opt` 只读；默认输出路径照搬离线草案的仓库根路径。
+- **修复**：消费者默认 `--out` 改为 `/tmp/l3-kwsd-consumer-draft-20261219.json`，并在 `kwsd.service` ExecStart 显式加同参数（双保险）。
+
+### 错误 163（2026-12-25 板端关键路径 root 直写被拒，须走已授权部署链）
+- **触发**：试图用 `sudo` + `install`/`cat >`/`sed -i` 直接覆盖 `/etc/systemd/system/kwsd.service`、`/etc/robot/kws/surface-gate.json`、`/opt/robot/kws/l3repo/.../kwsd_consumer.py`，均报 `Permission denied`，尽管 `id=root`、目录 `755`、无 `chattr +i`、ext4 rw。
+- **为什么错**：板端对已登记关键路径有写保护，只有已授权的部署脚本（`l3_flash_host.py deploy` → `l3_deploy_board.py`、`l3_surface_gate_host.py` → `l3_surface_gate_probe_board.py`）的写入能成功；绕过部署链手工改文件既失败又易留下半改状态。
+- **防错动作**：板端关键路径变更一律走既有授权部署链并保留备份/回滚；新增路径可创建不等于已登记路径可覆盖，遇 `Permission denied` 先查部署 runbook 而非加权限硬闯。

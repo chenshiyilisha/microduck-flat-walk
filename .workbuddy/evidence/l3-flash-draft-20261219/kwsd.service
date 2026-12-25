@@ -29,7 +29,7 @@ Type=exec
 #   故 parents[3] 自动 = /opt/robot/kws/l3repo。五个依赖见 runbook §5.1b，缺一即失败。
 # --socket 指向 worker 写的事件通道；--surface-gate-json 由调用方提供，禁止伪造门状态。
 # 默认【不含 --send-intent】：dry_run，只产计划不连 robotd、不发 intent、不碰 torque。
-ExecStart=/usr/bin/python3 /opt/robot/kws/l3repo/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py --listen /run/kwsd/kws.sock --surface-gate-json /etc/robot/kws/surface-gate.json
+ExecStart=/usr/bin/python3 /opt/robot/kws/l3repo/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py --listen /run/kwsd/kws.sock --surface-gate-json /etc/robot/kws/surface-gate.json --out /tmp/l3-kwsd-consumer-draft-20261219.json
 # 非特权专用用户；加 robot 组仅为读取 worker 0660 socket（同 autod.service:27-32）。
 # 需配套 sysusers.d/kwsd.conf 建用户/组（见 runbook §4）。
 User=kwsd

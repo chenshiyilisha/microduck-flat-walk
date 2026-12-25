@@ -56,7 +56,7 @@ if errors:
 
 # 1) 备份现有 /opt/robot/kws（tar，保留原 worker/词表/model，回滚点）
 bak = "/home/radxa/l3-kws-preflash-%s.tar.gz" % STAMP
-run("tar czf %s -C /opt/robot kws && ls -la %s" % (bak, bak), timeout=120)
+run("tar czf %s -C /opt/robot kws && ls -la %s" % (bak, bak), timeout=600)
 
 # 2) 建 kwsd 系统用户（非特权，加 robot 组）
 # 一手 sysusers.d(5) 格式: u name ID GECOS home shell（shell 省略默认 nologin）

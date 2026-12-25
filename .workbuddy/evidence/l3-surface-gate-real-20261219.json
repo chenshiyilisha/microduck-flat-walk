@@ -1,0 +1,1237 @@
+{
+  "actions": {
+    "kwsd_restart": {
+      "err": "",
+      "out": "active",
+      "out_tail": "active",
+      "rc": 0
+    },
+    "probe": {
+      "err": "",
+      "out": "{\"backup\": \"/etc/robot/kws/surface-gate.placeholder-20261219.json\", \"calls\": {\"bus\": {\"result\": {\"action_scale\": 0.7, \"active_action_scale\": null, \"active_model\": null, \"active_target_filters\": null, \"all_joints_fresh\": true, \"build\": \"replica-0232-feetech-control.69\", \"control_features\": {\"autonomous\": true, \"camera_ae\": true, \"follow\": true, \"laser_color\": true, \"laser_track\": true, \"live_play\": true, \"quiet_defaults\": true, \"skill_feetech_p\": true}, \"cycle\": 119197, \"device_communication\": {\"by_id\": {\"10\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 110803, \"missing\": 0, \"timeout\": 12}, \"11\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 110803, \"missing\": 0, \"timeout\": 5}, \"12\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 116021, \"missing\": 0, \"timeout\": 28}, \"13\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 116021, \"missing\": 0, \"timeout\": 33}, \"14\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 116021, \"missing\": 0, \"timeout\": 34}, \"20\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 118395, \"missing\": 0, \"timeout\": 25}, \"200\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 116021, \"missing\": 0, \"timeout\": 39}, \"21\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 110804, \"missing\": 0, \"timeout\": 25}, \"22\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 115992, \"missing\": 0, \"timeout\": 17}, \"23\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 118395, \"missing\": 0, \"timeout\": 33}, \"24\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 118395, \"missing\": 0, \"timeout\": 39}, \"30\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 115992, \"missing\": 0, \"timeout\": 31}, \"31\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 110803, \"missing\": 0, \"timeout\": 22}, \"32\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 110803, \"missing\": 0, \"timeout\": 12}, \"33\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 110803, \"missing\": 0, \"timeout\": 4}, \"34\": {\"consecutive_missing\": 0, \"consecutive_timeout\": 0, \"last_missing_read\": null, \"last_timeout_read\": 110803, \"missing\": 0, \"timeout\": 6}}, \"classification\": \"exclusive-v2\", \"complete_but_late\": 40, \"incomplete_timeout_reads\": 121, \"last_trace\": {\"address\": 56, \"bad_checksums\": 0, \"complete_but_late\": false, \"deadline_exceeded\": false, \"discarded\": 0, \"elapsed_us\": 4805, \"length\": 15, \"missing_ids\": [], \"partial_received\": false, \"request_sent\": true, \"rx_bytes\": 336}, \"missing_reads\": 0, \"session\": \"998-1798200007066830085\", \"total_reads\": 119197, \"unsent_reads\": 0}, \"fresh_sample\": true, \"head_lowpass\": 0.5, \"hold_action_scale\": 0.7, \"home_recovery\": false, \"home_start_guard\": {\"joint_tolerance_deg\": 5.0, \"max_joint_error_deg\": 169.416019128017, \"ready\": false, \"reason\": \"尚未完成回 HOME，或正在卸力 / 关机\", \"stable_samples\": 0, \"tilt_deg\": 16.981595181845574, \"tilt_tolerance_deg\": 10.0}, \"homed\": false, \"joint_recovery\": \"per_joint_three_tick_coast_then_hold\", \"last_cycle_error\": null, \"last_enable_refusal\": null, \"legs_lowpass\": 0.7, \"loaded_models\": {\"ground_pick\": {\"path\": \"/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx\", \"sha256\": \"b14e3a8b56ddbb8d2d831e727774a168c8f5b00194e3e431ae7593a840498c69\", \"task\": \"Mjlab-GroundPick-Flat-Backlash-MicroDuck\"}, \"sitstand\": {\"path\": \"/opt/robot/feetech-ft5-r5/models/65d-43e1d3ea2418189e/policy.onnx\", \"sha256\": \"43e1d3ea2418189e0e8b462544c3be4a7a5fd4ce6d0885900c9b9bebc82e2f97\", \"task\": \"Mjlab-SitStand-Flat-MicroDuck\"}, \"skills\": {\"kick_left\": {\"path\": \"/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx\", \"sha256\": \"ee0376c927044cdece056ba1d3e6eac77b3e02ee3f701f1feb437c183ed39a6d\", \"task\": \"Mjlab-BallKickLeft-Flat-Backlash-MicroDuck\"}, \"kick_right\": {\"path\": \"/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx\", \"sha256\": \"67ad09d82f4865d222a7ae06f250cf9f77f08c27e4f019ee3f7e431a764419fd\", \"task\": \"Mjlab-BallKick-Flat-MicroDuck\"}, \"roller_stand\": {\"path\": \"/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx\", \"sha256\": \"2575b5894bcd8e3fdbe005b1a7b90d9491085726df32000c26cf5b92b7a10ebb\", \"task\": \"Mjlab-RollerStandUp-Flat-MicroDuck\"}, \"roulade\": {\"path\": \"/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx\", \"sha256\": \"59e15d7b04d0c40e9b11b8a70bdecae6da87a5e096efc204fb58eea304fcbbac\", \"task\": \"Mjlab-Roulade-Flat-MicroDuck\"}, \"stand_test\": {\"path\": \"/opt/robot/feetech-ft5-r5/stand/policy.onnx\", \"sha256\": \"f8612a5f60f375121615910f6722775fbf77ef064ca3ff8f6e18e6a78eddb25b\", \"task\": null}}, \"stand\": null, \"walk\": {\"path\": \"/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx\", \"runtime_execution_profile\": {\"action_scale\": 1.0, \"head_lowpass\": 0.5, \"legs_lowpass\": 0.7, \"mode\": \"uniform\", \"model_sha256\": \"1cbf8730eadd75a5704332c9f3c10f60bfa9412135b907831c9dbd731ce1795f\", \"schema\": \"microduck-runtime-execution/v1\"}, \"sha256\": \"1cbf8730eadd75a5704332c9f3c10f60bfa9412135b907831c9dbd731ce1795f\", \"task\": \"Mjlab-VelStand-Rough-Backlash-MicroDuck\"}}, \"mode\": \"motion\", \"model_action_scales\": {\"ground_pick\": 1.0, \"roulade\": 1.0, \"sitstand\": 1.0, \"stand\": 1.0, \"stand_test\": 1.0, \"walk\": 0.7}, \"native\": {\"all_joints_fresh\": true, \"backend\": \"feetech_ft6\", \"calibration_complete\": true, \"command_clamps_total\": 0, \"configured_imu_profile\": \"legacy\", \"current_available\": false, \"gain_mode\": \"hd1910_model_contract_p_restore_on_relax_native_d_torque_limit_preserved\", \"hd1910\": {\"acceleration_policy\": \"preserve_register_41_never_written\", \"goal_address\": 42, \"goal_length\": 6, \"goal_speed_raw\": 0, \"model_source\": \"retained_model_contract\", \"profile\": \"hd1910-selftrained\", \"registers_before_arm\": [], \"restore_pending\": false, \"servo_parameters\": null, \"skills\": {\"getup\": false, \"pick\": true}, \"temporary_gains_applied\": false}, \"held_joint_ids\": [], \"imu_age_ms\": null, \"imu_age_upper_bound_ms\": 30, \"imu_bus\": {\"board\": \"imu_to_dxl\", \"gyro_dps_per_lsb\": 0.0175, \"identification\": \"legacy_identity\", \"identity\": [1, 1, 0, 68, 77], \"profile\": \"legacy\", \"protocol\": \"feetech\"}, \"imu_mount_verified\": true, \"imu_ready\": true, \"imu_sequence\": 243, \"imu_source\": \"bus\", \"imu_status\": 0, \"joints\": [{\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": -0.2745825610315298, \"goal_raw\": 2227, \"id\": 20, \"load_raw\": 0, \"missing_total\": 25, \"name\": \"left_hip_yaw\", \"position_rad\": -0.2745825610315298, \"position_raw\": 2227, \"position_signed_raw\": 2227, \"position_wire_raw\": 2227, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 15, \"velocity_rad_s\": -0.0, \"volts\": 7.800000000000001}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": 0.23009711818284617, \"goal_raw\": 1898, \"id\": 21, \"load_raw\": 0, \"missing_total\": 25, \"name\": \"left_hip_roll\", \"position_rad\": 0.23009711818284617, \"position_raw\": 1898, \"position_signed_raw\": 1898, \"position_wire_raw\": 1898, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 12, \"velocity_rad_s\": -0.0, \"volts\": 7.7}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": -1.6367575006739792, \"goal_raw\": 3115, \"id\": 22, \"load_raw\": 0, \"missing_total\": 17, \"name\": \"left_hip_pitch\", \"position_rad\": -1.6367575006739792, \"position_raw\": 3115, \"position_signed_raw\": 3115, \"position_wire_raw\": 3115, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 13, \"velocity_rad_s\": -0.0, \"volts\": 7.7}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": 0.1303883669702795, \"goal_raw\": 1963, \"id\": 23, \"load_raw\": 0, \"missing_total\": 33, \"name\": \"left_knee\", \"position_rad\": 0.1303883669702795, \"position_raw\": 1963, \"position_signed_raw\": 1963, \"position_wire_raw\": 1963, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 12, \"velocity_rad_s\": -0.0, \"volts\": 7.7}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 5, \"feedback_fresh\": true, \"goal_rad\": 1.342233189399936, \"goal_raw\": 1173, \"id\": 24, \"load_raw\": 0, \"missing_total\": 39, \"name\": \"left_ankle\", \"position_rad\": 1.342233189399936, \"position_raw\": 1173, \"position_signed_raw\": 1173, \"position_wire_raw\": 1173, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 13, \"velocity_rad_s\": -0.0, \"volts\": 7.800000000000001}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 3, \"feedback_fresh\": true, \"goal_rad\": -2.60776733940559, \"goal_raw\": 348, \"id\": 30, \"load_raw\": 0, \"missing_total\": 31, \"name\": \"neck_pitch\", \"position_rad\": -2.60776733940559, \"position_raw\": 348, \"position_signed_raw\": 348, \"position_wire_raw\": 348, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 14, \"velocity_rad_s\": 0.0, \"volts\": 7.6000000000000005}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 5, \"feedback_fresh\": true, \"goal_rad\": -1.6183497312193513, \"goal_raw\": 993, \"id\": 31, \"load_raw\": 0, \"missing_total\": 22, \"name\": \"head_pitch\", \"position_rad\": -1.6183497312193513, \"position_raw\": 993, \"position_signed_raw\": 993, \"position_wire_raw\": 993, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 14, \"velocity_rad_s\": 0.0, \"volts\": 7.7}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 5, \"feedback_fresh\": true, \"goal_rad\": 0.7025632008516236, \"goal_raw\": 1590, \"id\": 32, \"load_raw\": 0, \"missing_total\": 12, \"name\": \"head_yaw\", \"position_rad\": 0.7025632008516236, \"position_raw\": 1590, \"position_signed_raw\": 1590, \"position_wire_raw\": 1590, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 28, \"velocity_rad_s\": -0.0, \"volts\": 7.5}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": 0.12885438618239387, \"goal_raw\": 1964, \"id\": 33, \"load_raw\": 0, \"missing_total\": 4, \"name\": \"head_roll\", \"position_rad\": 0.12885438618239387, \"position_raw\": 1964, \"position_signed_raw\": 1964, \"position_wire_raw\": 1964, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 21, \"velocity_rad_s\": -0.0, \"volts\": 7.4}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": -0.01227184630308513, \"goal_raw\": 2056, \"id\": 34, \"load_raw\": 0, \"missing_total\": 6, \"name\": \"mouth\", \"position_rad\": -0.01227184630308513, \"position_raw\": 2056, \"position_signed_raw\": 2056, \"position_wire_raw\": 2056, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 28, \"velocity_rad_s\": -0.0, \"volts\": 7.6000000000000005}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": -0.38963112012295287, \"goal_raw\": 2302, \"id\": 10, \"load_raw\": 0, \"missing_total\": 12, \"name\": \"right_hip_yaw\", \"position_rad\": -0.38963112012295287, \"position_raw\": 2302, \"position_signed_raw\": 2302, \"position_wire_raw\": 2302, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 15, \"velocity_rad_s\": -0.0, \"volts\": 7.7}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": 0.21782527187976106, \"goal_raw\": 1906, \"id\": 11, \"load_raw\": 0, \"missing_total\": 5, \"name\": \"right_hip_roll\", \"position_rad\": 0.21782527187976106, \"position_raw\": 1906, \"position_signed_raw\": 1906, \"position_wire_raw\": 1906, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 13, \"velocity_rad_s\": -0.0, \"volts\": 7.7}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": 1.662835174068035, \"goal_raw\": 964, \"id\": 12, \"load_raw\": 0, \"missing_total\": 28, \"name\": \"right_hip_pitch\", \"position_rad\": 1.662835174068035, \"position_raw\": 964, \"position_signed_raw\": 964, \"position_wire_raw\": 964, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 12, \"velocity_rad_s\": -0.0, \"volts\": 7.800000000000001}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 5, \"feedback_fresh\": true, \"goal_rad\": -0.14266021327336462, \"goal_raw\": 2141, \"id\": 13, \"load_raw\": 0, \"missing_total\": 33, \"name\": \"right_knee\", \"position_rad\": -0.14266021327336462, \"position_raw\": 2141, \"position_signed_raw\": 2141, \"position_wire_raw\": 2141, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 13, \"velocity_rad_s\": -0.0, \"volts\": 7.7}, {\"calibrated\": true, \"consecutive_missing\": 0, \"current_ma\": null, \"current_raw\": 4, \"feedback_fresh\": true, \"goal_rad\": -1.4312040750973032, \"goal_raw\": 2981, \"id\": 14, \"load_raw\": 0, \"missing_total\": 34, \"name\": \"right_ankle\", \"position_rad\": -1.4312040750973032, \"position_raw\": 2981, \"position_signed_raw\": 2981, \"position_wire_raw\": 2981, \"read_recovery\": \"fresh\", \"sample_age_ms\": 5, \"speed_raw\": 0, \"temperature_c\": 14, \"velocity_rad_s\": -0.0, \"volts\": 7.7}], \"motion_enabled\": true, \"partial_samples_total\": 0, \"read_timing_revision\": \"r15-read-timing.2\", \"sample_age_ms\": 5, \"servo_observations\": {\"age_ms\": 7, \"attempted\": true, \"rows\": [{\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 3, \"id\": 20, \"load_raw\": 0, \"name\": \"left_hip_yaw\", \"position_raw\": 2227, \"reply_age_ms\": 3, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 15, \"volts\": 7.800000000000001}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 3, \"id\": 21, \"load_raw\": 0, \"name\": \"left_hip_roll\", \"position_raw\": 1898, \"reply_age_ms\": 3, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 12, \"volts\": 7.7}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 3, \"id\": 22, \"load_raw\": 0, \"name\": \"left_hip_pitch\", \"position_raw\": 3115, \"reply_age_ms\": 3, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 13, \"volts\": 7.7}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 3, \"id\": 23, \"load_raw\": 0, \"name\": \"left_knee\", \"position_raw\": 1963, \"reply_age_ms\": 3, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 12, \"volts\": 7.7}, {\"check_age_ms\": 4, \"current_raw\": 5, \"feedback_age_ms\": 3, \"id\": 24, \"load_raw\": 0, \"name\": \"left_ankle\", \"position_raw\": 1173, \"reply_age_ms\": 3, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 13, \"volts\": 7.800000000000001}, {\"check_age_ms\": 4, \"current_raw\": 3, \"feedback_age_ms\": 2, \"id\": 30, \"load_raw\": 0, \"name\": \"neck_pitch\", \"position_raw\": 348, \"reply_age_ms\": 2, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 14, \"volts\": 7.6000000000000005}, {\"check_age_ms\": 4, \"current_raw\": 5, \"feedback_age_ms\": 2, \"id\": 31, \"load_raw\": 0, \"name\": \"head_pitch\", \"position_raw\": 993, \"reply_age_ms\": 2, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 14, \"volts\": 7.7}, {\"check_age_ms\": 4, \"current_raw\": 5, \"feedback_age_ms\": 2, \"id\": 32, \"load_raw\": 0, \"name\": \"head_yaw\", \"position_raw\": 1590, \"reply_age_ms\": 2, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 28, \"volts\": 7.5}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 2, \"id\": 33, \"load_raw\": 0, \"name\": \"head_roll\", \"position_raw\": 1964, \"reply_age_ms\": 2, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 21, \"volts\": 7.4}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 1, \"id\": 34, \"load_raw\": 0, \"name\": \"mouth\", \"position_raw\": 2056, \"reply_age_ms\": 1, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 28, \"volts\": 7.6000000000000005}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 1, \"id\": 10, \"load_raw\": 0, \"name\": \"right_hip_yaw\", \"position_raw\": 2302, \"reply_age_ms\": 1, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 15, \"volts\": 7.7}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 1, \"id\": 11, \"load_raw\": 0, \"name\": \"right_hip_roll\", \"position_raw\": 1906, \"reply_age_ms\": 1, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 13, \"volts\": 7.7}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 0, \"id\": 12, \"load_raw\": 0, \"name\": \"right_hip_pitch\", \"position_raw\": 964, \"reply_age_ms\": 0, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 12, \"volts\": 7.800000000000001}, {\"check_age_ms\": 4, \"current_raw\": 5, \"feedback_age_ms\": 0, \"id\": 13, \"load_raw\": 0, \"name\": \"right_knee\", \"position_raw\": 2141, \"reply_age_ms\": 0, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 13, \"volts\": 7.7}, {\"check_age_ms\": 4, \"current_raw\": 4, \"feedback_age_ms\": 0, \"id\": 14, \"load_raw\": 0, \"name\": \"right_ankle\", \"position_raw\": 2981, \"reply_age_ms\": 0, \"responding\": true, \"speed_raw\": 0, \"temperature_c\": 14, \"volts\": 7.7}]}, \"stale_joint_ids\": [], \"sync\": {\"address\": 56, \"bad_checksums\": 0, \"complete_but_late\": false, \"deadline_exceeded\": false, \"discarded\": 0, \"elapsed_us\": 4805, \"length\": 15, \"missing_ids\": [], \"partial_received\": false, \"request_sent\": true, \"rx_bytes\": 336}, \"telemetry\": {\"accepted_complete_but_late\": 0, \"complete_but_late\": 40, \"failed_reads\": 161, \"last_complete_but_late\": {\"accepted\": false, \"elapsed_us\": 29142, \"read\": 117786}, \"last_error\": null, \"last_failure\": {\"elapsed_us\": 20308, \"error\": \"bus transaction failed: Feetech Sync Read timeout; missing IDs [20, 23, 24]\", \"missing_ids\": [20, 23, 24], \"read\": 118395}, \"last_missing_read_by_id\": {\"10\": 110803, \"11\": 110803, \"12\": 116021, \"13\": 116021, \"14\": 116021, \"20\": 118395, \"200\": 116021, \"21\": 110804, \"22\": 115992, \"23\": 118395, \"24\": 118395, \"30\": 115992, \"31\": 110803, \"32\": 110803, \"33\": 110803, \"34\": 110803}, \"missing_by_id\": {\"10\": 12, \"11\": 5, \"12\": 28, \"13\": 33, \"14\": 34, \"20\": 25, \"200\": 39, \"21\": 25, \"22\": 17, \"23\": 33, \"24\": 39, \"30\": 31, \"31\": 22, \"32\": 12, \"33\": 4, \"34\": 6}, \"session\": \"998-1798200005097264678\", \"total_reads\": 119197}, \"torque_enabled\": false, \"torque_state_confirmed\": false, \"velocity_rad_s_per_count\": 0.07669903939428206, \"velocity_source\": \"hd1910_native_register_50_steps_per_second\"}, \"nominal_voltage\": 7.4, \"partial_sample\": false, \"phase\": \"control\", \"policy_enabled\": false, \"port\": \"/dev/ttyS2\", \"read_recovery\": \"fresh\", \"scale_use\": \"held\", \"stability_revision\": \"r16-startup.2\", \"startup_pose_ready\": true, \"torque_off_pending\": false, \"voltage_adapt\": true, \"voltage_scale_mult\": 0.9627499589215681, \"walk_action_scale\": 0.7, \"walking_action_scale\": 0.7}, \"status\": \"OK\"}, \"health\": {\"result\": {\"battery\": {\"percent\": 67.89472317201968, \"volts\": 7.686315570752314}, \"bus\": {\"consecutive_errors\": 0, \"startup_failures\": 0}, \"control_loop\": {\"achieved_hz\": 49.966399359950415, \"last_tick_age_ms\": 5, \"missed\": 525, \"target_hz\": 50.0, \"ticks\": 119197}, \"cpu_temp_c\": 85.0, \"cpu_throttle\": {\"khz\": 816000, \"level\": 4, \"max_khz\": 1800000, \"max_level\": 6}, \"healthy\": true, \"imu\": {\"consecutive_stale_blocks\": 0, \"ready\": true, \"stale_blocks\": 18}, \"motors\": {\"hottest\": \"head_yaw\", \"max_c\": 28.0, \"mean_c\": 15.8}}, \"status\": \"OK\"}, \"policies\": {\"result\": {\"enabled\": true, \"homed\": false, \"mode\": \"walk\", \"sitting\": false, \"skills\": [\"roulade\", \"kick_left\", \"kick_right\", \"roller_stand\", \"stand_test\"], \"slots\": [{\"error\": null, \"origin\": \"local\", \"overridden\": true, \"path\": \"/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx\", \"slot\": \"walk\"}, {\"error\": null, \"origin\": null, \"overridden\": false, \"path\": null, \"slot\": \"stand\"}, {\"error\": null, \"origin\": \"local\", \"overridden\": true, \"path\": \"/opt/robot/feetech-ft5-r5/models/65d-43e1d3ea2418189e/policy.onnx\", \"slot\": \"sitstand\"}, {\"error\": null, \"origin\": \"local\", \"overridden\": true, \"path\": \"/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx\", \"slot\": \"ground_pick\"}, {\"error\": null, \"origin\": \"local\", \"overridden\": true, \"path\": \"/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx\", \"slot\": \"kick_left\"}, {\"error\": null, \"origin\": \"local\", \"overridden\": true, \"path\": \"/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx\", \"slot\": \"kick_right\"}, {\"error\": null, \"origin\": \"local\", \"overridden\": true, \"path\": \"/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx\", \"slot\": \"roulade\"}]}, \"status\": \"OK\"}}, \"gate\": {\"all_joints_fresh\": true, \"asof\": \"2026-12-25T13:16:24Z\", \"created_for\": \"L3 dry_run link with real board safety readings; no intent\", \"dry_run_only\": true, \"gate_after_probe\": {\"all_joints_fresh\": true, \"healthy\": true, \"homed\": false, \"policy_enabled\": false, \"safe_to_actuate\": false, \"torque_enabled\": false}, \"healthy\": true, \"homed\": false, \"missing_present\": [], \"placeholder\": false, \"policy_enabled\": false, \"present\": [\"do\", \"enable\", \"head\", \"init\", \"look\", \"mouth\", \"move\", \"pose\", \"relax\", \"setMode\", \"skills\", \"sound\", \"stop\"], \"provenance\": {\"gate\": [\"robot.health\", \"robot.busStatus\"], \"policy\": \"fail-closed fields; no fabricated state\", \"present\": \"/opt/robot/kws/l3repo/.workbuddy/evidence/rpc-capability-20261204/ai-intent-surface.json\", \"sit_state_backup\": \"robot.policies.sitting\", \"sit_state_primary\": \"robotctl monitor --json 50Hz frame policy\"}, \"raw_subset\": {\"busStatus\": {\"all_joints_fresh\": true, \"homed\": false, \"mode\": \"motion\", \"policy_enabled\": false}, \"health\": {\"healthy\": true}, \"native\": {\"all_joints_fresh\": true, \"torque_enabled\": false, \"torque_state_confirmed\": false}}, \"safe_to_actuate\": false, \"sit_state\": \"UNKNOWN\", \"sit_state_sources\": {\"frames\": 27, \"monitor_rc\": 124, \"policies_sitting\": false, \"policy\": \"held\"}, \"torque_enabled\": false}, \"mode\": \"640 root:robot\", \"monitor\": {\"frames\": 27, \"policy\": \"held\", \"rc\": 124, \"stderr\": \"\"}, \"note\": \"只读读数生成；dry_run_only=true；未启 worker、未采音频、未发 intent、未碰物理\", \"output\": \"/etc/robot/kws/surface-gate.json\", \"sha256\": \"3b3e87c21324f3c558176c3dfaca2f76d93708944c5bfd342f50904cf0c06a1c\", \"verdict\": \"SURFACE_GATE_REAL_WRITTEN\"}",
+      "out_tail": "e, \"present\": [\"do\", \"enable\", \"head\", \"init\", \"look\", \"mouth\", \"move\", \"pose\", \"relax\", \"setMode\", \"skills\", \"sound\", \"stop\"], \"provenance\": {\"gate\": [\"robot.health\", \"robot.busStatus\"], \"policy\": \"fail-closed fields; no fabricated state\", \"present\": \"/opt/robot/kws/l3repo/.workbuddy/evidence/rpc-capability-20261204/ai-intent-surface.json\", \"sit_state_backup\": \"robot.policies.sitting\", \"sit_state_primary\": \"robotctl monitor --json 50Hz frame policy\"}, \"raw_subset\": {\"busStatus\": {\"all_joints_fresh\": true, \"homed\": false, \"mode\": \"motion\", \"policy_enabled\": false}, \"health\": {\"healthy\": true}, \"native\": {\"all_joints_fresh\": true, \"torque_enabled\": false, \"torque_state_confirmed\": false}}, \"safe_to_actuate\": false, \"sit_state\": \"UNKNOWN\", \"sit_state_sources\": {\"frames\": 27, \"monitor_rc\": 124, \"policies_sitting\": false, \"policy\": \"held\"}, \"torque_enabled\": false}, \"mode\": \"640 root:robot\", \"monitor\": {\"frames\": 27, \"policy\": \"held\", \"rc\": 124, \"stderr\": \"\"}, \"note\": \"只读读数生成；dry_run_only=true；未启 worker、未采音频、未发 intent、未碰物理\", \"output\": \"/etc/robot/kws/surface-gate.json\", \"sha256\": \"3b3e87c21324f3c558176c3dfaca2f76d93708944c5bfd342f50904cf0c06a1c\", \"verdict\": \"SURFACE_GATE_REAL_WRITTEN\"}",
+      "rc": 0
+    },
+    "verify": {
+      "err": "/tmp/l3-flash-stage-20261219/l3_verify_board.py:91: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).\n  \"asof\": datetime.utcnow().strftime(\"%Y-%m-%dT%H:%M:%SZ\"),",
+      "out": "{\"verdict\": \"L3_DRYRUN_LINK_OK\", \"actions\": {\"kwsd_start\": {\"rc\": 0, \"out\": \"active\", \"err\": \"\"}, \"kwsd_active\": true, \"sock\": {\"rc\": 0, \"out\": \"srw-rw---- 1 kwsd kwsd 0 Dec 25 21:16 /run/kwsd/kws.sock\", \"err\": \"\"}, \"consumer_selftest\": {\"rc\": 0, \"out\": \"SELFTEST 15/15 ALL_PASS\", \"err\": \"\"}, \"gate_file\": \"/etc/robot/kws/surface-gate.json\", \"gate_placeholder\": false, \"gate_after_probe\": {\"all_joints_fresh\": true, \"healthy\": true, \"homed\": false, \"policy_enabled\": false, \"safe_to_actuate\": false, \"torque_enabled\": false}, \"inject_script\": \"/tmp/l3_inject_probe.py\", \"inject_result\": {\"rc\": 0, \"out\": \"坐下 -> OK BLOCKED\\n起来 -> OK BLOCKED\\n走 -> OK BLOCKED\", \"err\": \"\"}, \"kwsd_after\": {\"rc\": 0, \"out\": \"active\", \"err\": \"\"}, \"execstart_line\": {\"rc\": 0, \"out\": \"ExecStart=/usr/bin/python3 /opt/robot/kws/l3repo/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py --listen /run/kwsd/kws.sock --surface-gate-json /etc/robot/kws/surface-gate.json --out /tmp/l3-kwsd-consumer-draft-20261219.json\", \"err\": \"\"}, \"execstart_has_send_intent\": false, \"journal_intent\": {\"rc\": 0, \"out\": \"\", \"err\": \"\"}}, \"worker_live_started\": false, \"audio_captured\": false, \"intent_sent\": false, \"asof\": \"2026-12-25T13:16:33Z\", \"note\": \"kwsd listener active + 真实板上 gate（非占位）+ 模拟事件 decode→BLOCKED/MUST_CONFIRM + 无 intent；未启动 live worker、未采集音频、未碰物理动作\"}",
+      "out_tail": ": 0, \"out\": \"srw-rw---- 1 kwsd kwsd 0 Dec 25 21:16 /run/kwsd/kws.sock\", \"err\": \"\"}, \"consumer_selftest\": {\"rc\": 0, \"out\": \"SELFTEST 15/15 ALL_PASS\", \"err\": \"\"}, \"gate_file\": \"/etc/robot/kws/surface-gate.json\", \"gate_placeholder\": false, \"gate_after_probe\": {\"all_joints_fresh\": true, \"healthy\": true, \"homed\": false, \"policy_enabled\": false, \"safe_to_actuate\": false, \"torque_enabled\": false}, \"inject_script\": \"/tmp/l3_inject_probe.py\", \"inject_result\": {\"rc\": 0, \"out\": \"坐下 -> OK BLOCKED\\n起来 -> OK BLOCKED\\n走 -> OK BLOCKED\", \"err\": \"\"}, \"kwsd_after\": {\"rc\": 0, \"out\": \"active\", \"err\": \"\"}, \"execstart_line\": {\"rc\": 0, \"out\": \"ExecStart=/usr/bin/python3 /opt/robot/kws/l3repo/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py --listen /run/kwsd/kws.sock --surface-gate-json /etc/robot/kws/surface-gate.json --out /tmp/l3-kwsd-consumer-draft-20261219.json\", \"err\": \"\"}, \"execstart_has_send_intent\": false, \"journal_intent\": {\"rc\": 0, \"out\": \"\", \"err\": \"\"}}, \"worker_live_started\": false, \"audio_captured\": false, \"intent_sent\": false, \"asof\": \"2026-12-25T13:16:33Z\", \"note\": \"kwsd listener active + 真实板上 gate（非占位）+ 模拟事件 decode→BLOCKED/MUST_CONFIRM + 无 intent；未启动 live worker、未采集音频、未碰物理动作\"}",
+      "rc": 0
+    }
+  },
+  "asof": "2026-12-25T13:16:17Z",
+  "board": "192.168.50.216",
+  "host_rc": 0,
+  "mode": "replace_surface_gate_and_rerun_dryrun",
+  "probe": {
+    "backup": "/etc/robot/kws/surface-gate.placeholder-20261219.json",
+    "calls": {
+      "bus": {
+        "result": {
+          "action_scale": 0.7,
+          "active_action_scale": null,
+          "active_model": null,
+          "active_target_filters": null,
+          "all_joints_fresh": true,
+          "build": "replica-0232-feetech-control.69",
+          "control_features": {
+            "autonomous": true,
+            "camera_ae": true,
+            "follow": true,
+            "laser_color": true,
+            "laser_track": true,
+            "live_play": true,
+            "quiet_defaults": true,
+            "skill_feetech_p": true
+          },
+          "cycle": 119197,
+          "device_communication": {
+            "by_id": {
+              "10": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 110803,
+                "missing": 0,
+                "timeout": 12
+              },
+              "11": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 110803,
+                "missing": 0,
+                "timeout": 5
+              },
+              "12": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 116021,
+                "missing": 0,
+                "timeout": 28
+              },
+              "13": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 116021,
+                "missing": 0,
+                "timeout": 33
+              },
+              "14": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 116021,
+                "missing": 0,
+                "timeout": 34
+              },
+              "20": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 118395,
+                "missing": 0,
+                "timeout": 25
+              },
+              "200": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 116021,
+                "missing": 0,
+                "timeout": 39
+              },
+              "21": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 110804,
+                "missing": 0,
+                "timeout": 25
+              },
+              "22": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 115992,
+                "missing": 0,
+                "timeout": 17
+              },
+              "23": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 118395,
+                "missing": 0,
+                "timeout": 33
+              },
+              "24": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 118395,
+                "missing": 0,
+                "timeout": 39
+              },
+              "30": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 115992,
+                "missing": 0,
+                "timeout": 31
+              },
+              "31": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 110803,
+                "missing": 0,
+                "timeout": 22
+              },
+              "32": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 110803,
+                "missing": 0,
+                "timeout": 12
+              },
+              "33": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 110803,
+                "missing": 0,
+                "timeout": 4
+              },
+              "34": {
+                "consecutive_missing": 0,
+                "consecutive_timeout": 0,
+                "last_missing_read": null,
+                "last_timeout_read": 110803,
+                "missing": 0,
+                "timeout": 6
+              }
+            },
+            "classification": "exclusive-v2",
+            "complete_but_late": 40,
+            "incomplete_timeout_reads": 121,
+            "last_trace": {
+              "address": 56,
+              "bad_checksums": 0,
+              "complete_but_late": false,
+              "deadline_exceeded": false,
+              "discarded": 0,
+              "elapsed_us": 4805,
+              "length": 15,
+              "missing_ids": [],
+              "partial_received": false,
+              "request_sent": true,
+              "rx_bytes": 336
+            },
+            "missing_reads": 0,
+            "session": "998-1798200007066830085",
+            "total_reads": 119197,
+            "unsent_reads": 0
+          },
+          "fresh_sample": true,
+          "head_lowpass": 0.5,
+          "hold_action_scale": 0.7,
+          "home_recovery": false,
+          "home_start_guard": {
+            "joint_tolerance_deg": 5.0,
+            "max_joint_error_deg": 169.416019128017,
+            "ready": false,
+            "reason": "尚未完成回 HOME，或正在卸力 / 关机",
+            "stable_samples": 0,
+            "tilt_deg": 16.981595181845574,
+            "tilt_tolerance_deg": 10.0
+          },
+          "homed": false,
+          "joint_recovery": "per_joint_three_tick_coast_then_hold",
+          "last_cycle_error": null,
+          "last_enable_refusal": null,
+          "legs_lowpass": 0.7,
+          "loaded_models": {
+            "ground_pick": {
+              "path": "/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx",
+              "sha256": "b14e3a8b56ddbb8d2d831e727774a168c8f5b00194e3e431ae7593a840498c69",
+              "task": "Mjlab-GroundPick-Flat-Backlash-MicroDuck"
+            },
+            "sitstand": {
+              "path": "/opt/robot/feetech-ft5-r5/models/65d-43e1d3ea2418189e/policy.onnx",
+              "sha256": "43e1d3ea2418189e0e8b462544c3be4a7a5fd4ce6d0885900c9b9bebc82e2f97",
+              "task": "Mjlab-SitStand-Flat-MicroDuck"
+            },
+            "skills": {
+              "kick_left": {
+                "path": "/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx",
+                "sha256": "ee0376c927044cdece056ba1d3e6eac77b3e02ee3f701f1feb437c183ed39a6d",
+                "task": "Mjlab-BallKickLeft-Flat-Backlash-MicroDuck"
+              },
+              "kick_right": {
+                "path": "/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx",
+                "sha256": "67ad09d82f4865d222a7ae06f250cf9f77f08c27e4f019ee3f7e431a764419fd",
+                "task": "Mjlab-BallKick-Flat-MicroDuck"
+              },
+              "roller_stand": {
+                "path": "/opt/robot/feetech-ft5-r5/roller/standup/policy.onnx",
+                "sha256": "2575b5894bcd8e3fdbe005b1a7b90d9491085726df32000c26cf5b92b7a10ebb",
+                "task": "Mjlab-RollerStandUp-Flat-MicroDuck"
+              },
+              "roulade": {
+                "path": "/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx",
+                "sha256": "59e15d7b04d0c40e9b11b8a70bdecae6da87a5e096efc204fb58eea304fcbbac",
+                "task": "Mjlab-Roulade-Flat-MicroDuck"
+              },
+              "stand_test": {
+                "path": "/opt/robot/feetech-ft5-r5/stand/policy.onnx",
+                "sha256": "f8612a5f60f375121615910f6722775fbf77ef064ca3ff8f6e18e6a78eddb25b",
+                "task": null
+              }
+            },
+            "stand": null,
+            "walk": {
+              "path": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx",
+              "runtime_execution_profile": {
+                "action_scale": 1.0,
+                "head_lowpass": 0.5,
+                "legs_lowpass": 0.7,
+                "mode": "uniform",
+                "model_sha256": "1cbf8730eadd75a5704332c9f3c10f60bfa9412135b907831c9dbd731ce1795f",
+                "schema": "microduck-runtime-execution/v1"
+              },
+              "sha256": "1cbf8730eadd75a5704332c9f3c10f60bfa9412135b907831c9dbd731ce1795f",
+              "task": "Mjlab-VelStand-Rough-Backlash-MicroDuck"
+            }
+          },
+          "mode": "motion",
+          "model_action_scales": {
+            "ground_pick": 1.0,
+            "roulade": 1.0,
+            "sitstand": 1.0,
+            "stand": 1.0,
+            "stand_test": 1.0,
+            "walk": 0.7
+          },
+          "native": {
+            "all_joints_fresh": true,
+            "backend": "feetech_ft6",
+            "calibration_complete": true,
+            "command_clamps_total": 0,
+            "configured_imu_profile": "legacy",
+            "current_available": false,
+            "gain_mode": "hd1910_model_contract_p_restore_on_relax_native_d_torque_limit_preserved",
+            "hd1910": {
+              "acceleration_policy": "preserve_register_41_never_written",
+              "goal_address": 42,
+              "goal_length": 6,
+              "goal_speed_raw": 0,
+              "model_source": "retained_model_contract",
+              "profile": "hd1910-selftrained",
+              "registers_before_arm": [],
+              "restore_pending": false,
+              "servo_parameters": null,
+              "skills": {
+                "getup": false,
+                "pick": true
+              },
+              "temporary_gains_applied": false
+            },
+            "held_joint_ids": [],
+            "imu_age_ms": null,
+            "imu_age_upper_bound_ms": 30,
+            "imu_bus": {
+              "board": "imu_to_dxl",
+              "gyro_dps_per_lsb": 0.0175,
+              "identification": "legacy_identity",
+              "identity": [
+                1,
+                1,
+                0,
+                68,
+                77
+              ],
+              "profile": "legacy",
+              "protocol": "feetech"
+            },
+            "imu_mount_verified": true,
+            "imu_ready": true,
+            "imu_sequence": 243,
+            "imu_source": "bus",
+            "imu_status": 0,
+            "joints": [
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": -0.2745825610315298,
+                "goal_raw": 2227,
+                "id": 20,
+                "load_raw": 0,
+                "missing_total": 25,
+                "name": "left_hip_yaw",
+                "position_rad": -0.2745825610315298,
+                "position_raw": 2227,
+                "position_signed_raw": 2227,
+                "position_wire_raw": 2227,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 15,
+                "velocity_rad_s": -0.0,
+                "volts": 7.800000000000001
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": 0.23009711818284617,
+                "goal_raw": 1898,
+                "id": 21,
+                "load_raw": 0,
+                "missing_total": 25,
+                "name": "left_hip_roll",
+                "position_rad": 0.23009711818284617,
+                "position_raw": 1898,
+                "position_signed_raw": 1898,
+                "position_wire_raw": 1898,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 12,
+                "velocity_rad_s": -0.0,
+                "volts": 7.7
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": -1.6367575006739792,
+                "goal_raw": 3115,
+                "id": 22,
+                "load_raw": 0,
+                "missing_total": 17,
+                "name": "left_hip_pitch",
+                "position_rad": -1.6367575006739792,
+                "position_raw": 3115,
+                "position_signed_raw": 3115,
+                "position_wire_raw": 3115,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 13,
+                "velocity_rad_s": -0.0,
+                "volts": 7.7
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": 0.1303883669702795,
+                "goal_raw": 1963,
+                "id": 23,
+                "load_raw": 0,
+                "missing_total": 33,
+                "name": "left_knee",
+                "position_rad": 0.1303883669702795,
+                "position_raw": 1963,
+                "position_signed_raw": 1963,
+                "position_wire_raw": 1963,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 12,
+                "velocity_rad_s": -0.0,
+                "volts": 7.7
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 5,
+                "feedback_fresh": true,
+                "goal_rad": 1.342233189399936,
+                "goal_raw": 1173,
+                "id": 24,
+                "load_raw": 0,
+                "missing_total": 39,
+                "name": "left_ankle",
+                "position_rad": 1.342233189399936,
+                "position_raw": 1173,
+                "position_signed_raw": 1173,
+                "position_wire_raw": 1173,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 13,
+                "velocity_rad_s": -0.0,
+                "volts": 7.800000000000001
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 3,
+                "feedback_fresh": true,
+                "goal_rad": -2.60776733940559,
+                "goal_raw": 348,
+                "id": 30,
+                "load_raw": 0,
+                "missing_total": 31,
+                "name": "neck_pitch",
+                "position_rad": -2.60776733940559,
+                "position_raw": 348,
+                "position_signed_raw": 348,
+                "position_wire_raw": 348,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 14,
+                "velocity_rad_s": 0.0,
+                "volts": 7.6000000000000005
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 5,
+                "feedback_fresh": true,
+                "goal_rad": -1.6183497312193513,
+                "goal_raw": 993,
+                "id": 31,
+                "load_raw": 0,
+                "missing_total": 22,
+                "name": "head_pitch",
+                "position_rad": -1.6183497312193513,
+                "position_raw": 993,
+                "position_signed_raw": 993,
+                "position_wire_raw": 993,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 14,
+                "velocity_rad_s": 0.0,
+                "volts": 7.7
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 5,
+                "feedback_fresh": true,
+                "goal_rad": 0.7025632008516236,
+                "goal_raw": 1590,
+                "id": 32,
+                "load_raw": 0,
+                "missing_total": 12,
+                "name": "head_yaw",
+                "position_rad": 0.7025632008516236,
+                "position_raw": 1590,
+                "position_signed_raw": 1590,
+                "position_wire_raw": 1590,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 28,
+                "velocity_rad_s": -0.0,
+                "volts": 7.5
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": 0.12885438618239387,
+                "goal_raw": 1964,
+                "id": 33,
+                "load_raw": 0,
+                "missing_total": 4,
+                "name": "head_roll",
+                "position_rad": 0.12885438618239387,
+                "position_raw": 1964,
+                "position_signed_raw": 1964,
+                "position_wire_raw": 1964,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 21,
+                "velocity_rad_s": -0.0,
+                "volts": 7.4
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": -0.01227184630308513,
+                "goal_raw": 2056,
+                "id": 34,
+                "load_raw": 0,
+                "missing_total": 6,
+                "name": "mouth",
+                "position_rad": -0.01227184630308513,
+                "position_raw": 2056,
+                "position_signed_raw": 2056,
+                "position_wire_raw": 2056,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 28,
+                "velocity_rad_s": -0.0,
+                "volts": 7.6000000000000005
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": -0.38963112012295287,
+                "goal_raw": 2302,
+                "id": 10,
+                "load_raw": 0,
+                "missing_total": 12,
+                "name": "right_hip_yaw",
+                "position_rad": -0.38963112012295287,
+                "position_raw": 2302,
+                "position_signed_raw": 2302,
+                "position_wire_raw": 2302,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 15,
+                "velocity_rad_s": -0.0,
+                "volts": 7.7
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": 0.21782527187976106,
+                "goal_raw": 1906,
+                "id": 11,
+                "load_raw": 0,
+                "missing_total": 5,
+                "name": "right_hip_roll",
+                "position_rad": 0.21782527187976106,
+                "position_raw": 1906,
+                "position_signed_raw": 1906,
+                "position_wire_raw": 1906,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 13,
+                "velocity_rad_s": -0.0,
+                "volts": 7.7
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": 1.662835174068035,
+                "goal_raw": 964,
+                "id": 12,
+                "load_raw": 0,
+                "missing_total": 28,
+                "name": "right_hip_pitch",
+                "position_rad": 1.662835174068035,
+                "position_raw": 964,
+                "position_signed_raw": 964,
+                "position_wire_raw": 964,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 12,
+                "velocity_rad_s": -0.0,
+                "volts": 7.800000000000001
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 5,
+                "feedback_fresh": true,
+                "goal_rad": -0.14266021327336462,
+                "goal_raw": 2141,
+                "id": 13,
+                "load_raw": 0,
+                "missing_total": 33,
+                "name": "right_knee",
+                "position_rad": -0.14266021327336462,
+                "position_raw": 2141,
+                "position_signed_raw": 2141,
+                "position_wire_raw": 2141,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 13,
+                "velocity_rad_s": -0.0,
+                "volts": 7.7
+              },
+              {
+                "calibrated": true,
+                "consecutive_missing": 0,
+                "current_ma": null,
+                "current_raw": 4,
+                "feedback_fresh": true,
+                "goal_rad": -1.4312040750973032,
+                "goal_raw": 2981,
+                "id": 14,
+                "load_raw": 0,
+                "missing_total": 34,
+                "name": "right_ankle",
+                "position_rad": -1.4312040750973032,
+                "position_raw": 2981,
+                "position_signed_raw": 2981,
+                "position_wire_raw": 2981,
+                "read_recovery": "fresh",
+                "sample_age_ms": 5,
+                "speed_raw": 0,
+                "temperature_c": 14,
+                "velocity_rad_s": -0.0,
+                "volts": 7.7
+              }
+            ],
+            "motion_enabled": true,
+            "partial_samples_total": 0,
+            "read_timing_revision": "r15-read-timing.2",
+            "sample_age_ms": 5,
+            "servo_observations": {
+              "age_ms": 7,
+              "attempted": true,
+              "rows": [
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 3,
+                  "id": 20,
+                  "load_raw": 0,
+                  "name": "left_hip_yaw",
+                  "position_raw": 2227,
+                  "reply_age_ms": 3,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 15,
+                  "volts": 7.800000000000001
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 3,
+                  "id": 21,
+                  "load_raw": 0,
+                  "name": "left_hip_roll",
+                  "position_raw": 1898,
+                  "reply_age_ms": 3,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 12,
+                  "volts": 7.7
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 3,
+                  "id": 22,
+                  "load_raw": 0,
+                  "name": "left_hip_pitch",
+                  "position_raw": 3115,
+                  "reply_age_ms": 3,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 13,
+                  "volts": 7.7
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 3,
+                  "id": 23,
+                  "load_raw": 0,
+                  "name": "left_knee",
+                  "position_raw": 1963,
+                  "reply_age_ms": 3,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 12,
+                  "volts": 7.7
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 5,
+                  "feedback_age_ms": 3,
+                  "id": 24,
+                  "load_raw": 0,
+                  "name": "left_ankle",
+                  "position_raw": 1173,
+                  "reply_age_ms": 3,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 13,
+                  "volts": 7.800000000000001
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 3,
+                  "feedback_age_ms": 2,
+                  "id": 30,
+                  "load_raw": 0,
+                  "name": "neck_pitch",
+                  "position_raw": 348,
+                  "reply_age_ms": 2,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 14,
+                  "volts": 7.6000000000000005
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 5,
+                  "feedback_age_ms": 2,
+                  "id": 31,
+                  "load_raw": 0,
+                  "name": "head_pitch",
+                  "position_raw": 993,
+                  "reply_age_ms": 2,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 14,
+                  "volts": 7.7
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 5,
+                  "feedback_age_ms": 2,
+                  "id": 32,
+                  "load_raw": 0,
+                  "name": "head_yaw",
+                  "position_raw": 1590,
+                  "reply_age_ms": 2,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 28,
+                  "volts": 7.5
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 2,
+                  "id": 33,
+                  "load_raw": 0,
+                  "name": "head_roll",
+                  "position_raw": 1964,
+                  "reply_age_ms": 2,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 21,
+                  "volts": 7.4
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 1,
+                  "id": 34,
+                  "load_raw": 0,
+                  "name": "mouth",
+                  "position_raw": 2056,
+                  "reply_age_ms": 1,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 28,
+                  "volts": 7.6000000000000005
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 1,
+                  "id": 10,
+                  "load_raw": 0,
+                  "name": "right_hip_yaw",
+                  "position_raw": 2302,
+                  "reply_age_ms": 1,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 15,
+                  "volts": 7.7
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 1,
+                  "id": 11,
+                  "load_raw": 0,
+                  "name": "right_hip_roll",
+                  "position_raw": 1906,
+                  "reply_age_ms": 1,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 13,
+                  "volts": 7.7
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 0,
+                  "id": 12,
+                  "load_raw": 0,
+                  "name": "right_hip_pitch",
+                  "position_raw": 964,
+                  "reply_age_ms": 0,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 12,
+                  "volts": 7.800000000000001
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 5,
+                  "feedback_age_ms": 0,
+                  "id": 13,
+                  "load_raw": 0,
+                  "name": "right_knee",
+                  "position_raw": 2141,
+                  "reply_age_ms": 0,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 13,
+                  "volts": 7.7
+                },
+                {
+                  "check_age_ms": 4,
+                  "current_raw": 4,
+                  "feedback_age_ms": 0,
+                  "id": 14,
+                  "load_raw": 0,
+                  "name": "right_ankle",
+                  "position_raw": 2981,
+                  "reply_age_ms": 0,
+                  "responding": true,
+                  "speed_raw": 0,
+                  "temperature_c": 14,
+                  "volts": 7.7
+                }
+              ]
+            },
+            "stale_joint_ids": [],
+            "sync": {
+              "address": 56,
+              "bad_checksums": 0,
+              "complete_but_late": false,
+              "deadline_exceeded": false,
+              "discarded": 0,
+              "elapsed_us": 4805,
+              "length": 15,
+              "missing_ids": [],
+              "partial_received": false,
+              "request_sent": true,
+              "rx_bytes": 336
+            },
+            "telemetry": {
+              "accepted_complete_but_late": 0,
+              "complete_but_late": 40,
+              "failed_reads": 161,
+              "last_complete_but_late": {
+                "accepted": false,
+                "elapsed_us": 29142,
+                "read": 117786
+              },
+              "last_error": null,
+              "last_failure": {
+                "elapsed_us": 20308,
+                "error": "bus transaction failed: Feetech Sync Read timeout; missing IDs [20, 23, 24]",
+                "missing_ids": [
+                  20,
+                  23,
+                  24
+                ],
+                "read": 118395
+              },
+              "last_missing_read_by_id": {
+                "10": 110803,
+                "11": 110803,
+                "12": 116021,
+                "13": 116021,
+                "14": 116021,
+                "20": 118395,
+                "200": 116021,
+                "21": 110804,
+                "22": 115992,
+                "23": 118395,
+                "24": 118395,
+                "30": 115992,
+                "31": 110803,
+                "32": 110803,
+                "33": 110803,
+                "34": 110803
+              },
+              "missing_by_id": {
+                "10": 12,
+                "11": 5,
+                "12": 28,
+                "13": 33,
+                "14": 34,
+                "20": 25,
+                "200": 39,
+                "21": 25,
+                "22": 17,
+                "23": 33,
+                "24": 39,
+                "30": 31,
+                "31": 22,
+                "32": 12,
+                "33": 4,
+                "34": 6
+              },
+              "session": "998-1798200005097264678",
+              "total_reads": 119197
+            },
+            "torque_enabled": false,
+            "torque_state_confirmed": false,
+            "velocity_rad_s_per_count": 0.07669903939428206,
+            "velocity_source": "hd1910_native_register_50_steps_per_second"
+          },
+          "nominal_voltage": 7.4,
+          "partial_sample": false,
+          "phase": "control",
+          "policy_enabled": false,
+          "port": "/dev/ttyS2",
+          "read_recovery": "fresh",
+          "scale_use": "held",
+          "stability_revision": "r16-startup.2",
+          "startup_pose_ready": true,
+          "torque_off_pending": false,
+          "voltage_adapt": true,
+          "voltage_scale_mult": 0.9627499589215681,
+          "walk_action_scale": 0.7,
+          "walking_action_scale": 0.7
+        },
+        "status": "OK"
+      },
+      "health": {
+        "result": {
+          "battery": {
+            "percent": 67.89472317201968,
+            "volts": 7.686315570752314
+          },
+          "bus": {
+            "consecutive_errors": 0,
+            "startup_failures": 0
+          },
+          "control_loop": {
+            "achieved_hz": 49.966399359950415,
+            "last_tick_age_ms": 5,
+            "missed": 525,
+            "target_hz": 50.0,
+            "ticks": 119197
+          },
+          "cpu_temp_c": 85.0,
+          "cpu_throttle": {
+            "khz": 816000,
+            "level": 4,
+            "max_khz": 1800000,
+            "max_level": 6
+          },
+          "healthy": true,
+          "imu": {
+            "consecutive_stale_blocks": 0,
+            "ready": true,
+            "stale_blocks": 18
+          },
+          "motors": {
+            "hottest": "head_yaw",
+            "max_c": 28.0,
+            "mean_c": 15.8
+          }
+        },
+        "status": "OK"
+      },
+      "policies": {
+        "result": {
+          "enabled": true,
+          "homed": false,
+          "mode": "walk",
+          "sitting": false,
+          "skills": [
+            "roulade",
+            "kick_left",
+            "kick_right",
+            "roller_stand",
+            "stand_test"
+          ],
+          "slots": [
+            {
+              "error": null,
+              "origin": "local",
+              "overridden": true,
+              "path": "/opt/robot/feetech-ft5-r5/models/1cbf8730eadd75a5704332c9f3c10f60/policy.onnx",
+              "slot": "walk"
+            },
+            {
+              "error": null,
+              "origin": null,
+              "overridden": false,
+              "path": null,
+              "slot": "stand"
+            },
+            {
+              "error": null,
+              "origin": "local",
+              "overridden": true,
+              "path": "/opt/robot/feetech-ft5-r5/models/65d-43e1d3ea2418189e/policy.onnx",
+              "slot": "sitstand"
+            },
+            {
+              "error": null,
+              "origin": "local",
+              "overridden": true,
+              "path": "/opt/robot/feetech-ft5-r5/models/b14e3a8b56ddbb8d2d831e727774a168/policy.onnx",
+              "slot": "ground_pick"
+            },
+            {
+              "error": null,
+              "origin": "local",
+              "overridden": true,
+              "path": "/opt/robot/feetech-ft5-r5/models/ee0376c927044cdece056ba1d3e6eac7/policy.onnx",
+              "slot": "kick_left"
+            },
+            {
+              "error": null,
+              "origin": "local",
+              "overridden": true,
+              "path": "/opt/robot/feetech-ft5-r5/models/67ad09d82f4865d222a7ae06f250cf9f/policy.onnx",
+              "slot": "kick_right"
+            },
+            {
+              "error": null,
+              "origin": "local",
+              "overridden": true,
+              "path": "/opt/robot/feetech-ft5-r5/models/59e15d7b04d0c40e9b11b8a70bdecae6/policy.onnx",
+              "slot": "roulade"
+            }
+          ]
+        },
+        "status": "OK"
+      }
+    },
+    "gate": {
+      "all_joints_fresh": true,
+      "asof": "2026-12-25T13:16:24Z",
+      "created_for": "L3 dry_run link with real board safety readings; no intent",
+      "dry_run_only": true,
+      "gate_after_probe": {
+        "all_joints_fresh": true,
+        "healthy": true,
+        "homed": false,
+        "policy_enabled": false,
+        "safe_to_actuate": false,
+        "torque_enabled": false
+      },
+      "healthy": true,
+      "homed": false,
+      "missing_present": [],
+      "placeholder": false,
+      "policy_enabled": false,
+      "present": [
+        "do",
+        "enable",
+        "head",
+        "init",
+        "look",
+        "mouth",
+        "move",
+        "pose",
+        "relax",
+        "setMode",
+        "skills",
+        "sound",
+        "stop"
+      ],
+      "provenance": {
+        "gate": [
+          "robot.health",
+          "robot.busStatus"
+        ],
+        "policy": "fail-closed fields; no fabricated state",
+        "present": "/opt/robot/kws/l3repo/.workbuddy/evidence/rpc-capability-20261204/ai-intent-surface.json",
+        "sit_state_backup": "robot.policies.sitting",
+        "sit_state_primary": "robotctl monitor --json 50Hz frame policy"
+      },
+      "raw_subset": {
+        "busStatus": {
+          "all_joints_fresh": true,
+          "homed": false,
+          "mode": "motion",
+          "policy_enabled": false
+        },
+        "health": {
+          "healthy": true
+        },
+        "native": {
+          "all_joints_fresh": true,
+          "torque_enabled": false,
+          "torque_state_confirmed": false
+        }
+      },
+      "safe_to_actuate": false,
+      "sit_state": "UNKNOWN",
+      "sit_state_sources": {
+        "frames": 27,
+        "monitor_rc": 124,
+        "policies_sitting": false,
+        "policy": "held"
+      },
+      "torque_enabled": false
+    },
+    "mode": "640 root:robot",
+    "monitor": {
+      "frames": 27,
+      "policy": "held",
+      "rc": 124,
+      "stderr": ""
+    },
+    "note": "只读读数生成；dry_run_only=true；未启 worker、未采音频、未发 intent、未碰物理",
+    "output": "/etc/robot/kws/surface-gate.json",
+    "sha256": "3b3e87c21324f3c558176c3dfaca2f76d93708944c5bfd342f50904cf0c06a1c",
+    "verdict": "SURFACE_GATE_REAL_WRITTEN"
+  },
+  "uploaded": [
+    "l3_surface_gate_probe_board.py",
+    "l3_verify_board.py"
+  ],
+  "verify": {
+    "actions": {
+      "consumer_selftest": {
+        "err": "",
+        "out": "SELFTEST 15/15 ALL_PASS",
+        "rc": 0
+      },
+      "execstart_has_send_intent": false,
+      "execstart_line": {
+        "err": "",
+        "out": "ExecStart=/usr/bin/python3 /opt/robot/kws/l3repo/.workbuddy/evidence/l3-flash-draft-20261219/kwsd_consumer.py --listen /run/kwsd/kws.sock --surface-gate-json /etc/robot/kws/surface-gate.json --out /tmp/l3-kwsd-consumer-draft-20261219.json",
+        "rc": 0
+      },
+      "gate_after_probe": {
+        "all_joints_fresh": true,
+        "healthy": true,
+        "homed": false,
+        "policy_enabled": false,
+        "safe_to_actuate": false,
+        "torque_enabled": false
+      },
+      "gate_file": "/etc/robot/kws/surface-gate.json",
+      "gate_placeholder": false,
+      "inject_result": {
+        "err": "",
+        "out": "坐下 -> OK BLOCKED\n起来 -> OK BLOCKED\n走 -> OK BLOCKED",
+        "rc": 0
+      },
+      "inject_script": "/tmp/l3_inject_probe.py",
+      "journal_intent": {
+        "err": "",
+        "out": "",
+        "rc": 0
+      },
+      "kwsd_active": true,
+      "kwsd_after": {
+        "err": "",
+        "out": "active",
+        "rc": 0
+      },
+      "kwsd_start": {
+        "err": "",
+        "out": "active",
+        "rc": 0
+      },
+      "sock": {
+        "err": "",
+        "out": "srw-rw---- 1 kwsd kwsd 0 Dec 25 21:16 /run/kwsd/kws.sock",
+        "rc": 0
+      }
+    },
+    "asof": "2026-12-25T13:16:33Z",
+    "audio_captured": false,
+    "intent_sent": false,
+    "note": "kwsd listener active + 真实板上 gate（非占位）+ 模拟事件 decode→BLOCKED/MUST_CONFIRM + 无 intent；未启动 live worker、未采集音频、未碰物理动作",
+    "verdict": "L3_DRYRUN_LINK_OK",
+    "worker_live_started": false
+  }
+}

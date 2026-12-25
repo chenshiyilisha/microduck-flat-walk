@@ -1,12 +1,12 @@
 {
-  "asof": "2026-12-19T14:06:37Z",
+  "asof": "2026-12-25T13:16:13Z",
   "board": {
     "actions": [
       {
-        "cmd": "tar czf /home/radxa/l3-kws-preflash-20261219-220547.tar.gz -C /opt/robot kws && ls -la /home/radxa/l3-kws-preflash-20261219-220547.tar.gz",
+        "cmd": "tar czf /home/radxa/l3-kws-preflash-20261225-211459.tar.gz -C /opt/robot kws && ls -la /home/radxa/l3-kws-preflash-20261225-211459.tar.gz",
         "err": "",
         "ok": true,
-        "out": "-rw-r--r-- 1 root root 63132013 Dec 19 22:06 /home/radxa/l3-kws-preflash-20261219-220547.tar.gz",
+        "out": "-rw-r--r-- 1 root root 74536655 Dec 25 21:16 /home/radxa/l3-kws-preflash-20261225-211459.tar.gz",
         "rc": 0
       },
       {
@@ -18,7 +18,7 @@
       },
       {
         "cmd": "systemd-sysusers /tmp/kwsd.sysusers.conf",
-        "err": "Creating group 'kwsd' with GID 982.\nCreating user 'kwsd' (L3 KWS consumer) with UID 982 and GID 982.",
+        "err": "",
         "ok": true,
         "out": "",
         "rc": 0
@@ -38,7 +38,7 @@
         "rc": 0
       },
       {
-        "cmd": "cp /opt/robot/kws/md-kws-worker /opt/robot/kws/md-kws-worker.pre-l3-20261219-220547",
+        "cmd": "cp /opt/robot/kws/md-kws-worker /opt/robot/kws/md-kws-worker.pre-l3-20261225-211459",
         "err": "",
         "ok": true,
         "out": "",
@@ -181,16 +181,16 @@
         "cmd": "systemctl is-active kwsd.service kws-worker.service 2>&1 || true",
         "err": "",
         "ok": true,
-        "out": "inactive\ninactive",
+        "out": "active\ninactive",
         "rc": 0
       }
     ],
-    "asof": "2026-12-19T14:06:36Z",
-    "backup": "/home/radxa/l3-kws-preflash-20261219-220547.tar.gz",
+    "asof": "2026-12-25T13:16:13Z",
+    "backup": "/home/radxa/l3-kws-preflash-20261225-211459.tar.gz",
     "deps_ok": true,
     "errors": [],
     "note": "部署完成但未启动服务；未连 robotd、未发 intent、未碰 torque/物理动作；dry_run 占位 gate 现场必须替换",
-    "stamp": "20261219-220547",
+    "stamp": "20261225-211459",
     "verdict": "L3_DEPLOY_OK",
     "worker_sha": "845c3bf70d40895099b3f6fbf66a44cba8bd67063df3ea97d281d2603be41965  /opt/robot/kws/md-kws-worker"
   },

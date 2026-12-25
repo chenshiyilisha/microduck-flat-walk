@@ -56,6 +56,15 @@ def load_components():
     return contract, bridge
 
 
+def load_surface_gate(path):
+    """surface-gate.json → gate.evaluate 期望的扁平门（复用 md_voice_command_gate.gate_from_surface）。
+    2026-12-25 错误161：直接把原始 surface 快照传给 bridge 会因缺顶层 safe_to_actuate 而 KeyError。"""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    _, bridge = load_components()
+    gate_mod, _ = bridge.load_components()
+    return gate_mod.gate_from_surface(raw)
+
+
 def peer_uid(conn):
     """SO_PEERCRED 取连接对端 UID。Python 3.8+ sock.getsockopt(SOL_SOCKET, SO_PEERCRED)。"""
     import struct
@@ -223,6 +232,28 @@ def selftest():
     check("dry_run_default_label", fin["mode"] == "OFFLINE_DRAFT_NO_BOARD_IO"
           and fin["ship_verdict"] == "NOT_SHIPPABLE")
 
+    # 15-16 错误161 负对照：surface-gate.json 必须经 gate_from_surface 展开，
+    # 原始快照直接进 evaluate 会因缺 safe_to_actuate 抛 KeyError（fail-closed 但不该崩）。
+    surface = {"present": sorted(closed["present"]),
+               "gate_after_probe": {k: v for k, v in closed.items() if k != "present"}}
+    try:
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+            json.dump(surface, tf)
+            tmp_gate = tf.name
+        flat = load_surface_gate(tmp_gate)
+        check("surface_gate_flattened", flat == closed)
+        r_flat = process_line(hit, contract, bridge, surface_gate=flat, cooldown_s=0.0,
+                              enabled=True, confirmed=False, sit_state="UNKNOWN", policy="command",
+                              seq_state={"last": None})
+        check("flattened_gate_no_keyerror", r_flat["kind"] == "OK"
+              and r_flat["rows"][0]["verdict"] == "BLOCKED")
+    finally:
+        try:
+            os.remove(tmp_gate)
+        except Exception:
+            pass
+
     print("SELFTEST %d/%d ALL_PASS" % (ok, total))
     return 0 if ok == total else 2
 
@@ -248,7 +279,7 @@ def main():
         if not args.surface_gate_json:
             print("ERR listen requires --surface-gate-json (caller must inject, never fabricate)", file=sys.stderr)
             return 2
-        gate = json.loads(Path(args.surface_gate_json).read_text(encoding="utf-8"))
+        gate = load_surface_gate(args.surface_gate_json)
         result = listen_once(args.listen, surface_gate=gate, allowed_uid=args.allowed_uid,
                              max_lines=args.max_lines, dry_run=True)
     else:
@@ -262,7 +293,9 @@ def main():
                            enabled=True, confirmed=False, sit_state="UNKNOWN", policy="command",
                            seq_state={"last": None}),
                   "verdict": "KWSD_DRAFT_SAFE", "ship_verdict": "NOT_SHIPPABLE"}
-    out = args.out or str(ROOT / ".workbuddy/evidence/l3-kwsd-consumer-draft-20261219.json")
+    # 错误162：kwsd.service 有 ProtectSystem=strict，/opt 在服务内只读；
+    # 默认证据输出改到 /tmp（PrivateTmp=yes 下服务私有可写），不写 /opt。
+    out = args.out or "/tmp/l3-kwsd-consumer-draft-20261219.json"
     Path(out).write_text(json.dumps(result, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print("[evidence] %s" % out)
     print("[verdict] %s" % result["verdict"])

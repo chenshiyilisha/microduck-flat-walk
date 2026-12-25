@@ -96,7 +96,7 @@ def main():
             sftp.put(str(local), STAGE + "/" + name)
             uploaded.append(name)
         remote = STAGE + "/" + script
-        stdin, so, se = client.exec_command("sudo -S -p '' python3 -u %s" % remote, timeout=180)
+        stdin, so, se = client.exec_command("sudo -S -p '' python3 -u %s" % remote, timeout=700)
         stdin.write(password + "\n")
         stdin.flush()
         stdin.channel.shutdown_write()
