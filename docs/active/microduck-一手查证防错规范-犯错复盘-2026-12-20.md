@@ -679,3 +679,9 @@
 - **为什么错**：脚本从最初就按「直接执行」写，没有 `if __name__ == "__main__":` 包裹；我沿用旧结构并新增 `seated_safe()` 纯函数时未补入口守卫，导致任何 `import` 都等价于执行一次物理 bring-up。
 - **正确一手**：板端 `python3 -c 'import md_auto_bringup'` 输出 `INIT_RPC ... TIMEOUT_STILL_DOWN`（12-25 13:4x）；修复后 11/11 自检含 `main_guard` 项，板端 `IMPORT_NO_SIDE_EFFECT_OK`。
 - **防错动作**：①凡含 IPC/物理写操作的脚本，纯函数与执行入口必须分离，用 `if __name__ == "__main__":` 包裹并把 `main_guard` 写进 `--selftest`；②验证纯函数前先确认 `IMPORT_NO_SIDE_EFFECT_OK` 再读板状态；③带物理副作用的脚本禁止在验证命令行里裸 `import`。
+
+### 错误 132（2026-12-25 把 `busStatus.nominal_voltage` 当实时电池电压）
+- **触发**：设计低电量坐姿卸力守护时，初看 `md_safe_relax.py` 的 `snap()["voltage"] = busStatus.nominal_voltage`，差点用它做电压判据。
+- **为什么错**：`robotd/src/main.rs:6023` 与 `raw_stream.rs:93` 一手确认 `nominal_voltage` 来自 `policy_cfg.nominal_voltage`（配置常量 8.0 V），用于电压补偿策略的名义分母，不随电池变化；`snap()["voltage"]` 虽未参与任何决策，但字段名易误导。真实总线电压（15 舵机平均、10 s EMA、~1 s 刷新）只在 `robot.health` → `result.battery.{volts,percent}`（`main.rs:1414-1420`），以及 `feetech_commissioning.rs:1379` 的单舵机 `voltage_v`。
+- **正确一手**：`main.rs:1414-1420, 6023, 6474-6482`；`duck-control/src/model.rs:276-297`（`BATTERY_FULL_V=8.2`、`BATTERY_EMPTY_V=6.6`）；`board robotd.toml` `[safety] battery_empty_shutdown=false`。
+- **防错动作**：①低电量判据一律读 `robot.health.battery.volts`，并在自检中加 `voltage_source_is_health` 负对照；②凡以 `nominal_*` 命名的字段先查消费点再当传感器读数；③板离线期间不改已固化 `md_safe_relax.py` 的 sha，保持 host/board 一致，待板在线后统一改为 health 电压源。

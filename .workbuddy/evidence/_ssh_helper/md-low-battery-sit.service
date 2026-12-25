@@ -1,0 +1,16 @@
+[Unit]
+Description=MicroDuck low-battery sit-then-relax guard (HD-1910)
+After=robotd.service
+Wants=robotd.service
+
+[Service]
+Type=simple
+User=radxa
+ExecStart=/usr/bin/python3 /usr/local/lib/md-perception-ring/md_low_battery_sit.py
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
