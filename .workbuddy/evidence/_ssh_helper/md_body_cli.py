@@ -47,6 +47,14 @@ def ensure_board_ctrl(cli):
         sftp.close()
 
 
+def build_cmd(payload, mode, flags):
+    # JSON must be an argv element, not stdin: double-quoted $(...) preserves the
+    # embedded double quotes without secondary shell word splitting.
+    return ("cd /usr/local/lib/md-perception-ring && "
+            "python3 md_body_control.py %s \"$(echo %s | base64 -d)\" %s" % (
+                mode, payload, " ".join(flags)))
+
+
 def board_call(steps, commit, allow, observe=0):
     cli = fetch.connect()
     try:
@@ -59,8 +67,7 @@ def board_call(steps, commit, allow, observe=0):
             flags.append("--observe %d" % observe)
         payload = base64.b64encode(json.dumps(steps).encode()).decode()
         mode = "--commit" if commit else "--plan"
-        cmd = "cd /usr/local/lib/md-perception-ring && echo %s | base64 -d | python3 md_body_control.py %s %s" % (
-            payload, mode, " ".join(flags))
+        cmd = build_cmd(payload, mode, flags)
         rc, o, e = fetch.run(cli, cmd, timeout=90)
         try:
             out = json.loads(o.strip().splitlines()[-1])
@@ -92,6 +99,10 @@ def selftest():
     ck("probe_selftest", (HERE / "md_body_explore.py").is_file() and fetch.selftest()["ok"])
     import md_body_control as ctrl
     ck("control_selftest", ctrl.selftest()["ok"])
+    p = base64.b64encode(b'[{"method":"robot.init"}]').decode()
+    c = build_cmd(p, "--plan", ["--allow-posture"])
+    ck("plan_json_is_argv_not_stdin",
+       "--plan \"$(echo %s | base64 -d)\"" % p in c and "| base64 -d | python3" not in c)
     src = Path(__file__).read_text(encoding="utf-8")
     import re
     ck("no_credentials_in_source", ("MD_SSH_" + "PASS") not in src

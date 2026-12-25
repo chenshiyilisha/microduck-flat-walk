@@ -829,3 +829,9 @@
 - **为什么错**：没先做两步反证。①`--handoff-s 4.0` 敏感性复验（s3v9_handoff_gate_s4.json）`home face-up` 仍 0%/100%/100%，排除「接管过早」；②对照 `g5_rise6_optimal_2048x6000_masked.log:245` 与 unmasked 日志，同一教师遮蔽 `6:51` 后 `home face-up` 从 93.75% 暴跌到 **15.62%**、`rj face-up` 90.62%→50.00%。handoff 门 100% 把 face-up 交给这个遮蔽教师，天花板就是教师自己；再去/松遮蔽反而会破坏 v8 标签机制。
 - **正确一手**：官方 `docs/velstand_policy.md:234-248`（Stage v8a）中 `ENABLE_JOINT_MASKED_TEACHER` 与 `ENABLE_WIDE_SPAWNS` 是**成对引入**；本板 `microduck_velstand_env_cfg.py:470,476` 只开了前者，WIDE_SPAWNS 仍 False（只有 `ENABLE_RANDOM_JOINT_SPAWNS=True` 的 0.5/0.9 随机关节切片，缺 `so3_prob=0.25` 均匀 SO(3) 与 `sit_prob=0.05` 坐姿切片，见 `mdp.py:4720-4729`）。补齐另一半才能让学生自己覆盖 face-up，而不是靠遮蔽教师接管。
 - **防错动作**：①任何「min 家族=0」先做阈值敏感性复验 + 接管者/教师单独基线，定位是学生还是标签源的天花板；②跨仓借机制必须查官方是否成对开关（pair），禁只搬一半；③环境变量开关默认必须保持原配方逐位不变，并用自检断言「除唯一变量外 argv/env 全等」。
+
+### 错误 157（2026-12-25 `md_body_cli.py` 把 base64 JSON 管道到 stdin 而非命令行参数）
+- **触发**：换电池后跑 `md_body_cli.py plan '[...]' --allow-posture`，板端返回 `argparse: error: argument --plan: expected one argument`，`--plan`/`--commit` 全部不可用。
+- **为什么错**：`board_call()` 拼命令写成 `echo <b64> | base64 -d | python3 md_body_control.py --plan --allow-posture`，解码后的 JSON 进了 stdin，而 `md_body_control.py:381-382` 从 argv 的 `--plan`/`--commit` 读取 JSON 字符串。早期 `--plan` 3/3 绿是直接调板端脚本得到的，未覆盖 CLI 封装路径。
+- **正确一手**：把 JSON 作为 argv 元素传入，双引号包裹命令替换可保留内嵌双引号且不产生二次分词：`python3 md_body_control.py --plan "$(echo <b64> | base64 -d)" --allow-posture`。抽出纯函数 `build_cmd()` 并加 `plan_json_is_argv_not_stdin` 自检；修复后 CLI 5/5 自检与实机干跑通过（robot.init/sit_toggle/head 放行，calibrationHead 因 `CALIB_HEAD_REQUIRES_UPRIGHT_HOME` 拒，autonomous 硬拒 `NOT_SHIPPABLE`）。
+- **防错动作**：①CLI 封装不得把结构化参数交给 stdin 除非对端显式读 stdin；②封装层自检必须断言 argv 形态而非只测底层脚本；③`--plan` 干跑里的 `ok=true` 只是门禁放行，不等于物理安全（`robot.init` 在蹲下坐姿卸力态会触发错误 130 翻倒，须另受 `md_auto_bringup.py::seated_safe` 保护）。

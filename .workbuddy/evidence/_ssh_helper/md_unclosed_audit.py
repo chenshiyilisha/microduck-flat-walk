@@ -107,8 +107,8 @@ def classify_posture(joints15, quat, mjcf=MJCF):
 ITEMS = [
     {"id": "A", "name": "坐姿→直立 / 抬头探索",
      "source": "main.rs:1076-1084,4062-4078,5205,5376,5436; control.rs:678-740,860-895; posture.rs:59-105; home_start.rs:107-165",
-     "blocker": "静坐卸力态 ready=false; 在役 sitstand=43e1d3ea 仅 sit 100%/rise 0%; calibrationHead 要 upright HOME",
-     "close": "①稳定供电使 init ramp 到 SEAT_POSITION 且 posture::classify=Seated ②HD-1910 65D sitstand 定版上板(rise+sit 双达标) ③robot.do sit_toggle → 直立 HOME → calibrationHead 抬头",
+     "blocker": "供电硬门已开(换电池后 8.06V)，但静坐卸力态 home_start_guard.ready=false（对比 deployment::home() 关节误差 169.33°、tilt 16.94°）; 在役 sitstand=43e1d3ea 仅 sit 100%/rise 0%; main.rs:7460 ramp_target 坐姿只回 SEAT_POSITION、control.rs:678 sit_toggle 起身靠 sitstand 网络; calibrationHead 要 upright HOME (CALIB_HEAD_REQUIRES_UPRIGHT_HOME)",
+     "close": "①已满足：稳定供电 + init ramp 到 SEAT_POSITION 且 posture::classify=Seated（注意错误130：蹲下坐姿卸力态禁止盲发 robot.init）②HD-1910 65D sitstand 定版上板(rise+sit 双达标，D 项 S4f 倾角门是排队中的单变量修复) ③robot.do sit_toggle → 直立 HOME → calibrationHead 抬头",
      "cmd": "python .workbuddy/evidence/_ssh_helper/md_body_cli.py sense"},
     {"id": "B", "name": "起身 N≥10 / 坐后倒 v3 探针(ID30)",
      "source": "probe_sit_backfall_id30.py:173-200; S2 5999 rise 90.6-100%; 坐后倒ID30真因报告",
