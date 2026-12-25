@@ -72,5 +72,5 @@ fanhao `调试记录.md` 的三条同硬件实测（实机事实）与当前现�
 - 官方 `roller_standup_policy_summary.md:66`：**只有 iter 4000 之后的 checkpoint 才是 sim2real 候选**；`:86` 官方起身任务 4096×15000。
 - ⇒ S2b 若要重训起身教师，应上 **4096 envs × ≥4000 iters**（不是 1024×2000 探索档），且先查 face_down/face_up 分项恢复率再动奖励；此线独立于 S4d/S4e。
 
-### 唯一剩余资料缺口
-- **坐后倒 ID30 / `neck_pitch` OVERLOAD 真因**（真机 tilt 2.31°→70.91°，加固已证伪）：需对照 fanhao 坐姿重心分析与 control.69 颈部保护/过载处理，与 S4e 仿真坐姿同型性比对；板离线期间只做源码查证，不做物理动作。
+### 唯一剩余资料缺口 → 已于 2026-12-25 11:4x 查证闭合
+- **坐后倒 ID30 / `neck_pitch` OVERLOAD 真因**（真机 tilt 2.31°→70.91°，加固已证伪）：四路一手交叉与证伪清单、control.69 head clamp 覆盖边界、与 S4c/S4e 仿真坐姿同型性比对，见 `docs/active/microduck-坐后倒ID30与neck_pitch-OVERLOAD真因查证-2026-12-25.md`。结论＝动态头部动作触发躯干后掀 → 后仰区 ID30 悬臂扭矩超限（静态重力单独不足、头颈单独拖不倒机身）；真机逐帧 ID30 配对与头部称重仍待板/定版策略，属实验缺口非资料缺口。
