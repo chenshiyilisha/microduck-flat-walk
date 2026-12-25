@@ -410,9 +410,13 @@ def make_microduck_sitstand_env_cfg(
         weight=2.5,
         params={"asset_cfg": SceneEntityCfg("robot", body_names=("trunk_base",))},
     )
+    # 本板 HD-1910 kp8 单变量实验开关（2026-12-25 S4d）：默认 1.5 = 官方原配方；
+    # S4c 实测 98.8% 达到站立高度 z=0.1125 m、力矩未饱和，但稳停在 31.3° 前倾
+    # （head_stand 从直立 HOME 起也主动前倾到 31.6°），故提高「站立高时的直立」权重。
+    _upright_tall_w = float(_os.environ.get("MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT", "1.5"))
     cfg.rewards["upright_while_tall"] = RewardTermCfg(
         func=microduck_mdp.upright_while_tall,
-        weight=1.5,
+        weight=_upright_tall_w,
         params={
             "height_low":  SIT_UPRIGHT_Z,
             "height_high": STAND_UPRIGHT_Z,

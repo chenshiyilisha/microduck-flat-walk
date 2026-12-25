@@ -47,3 +47,26 @@ S4/S4B 全程 `Episode_Reward/rise_bootstrap <= 0.008`（官方原权重 0.75、
 - `.workbuddy/evidence/official_s3v8_velstand_65d_hd1910_1999.onnx`、`official_s4_sitstand_65d_hd1910_5998.onnx`
 - `.workbuddy/evidence/official_train_logs/g5_bench_s3v8_rise.log`、`g5_bench_s4b_sitstand.log`、`g5_probe_s2_masked_rise.log`、`official_stack_phase2.log`、`official_stack_phase3.log`
 - 脚本：`md_official_stack_phase2.py`、`md_official_stack_phase3.py`、`md_official_adapted_pipeline.py`、`md_standup_rise_probe.py`
+
+## 5. S4c 结果与诊断翻案（2026-12-25 10:0x）
+
+`md_official_stack_phase3.py` `PHASE3_DONE`（G4 PASS，G5 rc=0）：
+
+| 指标 | S4B `5998` | S4c `1999`（rise_bootstrap 4.0） |
+|---|---|---|
+| sit seated at end | 96% | **100%** |
+| sit_com refused | 0% | 0% |
+| rise standing at end | 0% | 0% |
+| rise time to standing p50/p90 | nan/nan | **0.52 / 0.58 s** |
+| rise peak rise m/s p50/p90 | 0.133 / 0.153 | **0.193 / 0.223** |
+| head_sit still seated | 81% | **100%** |
+| tip recovered | 82% | **100%** |
+
+S4c 训练末 `rise_bootstrap=0.0205–0.0306`（S4/S4B ≤0.008），`rise_speed=-0.0093`（非速度上限导致）。
+
+**错误126 翻案**：`standing at end 0%` 是 `(z>0.10) & (tilt<15)` 合取判据。`md_sitstand_z_diag.py`（5/5）拆开 S4c rise 轨迹：8 s 时 `z_p10/p50/p90 = 0.1117/0.1125/0.1129`、**98.8% 已达站立高度**；但 `tilt_p50/p90 = 31.29°/31.67°`、`pitch_back_pct=1.2%`（前倾）、`tilt_lt_15_pct=0.8%`；`force_abs_max p50/p90 = 1.317/1.437 Nm < 1.56 Nm` 上限（`force_limit_pct=0.0`）——**不是起不来、也不是力矩饱和，是稳停 31.3° 前倾**。`head_stand` 从直立 HOME 起也主动前倾到 31.6°。证据 `official_train_logs/s4c_z_diag.json`。
+
+## 6. S4d 单变量重训（进行中）
+
+- 相对 S4c 仅改 `MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT` 1.5→**6.0**（默认 1.5 官方不变），`rise_bootstrap` 保持 4.0；按「奖励改动→从零重训」1024×2000 从零。
+- `md_official_stack_phase3.py` 已通用化（`--exp/--tag/--rise-bootstrap/--upright-weight/--state`，自检 12/12），状态 `official_stack_s4d_state.json`；完成后自动 G4 + G5，与 S4c 同仪器对照。

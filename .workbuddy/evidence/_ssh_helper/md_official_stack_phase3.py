@@ -45,6 +45,10 @@ STATE = EVID / "official_stack_phase3_state.json"
 S4C_EXP = "official_s4c_rise_bootstrap_65d_hd1910"
 S4_TASK = "Mjlab-SitStand-Flat-MicroDuck"
 BOOTSTRAP_WEIGHT = "4.0"
+UPRIGHT_WEIGHT = "1.5"
+EXP = S4C_EXP
+TAG = "S4C"
+STATE = EVID / "official_stack_phase3_state.json"
 
 
 def now() -> str:
@@ -65,10 +69,11 @@ def write_state(**kw) -> None:
     STATE.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def base_env(weight: str = BOOTSTRAP_WEIGHT) -> dict:
+def base_env(weight: str | None = None) -> dict:
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join([str(SRC_ADAPT), str(BAM)])
-    env["MICRODUCK_SITSTAND_RISE_BOOTSTRAP_WEIGHT"] = weight
+    env["MICRODUCK_SITSTAND_RISE_BOOTSTRAP_WEIGHT"] = weight or BOOTSTRAP_WEIGHT
+    env["MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT"] = UPRIGHT_WEIGHT
     return env
 
 
@@ -76,7 +81,7 @@ def s4c_argv(iters: int, envs: int) -> list[str]:
     return [str(PY), "-u", str(TRAIN_CLI), S4_TASK,
             "--env.scene.num-envs", str(envs), "--agent.max-iterations", str(iters),
             "--agent.num-steps-per-env", "24", "--agent.seed", "42", "--env.seed", "42",
-            "--agent.logger", "tensorboard", "--agent.experiment-name", S4C_EXP]
+            "--agent.logger", "tensorboard", "--agent.experiment-name", EXP]
 
 
 def ckpt_it(p: Path) -> int:
@@ -133,10 +138,12 @@ def selftest() -> int:
     ck("py_exists", PY.is_file())
     ck("train_cli_exists", TRAIN_CLI.is_file())
     ck("env_var_default", 'float(_os.environ.get("MICRODUCK_SITSTAND_RISE_BOOTSTRAP_WEIGHT", "0.75"))' in c)
-    ck("weight_used", "weight=_rise_bootstrap_w" in c)
+    ck("upright_env_default", 'float(_os.environ.get("MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT", "1.5"))' in c)
+    ck("weight_used", "weight=_rise_bootstrap_w" in c and "weight=_upright_tall_w" in c)
     ck("fresh_train_no_resume", "--agent.resume" not in " ".join(s4c_argv(2000, 1024)))
     ck("budget_2000", "2000" in s4c_argv(2000, 1024))
     ck("env_weight_4", base_env()["MICRODUCK_SITSTAND_RISE_BOOTSTRAP_WEIGHT"] == "4.0")
+    ck("env_upright_default", base_env()["MICRODUCK_SITSTAND_UPRIGHT_WHILE_TALL_WEIGHT"] == "1.5")
     pipe = (HELPERS / "md_official_adapted_pipeline.py").read_text(encoding="utf-8", errors="replace")
     ck("pipeline_alias", S4C_EXP in pipe and S4_TASK in pipe)
     src = inspect.getsource(run_chain)
@@ -151,53 +158,63 @@ def selftest() -> int:
 
 
 def g4_export(run_dir: Path, it: int, out_onnx: Path) -> bool:
-    log(f"G4 S4C: export {run_dir.name}/model_{it}.pt -> {out_onnx.name}")
+    log(f"G4 {TAG}: export {run_dir.name}/model_{it}.pt -> {out_onnx.name}")
     env = base_env()
     ok = run_cmd([str(PY), str(PIPELINE), "--export", str(run_dir), str(it), str(out_onnx)],
-                 LOGS / f"g4_export_{S4C_EXP}_{it}.log", env, "G4 S4C")
+                 LOGS / f"g4_export_{EXP}_{it}.log", env, f"G4 {TAG}")
     ok = ok and out_onnx.is_file()
-    write_state(g4_S4C_ok=ok)
-    log(f"G4 S4C: {'PASS' if ok else 'FAIL'}")
+    write_state(**{f"g4_{TAG}_ok": ok})
+    log(f"G4 {TAG}: {'PASS' if ok else 'FAIL'}")
     return ok
 
 
 def run_chain() -> int:
     env = base_env()
-    smoke_log = LOGS / "smoke_s4c_rise_bootstrap.log"
-    if not run_cmd(s4c_argv(5, 64), smoke_log, env, "SMOKE S4C 64x5"):
-        log("FAIL_CLOSED: S4C smoke failed; not launching full run")
+    smoke_log = LOGS / f"smoke_{EXP}.log"
+    if not run_cmd(s4c_argv(5, 64), smoke_log, env, f"SMOKE {TAG} 64x5"):
+        log(f"FAIL_CLOSED: {TAG} smoke failed; not launching full run")
         write_state(status="SMOKE_FAILED")
         return 2
-    s4c_log = LOGS / f"{S4C_EXP}.log"
+    s4c_log = LOGS / f"{EXP}.log"
     with open(s4c_log, "wb") as f:
         proc = subprocess.Popen(s4c_argv(2000, 1024), cwd=str(SW), env=env,
                                 stdout=f, stderr=subprocess.STDOUT)
-    write_state(status="S4C_RUNNING", pid=proc.pid, smoke_log=str(smoke_log), weight=BOOTSTRAP_WEIGHT)
-    rc = wait_proc(proc, "S4C", s4c_log)
-    s4_run = newest_run_dir(S4C_EXP)
+    write_state(status=f"{TAG}_RUNNING", pid=proc.pid, smoke_log=str(smoke_log),
+                rise_bootstrap_weight=BOOTSTRAP_WEIGHT, upright_while_tall_weight=UPRIGHT_WEIGHT)
+    rc = wait_proc(proc, TAG, s4c_log)
+    s4_run = newest_run_dir(EXP)
     s4_ckpt = final_ckpt(s4_run)
     if rc != 0 or not (s4_ckpt and s4_ckpt.is_file()):
-        log(f"S4C FAILED rc={rc} final={s4_ckpt}")
-        write_state(status="S4C_FAILED", rc=rc, final_ckpt=str(s4_ckpt) if s4_ckpt else "none")
+        log(f"{TAG} FAILED rc={rc} final={s4_ckpt}")
+        write_state(status=f"{TAG}_FAILED", rc=rc, final_ckpt=str(s4_ckpt) if s4_ckpt else "none")
         return 2
     s4_it = ckpt_it(s4_ckpt)
-    log(f"S4C COMPLETE {s4_ckpt} (final iteration={s4_it})")
-    write_state(status="S4C_COMPLETE", run_dir=str(s4_run), ckpt=str(s4_ckpt), rc=rc)
-    s4_onnx = EVID / f"{S4C_EXP}_{s4_it}.onnx"
+    log(f"{TAG} COMPLETE {s4_ckpt} (final iteration={s4_it})")
+    write_state(status=f"{TAG}_COMPLETE", run_dir=str(s4_run), ckpt=str(s4_ckpt), rc=rc)
+    s4_onnx = EVID / f"{EXP}_{s4_it}.onnx"
     if g4_export(s4_run, s4_it, s4_onnx):
         ok = run_cmd([str(PY), str(SCRIPTS_ADAPT / "sitstand_bench.py"), str(s4_onnx)],
-                     LOGS / "g5_bench_s4c_sitstand.log", env, "G5 S4C_sitstand")
-        write_state(g5_S4C_sitstand_ok=ok)
+                     LOGS / f"g5_bench_{TAG.lower()}_sitstand.log", env, f"G5 {TAG}_sitstand")
+        write_state(**{f"g5_{TAG}_sitstand_ok": ok})
     log("=== PHASE3 DONE ===")
     write_state(status="PHASE3_DONE")
     return 0
 
 
 def main() -> int:
+    global EXP, TAG, BOOTSTRAP_WEIGHT, UPRIGHT_WEIGHT, STATE
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--exp", default=S4C_EXP)
+    ap.add_argument("--tag", default="S4C")
+    ap.add_argument("--rise-bootstrap", default="4.0")
+    ap.add_argument("--upright-weight", default="1.5")
+    ap.add_argument("--state", default="official_stack_phase3_state.json")
     a = ap.parse_args()
+    EXP, TAG = a.exp, a.tag
+    BOOTSTRAP_WEIGHT, UPRIGHT_WEIGHT = a.rise_bootstrap, a.upright_weight
+    STATE = EVID / a.state
     if a.selftest:
         return selftest()
     if a.status:

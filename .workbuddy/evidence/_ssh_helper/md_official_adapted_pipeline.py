@@ -224,6 +224,7 @@ def run_gate(gate: str, execute: bool) -> int:
 EXP_TASK_ALIASES = {
     "official_s3v8_velstand_65d_hd1910": "Mjlab-VelStand-Rough-MicroDuck",
     "official_s4c_rise_bootstrap_65d_hd1910": "Mjlab-SitStand-Flat-MicroDuck",
+    "official_s4d_upright_65d_hd1910": "Mjlab-SitStand-Flat-MicroDuck",
 }
 
 
