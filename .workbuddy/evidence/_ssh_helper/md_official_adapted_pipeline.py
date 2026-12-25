@@ -226,6 +226,8 @@ EXP_TASK_ALIASES = {
     "official_s4c_rise_bootstrap_65d_hd1910": "Mjlab-SitStand-Flat-MicroDuck",
     "official_s4d_upright_65d_hd1910": "Mjlab-SitStand-Flat-MicroDuck",
     "official_s4e_composite_upright_65d_hd1910": "Mjlab-SitStand-Flat-MicroDuck",
+    "standup_65d_hd1910_optimal_2048x6000": "Mjlab-StandUp-Rough-MicroDuck",
+    "official_s3v9_optimal_teacher_65d_hd1910": "Mjlab-VelStand-Rough-MicroDuck",
 }
 
 
