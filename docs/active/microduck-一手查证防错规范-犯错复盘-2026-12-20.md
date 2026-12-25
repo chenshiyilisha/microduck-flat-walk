@@ -703,3 +703,15 @@
 - **为什么错**：`/run/tofd/tof.sock` 是 tofd 15 Hz **主动推送**流，`s.settimeout(1/a.hz)` 固定 0.0667 s；拉长主循环 `sleep` 只会让帧在内核缓冲积压，下一次 `recv` 一次吐出 3 帧，内层 `while b"\n" in buf` 连处理 3 帧，决策次数没减少。
 - **正确一手**：板端受控测试 `BASELINE_HZ 15.50 → DEGRADE_HZ 15.00`（失败）→ 改抽帧后 `15.50 → 5.67 → 15.50`（闭环通过）；`md_realtime_intent_consumer.py` `should_skip_frame()` 与 27/27 自检。
 - **防错动作**：①对推送流降载必须**按时间门控丢弃帧**（并清 `buf` 防积压），不能靠拉长 `sleep`；②降频功能必须在板端实测有效频率（journal seq 速率）而非只看代码分支；③测试注入 JSON 时用 base64 传 Python 代码，避免 `sh -c` 多层引号剥落导致 `WRITE 1` 假阴性（本轮前两次实测失败即由此引起）。
+
+### 错误 136（2026-12-25 把 tilt≈100° 的 fallen 姿态写成侧躺，未看 gx）
+- **触发**：起身摔倒后汇报身体姿态，只看到 `tilt 100.08°` / `fallen=true`，就写成「侧躺卸力」。用户当场纠正：「身体不是侧躺，是面朝下」。
+- **为什么错**：`tilt` 只表示偏离直立的角度，`90–100°` 对面朝下、仰躺、侧躺都成立。本板口径是躯干系重力：`face_down(+90° pitch)→gx≈+1`，`face_up→gx≈-1`，侧躺才是 `|gy|` 主导（`docs/active/microduck-仰躺翻身头顶地起身查资料与优化方案-2026-12-23.md`；12-23 真机 `gravity=[0.878,0.474,0.068]` 已判 `FACE_DOWN`）。
+- **正确一手**：17:18 `gravity=[0.873,0.455,0.175]`，`gx≈+0.87`；17:24 复测 `gravity=[0.942,0.309,0.130]`，`gx≈+0.94`，tilt `97.48°`。用户目视与 gx 同向，判面朝下。证据 `.workbuddy/evidence/duck_body_pose_facedown_correct_20261225.json`。
+- **防错动作**：①fallen 姿态必须报 `gravity` 三分量，禁止只凭 tilt 起名；②`gx>+0.7` 且 `|gx|≥|gy|` 先报面朝下，`gx<-0.7` 先报仰躺，`|gy|` 主导才报侧躺；③用户目视与 IMU 冲突时先摆两边证据，不把上一轮「侧倒」口头标签带到新摔倒姿态。
+
+### 错误 137（2026-12-25 用 `utilization.gpu < 15%` 判 GPU 空闲，被桌面合成底噪假阻断）
+- **触发**：S3v9 启动时 `gpu_idle()` 返回 `gpu_util=27% mem=119MiB` → `FAIL_CLOSED_GPU_BUSY`，85.5 ms 退出。
+- **为什么错**：`nvidia-smi` 连续三次稳定 `27% / 124 MiB`，`--query-compute-apps` 唯一进程是 `Cursor.exe`（编辑器常驻），**没有任何 python CUDA 上下文**；`util%` 包含桌面合成，不能单独当训练占用判据。
+- **正确一手**：`nvidia-smi --query-compute-apps=pid,process_name,used_memory` 逐进程核对 + 显存阈值；修 `md_s3v9_optimal_teacher.py` 与 `md_supine_getup_train.py` 的 `gpu_idle()` 为 `mem < 512 MiB 且无 python 进程`，util 仅记录。复测 `GPU_IDLE (True, 'gpu_util=27% mem=124MiB py_procs=0')`。
+- **防错动作**：①训练前 GPU 空闲判据必须看**显存 + compute 进程名**，不看瞬时/静态 util%；②`FAIL_CLOSED_GPU_BUSY` 也要回读 compute 进程表确认，不把编辑器常驻算作训练占用。

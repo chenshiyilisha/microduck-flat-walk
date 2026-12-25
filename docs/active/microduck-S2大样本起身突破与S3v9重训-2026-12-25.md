@@ -91,7 +91,7 @@ S3V8 开启 `ENABLE_JOINT_MASKED_TEACHER = True`（`microduck_velstand_env_cfg.p
 - 新实验名 `official_s3v9_optimal_teacher_65d_hd1910`（独立目录，不覆盖旧证据），先 64×5 冒烟再正式；
 - 完成后自动 G4 导出 + G5 `velstand_bench.py --only rise`，与 `g5_bench_s3v8_rise.log` 同仪器对照。
 
-后台任务 `q7oBnB`，状态写 `.workbuddy/evidence/official_s3v9_optimal_teacher_state.json`。
+首次启动 `q7oBnB` 被 `gpu_idle()` 的 `util<15%` 判据假阻断（**错误 137**：Cursor 编辑器常驻造成稳定 27% util / 124 MiB，无 python CUDA 进程）；改为显存 + compute 进程名判据后重启，后台任务 `ANrixL`，状态写 `.workbuddy/evidence/official_s3v9_optimal_teacher_state.json`。
 
 ## 5. 边界
 

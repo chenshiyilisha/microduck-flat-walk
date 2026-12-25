@@ -107,12 +107,21 @@ def run_cmd(cmd: list[str], log_path: Path, e: dict, label: str) -> bool:
 
 
 def gpu_idle() -> tuple[bool, str]:
+    """GPU is free when VRAM < 512 MiB and no python training process holds a CUDA context.
+
+    util alone is NOT a valid gate: Cursor/editor desktop composition holds a steady
+    ~27% util with 124 MiB here (error 137), which previously false-blocked S3v9.
+    """
     try:
         out = subprocess.check_output(
             ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used", "--format=csv,noheader,nounits"],
             text=True, timeout=10).strip()
         util, mem = [int(x.strip()) for x in out.splitlines()[0].split(",")]
-        return (util < 15 and mem < 512), f"gpu_util={util}% mem={mem}MiB"
+        apps = subprocess.check_output(
+            ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader"],
+            text=True, timeout=10).strip()
+        py_busy = [ln for ln in apps.splitlines() if "python" in ln.lower()]
+        return (mem < 512 and not py_busy), f"gpu_util={util}% mem={mem}MiB py_procs={len(py_busy)}"
     except Exception as exc:
         return False, f"GPU_CHECK_FAILED: {exc}"
 
