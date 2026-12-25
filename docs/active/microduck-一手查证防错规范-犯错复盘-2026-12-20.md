@@ -823,3 +823,9 @@
 - **为什么错**：`md_s3v9_optimal_teacher.py:100-106` `run_cmd` 返回 `rc == 0`（布尔），`main()` 却写 `rc = run_cmd(...)` 后 `if rc != 0:`。Python 中 `True != 0` 为真，于是把成功判成失败；同时 `write_state(..., rc=rc)` 把布尔 `true` 写进状态字段，语义污染。
 - **正确一手**：`run_cmd` 返回 `bool` 时只能用 `if not ok`；进程退出码若要入状态必须保留 `subprocess.call` 的整数返回值。修复后加 `--resume-g4` 从已存在的 `model_1999.pt` 直接续跑 G4 导出 + G5 rise bench，不重训。
 - **防错动作**：①函数返回布尔与整型退出码不得混用同一变量名 `rc`；②脚本报 FAIL 时先核对 stdout 的 `rc=` 与磁盘产物（checkpoint mtime/size）再信状态文件；③长训练脚本必须支持断点续跑阶段，避免判定 bug 触发 2.5 h 重训。
+
+### 错误 156（2026-12-25 把 handoff min 0% 归因为学生没学会，实为官方 v8 只开半对、遮蔽教师 face-up 天花板）
+- **触发**：S3v9 handoff 门 `home face-up` rec=0%/never_rose=100%/handoff_env_frac=100%，第一反应是「学生 face-up 没学会，得去/松遮蔽」。
+- **为什么错**：没先做两步反证。①`--handoff-s 4.0` 敏感性复验（s3v9_handoff_gate_s4.json）`home face-up` 仍 0%/100%/100%，排除「接管过早」；②对照 `g5_rise6_optimal_2048x6000_masked.log:245` 与 unmasked 日志，同一教师遮蔽 `6:51` 后 `home face-up` 从 93.75% 暴跌到 **15.62%**、`rj face-up` 90.62%→50.00%。handoff 门 100% 把 face-up 交给这个遮蔽教师，天花板就是教师自己；再去/松遮蔽反而会破坏 v8 标签机制。
+- **正确一手**：官方 `docs/velstand_policy.md:234-248`（Stage v8a）中 `ENABLE_JOINT_MASKED_TEACHER` 与 `ENABLE_WIDE_SPAWNS` 是**成对引入**；本板 `microduck_velstand_env_cfg.py:470,476` 只开了前者，WIDE_SPAWNS 仍 False（只有 `ENABLE_RANDOM_JOINT_SPAWNS=True` 的 0.5/0.9 随机关节切片，缺 `so3_prob=0.25` 均匀 SO(3) 与 `sit_prob=0.05` 坐姿切片，见 `mdp.py:4720-4729`）。补齐另一半才能让学生自己覆盖 face-up，而不是靠遮蔽教师接管。
+- **防错动作**：①任何「min 家族=0」先做阈值敏感性复验 + 接管者/教师单独基线，定位是学生还是标签源的天花板；②跨仓借机制必须查官方是否成对开关（pair），禁只搬一半；③环境变量开关默认必须保持原配方逐位不变，并用自检断言「除唯一变量外 argv/env 全等」。
