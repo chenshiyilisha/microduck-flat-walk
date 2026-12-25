@@ -1,0 +1,67 @@
+{
+  "schema": "md-power-sag-plan-v1",
+  "hardware_tiers": {
+    "charlse_IMU_PWR_v1_1": {
+      "source": "Microduck_hardware/PCB_Project/IMU&PWR_v1_1_SCH.pdf p1",
+      "source_txt": ".workbuddy/evidence/charlse_imupwr_sch.txt",
+      "servo_spec": "HD-1910-C001, 2S 7.4V nominal / 8.4V full, 8.4V max",
+      "upstream_fuse_A": 5.0,
+      "bulk_cap": "C9 470 uF / 25 V",
+      "parts": [
+        "Q1 AOD4185 (reverse polarity)",
+        "D3 B5819W",
+        "D4 SBR15U30SP5-13",
+        "D1 SMF12A (12V TVS)",
+        "F2 MF-NSMF020X-2",
+        "U4 HT7533-1 (3.3V LDO)",
+        "A2007 rated 4A per branch",
+        "Zero local 5V regulation",
+        "1 Mbps half-duplex TTL"
+      ],
+      "measurement_note": "满电、急停时测舵机端回馈尖峰",
+      "status": "DOCUMENTED_NOT_BOARD_TESTED"
+    },
+    "fanhao_bloodline_section2": {
+      "source": "replica/docs/HD1910-20261013-夜-掉电-舵机D与蹭地.md §2",
+      "supply_A": 10.0,
+      "wiring": "16-18 AWG short thick leads, XT30/XT60",
+      "bulk_cap": "1000-2200 uF at input",
+      "extra": "主板 USB-C 独立供电作 A/B 对照",
+      "observed_failure": "行走/起身电流尖峰致整板塌压；末次舵机读数 ~3.9V vs robotd 7.33V（1Hz EMA）",
+      "status": "BLOODLINE_RECOMMENDED_NOT_YET_APPLIED_ON_BOARD"
+    }
+  },
+  "sch_txt_sha16": "fcb6d897263a346c",
+  "sag_model": {
+    "formula": "max(7.0, vin - gain * sum(abs(torque_prev)))",
+    "borrowed_from": "Microduck_mjlab/src/mjlab/actuator/servo_bam/Feetech/README.md:9-17",
+    "gain": null,
+    "gain_status": "UNIDENTIFIED_FOR_BOARD"
+  },
+  "ema_resolvability_2v_50ms": {
+    "alpha": 0.1,
+    "sample_hz": 1.0,
+    "sag_ms": 50.0,
+    "true_sag_v": 2.0,
+    "sample_period_ms": 1000.0,
+    "hit_probability": 0.05,
+    "max_observed_ema_drop_v": 0.2,
+    "expected_observed_ema_drop_v": 0.010000000000000002,
+    "recovery_tau_s": 10.0,
+    "recover_to_10pct_s": 23.025850929940457
+  },
+  "ema_invert_0p1v": 1.0,
+  "abcd": {
+    "A_baseline": "现状：电池 + 现有线束，仅记录（不做新物理动作）",
+    "B_capacitor": "输入端并 1000-2200uF / 16-25V（对照 charlse C9 470uF/25V 低一档）",
+    "C_supply": "10A 电源 + 16-18AWG 短粗线 + XT30/60（对照 charlse 5A 保险丝档）",
+    "D_combined": "B+C + 主板 USB-C 独立供电；示波器同时看 BATT_IN / 5V_PRE_IDEAL / 主板5V 下降沿",
+    "threshold_policy": "A/B/C/D 完成且下降沿幅度/时长实测前，在役 7.20/7.50V 与 CPU 阈值不动",
+    "safety_boundary": "autonomous=false；不做新的物理姿态试探；黑匣子仅只读"
+  },
+  "in_service_thresholds": {
+    "V_SOFT": 7.5,
+    "V_HARD": 7.2,
+    "action": "UNCHANGED"
+  }
+}
