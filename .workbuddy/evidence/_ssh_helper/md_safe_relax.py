@@ -41,6 +41,11 @@ SIT_TIMEOUT_S = 8.0
 SETTLE_S = 0.8
 MIN_V = 6.6
 CROUCH_KNEE_RAD = 0.6  # HOME knee ~0.005 rad; official SIT/FOLD ~1.57 rad
+# 65D/HD-1910 SitStand S4c export: verified crouching on this board (12-25),
+# knees 1.2793/1.0815 rad -> torque off -> seated tilt 10.17 deg stable 4.8 s.
+CROUCH_CAPABLE_SHA = frozenset({
+    "43e1d3ea2418189e0e8b462544c3be4a7a5fd4ce6d0885900c9b9bebc82e2f97",
+})
 
 
 def rpc(method, params=None, to=5):
@@ -113,6 +118,7 @@ def snap():
         "crouched": crouched,
         "knees_rad": [round(x, 4) for x in knees],
         "policy_enabled": bool(d.get("policy_enabled")),
+        "sitstand_sha": ((d.get("loaded_models") or {}).get("sitstand") or {}).get("sha256"),
         "torque": n.get("torque_enabled"),
         "voltage": d.get("nominal_voltage"),
         "gz": round(grav[2] if len(grav) > 2 else -1, 3),
@@ -137,13 +143,20 @@ def decide(pre, args):
             max(pre.get("knees_rad") or [0.0]), CROUCH_KNEE_RAD)
     if tilt > UPRIGHT_TILT or not pre.get("ready"):
         return None, "FAIL_CLOSED_NOT_UPRIGHT", "tilt %.2f deg / ready=%s: bring up first" % (tilt, pre.get("ready"))
+    if pre.get("sitstand_sha") not in CROUCH_CAPABLE_SHA:
+        return None, "FAIL_CLOSED_SITSTAND_UNVERIFIED", (
+            "loaded sitstand %s is not a verified crouch-capable 65D/HD-1910 weight; "
+            "run md_sit_relax_mode.py --arm first" % (pre.get("sitstand_sha") or "none"))
     return "sit_then_relax", "SIT_THEN_RELAX", "official sit -> hold seat -> torque off (fanhao/kissqy Select 2s)"
 
 
 def selftest():
     a = argparse.Namespace(emergency=False)
     e = argparse.Namespace(emergency=True)
-    standing = {"tilt_deg": 3.5, "ready": True, "mode": "motion", "fallen": False, "sitting": False}
+    sha_ok = sorted(CROUCH_CAPABLE_SHA)[0]
+    standing = {"tilt_deg": 3.5, "ready": True, "mode": "motion", "fallen": False,
+                "sitting": False, "sitstand_sha": sha_ok}
+    bad_sha = dict(standing, sitstand_sha="8303fc8635d0a025f0dc9fe85a733d54c0637c28d09370f5c5a2220a94aeaa39")
     seated = {"tilt_deg": 12.0, "ready": False, "mode": "motion", "fallen": False,
               "sitting": True, "crouched": True, "knees_rad": [1.0, 1.0]}
     fake_sit = {"tilt_deg": 4.5, "ready": False, "mode": "motion", "fallen": False,
@@ -152,6 +165,8 @@ def selftest():
     cm = {"tilt_deg": 3.5, "ready": True, "mode": "commissioning", "fallen": False, "sitting": False}
     checks = [
         ("standing_sits_first", decide(standing, a)[0] == "sit_then_relax"),
+        ("unverified_sitstand_fail_closed", decide(bad_sha, a)[0] is None
+            and decide(bad_sha, a)[1] == "FAIL_CLOSED_SITSTAND_UNVERIFIED"),
         ("seated_relaxes", decide(seated, a)[0] == "sit_then_relax" and decide(seated, a)[1] == "SEAT_THEN_RELAX"),
         ("policy_sit_without_crouch_fail_closed", decide(fake_sit, a)[0] is None
             and decide(fake_sit, a)[1] == "FAIL_CLOSED_NOT_CROUCHED"),
