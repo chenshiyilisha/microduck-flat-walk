@@ -44,6 +44,7 @@ Joint layout (14 actuated joints):
 """
 
 import math
+import os
 from copy import deepcopy
 
 # Symmetry
@@ -119,6 +120,14 @@ _NECK_JOINTS = list(_layout.NECK)
 # or keyframe changes (sit run-1 / standup lessons).
 STAND_Z = 0.115
 SIT_Z   = 0.060
+
+# S4f single-variable switch (2026-12-25): posture_stillness tilt gate.
+# Default 25.0/60.0 keeps the S4e recipe bit-identical; 15.0/35.0 removes the
+# ~96% stillness reward peak at 31.29 deg forward lean while keeping 5 deg sit at 1.0.
+# Only ``posture_stillness`` consumes these; ``neck_strain_leaned`` stays untouched.
+_S4F_TILT = os.environ.get("MICRODUCK_S4F_STILLNESS_TILT", "25.0:60.0").split(":")
+STILLNESS_TILT_FULL_DEG = float(_S4F_TILT[0])
+STILLNESS_TILT_ZERO_DEG = float(_S4F_TILT[1])
 
 # Upright gating window for ``upright_while_tall``: full upright incentive
 # above STAND_UPRIGHT_Z, fades to 0 at SIT_UPRIGHT_Z (committed to the sit).
@@ -440,8 +449,8 @@ def make_microduck_sitstand_env_cfg(
             "band_full":     0.012,
             "band_zero":     0.03,
             "vel_std":       0.05,
-            "tilt_full_deg": 25.0,
-            "tilt_zero_deg": 60.0,
+            "tilt_full_deg": STILLNESS_TILT_FULL_DEG,
+            "tilt_zero_deg": STILLNESS_TILT_ZERO_DEG,
         },
     )
 
