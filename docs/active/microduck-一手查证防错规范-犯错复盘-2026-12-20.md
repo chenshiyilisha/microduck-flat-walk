@@ -745,3 +745,27 @@
 - **为什么错**：把 `head_imu.stream` 的 `accel` 当成传感器原始系，套了 `qrot(qconj(OFFICIAL_MOUNT), a)` 再 `qrot(q_ev, ·)` 的二次变换。字段名 `accel_head_old_mps2` 亦有误导。
 - **正确一手**：`head_imu.rs:155-162` `to_head()` 明确 `accel: rotate(MOUNT, accel)`，帧字段已是 **head 系**向量；因此残差就是 `angle(vnorm(accel), world_up_in_head(joints, gravity_trunk))` = `2.3321°`（`solve_single_pose_min_rotation` 的 `delta_angle_deg` 同源，CROSS 与 4 批五姿态 pooled Kabsch 3.481°/4.2885° 一致）。`md_calib_head_solve_kabsch.py:84` 注释亦写明「accel_head is already in the old head frame」。
 - **防错动作**：①算任何传感器残差前先读帧构造函数（`head_imu.rs:158-162`）确认坐标系，不按字段名猜；②残差自检必须含合成恒等 MOUNT 恢复 0° 的负对照；③残差与历史证据差 >5° 时先怀疑自己的坐标变换，不要立刻重标/刷板。
+
+### 错误 143（2026-12-25 复用 SSH 助手先等 `recv_exit_status()` 再读 stdout，>2 MB 相机帧死锁）
+- **触发**：`md_body_explore_fetch.py` 拉回 1280×720 UYVY（1843200 B，base64 后约 2.46 MB）时挂死 2 分钟无输出，后台任务被迫停止。
+- **为什么错**：`md_control69_clients.py:79-80` 的 `ssh()` 先 `out.channel.recv_exit_status()` 后 `out.read()`；paramiko channel 窗口约 2 MB，远端写满后阻塞无法退出，本地等退出码也无法返回。
+- **正确一手**：paramiko `exec_command` 必须先 `out.read()` 再 `recv_exit_status()`；二进制大文件直接走 SFTP `sftp.get()`，不进 stdout。
+- **防错动作**：`md_body_explore_fetch.py` 自持 `connect()/run()`（先 read 后 exit_status）+ SFTP 拉 JSON/UYVY；凡预计 stdout >1 MB 的传输一律 SFTP，禁止复用旧 `ssh()`。
+
+### 错误 144（2026-12-25 分层控制器 `FIELDS` 漏登记 `robot.relax`，tilt 42.7° 时回滚失效）
+- **触发**：坐姿试探 `robot.enable {on:true}` 后 tilt 从 11.23° 恶化到 42.72°、电压跌到 7.61 V，自动回滚调用 `execute({"method":"robot.relax"})` 却被 `UNKNOWN_METHOD:robot.relax` 拒绝，只能另行直发 RPC 卸力。
+- **为什么错**：`LEVEL` 有 `robot.relax` 但 `FIELDS` 白名单只登记了 `robot.stop`/`robot.init`/`robot.rest`，`validate_params()` 先于 `physical_gate()` 拦截，把急停卸力通道挡死。
+- **正确一手**：`duck-ipc-proto/src/lib.rs:1029` `robot.relax` 无参数；`main.rs:8630` "Never refused. Going limp is always safe for the robot"。
+- **防错动作**：`robot.relax` 补入 `FIELDS` 并与 `robot.stop` 同归 `EMERGENCY`（永不门控）；自检加 `relax_always_emergency`，覆盖 `validate_params` + guard TRIGGERED 两道。
+
+### 错误 145（2026-12-25 `LEVEL` 字典重复键覆盖 `EMERGENCY`，自检当场捕获）
+- **触发**：把 `robot.relax` 升级为 EMERGENCY 后自检 `relax_always_emergency` 仍红，实测 `LEVEL["robot.relax"]=="POSTURE"`。
+- **为什么错**：第 50 行加 `"robot.relax": "EMERGENCY"`，第 53 行原 `"robot.init": "POSTURE", "robot.relax": "POSTURE"` 未删，Python 字典后写覆盖先写。
+- **正确一手**：自检 20/20 的 `relax_always_emergency` 断言。
+- **防错动作**：改层级映射时先检查重复键（`grep -n '"robot.relax"' md_body_control.py`），自检红时先打印实际变量值再改断言，不放宽断言。
+
+### 错误 146（2026-12-25 订阅通知名按 `.stream→.frame` 推导，漏掉 `robot.subscribe→robot.state`）
+- **触发**：首次全感官采样 `proprioception.ok=false`、state 帧数 0，而同批 `head_imu.stream` 正常收到 30 帧。
+- **为什么错**：`sub()` 用 `method.replace(".stream", ".frame")` 推断通知名，对 `robot.subscribe` 得到自身字符串，实际通知是 `robot.state`（与错误 113 同源）。
+- **正确一手**：`duck-ipc-proto/src/lib.rs` → `robot.subscribe` 推 `robot.state` 通知；`head_imu.stream` 推 `head_imu.frame`；`tof.stream` 推 `tof.frame`。
+- **防错动作**：显式 `NOTIFICATION_NAMES` 映射替代字符串推导，自检加 `notification_names`；新增订阅流必须同步登记通知名。
