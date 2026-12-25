@@ -106,6 +106,20 @@ def newest_run_dir(exp: str) -> Path | None:
     return max(ds, key=lambda p: p.stat().st_mtime) if ds else None
 
 
+def ckpt_it(p: Path) -> int:
+    m = re.search(r"model_(\d+)", p.name)
+    return int(m.group(1)) if m else -1
+
+
+def final_ckpt(run_dir: Path | None) -> Path | None:
+    """rsl_rl/on_policy_runner.py:133 末轮另存 model_{current_learning_iteration}.pt（0-based）。
+    续训 start_it+added_iters 的最后一次迭代号为 start_it+added_iters-1，不能硬编码 start+added。"""
+    if not run_dir or not run_dir.is_dir():
+        return None
+    cks = [p for p in run_dir.glob("model_*.pt") if ckpt_it(p) >= 0]
+    return max(cks, key=ckpt_it) if cks else None
+
+
 def launch(argv: list[str], log_path: Path, env: dict) -> subprocess.Popen:
     log(f"launched cmd={' '.join(argv[:8])}... log={log_path.name}")
     with open(log_path, "wb") as f:
@@ -192,9 +206,12 @@ def selftest() -> int:
     ck("s3_env_warm", e["MICRODUCK_WARM_START"] == "1")
     b = base_env()
     ck("base_env_clean", all(k not in b for k in ("MICRODUCK_WARM_START", "MICRODUCK_STAND_TEACHER_PATH", "MICRODUCK_WALK_ANCHOR_PATH")))
+    src_finish = inspect.getsource(finish_chain)
     src_chain = inspect.getsource(run_chain)
-    ck("s3v8_g4_uses_s3_env", 'g4_export(S3V8_EXP, s3_run, 1999, s3_onnx, e3_no_warm, "S3V8")' in src_chain)
-    ck("s4b_g4_uses_base_env", 'g4_export(S4_EXP, s4_run, 5999, s4_onnx, base_env(), "S4B")' in src_chain)
+    ck("s3v8_g4_uses_s3_env", 'g4_export(S3V8_EXP, s3_run, s3_it, s3_onnx, e3_no_warm, "S3V8")' in src_finish)
+    ck("s4b_g4_uses_base_env", 'g4_export(S4_EXP, s4_run, s4_it, s4_onnx, base_env(), "S4B")' in src_finish)
+    ck("s4b_final_ckpt_dynamic", "final_ckpt(" in src_finish and "5999" not in src_chain + src_finish)
+    ck("finish_chain_defined", "return finish_chain()" in src_chain)
     ck("s2_teacher_present", find_ckpt(S2_EXP, "model_9749.pt") is not None)
     ck("s1b_anchor_present", find_ckpt(S1B_EXP, "model_3498.pt") is not None)
     ck("s4_parent_present", find_ckpt(S4_EXP, "model_1999.pt") is not None)
@@ -251,21 +268,51 @@ def run_chain() -> int:
     write_state(status="S4B_RUNNING", s4b_pid=p4.pid, s4b_parent=str(s4_parent))
     rc4 = wait_proc(p4, "S4B", s4_log)
     s4_run = newest_run_dir(S4_EXP)
-    s4_ckpt = (s4_run / "model_5999.pt") if s4_run else None
+    s4_ckpt = final_ckpt(s4_run)
     if rc4 != 0 or not (s4_ckpt and s4_ckpt.is_file()):
-        last = sorted((s4_run.glob("model_*.pt") if s4_run else []),
-                      key=lambda p: int(re.search(r"model_(\d+)", p.name).group(1)) if re.search(r"model_(\d+)", p.name) else -1)
-        log(f"S4B FAILED rc={rc4} final={s4_ckpt} last={last[-1].name if last else 'none'}")
-        write_state(status="S4B_FAILED", s4b_rc=rc4, s4b_last_ckpt=str(last[-1]) if last else "none")
+        log(f"S4B FAILED rc={rc4} final={s4_ckpt}")
+        write_state(status="S4B_FAILED", s4b_rc=rc4, s4b_last_ckpt=str(s4_ckpt) if s4_ckpt else "none")
         return 2
-    log(f"S4B COMPLETE {s4_ckpt}")
+    s4_it = ckpt_it(s4_ckpt)
+    log(f"S4B COMPLETE {s4_ckpt} (final iteration={s4_it})")
     write_state(status="S4B_COMPLETE", s4b_run=str(s4_run), s4b_ckpt=str(s4_ckpt), s4b_rc=rc4)
-    s4_onnx = EVID / f"{S4_EXP}_5999.onnx"
-    if g4_export(S4_EXP, s4_run, 5999, s4_onnx, base_env(), "S4B"):
+    return finish_chain()
+
+
+def finish_chain() -> int:
+    """对已完成的 S3V8/S4B 终版 ckpt 补跑 G4 导出 + G5 bench，不重训。"""
+    teacher = find_ckpt(S2_EXP, "model_9749.pt")
+    anchor = find_ckpt(S1B_EXP, "model_3498.pt")
+    if not (teacher and anchor):
+        log("FAIL_CLOSED: missing S2 stand teacher or S1b walk anchor")
+        return 2
+    e3_no_warm = s3_env(teacher, anchor, warm=False)
+
+    s3_run = newest_run_dir(S3V8_EXP)
+    s3_ckpt = final_ckpt(s3_run)
+    if not (s3_run and s3_ckpt and s3_ckpt.is_file()):
+        log("FAIL_CLOSED: missing S3V8 final ckpt")
+        return 2
+    s3_it = ckpt_it(s3_ckpt)
+    s3_onnx = EVID / f"{S3V8_EXP}_{s3_it}.onnx"
+    if not g4_export(S3V8_EXP, s3_run, s3_it, s3_onnx, e3_no_warm, "S3V8"):
+        log("S3V8 G4 FAILED; stop")
+        return 2
+    g5("S3V8_rise", [str(PY), str(SCRIPTS_ADAPT / "velstand_bench.py"), str(s3_onnx),
+                     "--only", "rise"], LOGS / "g5_bench_s3v8_rise.log", e3_no_warm)
+
+    s4_run = newest_run_dir(S4_EXP)
+    s4_ckpt = final_ckpt(s4_run)
+    if not (s4_run and s4_ckpt and s4_ckpt.is_file()):
+        log("FAIL_CLOSED: missing S4B final ckpt")
+        return 2
+    s4_it = ckpt_it(s4_ckpt)
+    s4_onnx = EVID / f"{S4_EXP}_{s4_it}.onnx"
+    if g4_export(S4_EXP, s4_run, s4_it, s4_onnx, base_env(), "S4B"):
         g5("S4B_sitstand", [str(PY), str(SCRIPTS_ADAPT / "sitstand_bench.py"), str(s4_onnx)],
            LOGS / "g5_bench_s4b_sitstand.log", base_env())
     log("=== PHASE2 DONE ===")
-    write_state(status="PHASE2_DONE")
+    write_state(status="PHASE2_DONE", s4b_ckpt=str(s4_ckpt), s3v8_ckpt=str(s3_ckpt))
     return 0
 
 
@@ -273,12 +320,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--finish", action="store_true", help="补跑已完成终版 ckpt 的 G4/G5，不重训")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     if a.status:
         print(STATE.read_text(encoding="utf-8") if STATE.is_file() else "NO_STATE")
         return 0
+    if a.finish:
+        return finish_chain()
     return run_chain()
 
 

@@ -637,3 +637,9 @@
 - **为什么错**：先按「欠训」规划续训，会浪费 80+ 分钟且掩盖真正的教师失效。检查 S3 训练末 reward=-14.53（`upright=0.017`、`recovery_success=0.0027`）已表明不是欠训而是收敛到躺平。
 - **正确一手**：`md_standup_rise_probe.py`（5/5）在 S2 教师**原生 `Mjlab-StandUp-Rough-MicroDuck` 环境**测 6 类趴姿起身也是 `rec=0%`（peak |w| 5.96–9.24 rad/s），与官方 `docs/velstand_policy.md:234-248` 记录的 stand teacher attractor 同型；官方单变量解 `ENABLE_JOINT_MASKED_TEACHER=True`（>75° 关节 obs 置 HOME）。
 - **防错动作**：蒸馏学生某项能力为 0 时，先用学生评测电池测教师（且须在教师原生任务环境），再判「欠训 vs 教师失效 vs 蒸馏实现」；reward 分项（upright/recovery_success/self_collisions）先于「多跑步数」判断。固化 `md_standup_rise_probe.py` 与 `md_official_stack_phase2.py`（18/18）。
+
+### 错误 125（2026-12-25 阶段2 链末尾两个脚本口径错被误报为训练失败）：G4 任务 ID 别名缺失 + 续训末轮 ckpt 编号硬编码
+- **触发**：`md_official_stack_phase2.py` 链跑完（S3V8 2000 步 rc=0、S4B 续训 4000 步 rc=0）后以 exit 2 结束，状态 `S4B_FAILED`；同时 `g4_S3V8_ok=false`。
+- **为什么错**：①`md_official_adapted_pipeline.py:220` `task_for_run_dir()` 只反查 `STAGES` 中的 5 个 exp 名，新增单变量变体 `official_s3v8_velstand_65d_hd1910` 无映射即 fail-closed `TASK_ID_UNKNOWN`；②`md_official_stack_phase2.py` 硬编码 S4B 末轮 `model_5999.pt`，但 `rsl_rl/runners/on_policy_runner.py:128-133` 在循环内以 0-based `it % save_interval == 0` 存盘、结束后另存 `model_{current_learning_iteration}.pt`；续训 `start_it=1999 + 4000` 的末轮迭代号是 `5998`（0-based），故真实终版是 `model_5998.pt`。训练本身全成功，是链脚本把成功判成失败。
+- **正确一手**：`microduck-software/.venv-mjlab/Lib/site-packages/rsl_rl/runners/on_policy_runner.py:128-133`；`official_s4b_sitstand_65d_hd1910.log` 末行 `Learning iteration 5998/5999`；S4B 运行目录 `model_5750.pt`→`model_5998.pt`；`g4_export_official_s3v8_velstand_65d_hd1910_1999.log` 的 `TASK_ID_UNKNOWN`。
+- **防错动作**：①`task_for_run_dir()` 增显式白名单 `EXP_TASK_ALIASES`（禁模糊前缀），pipeline 自检 28→29/29；②`md_official_stack_phase2.py` 增 `final_ckpt()` 按最大迭代号取终版 ckpt，加 `--finish` 仅补跑已完成终版的 G4/G5 不重训，自检 18→20/20；③所有续训脚本禁止硬编码 `start_it+added_iters` 当末轮 ckpt 号，一律从运行目录或 runner 的 0-based 语义取。
